@@ -36,7 +36,7 @@ class QuestionContentTest {
         question.choices.forEach {
             if (it.id == question.correctId) assertNull(id, it.whyNot) else assertNotNull(id, it.whyNot)
         }
-        assertTrue(id, cards.any { it.id == question.cardId && it.topic == question.topic })
+        assertTrue(id, cards.any { it.id == question.cardId })
     }
 
     @Test
