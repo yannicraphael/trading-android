@@ -68,7 +68,9 @@ tap('Erstes Quiz starten'); check('Quiz läuft', has('Frage 1 / 10')); check('Le
 q=answer(); check('richtig', has('Richtig')); shot('leer')
 if 'Weiter' in texts(): tap('Weiter')
 check('Frage 2', has('Frage 2 / 10')); vorher=current()['id']; reihen=[t for t in texts()]
-kill(); start(); tap('Quiz'); check('Weiterführen nach App-Ende', has('Frage 2 / 10') and current()['id']==vorher); check('gleiche Reihenfolge', [t for t in texts()]==reihen)
+kill(); start()
+if not has('Frage 2 / 10'): tap('Quiz')
+check('Weiterführen nach App-Ende', has('Frage 2 / 10') and current()['id']==vorher); check('gleiche Reihenfolge', [t for t in texts()]==reihen)
 answer(False); check('falsch mit Begründung', has('Nicht richtig')); scroll(); check('Warum nicht', has('Warum nicht')); 
 if 'Regelkarte öffnen' not in texts(): scroll()
 tap('Regelkarte öffnen'); check('Regelkarte', has('Worum geht es?') or has('Checkliste')); sh('input','keyevent','BACK'); time.sleep(2); check('zurück im Quiz', has('Frage 2 / 10'))
