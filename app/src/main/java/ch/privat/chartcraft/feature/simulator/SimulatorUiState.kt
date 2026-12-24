@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.simulator
 
+import ch.privat.chartcraft.data.content.PriceHistory
 import ch.privat.chartcraft.data.content.Scenario
 import ch.privat.chartcraft.data.content.ScenarioSolution
 import ch.privat.chartcraft.data.content.trendAt
@@ -34,7 +35,7 @@ sealed interface SimulatorUiState {
     /** [visible] enthält nur aufgedeckte Kerzen, nie die Zukunft. */
     data class Running(
         val sessionId: String,
-        val number: Int,
+        val name: ExerciseName,
         val visible: List<Candle>,
         val total: Int,
         val drawings: List<Drawing>,
@@ -45,11 +46,13 @@ sealed interface SimulatorUiState {
 
     data class Review(
         val scenarioId: String,
-        val number: Int,
+        val name: ExerciseName,
         val isRepeat: Boolean,
         val candles: List<Candle>,
         val drawings: List<Drawing>,
         val solution: ScenarioSolution,
+        /** Zeitraum und Dollar-Kurse, null bei künstlichen Kursen. */
+        val history: PriceHistory?,
         val cards: List<CardLink>,
         val trades: List<TradeReview>,
         /** Aufträge, die nie ausgeführt wurden. */
@@ -61,7 +64,12 @@ sealed interface SimulatorUiState {
 /** Regelkarte zum Nachlesen. */
 data class CardLink(val id: String, val title: String)
 
-data class ExerciseItem(val scenarioId: String, val number: Int, val status: ExerciseStatus)
+/** Der Name verrät weder Zeitraum noch Muster. */
+data class ExerciseName(val number: Int, val isBitcoin: Boolean)
+
+internal val Scenario.name: ExerciseName get() = ExerciseName(number, isBitcoin = history != null)
+
+data class ExerciseItem(val scenarioId: String, val name: ExerciseName, val status: ExerciseStatus)
 
 sealed interface ExerciseStatus {
     data object New : ExerciseStatus
@@ -157,7 +165,7 @@ internal fun ActiveExercise.toUiState(): SimulatorUiState.Running {
     val shown = visible
     return SimulatorUiState.Running(
         sessionId = run.session.id,
-        number = scenario.number,
+        name = scenario.name,
         visible = shown,
         total = candles.size,
         drawings = drawings,
@@ -179,11 +187,11 @@ internal fun overviewOf(scenarios: List<Scenario>, runs: List<SimRun>) = Simulat
         val open = own.lastOrNull { it.session.finishedAt == null }
         val first = own.firstOrNull { it.session.finishedAt != null }
         val status = when {
-            open != null -> ExerciseStatus.InProgress(open.session.visibleCount, scenario.path.points.last().index + 1)
+            open != null -> ExerciseStatus.InProgress(open.session.visibleCount, scenario.candles().size)
             first != null -> ExerciseStatus.Done(first.trades.sumOfResults(), own.size > 1)
             else -> ExerciseStatus.New
         }
-        ExerciseItem(scenario.id, scenario.number, status)
+        ExerciseItem(scenario.id, scenario.name, status)
     },
 )
 
@@ -195,11 +203,12 @@ internal fun reviewOf(
     cards: List<CardLink>,
 ) = SimulatorUiState.Review(
     scenarioId = scenario.id,
-    number = scenario.number,
+    name = scenario.name,
     isRepeat = run.session.isRepeat,
     candles = candles,
     drawings = drawings,
     solution = scenario.solution,
+    history = scenario.history,
     cards = scenario.solution.cardIds.mapNotNull { id -> cards.find { it.id == id } },
     trades = run.trades.mapNotNull { it.review(scenario, candles) },
     expired = run.trades.count { it.entry == null },

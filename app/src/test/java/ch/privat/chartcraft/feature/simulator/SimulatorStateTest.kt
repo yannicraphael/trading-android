@@ -8,7 +8,6 @@ import ch.privat.chartcraft.data.user.SimTrade
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.TradePlan
-import ch.privat.chartcraft.domain.candles
 import ch.privat.chartcraft.domain.suggestPlan
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -20,7 +19,7 @@ import org.junit.Test
 
 class SimulatorStateTest {
     private val scenario = parseScenario(File("src/main/assets", scenarioPath(1)).readText())
-    private val candles = scenario.path.candles()
+    private val candles = scenario.candles()
 
     private fun session(visible: Int, id: String = "s", finishedAt: Long? = null, isRepeat: Boolean = false) =
         SimSession(id, scenario.id, visible, isRepeat, startedAt = 1, finishedAt = finishedAt, updatedAt = 1)

@@ -53,7 +53,12 @@
     <string name="simulator_resume">Übung weiterführen</string>
     <string name="simulator_leave">Übung verlassen, der Stand ist gespeichert</string>
     <string name="simulator_stats_note">Es zählt nur der erste Durchgang jeder Übung. Das Ergebnis eines einzelnen Trades hängt stark vom Glück ab.</string>
+    <string name="simulator_bitcoin">Bitcoin, echte Kurse</string>
+    <string name="simulator_bitcoin_note">Echte Tageskerzen. Jeder Chart beginnt bei 100, Zeitraum und Dollar-Kurse stehen in der Auswertung.</string>
+    <string name="simulator_artificial">Künstliche Kurse</string>
+    <string name="simulator_artificial_note">Zum Üben gebaut, die Formationen sind klarer als am echten Markt.</string>
     <string name="exercise_name">Übung %1$s</string>
+    <string name="exercise_name_bitcoin">Bitcoin %1$s</string>
     <string name="exercise_new">Noch offen</string>
     <string name="exercise_in_progress">Angefangen, Kerze %1$d von %2$d</string>
     <string name="exercise_done">Erledigt</string>
@@ -136,6 +141,7 @@
     <string name="review_trend_with">Richtung passt zum Trend der Übung</string>
     <string name="review_trend_against">Richtung gegen den Trend der Übung</string>
     <string name="review_trend_none">Kein klarer Trend, der Kurs lief seitwärts</string>
+    <string name="review_history">Das war Bitcoin vom %1$s, eine Kerze pro Tag. Der erste Schlusskurs war %2$s Dollar, der letzte %3$s Dollar.</string>
     <string name="review_card">Regelkarte: %1$s</string>
     <string name="verdict_clean_win">Sauberer Plan, und er ging auf.</string>
     <string name="verdict_clean_loss">Sauberer Plan, trotzdem Verlust. Das gehört dazu.</string>
@@ -248,6 +254,7 @@
     </plurals>
 
     <string name="version_label">Version %1$s</string>
+    <string name="price_source">Bitcoin-Kurse der Börse Bitstamp, umgerechnet und zu Tageskerzen zusammengefasst. Quelle bis 7. Januar 2025: Zielak (mczielinski), Bitcoin Historical Data, Kaggle. Danach: Bitstamp BTC/USD minute data, github.com/ff137/bitstamp-btcusd-minute-data. Lizenz: CC BY-SA 4.0, creativecommons.org/licenses/by-sa/4.0.</string>
     <string name="disclaimer">Lern-App, keine Anlageberatung.</string>
 
     <string name="direction_long">Long</string>

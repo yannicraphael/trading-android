@@ -158,6 +158,7 @@ private fun AboutApp() {
         listOf(
             stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
             stringResource(R.string.disclaimer),
+            stringResource(R.string.price_source),
         ).forEach {
             Text(
                 text = it,
