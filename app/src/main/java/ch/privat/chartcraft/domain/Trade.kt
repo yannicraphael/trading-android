@@ -68,13 +68,15 @@ fun TradePlan.advance(entry: Double?, candle: Candle, close: Boolean, isLast: Bo
     return Fill(filled, exit)
 }
 
-/** Vorschlag: SL am letzten Tief oder Hoch, TP doppelt so weit entfernt. */
+/**
+ * Vorschlag: SL am letzten Tief oder Hoch, TP doppelt so weit entfernt. Der SL liegt mindestens eine mittlere
+ * Kerze entfernt, sonst würde ihn schon die normale Schwankung auslösen.
+ */
 fun suggestPlan(direction: Direction, visible: List<Candle>): TradePlan {
     val close = visible.last().close
     val recent = visible.takeLast(SUGGESTION_CANDLES)
     val swing = if (direction == Direction.LONG) recent.minOf { it.low } else recent.maxOf { it.high }
-    // Schliesst der Kurs genau am Tief oder Hoch, gibt eine mittlere Kerze den Abstand vor.
-    val distance = abs(close - swing).takeIf { it > 0 } ?: averageTrueRange(visible)
+    val distance = maxOf(abs(close - swing), averageTrueRange(visible))
     return TradePlan(
         direction = direction,
         stopLoss = (close - direction.sign * distance).toCents(),

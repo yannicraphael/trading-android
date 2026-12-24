@@ -71,3 +71,4 @@
 - **Simulator, Wertung:** Für Liste und Fortschritt zählt nur der erste Durchgang einer Übung. In einer Seitwärtsphase gilt kein Trade als trendkonform.
 - **Simulator, Werkzeuge:** Statt vier gibt es sechs, weil Extension, Projektion und Expansion nach Roller drei verschiedene Messungen sind. Einrasten sucht das höchste Hoch oder tiefste Tief in zwei Kerzen Umkreis, weil der Finger selten genau trifft.
 - **Simulator, Auflösung:** Jede Übung erklärt am Ende, was zu sehen war, und verweist auf die passenden Regelkarten. Die Kerzen veröffentlichter Übungen ändern nie, ein Test wacht darüber.
+- **Vorschlag für den Stop-Loss:** Er liegt am letzten Hoch oder Tief, aber mindestens eine mittlere Kerze (ATR) vom Kurs entfernt. Sonst löst schon die normale Schwankung ihn aus. Das ergänzt die Annahme im Brief.

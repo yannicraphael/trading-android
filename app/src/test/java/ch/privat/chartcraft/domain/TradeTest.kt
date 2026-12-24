@@ -92,15 +92,17 @@ class TradeTest {
 
     @Test
     fun vorschlagNimmtDasLetzteTiefOderHoch() {
-        val visible = List(20) { candle(100.0, 104.0, 97.0, 100.0) }
+        val calm = List(15) { candle(100.0, 101.0, 99.0, 100.0) }
+        val visible = calm + candle(100.0, 104.0, 97.0, 100.0) + calm.take(4)
         assertEquals(TradePlan(Direction.LONG, 97.0, 106.0), suggestPlan(Direction.LONG, visible))
         assertEquals(TradePlan(Direction.SHORT, 104.0, 92.0), suggestPlan(Direction.SHORT, visible))
     }
 
     /** Schliesst der Kurs genau am Tief, wäre der Abstand sonst null. */
     @Test
-    fun vorschlagIstImmerGueltig() {
-        val visible = List(20) { candle(104.0, 104.0, 100.0, 100.0) }
+    fun vorschlagHaeltMindestensEineMittlereKerzeAbstand() {
+        val visible = List(20) { candle(102.0, 104.0, 100.0, 100.0) }
+        assertEquals(TradePlan(Direction.LONG, 96.0, 108.0), suggestPlan(Direction.LONG, visible))
         Direction.entries.forEach { assertTrue(suggestPlan(it, visible).isValidAt(100.0)) }
     }
 }

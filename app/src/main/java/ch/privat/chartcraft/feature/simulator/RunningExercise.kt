@@ -102,6 +102,11 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, actions: Simula
         }
     }
 
+    // Beim Zeichnen bleibt der Platz dem Chart.
+    val tradeButtons: @Composable () -> Unit = {
+        if (exercise.sketch == null) TradeButtons(exercise.trade, onPlan = { planning = it }, actions)
+    }
+
     Column(Modifier.fillMaxSize()) {
         ExerciseHeader(exercise, actions.onLeave)
         BoxWithConstraints(Modifier.weight(1f)) {
@@ -122,7 +127,7 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, actions: Simula
                         ) {
                             TradeStatus(exercise)
                             tools()
-                            TradeButtons(exercise.trade, onPlan = { planning = it }, actions)
+                            tradeButtons()
                         }
                         NextButton(exercise.trade, actions)
                     }
@@ -139,7 +144,7 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, actions: Simula
                     )
                     TradeStatus(exercise)
                     tools()
-                    TradeButtons(exercise.trade, onPlan = { planning = it }, actions)
+                    tradeButtons()
                     NextButton(exercise.trade, actions)
                 }
             }
@@ -295,13 +300,14 @@ private fun SketchBar(sketch: Sketch, snap: Boolean, onToggleSnap: () -> Unit, a
                 selected = snap,
                 onClick = onToggleSnap,
                 label = { Text(stringResource(R.string.draw_snap)) },
+                // Die Knöpfe rechts haben Vorrang, auch bei stark vergrösserter Schrift.
+                modifier = Modifier.weight(1f, fill = false),
                 leadingIcon = if (snap) {
                     { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
                 } else {
                     null
                 },
             )
-            Spacer(Modifier.weight(1f))
             IconButton(onClick = actions.onUndo, enabled = sketch.points.isNotEmpty()) {
                 Icon(painterResource(R.drawable.ic_undo), contentDescription = stringResource(R.string.draw_undo_point))
             }
