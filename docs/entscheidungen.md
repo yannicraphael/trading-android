@@ -29,3 +29,8 @@
 - **Neue Bausteine:** ViewModel und Lifecycle für Compose sowie der JSON-Leser `kotlinx-serialization-json`, wie in E3 freigegeben.
 - **Strenges Format:** Unbekannte oder fehlende Felder in `cards.json` gelten als Fehler. So fällt ein Tippfehler schon beim Test im PR auf und nicht erst auf dem Handy.
 - **Regelkarten:** Alle Texte sind selbst formuliert und enthalten keine Trefferquoten.
+
+## 2026-12-24: Schritt 6, Kartentexte und Kurz-Referenz
+
+- **Texte:** Yannic hat die 16 neuen Karten gelesen und fürs Erste freigegeben. Änderungen am Wortlaut sind jederzeit möglich, die IDs bleiben gleich.
+- **Kurz-Referenz:** Sie nutzt das Feld `reference` der Regelkarten. Jeder Text steht so nur an einer Stelle.
