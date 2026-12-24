@@ -10,6 +10,9 @@ import kotlinx.serialization.Serializable
 data object TheoryRoute : NavKey
 
 @Serializable
+data class TheoryCardRoute(val cardId: String) : NavKey
+
+@Serializable
 data object QuizRoute : NavKey
 
 @Serializable

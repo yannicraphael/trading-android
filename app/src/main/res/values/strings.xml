@@ -15,6 +15,15 @@
     <string name="filter_reset">Filter zurücksetzen</string>
     <string name="theory_empty">Keine Karte passt zu diesem Filter.</string>
     <string name="theory_error">Die Lerninhalte konnten nicht geladen werden. Dein Fortschritt ist nicht betroffen.</string>
+    <string name="card_explanation">Worum geht es?</string>
+    <string name="card_checklist">Checkliste</string>
+    <string name="card_invalidation">Wann ungültig?</string>
+    <string name="card_common_mistake">Häufiger Fehler</string>
+    <string name="card_missing">Diese Karte gibt es nicht mehr.</string>
+    <string name="card_missing_action">Zur Liste</string>
+    <string name="checklist_count">%1$d / %2$d</string>
+    <string name="checklist_count_spoken">%1$d von %2$d erfüllt</string>
+    <string name="back">Zurück</string>
     <plurals name="card_count">
         <item quantity="one">%1$d Karte</item>
         <item quantity="other">%1$d Karten</item>

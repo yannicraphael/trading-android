@@ -41,6 +41,16 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun doppeltippOeffnetEineKarteNurEinmal() {
+        val card = TheoryCardRoute("double-top")
+        navigator.open(card)
+        navigator.open(card)
+        assertEquals(listOf(TheoryRoute, card), navigator.stacks.getValue(AppTab.THEORY))
+        navigator.goBack()
+        assertEquals(listOf<NavKey>(TheoryRoute), navigator.stacks.getValue(AppTab.THEORY))
+    }
+
+    @Test
     fun tippAufAktivenTabFuehrtZumErstenScreen() {
         navigator.selectTab(AppTab.QUIZ)
         navigator.stacks.getValue(AppTab.QUIZ).add(Detail)

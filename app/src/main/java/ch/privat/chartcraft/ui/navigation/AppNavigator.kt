@@ -33,6 +33,12 @@ class AppNavigator(currentTab: MutableState<AppTab>, val stacks: Map<AppTab, Mut
         }
     }
 
+    /** Öffnet einen Screen im aktiven Tab. Ein Doppeltipp öffnet ihn nur einmal. */
+    fun open(route: NavKey) {
+        val stack = stacks.getValue(currentTab)
+        if (stack.last() != route) stack.add(route)
+    }
+
     fun goBack() {
         val stack = stacks.getValue(currentTab)
         if (stack.size > 1) {
