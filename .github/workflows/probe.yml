@@ -33,4 +33,5 @@ jobs:
           sleep 20; kill -0 $!; emulator -list-avds
           timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
           adb install -r app/build/outputs/apk/debug/app-debug.apk
+          pip install --quiet --break-system-packages pillow
           python3 .github/probe.py

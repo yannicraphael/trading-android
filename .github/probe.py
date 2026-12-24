@@ -13,7 +13,9 @@ def tap(label):
     a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', m).groups())
     sh('input', 'tap', str((a + c) // 2), str((b + d) // 2)); time.sleep(2)
 def shot(name):
-    subprocess.run(f'adb exec-out screencap -p > /tmp/{name}.png && convert /tmp/{name}.png -resize 360x360 -quality 70 /tmp/{name}.jpg', shell=True)
+    subprocess.run(f'adb exec-out screencap -p > /tmp/{name}.png ', shell=True)
+    from PIL import Image
+    i = Image.open(f'/tmp/{name}.png').convert('RGB'); i.thumbnail((800, 800)); i.save(f'/tmp/{name}.jpg', quality=75)
     d = subprocess.run(['base64', '-w0', f'/tmp/{name}.jpg'], capture_output=True, text=True).stdout
     print(f'SHOT {name} {d}', flush=True)
 ok = True
@@ -30,7 +32,7 @@ sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); check('Tab bleibt beim Wechs
 sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '1'); time.sleep(4)
 check('Tab bleibt nach Rotation', on('Fortschritt')); shot('quer')
 sh('settings', 'put', 'system', 'user_rotation', '0'); time.sleep(4)
-sh('input', 'keyevent', 'HOME'); time.sleep(2); sh('am', 'kill', P); time.sleep(2)
+sh('input', 'keyevent', 'HOME'); time.sleep(2); time.sleep(3); alt = sh('pidof', P).strip(); sh('run-as', P, 'kill', '-9', alt); time.sleep(3)
 check('Prozess beendet', not sh('pidof', P).strip()); start(); check('Tab bleibt nach Prozessende', on('Fortschritt'))
 sh('input', 'keyevent', 'BACK'); time.sleep(3); check('Zurück führt zu Theorie', on('Theorie'))
 sh('input', 'keyevent', 'BACK'); time.sleep(3)
