@@ -1,9 +1,11 @@
 package ch.privat.chartcraft.data.content
 
+import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.ChartPath
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.Topic
+import ch.privat.chartcraft.domain.candles
 import kotlinx.serialization.Serializable
 
 enum class QuestionType { PATTERN, BREAKOUT, FIB_LEVEL, FIB_CLUSTER, ELLIOTT_RULE }
@@ -26,15 +28,25 @@ data class QuizQuestion(
     val rule: String,
 )
 
-/** Bis zur Antwort sind nur die ersten [visible] Kerzen und [drawings] zu sehen, danach alles. */
+/**
+ * Künstliche Kurse aus [path] oder echte aus [history]. Bis zur Antwort sind nur die ersten [visible] Kerzen
+ * und [drawings] zu sehen, danach alles.
+ */
 @Serializable
 data class QuestionChart(
-    val path: ChartPath,
+    val path: ChartPath? = null,
+    val history: PriceHistory? = null,
     val visible: Int,
     val drawings: List<Drawing> = emptyList(),
     val solution: List<Drawing> = emptyList(),
     val indicators: List<Indicator> = emptyList(),
-)
+) {
+    init {
+        require((path == null) != (history == null)) { "Der Chart braucht entweder künstliche oder echte Kurse" }
+    }
+
+    fun candles(): List<Candle> = history?.candles() ?: path?.candles().orEmpty()
+}
 
 /** [whyNot] fehlt nur bei der richtigen Antwort. */
 @Serializable

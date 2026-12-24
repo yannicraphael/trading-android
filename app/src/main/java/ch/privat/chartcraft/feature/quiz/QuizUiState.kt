@@ -5,7 +5,6 @@ import ch.privat.chartcraft.data.user.LastAnswer
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizRun
 import ch.privat.chartcraft.domain.Topic
-import ch.privat.chartcraft.domain.candles
 import ch.privat.chartcraft.ui.chart.ChartData
 import kotlin.random.Random
 
@@ -76,7 +75,7 @@ internal fun QuizRun.toActive(questions: List<QuizQuestion>): ActiveQuiz {
 internal fun ActiveQuiz.toUiState(): QuizUiState {
     val question = current ?: return summary()
     val answer = answers[question.id]
-    val candles = question.chart.path.candles()
+    val candles = question.chart.candles()
     return QuizUiState.Question(
         id = question.id,
         index = position,
