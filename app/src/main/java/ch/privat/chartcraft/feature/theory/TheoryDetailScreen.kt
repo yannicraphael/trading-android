@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,7 +38,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.content.CardChart
 import ch.privat.chartcraft.data.content.TheoryCard
+import ch.privat.chartcraft.domain.Topic
+import ch.privat.chartcraft.domain.candles
+import ch.privat.chartcraft.ui.chart.CandleChart
+import ch.privat.chartcraft.ui.chart.ChartData
+import ch.privat.chartcraft.ui.chart.chartDescription
+import ch.privat.chartcraft.ui.chart.rememberChartViewport
 import ch.privat.chartcraft.ui.components.ChecklistItem
 import ch.privat.chartcraft.ui.components.EmptyState
 import ch.privat.chartcraft.ui.components.LoadState
@@ -46,16 +54,19 @@ import ch.privat.chartcraft.ui.components.RuleChecklist
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.components.labelRes
 import ch.privat.chartcraft.ui.components.map
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
+private val SchemaHeight = 220.dp
 private val SkeletonHeights = listOf(24.dp, 120.dp, 240.dp, 80.dp)
 
 @Composable
 fun TheoryDetailRoot(
     cardId: String,
     onBack: () -> Unit,
+    onPractice: (Topic) -> Unit,
     viewModel: TheoryViewModel = viewModel(factory = TheoryViewModel.Factory),
 ) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
@@ -68,6 +79,7 @@ fun TheoryDetailRoot(
         onBack = onBack,
         onRetry = viewModel::load,
         onRetryProgress = viewModel::loadProgress,
+        onPractice = onPractice,
         onSetUnderstood = { viewModel.setUnderstood(cardId, it) },
     )
 }
@@ -81,6 +93,7 @@ fun TheoryDetailScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onRetryProgress: () -> Unit,
+    onPractice: (Topic) -> Unit,
     onSetUnderstood: (Boolean) -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -94,7 +107,7 @@ fun TheoryDetailScreen(
                 )
             } else {
                 Column {
-                    CardContent(loaded, Modifier.weight(1f))
+                    CardContent(loaded, onPractice = { onPractice(loaded.topic) }, Modifier.weight(1f))
                     StateContainer(state = understood, onRetry = onRetryProgress, skeleton = {}) {
                         UnderstoodBar(understood = it, saveFailed = saveFailed, onSetUnderstood = onSetUnderstood)
                     }
@@ -127,7 +140,7 @@ private fun DetailHeader(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun CardContent(card: TheoryCard, modifier: Modifier = Modifier) {
+private fun CardContent(card: TheoryCard, onPractice: () -> Unit, modifier: Modifier = Modifier) {
     // Häkchen gelten nur, solange die Karte offen ist. Rotation und App-Ende durch Android überstehen sie.
     var checkedIds by rememberSaveable(card.id) { mutableStateOf(emptyList<String>()) }
 
@@ -149,6 +162,7 @@ private fun CardContent(card: TheoryCard, modifier: Modifier = Modifier) {
             )
             BiasLabel(card.bias)
         }
+        card.chart?.let { SchemaChart(it) }
         TextSection(stringResource(R.string.card_explanation), card.explanation)
         Column {
             ChecklistHeader(checked = checkedIds.size, total = card.checklist.size)
@@ -159,7 +173,28 @@ private fun CardContent(card: TheoryCard, modifier: Modifier = Modifier) {
         }
         TextSection(stringResource(R.string.card_invalidation), card.invalidation)
         TextSection(stringResource(R.string.card_common_mistake), card.commonMistake)
+        OutlinedButton(
+            onClick = onPractice,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Sizes.touchTarget),
+        ) { Text(stringResource(R.string.practice_topic)) }
     }
+}
+
+@Composable
+private fun SchemaChart(chart: CardChart) {
+    val data = remember(chart) { ChartData(chart.path.candles(), chart.drawings) }
+    var viewport by rememberChartViewport(data.candles.size, key = chart)
+    CandleChart(
+        data = data,
+        viewport = viewport,
+        onViewportChange = { viewport = it },
+        description = chartDescription(data.candles),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(SchemaHeight),
+    )
 }
 
 /** Bleibt unten stehen, damit der Knopf mit dem Daumen erreichbar ist. */

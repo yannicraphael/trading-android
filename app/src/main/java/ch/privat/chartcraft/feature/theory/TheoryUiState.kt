@@ -13,6 +13,8 @@ data class TheoryUiState(
     val selected: Set<Topic> = emptySet(),
     val groups: LoadState<List<TopicGroup>> = LoadState.Loading,
     val nextCardId: String? = null,
+    /** Alle Karten sind verstanden, auch die ausgeblendeten. Dann führt der Knopf zum gemischten Quiz. */
+    val allUnderstood: Boolean = false,
     val progressError: LoadState.Error? = null,
 )
 
@@ -42,6 +44,7 @@ internal fun theoryUiState(
         selected = selected,
         groups = LoadState.Ready(groups),
         nextCardId = understoodIds?.let { groups.flatMap { it.cards }.firstOrNull { card -> !card.understood }?.id },
+        allUnderstood = understoodIds != null && cards.data.all { it.id in understoodIds },
         progressError = understood as? LoadState.Error,
     )
 }

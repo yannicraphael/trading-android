@@ -5,6 +5,8 @@ import android.content.Context
 import androidx.room3.Room
 import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.user.ProgressRepository
+import ch.privat.chartcraft.data.user.QuizRepository
+import ch.privat.chartcraft.data.user.QuizSettings
 import ch.privat.chartcraft.data.user.UserDatabase
 import ch.privat.chartcraft.data.user.backup.BackupRepository
 import ch.privat.chartcraft.data.user.backup.LastBackup
@@ -18,8 +20,13 @@ class ChartCraftApplication : Application() {
 class AppContainer(application: Application) {
     private val database = Room.databaseBuilder<UserDatabase>(application, "user.db").buildUserDatabase()
 
+    /** Einstellungen, die zum Gerät gehören und nicht in die Sicherung kommen. */
+    private val devicePreferences = application.getSharedPreferences("device", Context.MODE_PRIVATE)
+
     val content = ContentRepository(application.assets::open)
     val progress = ProgressRepository(database.cardProgress())
+    val quiz = QuizRepository(database.quiz())
+    val quizSettings = QuizSettings(devicePreferences)
     val backup = BackupRepository(database.backup())
-    val lastBackup = LastBackup(application.getSharedPreferences("device", Context.MODE_PRIVATE))
+    val lastBackup = LastBackup(devicePreferences)
 }

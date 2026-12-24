@@ -13,15 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,6 +42,8 @@ import ch.privat.chartcraft.ui.components.EmptyState
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.components.TopicChips
+import ch.privat.chartcraft.ui.components.labelRes
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -54,6 +53,7 @@ private val SkeletonCardHeight = 80.dp
 @Composable
 fun TheoryRoot(
     onOpenCard: (String) -> Unit,
+    onStartQuiz: () -> Unit,
     viewModel: TheoryViewModel = viewModel(factory = TheoryViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -62,6 +62,7 @@ fun TheoryRoot(
         onToggleTopic = viewModel::toggleTopic,
         onClearFilter = viewModel::clearFilter,
         onOpenCard = onOpenCard,
+        onStartQuiz = onStartQuiz,
         onRetry = viewModel::load,
         onRetryProgress = viewModel::loadProgress,
     )
@@ -73,25 +74,30 @@ fun TheoryScreen(
     onToggleTopic: (Topic) -> Unit,
     onClearFilter: () -> Unit,
     onOpenCard: (String) -> Unit,
+    onStartQuiz: () -> Unit,
     onRetry: () -> Unit,
     onRetryProgress: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         CardList(state, onToggleTopic, onClearFilter, onOpenCard, onRetry, onRetryProgress)
-        if (state.nextCardId != null) {
+        if (state.hasButton) {
             ExtendedFloatingActionButton(
-                onClick = { onOpenCard(state.nextCardId) },
+                onClick = { if (state.nextCardId != null) onOpenCard(state.nextCardId) else onStartQuiz() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(Spacing.l),
             ) {
                 Icon(painterResource(R.drawable.ic_play), contentDescription = null)
                 Spacer(Modifier.width(Spacing.s))
-                Text(stringResource(R.string.continue_learning))
+                Text(
+                    stringResource(if (state.nextCardId != null) R.string.continue_learning else R.string.mixed_quiz),
+                )
             }
         }
     }
 }
+
+private val TheoryUiState.hasButton: Boolean get() = nextCardId != null || allUnderstood
 
 @Composable
 private fun CardList(
@@ -104,7 +110,7 @@ private fun CardList(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = if (state.nextCardId != null) Sizes.fabListPadding else Spacing.l),
+        contentPadding = PaddingValues(bottom = if (state.hasButton) Sizes.fabListPadding else Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         item(key = "title") {
@@ -163,32 +169,8 @@ private fun TopicFilter(selected: Set<Topic>, onToggle: (Topic) -> Unit, onClear
             .padding(horizontal = Spacing.l),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        TopicChip(stringResource(R.string.filter_all), selected.isEmpty(), onClear)
-        Topic.entries.forEach { topic ->
-            TopicChip(stringResource(topic.labelRes), topic in selected) { onToggle(topic) }
-        }
+        TopicChips(selected, onToggle, onClear)
     }
-}
-
-/** Das Häkchen zeigt die Auswahl auch ohne Farbe. */
-@Composable
-private fun TopicChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        leadingIcon = if (selected) {
-            {
-                Icon(
-                    painter = painterResource(R.drawable.ic_check),
-                    contentDescription = null,
-                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                )
-            }
-        } else {
-            null
-        },
-    )
 }
 
 @Composable

@@ -50,3 +50,9 @@
 
 - **Import ergänzt nur:** Bei gleichem Eintrag gewinnt der neuere Stand, bei gleichem Alter der vorhandene. Der Code für den Import enthält keinen Löschbefehl.
 - **Ungereimte Dateien ablehnen:** Eine Datei mit doppelten IDs oder mit Antworten ohne zugehöriges Quiz gilt als beschädigt. So kommt nie nur ein Teil an.
+
+## 2026-12-24: Schritte 9 bis 11, Chart, Quiz und Lernstand
+
+- **Künstliche Charts als Bauplan:** Fragen und Regelkarten speichern nur Wendepunkte, Schwankung und Volumen. Die App berechnet daraus immer dieselben Kerzen. So bleiben die Dateien klein und lesbar, und Wendepunkte treffen die genannten Kurse genau.
+- **Zahlen in den Fragen geprüft:** Ein Test vergleicht bei jeder Cluster-Frage die Zonen mit den berechneten Niveaus und stellt sicher, dass keine Zeichnung in den verdeckten Teil des Charts zeigt.
+- **Angefangenes Quiz:** Es erscheint beim nächsten Öffnen des Quiz-Tabs direkt wieder. Wer es beendet, behält die gegebenen Antworten.
