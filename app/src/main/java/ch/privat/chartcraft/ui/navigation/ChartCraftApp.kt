@@ -1,17 +1,10 @@
 package ch.privat.chartcraft.ui.navigation
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -21,8 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,23 +23,29 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Topic
 import ch.privat.chartcraft.feature.progress.ProgressRoot
 import ch.privat.chartcraft.feature.quiz.QuizRoot
 import ch.privat.chartcraft.feature.quiz.QuizUiState
 import ch.privat.chartcraft.feature.quiz.QuizViewModel
+import ch.privat.chartcraft.feature.simulator.SimulatorRoot
+import ch.privat.chartcraft.feature.simulator.SimulatorUiState
+import ch.privat.chartcraft.feature.simulator.SimulatorViewModel
 import ch.privat.chartcraft.feature.theory.TheoryDetailRoot
 import ch.privat.chartcraft.feature.theory.TheoryRoot
 import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
-import ch.privat.chartcraft.ui.theme.Spacing
 
 @Composable
-fun ChartCraftApp(quizViewModel: QuizViewModel = viewModel(factory = QuizViewModel.Factory)) {
+fun ChartCraftApp(
+    quizViewModel: QuizViewModel = viewModel(factory = QuizViewModel.Factory),
+    simulatorViewModel: SimulatorViewModel = viewModel(factory = SimulatorViewModel.Factory),
+) {
     val navigator = rememberAppNavigator()
     val quiz by quizViewModel.state.collectAsStateWithLifecycle()
     val quizRunning = (quiz as? LoadState.Ready)?.data is QuizUiState.Question
+    val simulator by simulatorViewModel.state.collectAsStateWithLifecycle()
+    val simulatorRunning = (simulator as? LoadState.Ready)?.data is SimulatorUiState.Running
 
     /** Eine leere Auswahl bedeutet gemischt. Läuft bereits ein Quiz, geht es dort weiter. */
     fun openQuiz(topics: Set<Topic>) {
@@ -75,7 +72,12 @@ fun ChartCraftApp(quizViewModel: QuizViewModel = viewModel(factory = QuizViewMod
                 viewModel = quizViewModel,
             )
         }
-        entry<SimulatorRoute> { TabPlaceholder(R.string.tab_simulator, R.string.simulator_placeholder) }
+        entry<SimulatorRoute> {
+            SimulatorRoot(
+                onOpenCard = { navigator.open(TheoryCardRoute(it, AppTab.SIMULATOR)) },
+                viewModel = simulatorViewModel,
+            )
+        }
         entry<ProgressRoute> {
             ProgressRoot(
                 onOpenCard = { navigator.open(TheoryCardRoute(it, AppTab.PROGRESS)) },
@@ -87,8 +89,13 @@ fun ChartCraftApp(quizViewModel: QuizViewModel = viewModel(factory = QuizViewMod
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            // Im laufenden Quiz stört die Leiste und kostet Platz.
-            if (!quizRunning || navigator.currentRoute != QuizRoute) {
+            // Im laufenden Quiz und Simulator stört die Leiste und kostet Platz.
+            val hidden = when (navigator.currentRoute) {
+                QuizRoute -> quizRunning
+                SimulatorRoute -> simulatorRunning
+                else -> false
+            }
+            if (!hidden) {
                 AppNavigationBar(navigator.currentTab, navigator::selectTab)
             }
         },
@@ -131,24 +138,5 @@ private fun AppNavigationBar(currentTab: AppTab, onSelect: (AppTab) -> Unit) {
                 },
             )
         }
-    }
-}
-
-/** Platzhalter, bis der jeweilige Schritt aus dem Brief den Tab füllt. */
-@Composable
-private fun TabPlaceholder(@StringRes titleRes: Int, @StringRes textRes: Int) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(Spacing.l),
-        verticalArrangement = Arrangement.spacedBy(Spacing.m),
-    ) {
-        Text(
-            text = stringResource(titleRes),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(text = stringResource(textRes), style = MaterialTheme.typography.bodyLarge)
     }
 }

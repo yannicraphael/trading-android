@@ -1,0 +1,26 @@
+package ch.privat.chartcraft.ui.components
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.ui.theme.Spacing
+
+/** Bleibt stehen, bis das Speichern klappt. */
+@Composable
+fun SaveError() {
+    Text(
+        text = stringResource(R.string.save_error),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier
+            .padding(horizontal = Spacing.l, vertical = Spacing.s)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}

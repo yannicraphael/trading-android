@@ -1,0 +1,126 @@
+{
+  "formatVersion": 1,
+  "scenario": {
+    "id": "uebung-11",
+    "number": 11,
+    "path": {
+      "points": [
+        {
+          "index": 0,
+          "price": 100.0
+        },
+        {
+          "index": 9,
+          "price": 97.0
+        },
+        {
+          "index": 28,
+          "price": 112.0
+        },
+        {
+          "index": 37,
+          "price": 107.0
+        },
+        {
+          "index": 56,
+          "price": 124.0
+        },
+        {
+          "index": 74,
+          "price": 113.2
+        },
+        {
+          "index": 96,
+          "price": 132.0
+        },
+        {
+          "index": 104,
+          "price": 126.5
+        },
+        {
+          "index": 114,
+          "price": 139.5
+        },
+        {
+          "index": 125,
+          "price": 131.0
+        },
+        {
+          "index": 139,
+          "price": 136.0
+        }
+      ],
+      "seed": 1111,
+      "noise": 1.9,
+      "volumes": [
+        {
+          "from": 10,
+          "to": 28,
+          "factor": 1.2
+        },
+        {
+          "from": 38,
+          "to": 56,
+          "factor": 1.4
+        },
+        {
+          "from": 57,
+          "to": 74,
+          "factor": 0.6
+        },
+        {
+          "from": 75,
+          "to": 96,
+          "factor": 1.4
+        },
+        {
+          "from": 97,
+          "to": 104,
+          "factor": 0.7
+        }
+      ]
+    },
+    "start": 60,
+    "trends": [
+      {
+        "from": 0,
+        "direction": "LONG"
+      }
+    ],
+    "solution": {
+      "title": "Cluster aus zwei Retracements",
+      "text": "Zwei Messungen zeigten auf dieselbe Zone: das 61.8-%-Retracement der letzten Bewegung von 107 auf 124 und das 38.2-%-Retracement der ganzen Bewegung von 97 auf 124. Beide liegen bei rund 113.5. Dort endete die Korrektur bei wenig Volumen. Die Zone allein war noch kein Kaufsignal, die Wende nach oben schon.",
+      "cardIds": [
+        "fib-cluster",
+        "swing-selection",
+        "fib-retracement"
+      ],
+      "drawings": [
+        {
+          "type": "FIB_RETRACEMENT",
+          "id": "lang",
+          "start": {
+            "index": 9,
+            "price": 97.0
+          },
+          "end": {
+            "index": 56,
+            "price": 124.0
+          }
+        },
+        {
+          "type": "FIB_RETRACEMENT",
+          "id": "kurz",
+          "start": {
+            "index": 37,
+            "price": 107.0
+          },
+          "end": {
+            "index": 56,
+            "price": 124.0
+          }
+        }
+      ]
+    }
+  }
+}

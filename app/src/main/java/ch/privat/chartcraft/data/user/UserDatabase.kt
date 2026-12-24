@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.Flow
 abstract class UserDatabase : RoomDatabase() {
     abstract fun cardProgress(): CardProgressDao
     abstract fun quiz(): QuizDao
+    abstract fun simulator(): SimDao
     abstract fun backup(): BackupDao
 }
 

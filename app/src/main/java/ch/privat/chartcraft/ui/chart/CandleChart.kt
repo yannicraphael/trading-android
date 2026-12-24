@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
+import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.Indicator
@@ -40,10 +43,16 @@ import ch.privat.chartcraft.ui.theme.Spacing
 private val AxisPadding = 8.dp
 private const val LAST_CANDLE = 0.999f
 
+enum class PriceLineKind { ENTRY, STOP_LOSS, TAKE_PROFIT }
+
+/** Waagrechte Marke eines Trades. */
+data class PriceLine(val kind: PriceLineKind, val price: Double)
+
 data class ChartData(
     val candles: List<Candle>,
     val drawings: List<Drawing> = emptyList(),
     val indicators: List<Indicator> = emptyList(),
+    val lines: List<PriceLine> = emptyList(),
 ) {
     /** Einmal berechnet, damit Verschieben und Zoomen flüssig bleiben. */
     val indicatorValues: Map<Indicator, IndicatorValues> by lazy { indicators.associateWith { it.valuesFor(candles) } }
@@ -52,6 +61,7 @@ data class ChartData(
 /**
  * Kerzen-Chart mit Volumen. Ziehen verschiebt, zwei Finger zoomen, langes Drücken zeigt ein Fadenkreuz.
  * Senkrechtes Ziehen bleibt frei, damit sich der Screen darunter scrollen lässt.
+ * [onTap] meldet die angetippte Kerze und den Preis, zum Beispiel beim Zeichnen.
  */
 @Composable
 fun CandleChart(
@@ -60,6 +70,7 @@ fun CandleChart(
     onViewportChange: (ChartViewport) -> Unit,
     description: String,
     modifier: Modifier = Modifier,
+    onTap: ((Anchor) -> Unit)? = null,
 ) {
     var crosshair by remember(data.candles.size) { mutableStateOf<Offset?>(null) }
     val textMeasurer = rememberTextMeasurer()
@@ -76,6 +87,8 @@ fun CandleChart(
     }
     val currentViewport by rememberUpdatedState(viewport)
     val changeViewport by rememberUpdatedState(onViewportChange)
+    val currentData by rememberUpdatedState(data)
+    val tap by rememberUpdatedState(onTap)
     val total = data.candles.size
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -87,6 +100,16 @@ fun CandleChart(
                 .fillMaxWidth()
                 .weight(1f)
                 .semantics { contentDescription = description }
+                .pointerInput(axisWidth, onTap != null) {
+                    if (onTap != null) {
+                        detectTapGestures { at ->
+                            val fraction = at.x / (size.width - axisWidth)
+                            val anchor = chartPlot(currentData, currentViewport, size.toSize(), axisWidth)
+                                .anchorAt(fraction, at.y)
+                            if (fraction <= 1f && anchor.index in currentData.candles.indices) tap?.invoke(anchor)
+                        }
+                    }
+                }
                 .pointerInput(total, axisWidth) {
                     detectHorizontalDragGestures { change, dragged ->
                         change.consume()

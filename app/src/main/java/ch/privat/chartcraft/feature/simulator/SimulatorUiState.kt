@@ -1,0 +1,240 @@
+package ch.privat.chartcraft.feature.simulator
+
+import ch.privat.chartcraft.data.content.Scenario
+import ch.privat.chartcraft.data.content.ScenarioSolution
+import ch.privat.chartcraft.data.content.trendAt
+import ch.privat.chartcraft.data.user.SimRun
+import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.checkedIds
+import ch.privat.chartcraft.data.user.plan
+import ch.privat.chartcraft.data.user.result
+import ch.privat.chartcraft.data.user.sumOfResults
+import ch.privat.chartcraft.data.user.with
+import ch.privat.chartcraft.domain.Anchor
+import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.ExitReason
+import ch.privat.chartcraft.domain.TradePlan
+import ch.privat.chartcraft.domain.advance
+import ch.privat.chartcraft.domain.checkExit
+import ch.privat.chartcraft.domain.isRiskRewardSufficient
+import ch.privat.chartcraft.domain.resultInR
+import ch.privat.chartcraft.domain.riskReward
+
+sealed interface SimulatorUiState {
+    data class Overview(val exercises: List<ExerciseItem>) : SimulatorUiState {
+        /** Die Übung hinter dem Hauptknopf oder null, wenn alle erledigt sind. */
+        val next: ExerciseItem? =
+            exercises.firstOrNull { it.status is ExerciseStatus.InProgress }
+                ?: exercises.firstOrNull { it.status == ExerciseStatus.New }
+    }
+
+    /** [visible] enthält nur aufgedeckte Kerzen, nie die Zukunft. */
+    data class Running(
+        val sessionId: String,
+        val number: Int,
+        val visible: List<Candle>,
+        val total: Int,
+        val drawings: List<Drawing>,
+        val sketch: Sketch?,
+        val trade: TradeState,
+        val notice: Notice?,
+    ) : SimulatorUiState
+
+    data class Review(
+        val scenarioId: String,
+        val number: Int,
+        val isRepeat: Boolean,
+        val candles: List<Candle>,
+        val drawings: List<Drawing>,
+        val solution: ScenarioSolution,
+        val cards: List<CardLink>,
+        val trades: List<TradeReview>,
+        /** Aufträge, die nie ausgeführt wurden. */
+        val expired: Int,
+        val sum: Double?,
+    ) : SimulatorUiState
+}
+
+/** Regelkarte zum Nachlesen. */
+data class CardLink(val id: String, val title: String)
+
+data class ExerciseItem(val scenarioId: String, val number: Int, val status: ExerciseStatus)
+
+sealed interface ExerciseStatus {
+    data object New : ExerciseStatus
+    data class InProgress(val visible: Int, val total: Int) : ExerciseStatus
+
+    /** Ergebnis des ersten Durchgangs. [sum] ist null, wenn es keinen Trade gab. */
+    data class Done(val sum: Double?, val repeated: Boolean) : ExerciseStatus
+}
+
+sealed interface TradeState {
+    data object None : TradeState
+    data class Pending(val plan: TradePlan) : TradeState
+    data class Open(val plan: TradePlan, val entry: Double, val currentR: Double) : TradeState
+    data object Finished : TradeState
+}
+
+/** Was mit der letzten Kerze passiert ist. */
+sealed interface Notice {
+    data object Expired : Notice
+    data class Closed(val reason: ExitReason, val result: Double, val ambiguous: Boolean) : Notice
+}
+
+/** Angefangene Zeichnung. */
+data class Sketch(val tool: DrawingTool, val points: List<Anchor> = emptyList())
+
+enum class CheckItem(val id: String) {
+    TREND("trend"),
+    SUPPORT_RESISTANCE("support-resistance"),
+    VOLUME("volume"),
+    FIBONACCI("fibonacci"),
+    COUNTER_SCENARIO("counter-scenario"),
+}
+
+private const val MIN_CHECKED = 4
+
+data class TradeReview(
+    val direction: Direction,
+    val stopLoss: Double,
+    val takeProfit: Double,
+    val entryAt: Anchor,
+    val exitAt: Anchor,
+    val exitReason: ExitReason,
+    val ambiguous: Boolean,
+    val result: Double,
+    /** Geschätzt mit dem letzten Schluss vor dem Entscheid. */
+    val riskReward: Double?,
+    /** Hinterlegter Trend zum Zeitpunkt des Entscheids. */
+    val trend: Direction?,
+    val checked: Set<String>,
+) {
+    val riskRewardOk: Boolean get() = isRiskRewardSufficient(riskReward)
+    val trendOk: Boolean get() = trend == direction
+    val isClean: Boolean get() = riskRewardOk && trendOk && checked.size >= MIN_CHECKED
+}
+
+/** Laufende Übung. [candles] enthält auch die verdeckten Kerzen und verlässt das ViewModel nie. */
+internal data class ActiveExercise(
+    val scenario: Scenario,
+    val candles: List<Candle>,
+    val run: SimRun,
+    val drawings: List<Drawing> = emptyList(),
+    val sketch: Sketch? = null,
+    val notice: Notice? = null,
+) {
+    val visible: List<Candle> get() = candles.take(run.session.visibleCount)
+    val isFinished: Boolean get() = run.session.finishedAt != null
+    val current: SimTrade? get() = run.trades.lastOrNull { it.isActive(run.session.visibleCount) }
+}
+
+/** Ein Auftrag gilt nur für die nächste Kerze. Ein Trade ist aktiv, bis er geschlossen ist. */
+internal fun SimTrade.isActive(visibleCount: Int): Boolean =
+    exit == null && (entry != null || decisionIndex == visibleCount - 1)
+
+/** Ergebnis der nächsten Kerze, noch nicht gespeichert. [trade] ist null, wenn sich kein Trade verändert. */
+internal data class NextStep(val trade: SimTrade?, val finished: Boolean, val notice: Notice?)
+
+internal fun ActiveExercise.nextStep(close: Boolean): NextStep {
+    val index = run.session.visibleCount
+    val isLast = index == candles.lastIndex
+    val trade = current ?: return NextStep(trade = null, finished = isLast, notice = null)
+    val fill = trade.plan.advance(trade.entry, candles[index], close, isLast)
+        ?: return NextStep(trade = null, finished = isLast, notice = Notice.Expired)
+    val notice = fill.exit?.let {
+        Notice.Closed(it.reason, trade.plan.resultInR(fill.entry, it.price), it.ambiguous)
+    }
+    return NextStep(trade.with(fill.entry, fill.exit), finished = isLast, notice = notice)
+}
+
+internal fun SimRun.replacing(trade: SimTrade): SimRun =
+    copy(trades = trades.filterNot { it.id == trade.id } + trade)
+
+internal fun ActiveExercise.toUiState(): SimulatorUiState.Running {
+    val shown = visible
+    return SimulatorUiState.Running(
+        sessionId = run.session.id,
+        number = scenario.number,
+        visible = shown,
+        total = candles.size,
+        drawings = drawings,
+        sketch = sketch,
+        trade = when (val trade = current) {
+            null -> if (isFinished) TradeState.Finished else TradeState.None
+            else -> trade.entry?.let {
+                TradeState.Open(trade.plan, it, currentR = trade.plan.resultInR(it, shown.last().close))
+            } ?: TradeState.Pending(trade.plan)
+        },
+        notice = notice,
+    )
+}
+
+/** Für das Ergebnis zählt der erste beendete Durchgang, weitergeführt wird der neueste offene. */
+internal fun overviewOf(scenarios: List<Scenario>, runs: List<SimRun>) = SimulatorUiState.Overview(
+    scenarios.map { scenario ->
+        val own = runs.filter { it.session.scenarioId == scenario.id }
+        val open = own.lastOrNull { it.session.finishedAt == null }
+        val first = own.firstOrNull { it.session.finishedAt != null }
+        val status = when {
+            open != null -> ExerciseStatus.InProgress(open.session.visibleCount, scenario.path.points.last().index + 1)
+            first != null -> ExerciseStatus.Done(first.trades.sumOfResults(), own.size > 1)
+            else -> ExerciseStatus.New
+        }
+        ExerciseItem(scenario.id, scenario.number, status)
+    },
+)
+
+internal fun reviewOf(
+    scenario: Scenario,
+    candles: List<Candle>,
+    run: SimRun,
+    drawings: List<Drawing>,
+    cards: List<CardLink>,
+) = SimulatorUiState.Review(
+    scenarioId = scenario.id,
+    number = scenario.number,
+    isRepeat = run.session.isRepeat,
+    candles = candles,
+    drawings = drawings,
+    solution = scenario.solution,
+    cards = scenario.solution.cardIds.mapNotNull { id -> cards.find { it.id == id } },
+    trades = run.trades.mapNotNull { it.review(scenario, candles) },
+    expired = run.trades.count { it.entry == null },
+    sum = run.trades.sumOfResults(),
+)
+
+private fun SimTrade.review(scenario: Scenario, candles: List<Candle>): TradeReview? {
+    val entry = entry ?: return null
+    val exit = exit ?: return null
+    val reason = exitReason ?: return null
+    return TradeReview(
+        direction = direction,
+        stopLoss = stopLoss,
+        takeProfit = takeProfit,
+        entryAt = Anchor(decisionIndex + 1, entry),
+        exitAt = Anchor(exitIndex(candles, exit, reason), exit),
+        exitReason = reason,
+        ambiguous = ambiguous,
+        result = plan.resultInR(entry, exit),
+        riskReward = plan.riskReward(candles[decisionIndex].close),
+        trend = scenario.trendAt(decisionIndex),
+        checked = checkedIds.toSet(),
+    )
+}
+
+/**
+ * Die Kerze des Ausstiegs ist nicht gespeichert, sie ergibt sich aus dem Verlauf. Bei einem Ausstieg von Hand
+ * gilt die erste passende Eröffnung.
+ */
+private fun SimTrade.exitIndex(candles: List<Candle>, exit: Double, reason: ExitReason): Int {
+    val later = decisionIndex + 1..candles.lastIndex
+    return when (reason) {
+        ExitReason.END_OF_DATA -> candles.lastIndex
+        ExitReason.MANUAL -> later.drop(1).firstOrNull { candles[it].open == exit }
+        ExitReason.STOP_LOSS, ExitReason.TAKE_PROFIT ->
+            later.firstOrNull { plan.checkExit(candles[it]) != null }
+    } ?: candles.lastIndex
+}

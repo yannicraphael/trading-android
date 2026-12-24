@@ -1,0 +1,132 @@
+{
+  "formatVersion": 1,
+  "scenario": {
+    "id": "uebung-04",
+    "number": 4,
+    "path": {
+      "points": [
+        {
+          "index": 0,
+          "price": 58.0
+        },
+        {
+          "index": 13,
+          "price": 66.0
+        },
+        {
+          "index": 20,
+          "price": 63.5
+        },
+        {
+          "index": 31,
+          "price": 70.0
+        },
+        {
+          "index": 40,
+          "price": 64.0
+        },
+        {
+          "index": 51,
+          "price": 69.8
+        },
+        {
+          "index": 60,
+          "price": 64.2
+        },
+        {
+          "index": 71,
+          "price": 70.1
+        },
+        {
+          "index": 82,
+          "price": 64.4
+        },
+        {
+          "index": 94,
+          "price": 73.5
+        },
+        {
+          "index": 99,
+          "price": 70.6
+        },
+        {
+          "index": 115,
+          "price": 79.0
+        },
+        {
+          "index": 122,
+          "price": 76.5
+        },
+        {
+          "index": 139,
+          "price": 82.0
+        }
+      ],
+      "seed": 404,
+      "noise": 1.2,
+      "volumes": [
+        {
+          "from": 32,
+          "to": 60,
+          "factor": 0.8
+        },
+        {
+          "from": 61,
+          "to": 86,
+          "factor": 0.6
+        },
+        {
+          "from": 87,
+          "to": 94,
+          "factor": 2.0
+        },
+        {
+          "from": 95,
+          "to": 99,
+          "factor": 0.7
+        },
+        {
+          "from": 100,
+          "to": 115,
+          "factor": 1.2
+        }
+      ]
+    },
+    "start": 60,
+    "trends": [
+      {
+        "from": 0,
+        "direction": "LONG"
+      },
+      {
+        "from": 40,
+        "direction": null
+      },
+      {
+        "from": 91,
+        "direction": "LONG"
+      }
+    ],
+    "solution": {
+      "title": "Rechteck mit Ausbruch nach oben",
+      "text": "Zwischen 64 und 70 pendelte der Kurs lange seitwärts, und das Volumen nahm ab. In der Mitte der Spanne gab es keinen guten Einstieg. Der Ausbruch kam mit etwa dreifachem Volumen und einem Schluss klar über 70. Der Rücklauf an die alte Oberkante hielt: Aus dem Widerstand wurde eine Unterstützung.",
+      "cardIds": [
+        "rectangle",
+        "role-reversal",
+        "volume-confirmation"
+      ],
+      "drawings": [
+        {
+          "type": "HORIZONTAL_LINE",
+          "id": "top",
+          "price": 70.0
+        },
+        {
+          "type": "HORIZONTAL_LINE",
+          "id": "bottom",
+          "price": 64.2
+        }
+      ]
+    }
+  }
+}

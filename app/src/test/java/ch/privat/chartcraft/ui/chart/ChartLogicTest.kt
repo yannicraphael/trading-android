@@ -51,4 +51,18 @@ class ChartLogicTest {
         listOf(100.0, 130.0, 110.0, 120.0).zip(points).forEach { (e, a) -> assertEquals(e, a, 1.0) }
         assertEquals(emptyList<Double>(), turningPoints(emptyList()))
     }
+
+    @Test
+    fun neueKerzeRuecktInsBildOhneDieVergroesserungZuAendern() {
+        assertEquals(ChartViewport(40f, 60f), ChartViewport.latest(100, limit = 60f))
+        assertEquals(ChartViewport(41f, 60f), ChartViewport(10f, 60f).toLatest(101))
+    }
+
+    @Test
+    fun markenDesTradesSindImmerImBild() {
+        val candles = List(30) { Candle(100.0, 101.0, 99.0, 100.0, 1_000) }
+        val lines = listOf(PriceLine(PriceLineKind.STOP_LOSS, 90.0), PriceLine(PriceLineKind.TAKE_PROFIT, 120.0))
+        val range = priceRange(candles, emptyList(), lines)
+        assertTrue(range.low < 90.0 && range.high > 120.0)
+    }
 }

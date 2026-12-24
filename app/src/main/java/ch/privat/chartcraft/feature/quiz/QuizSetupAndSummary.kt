@@ -2,15 +2,10 @@ package ch.privat.chartcraft.feature.quiz
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -19,11 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.ui.components.LabeledValue
 import ch.privat.chartcraft.ui.components.NumberText
+import ch.privat.chartcraft.ui.components.PrimaryButton
+import ch.privat.chartcraft.ui.components.ScreenWithButtons
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.TopicChips
 import ch.privat.chartcraft.ui.components.labelRes
@@ -114,45 +109,4 @@ private fun MistakeRow(mistake: Mistake, onClick: () -> Unit) {
             )
         }
     }
-}
-
-/** Inhalt scrollt, die Knöpfe bleiben unten im Daumenbereich. */
-@Composable
-private fun ScreenWithButtons(
-    title: String,
-    content: @Composable ColumnScope.() -> Unit,
-    buttons: @Composable ColumnScope.() -> Unit,
-) {
-    Column(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(Spacing.l),
-            verticalArrangement = Arrangement.spacedBy(Spacing.m),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
-            )
-            content()
-        }
-        Column(
-            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
-            verticalArrangement = Arrangement.spacedBy(Spacing.s),
-            content = buttons,
-        )
-    }
-}
-
-@Composable
-private fun PrimaryButton(label: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Sizes.primaryButton),
-    ) { Text(label) }
 }

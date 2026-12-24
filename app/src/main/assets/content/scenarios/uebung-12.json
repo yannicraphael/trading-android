@@ -1,0 +1,104 @@
+{
+  "formatVersion": 1,
+  "scenario": {
+    "id": "uebung-12",
+    "number": 12,
+    "path": {
+      "points": [
+        {
+          "index": 0,
+          "price": 80.0
+        },
+        {
+          "index": 10,
+          "price": 84.5
+        },
+        {
+          "index": 20,
+          "price": 77.0
+        },
+        {
+          "index": 31,
+          "price": 84.0
+        },
+        {
+          "index": 42,
+          "price": 76.6
+        },
+        {
+          "index": 55,
+          "price": 83.6
+        },
+        {
+          "index": 64,
+          "price": 78.0
+        },
+        {
+          "index": 75,
+          "price": 84.8
+        },
+        {
+          "index": 86,
+          "price": 77.4
+        },
+        {
+          "index": 96,
+          "price": 82.6
+        },
+        {
+          "index": 106,
+          "price": 76.8
+        },
+        {
+          "index": 118,
+          "price": 84.2
+        },
+        {
+          "index": 128,
+          "price": 78.6
+        },
+        {
+          "index": 139,
+          "price": 81.0
+        }
+      ],
+      "seed": 1212,
+      "noise": 1.4,
+      "volumes": [
+        {
+          "from": 0,
+          "to": 139,
+          "factor": 0.85
+        }
+      ]
+    },
+    "start": 60,
+    "trends": [
+      {
+        "from": 0,
+        "direction": null
+      }
+    ],
+    "solution": {
+      "title": "Seitwärtsphase ohne Ausbruch",
+      "text": "Der Kurs blieb die ganze Zeit zwischen rund 77 und 85, und kein Ausbruch kam mit Volumen. Ohne Trend gab es für Trendfolger nichts zu tun. Kein Trade war hier ein guter Entscheid. Wer trotzdem handelt, braucht einen Einstieg direkt am Rand der Spanne und ein nahes Ziel.",
+      "cardIds": [
+        "rectangle",
+        "trend-structure",
+        "trading-plan"
+      ],
+      "drawings": [
+        {
+          "type": "HORIZONTAL_LINE",
+          "id": "top",
+          "price": 84.6
+        },
+        {
+          "type": "HORIZONTAL_LINE",
+          "id": "bottom",
+          "price": 76.8
+        }
+      ]
+    }
+  }
+}

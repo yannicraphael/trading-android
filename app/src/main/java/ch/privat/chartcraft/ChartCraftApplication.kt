@@ -7,6 +7,7 @@ import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.user.ProgressRepository
 import ch.privat.chartcraft.data.user.QuizRepository
 import ch.privat.chartcraft.data.user.QuizSettings
+import ch.privat.chartcraft.data.user.SimRepository
 import ch.privat.chartcraft.data.user.UserDatabase
 import ch.privat.chartcraft.data.user.backup.BackupRepository
 import ch.privat.chartcraft.data.user.backup.LastBackup
@@ -27,6 +28,7 @@ class AppContainer(application: Application) {
     val progress = ProgressRepository(database.cardProgress())
     val quiz = QuizRepository(database.quiz())
     val quizSettings = QuizSettings(devicePreferences)
+    val simulator = SimRepository(database.simulator())
     val backup = BackupRepository(database.backup())
     val lastBackup = LastBackup(devicePreferences)
 }

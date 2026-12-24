@@ -1,0 +1,220 @@
+package ch.privat.chartcraft.feature.simulator
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.domain.Anchor
+import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.TradePlan
+import ch.privat.chartcraft.ui.components.LoadState
+import ch.privat.chartcraft.ui.components.SaveError
+import ch.privat.chartcraft.ui.components.SignedValue
+import ch.privat.chartcraft.ui.components.SkeletonBlock
+import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.theme.Sizes
+import ch.privat.chartcraft.ui.theme.Spacing
+
+private val SkeletonRow = 64.dp
+private const val SKELETON_ROWS = 6
+
+/** Alles, was der Simulator auslösen kann. */
+class SimulatorActions(
+    val onOpen: (scenarioId: String) -> Unit,
+    val onRepeat: (scenarioId: String) -> Unit,
+    val onReveal: () -> Unit,
+    val onCloseTrade: () -> Unit,
+    val onOrder: (TradePlan, Set<String>) -> Unit,
+    val onSelectTool: (DrawingTool?) -> Unit,
+    val onTapChart: (Anchor, snap: Boolean) -> Unit,
+    val onUndo: () -> Unit,
+    val onShowReview: () -> Unit,
+    val onLeave: () -> Unit,
+    val onOpenCard: (String) -> Unit,
+    val onRetry: () -> Unit,
+)
+
+@Composable
+fun SimulatorRoot(onOpenCard: (String) -> Unit, viewModel: SimulatorViewModel) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
+    SimulatorScreen(
+        state = state,
+        saveFailed = saveFailed,
+        actions = SimulatorActions(
+            onOpen = viewModel::open,
+            onRepeat = viewModel::repeat,
+            onReveal = { viewModel.reveal() },
+            onCloseTrade = { viewModel.reveal(close = true) },
+            onOrder = viewModel::order,
+            onSelectTool = viewModel::selectTool,
+            onTapChart = viewModel::tapChart,
+            onUndo = viewModel::undo,
+            onShowReview = viewModel::showReview,
+            onLeave = viewModel::leave,
+            onOpenCard = onOpenCard,
+            onRetry = viewModel::load,
+        ),
+    )
+}
+
+@Composable
+fun SimulatorScreen(state: LoadState<SimulatorUiState>, saveFailed: Boolean, actions: SimulatorActions) {
+    StateContainer(
+        state = state,
+        onRetry = actions.onRetry,
+        skeleton = { SimulatorSkeleton() },
+        modifier = Modifier.fillMaxSize(),
+    ) { simulator ->
+        Column {
+            if (saveFailed) SaveError()
+            when (simulator) {
+                is SimulatorUiState.Overview -> ExerciseList(simulator, actions)
+                is SimulatorUiState.Running -> {
+                    BackHandler(onBack = actions.onLeave)
+                    RunningExercise(simulator, actions)
+                }
+                is SimulatorUiState.Review -> {
+                    BackHandler(onBack = actions.onLeave)
+                    ExerciseReview(simulator, actions)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseList(overview: SimulatorUiState.Overview, actions: SimulatorActions) {
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            contentPadding = PaddingValues(
+                start = Spacing.l,
+                top = Spacing.l,
+                end = Spacing.l,
+                bottom = Sizes.fabListPadding,
+            ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            item(key = "title") {
+                Text(
+                    text = stringResource(R.string.tab_simulator),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
+            item(key = "intro") {
+                Text(
+                    text = stringResource(
+                        if (overview.next == null) R.string.simulator_all_done else R.string.simulator_intro,
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            items(overview.exercises, key = { it.scenarioId }) { exercise ->
+                ExerciseRow(exercise, onClick = { actions.onOpen(exercise.scenarioId) })
+            }
+        }
+        overview.next?.let { next ->
+            ExtendedFloatingActionButton(
+                onClick = { actions.onOpen(next.scenarioId) },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(Spacing.l),
+            ) {
+                Icon(painterResource(R.drawable.ic_play), contentDescription = null)
+                Spacer(Modifier.width(Spacing.s))
+                Text(
+                    stringResource(
+                        if (next.status == ExerciseStatus.New) R.string.simulator_new else R.string.simulator_resume,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseRow(exercise: ExerciseItem, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.touchTarget),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(exerciseName(exercise.number), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = statusText(exercise.status),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            val sum = (exercise.status as? ExerciseStatus.Done)?.sum
+            if (sum != null) SignedValue(sum, NumberFormat::resultInR)
+            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+        }
+    }
+}
+
+@Composable
+private fun statusText(status: ExerciseStatus): String = when (status) {
+    ExerciseStatus.New -> stringResource(R.string.exercise_new)
+    is ExerciseStatus.InProgress -> stringResource(R.string.exercise_in_progress, status.visible, status.total)
+    is ExerciseStatus.Done -> {
+        val done = stringResource(if (status.sum == null) R.string.exercise_done_no_trade else R.string.exercise_done)
+        if (status.repeated) "$done. ${stringResource(R.string.exercise_repeated)}" else done
+    }
+}
+
+/** Immer zweistellig, damit die Namen in der Liste bündig stehen. */
+@Composable
+internal fun exerciseName(number: Int): String =
+    stringResource(R.string.exercise_name, number.toString().padStart(2, '0'))
+
+@Composable
+private fun SimulatorSkeleton() {
+    Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        repeat(SKELETON_ROWS) {
+            SkeletonBlock(
+                Modifier
+                    .fillMaxWidth()
+                    .height(SkeletonRow),
+            )
+        }
+    }
+}

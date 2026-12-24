@@ -1,0 +1,135 @@
+{
+  "formatVersion": 1,
+  "scenario": {
+    "id": "uebung-01",
+    "number": 1,
+    "path": {
+      "points": [
+        {
+          "index": 0,
+          "price": 82.0
+        },
+        {
+          "index": 14,
+          "price": 90.0
+        },
+        {
+          "index": 22,
+          "price": 86.5
+        },
+        {
+          "index": 38,
+          "price": 98.0
+        },
+        {
+          "index": 47,
+          "price": 93.0
+        },
+        {
+          "index": 66,
+          "price": 108.0
+        },
+        {
+          "index": 78,
+          "price": 99.8
+        },
+        {
+          "index": 97,
+          "price": 119.0
+        },
+        {
+          "index": 107,
+          "price": 112.5
+        },
+        {
+          "index": 124,
+          "price": 128.0
+        },
+        {
+          "index": 131,
+          "price": 123.5
+        },
+        {
+          "index": 139,
+          "price": 127.0
+        }
+      ],
+      "seed": 101,
+      "noise": 1.8,
+      "volumes": [
+        {
+          "from": 15,
+          "to": 22,
+          "factor": 0.7
+        },
+        {
+          "from": 39,
+          "to": 47,
+          "factor": 0.7
+        },
+        {
+          "from": 48,
+          "to": 66,
+          "factor": 1.3
+        },
+        {
+          "from": 67,
+          "to": 78,
+          "factor": 0.65
+        },
+        {
+          "from": 79,
+          "to": 97,
+          "factor": 1.35
+        },
+        {
+          "from": 98,
+          "to": 107,
+          "factor": 0.7
+        }
+      ]
+    },
+    "start": 60,
+    "trends": [
+      {
+        "from": 0,
+        "direction": "LONG"
+      }
+    ],
+    "solution": {
+      "title": "Aufwärtstrend mit Korrekturen",
+      "text": "Hochs und Tiefs steigen durch die ganze Übung. Die Korrektur von Kerze 67 bis 79 holt rund 55 % der vorherigen Bewegung zurück, bei sinkendem Volumen. Damit war der Trend intakt, und jede Korrektur bot einen Einstieg in Trendrichtung mit dem Stop-Loss unter dem letzten Tief. Ein Short hätte hier dauernd gegen den Trend gestanden.",
+      "cardIds": [
+        "trend-structure",
+        "fib-retracement",
+        "volume-confirmation"
+      ],
+      "drawings": [
+        {
+          "type": "TREND_LINE",
+          "id": "trend",
+          "a": {
+            "index": 22,
+            "price": 86.5
+          },
+          "b": {
+            "index": 78,
+            "price": 99.8
+          }
+        },
+        {
+          "type": "FIB_RETRACEMENT",
+          "id": "fib",
+          "start": {
+            "index": 47,
+            "price": 93.0
+          },
+          "end": {
+            "index": 66,
+            "price": 108.0
+          }
+        }
+      ]
+    }
+  }
+}

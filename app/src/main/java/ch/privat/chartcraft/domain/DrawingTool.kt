@@ -1,0 +1,58 @@
+package ch.privat.chartcraft.domain
+
+import kotlin.math.abs
+
+/** So viele Kerzen links und rechts vom Finger zählen beim Einrasten mit. */
+private const val SNAP_CANDLES = 2
+private const val CLUSTER_IN_RANGES = 0.25
+
+/** Weiter entfernte Cluster würden den Chart zusammendrücken. */
+private const val CLUSTER_REACH = 0.35
+
+/** Werkzeuge im Simulator. [points] ist die Anzahl Punkte, die man antippt. */
+enum class DrawingTool(val points: Int) {
+    TREND_LINE(2),
+    HORIZONTAL_LINE(1),
+    FIB_RETRACEMENT(2),
+    FIB_EXTENSION(2),
+    FIB_PROJECTION(3),
+    FIB_EXPANSION(2),
+    ;
+
+    /** null, wenn die Punkte keine sinnvolle Zeichnung ergeben, zum Beispiel zweimal derselbe Kurs. */
+    fun create(id: String, at: List<Anchor>): Drawing? {
+        if (at.size != points || (this != HORIZONTAL_LINE && !isUsable(at))) return null
+        return when (this) {
+            TREND_LINE -> Drawing.TrendLine(id, at[0], at[1])
+            HORIZONTAL_LINE -> Drawing.HorizontalLine(id, at[0].price)
+            FIB_RETRACEMENT -> Drawing.FibRetracement(id, at[0], at[1])
+            FIB_EXTENSION -> Drawing.FibExtension(id, at[0], at[1])
+            FIB_PROJECTION -> Drawing.FibProjection(id, at[0], at[1], at[2])
+            FIB_EXPANSION -> Drawing.FibExpansion(id, at[0], at[1])
+        }
+    }
+
+    private fun isUsable(at: List<Anchor>): Boolean =
+        if (this == TREND_LINE) at[0].index != at[1].index else at[0].price != at[1].price
+}
+
+/** Rückt einen angetippten Punkt auf das nächste Hoch oder Tief in seiner Umgebung. */
+fun snapToExtreme(at: Anchor, candles: List<Candle>): Anchor {
+    val near = (at.index - SNAP_CANDLES..at.index + SNAP_CANDLES).filter { it in candles.indices }
+    val high = near.maxByOrNull { candles[it].high } ?: return at
+    val low = near.minBy { candles[it].low }
+    val top = Anchor(high, candles[high].high)
+    val bottom = Anchor(low, candles[low].low)
+    return if (abs(top.price - at.price) <= abs(bottom.price - at.price)) top else bottom
+}
+
+/** Zonen in der Nähe des Kurses, in denen Niveaus aus mehreren Zeichnungen zusammenfallen. */
+fun clusterZones(drawings: List<Drawing>, visible: List<Candle>, label: String): List<Drawing.Zone> {
+    if (visible.isEmpty()) return emptyList()
+    val low = visible.minOf { it.low }
+    val high = visible.maxOf { it.high }
+    val reach = (high - low) * CLUSTER_REACH
+    val levels = drawings.flatMap { it.fibLevels() }.filter { it.price in low - reach..high + reach }
+    return findClusters(levels, averageTrueRange(visible) * CLUSTER_IN_RANGES)
+        .mapIndexed { index, cluster -> Drawing.Zone("cluster-$index", cluster.low, cluster.high, label) }
+}

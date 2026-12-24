@@ -1,0 +1,149 @@
+{
+  "formatVersion": 1,
+  "scenario": {
+    "id": "uebung-06",
+    "number": 6,
+    "path": {
+      "points": [
+        {
+          "index": 0,
+          "price": 44.0
+        },
+        {
+          "index": 15,
+          "price": 47.5
+        },
+        {
+          "index": 23,
+          "price": 45.8
+        },
+        {
+          "index": 42,
+          "price": 51.5
+        },
+        {
+          "index": 50,
+          "price": 49.2
+        },
+        {
+          "index": 65,
+          "price": 60.0
+        },
+        {
+          "index": 70,
+          "price": 57.6
+        },
+        {
+          "index": 74,
+          "price": 58.8
+        },
+        {
+          "index": 80,
+          "price": 56.3
+        },
+        {
+          "index": 94,
+          "price": 67.0
+        },
+        {
+          "index": 103,
+          "price": 63.8
+        },
+        {
+          "index": 119,
+          "price": 71.0
+        },
+        {
+          "index": 127,
+          "price": 68.2
+        },
+        {
+          "index": 139,
+          "price": 72.0
+        }
+      ],
+      "seed": 606,
+      "noise": 1.1,
+      "volumes": [
+        {
+          "from": 51,
+          "to": 65,
+          "factor": 1.7
+        },
+        {
+          "from": 66,
+          "to": 80,
+          "factor": 0.55
+        },
+        {
+          "from": 81,
+          "to": 94,
+          "factor": 1.5
+        },
+        {
+          "from": 95,
+          "to": 103,
+          "factor": 0.7
+        }
+      ]
+    },
+    "start": 60,
+    "trends": [
+      {
+        "from": 0,
+        "direction": "LONG"
+      }
+    ],
+    "solution": {
+      "title": "Flagge im Aufwärtstrend",
+      "text": "Auf den steilen Anstieg von 49 auf 60 folgte eine kurze, leicht fallende Pause mit wenig Volumen. Das ist eine Flagge. Der Ausbruch nach oben bei Kerze 84 führte den Trend weiter. Die Länge des steilen Anstiegs, angelegt am Ende der Flagge, ergibt das Ziel bei rund 67, und genau dort begann die nächste Pause.",
+      "cardIds": [
+        "flag-pennant",
+        "fib-extension",
+        "volume-confirmation"
+      ],
+      "drawings": [
+        {
+          "type": "TREND_LINE",
+          "id": "f1",
+          "a": {
+            "index": 65,
+            "price": 60.0
+          },
+          "b": {
+            "index": 74,
+            "price": 58.8
+          }
+        },
+        {
+          "type": "TREND_LINE",
+          "id": "f2",
+          "a": {
+            "index": 70,
+            "price": 57.6
+          },
+          "b": {
+            "index": 80,
+            "price": 56.3
+          }
+        },
+        {
+          "type": "FIB_PROJECTION",
+          "id": "ziel",
+          "a": {
+            "index": 50,
+            "price": 49.2
+          },
+          "b": {
+            "index": 65,
+            "price": 60.0
+          },
+          "c": {
+            "index": 80,
+            "price": 56.3
+          }
+        }
+      ]
+    }
+  }
+}
