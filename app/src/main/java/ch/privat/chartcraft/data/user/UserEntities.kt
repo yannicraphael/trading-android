@@ -7,13 +7,16 @@ import androidx.room3.PrimaryKey
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Topic
+import kotlinx.serialization.Serializable
 
 /*
  * Nutzerdaten gemäss Brief 4.6. Alle Zeitpunkte sind UTC-Millisekunden, alle `id` sind UUIDs.
  * Enums stehen mit ihrem Namen in der Datenbank, darum darf ein Name nie ändern.
- * Jede Änderung hier braucht eine neue Version, eine Migration und einen Test dafür.
+ * Jede Änderung hier braucht eine neue Version, eine Migration und einen Test dafür. Dieselben Felder
+ * stehen in der Sicherungsdatei, darum ist auch deren `FORMAT_VERSION` zu prüfen.
  */
 
+@Serializable
 @Entity(tableName = "card_progress")
 data class CardProgress(
     @PrimaryKey val cardId: String,
@@ -22,6 +25,7 @@ data class CardProgress(
 )
 
 /** [questionIds] ist eine JSON-Liste in der Reihenfolge der Fragen. */
+@Serializable
 @Entity(tableName = "quiz_session")
 data class QuizSession(
     @PrimaryKey val id: String,
@@ -32,6 +36,7 @@ data class QuizSession(
 )
 
 /** Pro Durchgang zählt jede Frage höchstens einmal. [choiceId] ist null bei «Weiss ich nicht». */
+@Serializable
 @Entity(
     tableName = "quiz_answer",
     foreignKeys = [ForeignKey(entity = QuizSession::class, parentColumns = ["id"], childColumns = ["sessionId"])],
@@ -48,6 +53,7 @@ data class QuizAnswer(
 )
 
 /** [isRepeat]: Die Übung war schon bekannt und zählt nicht in die Statistik. */
+@Serializable
 @Entity(tableName = "sim_session")
 data class SimSession(
     @PrimaryKey val id: String,
@@ -60,6 +66,7 @@ data class SimSession(
 )
 
 /** [entry] und [exit] sind null, solange der Auftrag wartet oder der Trade offen ist. */
+@Serializable
 @Entity(
     tableName = "sim_trade",
     foreignKeys = [ForeignKey(entity = SimSession::class, parentColumns = ["id"], childColumns = ["sessionId"])],
@@ -81,6 +88,7 @@ data class SimTrade(
     val updatedAt: Long,
 )
 
+@Serializable
 @Entity(
     tableName = "sim_drawing",
     foreignKeys = [ForeignKey(entity = SimSession::class, parentColumns = ["id"], childColumns = ["sessionId"])],

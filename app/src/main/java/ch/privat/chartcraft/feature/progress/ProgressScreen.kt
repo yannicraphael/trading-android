@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -44,40 +46,62 @@ enum class ProgressSection(@StringRes val labelRes: Int) {
 fun ProgressRoot(
     onOpenCard: (String) -> Unit,
     viewModel: TheoryViewModel = viewModel(factory = TheoryViewModel.Factory),
+    backupViewModel: BackupViewModel = viewModel(factory = BackupViewModel.Factory),
 ) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
+    val backup by backupViewModel.state.collectAsStateWithLifecycle()
+    val backupActions = rememberBackupActions(backupViewModel)
     var section by rememberSaveable { mutableStateOf(ProgressSection.MASTERY) }
     ProgressScreen(
         section = section,
         cards = cards,
+        backup = backup,
         onSelectSection = { section = it },
+        onExport = backupActions.onExport,
+        onImport = {
+            // Dort erscheint nachher die Meldung zum Import.
+            section = ProgressSection.MASTERY
+            backupActions.onImport()
+        },
         onOpenCard = onOpenCard,
         onRetry = viewModel::load,
     )
+    backup.pending?.let {
+        ImportDialog(it.changes, onConfirm = backupViewModel::confirmImport, onDismiss = backupViewModel::cancelImport)
+    }
 }
 
 @Composable
 fun ProgressScreen(
     section: ProgressSection,
     cards: LoadState<List<TheoryCard>>,
+    backup: BackupUiState,
     onSelectSection: (ProgressSection) -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
     onOpenCard: (String) -> Unit,
     onRetry: () -> Unit,
 ) {
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.l)) {
         item(key = "title") {
-            Text(
-                text = stringResource(R.string.tab_progress),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier
-                    .padding(start = Spacing.l, top = Spacing.l, end = Spacing.l)
-                    .semantics { heading() },
-            )
+            Row(
+                modifier = Modifier.padding(start = Spacing.l, top = Spacing.s, end = Spacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.tab_progress),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { heading() },
+                )
+                BackupMenu(enabled = !backup.busy, onImport = onImport)
+            }
         }
         stickyHeader(key = "sections") { SectionSwitch(section, onSelectSection) }
 
         when (section) {
-            ProgressSection.MASTERY -> item(key = "mastery") { MasteryPlaceholder() }
+            ProgressSection.MASTERY -> item(key = "mastery") { MasteryPlaceholder(backup, onExport) }
             ProgressSection.REFERENCE -> reference(cards, onOpenCard, onRetry)
         }
     }
@@ -105,12 +129,13 @@ private fun SectionSwitch(selected: ProgressSection, onSelect: (ProgressSection)
 
 /** Der Lernstand folgt mit dem Quiz, bis dahin steht hier ein Hinweis. */
 @Composable
-private fun MasteryPlaceholder() {
+private fun MasteryPlaceholder(backup: BackupUiState, onExport: () -> Unit) {
     Column(
         modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         Text(stringResource(R.string.progress_placeholder), style = MaterialTheme.typography.bodyLarge)
+        BackupSection(backup, onExport, Modifier.padding(vertical = Spacing.m))
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             listOf(
                 stringResource(R.string.version_label, BuildConfig.VERSION_NAME),

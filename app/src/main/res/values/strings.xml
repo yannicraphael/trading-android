@@ -48,6 +48,49 @@
     <string name="reference_hit_rate">R:R und nötige Trefferquote</string>
     <string name="reference_hit_rate_note">Ab dieser Trefferquote gleichen sich Gewinne und Verluste aus, ohne Gebühren gerechnet.</string>
 
+    <string name="more_options">Weitere Optionen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="backup_title">Sicherung</string>
+    <string name="backup_last">Letzte Sicherung: %1$s</string>
+    <string name="backup_never">Noch keine Sicherung auf diesem Gerät erstellt.</string>
+    <string name="backup_export">Sicherung erstellen</string>
+    <string name="backup_import">Sicherung einspielen</string>
+    <string name="backup_busy">Bitte warten …</string>
+    <string name="backup_unencrypted">Die Datei enthält deinen Lernstand und ist nicht verschlüsselt. Lade sie nie auf GitHub hoch.</string>
+    <string name="backup_saved">Gesichert. Die Datei wurde zur Kontrolle nochmals gelesen.</string>
+    <string name="backup_imported">Die Sicherung ist eingespielt.</string>
+    <string name="backup_nothing_new">Alles aus dieser Sicherung ist schon vorhanden. Es wurde nichts geändert.</string>
+    <string name="backup_export_error">Die Sicherung hat nicht geklappt. Prüfe den freien Speicher oder wähle einen anderen Speicherort.</string>
+    <string name="backup_import_error">Die Sicherung konnte nicht eingespielt werden. Deine Daten sind unverändert.</string>
+    <string name="backup_not_a_backup">Diese Datei ist beschädigt oder keine Sicherung von ChartCraft. Deine Daten sind unverändert.</string>
+    <string name="backup_newer_version">Diese Sicherung stammt aus einer neueren Version von ChartCraft. Aktualisiere zuerst die App. Deine Daten sind unverändert.</string>
+    <string name="backup_no_picker">Auf diesem Gerät fehlt eine App zum Auswählen von Dateien.</string>
+    <string name="backup_preview_title">Sicherung einspielen?</string>
+    <string name="backup_preview_new">%1$s, davon %2$d neu</string>
+    <string name="backup_preview_new_updated">%1$s, davon %2$d neu und %3$d aktualisiert</string>
+    <string name="backup_preview_note">Vorhandene Daten bleiben. Bei gleichen Einträgen gilt der neuere Stand.</string>
+    <string name="backup_preview_confirm">Einspielen</string>
+    <plurals name="quiz_session_count">
+        <item quantity="one">%1$d Quiz</item>
+        <item quantity="other">%1$d Quiz</item>
+    </plurals>
+    <plurals name="quiz_answer_count">
+        <item quantity="one">%1$d Antwort</item>
+        <item quantity="other">%1$d Antworten</item>
+    </plurals>
+    <plurals name="sim_session_count">
+        <item quantity="one">%1$d Übung</item>
+        <item quantity="other">%1$d Übungen</item>
+    </plurals>
+    <plurals name="sim_trade_count">
+        <item quantity="one">%1$d Trade</item>
+        <item quantity="other">%1$d Trades</item>
+    </plurals>
+    <plurals name="sim_drawing_count">
+        <item quantity="one">%1$d Zeichnung</item>
+        <item quantity="other">%1$d Zeichnungen</item>
+    </plurals>
+
     <string name="version_label">Version %1$s</string>
     <string name="disclaimer">Lern-App, keine Anlageberatung.</string>
 

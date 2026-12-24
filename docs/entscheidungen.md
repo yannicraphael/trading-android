@@ -41,3 +41,12 @@
 - **Mitgeliefertes SQLite:** Die App bringt ihre eigene Datenbank-Bibliothek mit, statt jene des Handys zu nutzen. So gilt überall dieselbe Version, und eine beschädigte Datei wird nicht automatisch gelöscht. Die APK wird dadurch etwas grösser.
 - **Tests ohne Emulator:** Dieselbe Bibliothek läuft auch auf dem Computer von GitHub. Datenbank-Tests brauchen darum keinen Emulator. Das gilt auch als Grundlage für spätere Migrationstests.
 - **Schema im Repo:** Die Prüfung schlägt fehl, wenn eine Änderung am Datenmodell ohne aktuelle Schema-Datei in `app/schemas` kommt.
+
+## 2026-12-24: Vier Pakete statt Einzelschritte
+
+- **Entscheid von Yannic:** Die Schritte 8 bis 17 aus dem Brief kommen in vier Paketen mit je einem PR: Sicherung (8), Chart, Quiz und Lernstand (9 bis 11), Simulator (12 bis 16), Feinschliff (17). Das spart Wartezeit und Freigaben. Der Merge bleibt Yannics Freigabe, danach folgt das nächste Paket ohne neues `[BAU]`.
+
+## 2026-12-24: Schritt 8, Sicherung
+
+- **Import ergänzt nur:** Bei gleichem Eintrag gewinnt der neuere Stand, bei gleichem Alter der vorhandene. Der Code für den Import enthält keinen Löschbefehl.
+- **Ungereimte Dateien ablehnen:** Eine Datei mit doppelten IDs oder mit Antworten ohne zugehöriges Quiz gilt als beschädigt. So kommt nie nur ein Teil an.
