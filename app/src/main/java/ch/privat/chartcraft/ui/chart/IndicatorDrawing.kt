@@ -16,6 +16,7 @@ import ch.privat.chartcraft.domain.IndicatorValues
 import kotlin.math.abs
 
 private const val HISTOGRAM_ALPHA = 0.55f
+private const val PANE_PADDING = 0.1
 
 /** Name des Indikators, wie er im Chart steht. */
 internal val Indicator.label: String
@@ -91,14 +92,14 @@ internal fun DrawScope.drawPane(
     }
 }
 
-/** RSI und Stochastik laufen immer von 0 bis 100, der MACD liegt um die Nulllinie. */
+/** RSI und Stochastik laufen immer von 0 bis 100, der MACD nutzt die Höhe aus und zeigt immer die Nulllinie. */
 internal fun paneRange(indicator: Indicator, values: IndicatorValues, visible: IntRange): Pair<Double, Double> {
     if (indicator.bounds.isNotEmpty()) return 0.0 to 100.0
-    val largest = (values.lines + listOf(values.histogram))
-        .flatMap { series -> visible.mapNotNull { series.getOrNull(it) } }
-        .maxOfOrNull { abs(it) } ?: 0.0
-    val limit = if (largest == 0.0) 1.0 else largest * 1.1
-    return -limit to limit
+    val shown = (values.lines + listOf(values.histogram)).flatMap { series -> visible.mapNotNull { series.getOrNull(it) } }
+    val low = minOf(0.0, shown.minOrNull() ?: 0.0)
+    val high = maxOf(0.0, shown.maxOrNull() ?: 0.0)
+    val padding = if (high > low) (high - low) * PANE_PADDING else 1.0
+    return low - padding to high + padding
 }
 
 private fun DrawScope.drawSeries(
