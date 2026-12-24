@@ -1,0 +1,146 @@
+{
+  "formatVersion": 1,
+  "cards": [
+    {
+      "id": "double-top",
+      "topic": "FORMATIONS",
+      "title": "Doppeltop",
+      "summary": "Mögliche Umkehr nach einem Aufwärtstrend",
+      "bias": "SHORT",
+      "explanation": "Nach einem Anstieg scheitert der Kurs zweimal in einem ähnlichen Bereich. Das zeigt, dass den Käufern dort die Kraft ausgeht. Die Nackenlinie liegt am Tief zwischen den beiden Hochs. Erst wenn der Kurs darunter schliesst, gilt die Formation als bestätigt.",
+      "checklist": [
+        { "id": "prior-uptrend", "text": "Vorher besteht ein Aufwärtstrend" },
+        { "id": "similar-highs", "text": "Zwei Hochs liegen auf ähnlicher Höhe" },
+        { "id": "clear-pullback", "text": "Dazwischen liegt ein deutlicher Rücksetzer" },
+        { "id": "neckline-break", "text": "Der Kurs schliesst unter der Nackenlinie" },
+        { "id": "volume", "text": "Das Volumen nimmt beim Bruch zu" }
+      ],
+      "invalidation": "Der Kurs schliesst klar über den beiden Hochs.",
+      "commonMistake": "Einstieg schon beim zweiten Hoch, bevor die Nackenlinie gebrochen ist. Bis dahin kann es auch eine Seitwärtsphase im Aufwärtstrend sein.",
+      "reference": "Zwei ähnliche Hochs, Bestätigung erst beim Schluss unter der Nackenlinie"
+    },
+    {
+      "id": "double-bottom",
+      "topic": "FORMATIONS",
+      "title": "Doppelboden",
+      "summary": "Mögliche Umkehr nach einem Abwärtstrend",
+      "bias": "LONG",
+      "explanation": "Nach einem Rückgang dreht der Kurs zweimal in einem ähnlichen Bereich nach oben. Das zeigt, dass dort Käufer bereitstehen. Die Nackenlinie liegt am Hoch zwischen den beiden Tiefs. Erst wenn der Kurs darüber schliesst, gilt die Formation als bestätigt.",
+      "checklist": [
+        { "id": "prior-downtrend", "text": "Vorher besteht ein Abwärtstrend" },
+        { "id": "similar-lows", "text": "Zwei Tiefs liegen auf ähnlicher Höhe" },
+        { "id": "clear-recovery", "text": "Dazwischen liegt eine deutliche Erholung" },
+        { "id": "neckline-break", "text": "Der Kurs schliesst über der Nackenlinie" },
+        { "id": "volume", "text": "Das Volumen nimmt beim Ausbruch deutlich zu" }
+      ],
+      "invalidation": "Der Kurs schliesst klar unter den beiden Tiefs.",
+      "commonMistake": "Ein schwaches Volumen beim Ausbruch übersehen. Bei Ausbrüchen nach oben gilt steigendes Volumen als besonders wichtige Bestätigung.",
+      "reference": "Zwei ähnliche Tiefs, Bestätigung erst beim Schluss über der Nackenlinie"
+    },
+    {
+      "id": "head-and-shoulders",
+      "topic": "FORMATIONS",
+      "title": "Schulter-Kopf-Schulter",
+      "summary": "Mögliche Umkehr mit drei Hochs, das mittlere ist das höchste",
+      "bias": "SHORT",
+      "explanation": "In einem Aufwärtstrend folgen drei Hochs aufeinander. Das mittlere, der Kopf, überragt die beiden Schultern. Dass die rechte Schulter tiefer bleibt als der Kopf, zeigt nachlassende Kraft. Die Nackenlinie verbindet die beiden Tiefs neben dem Kopf und kann schräg liegen. Die umgekehrte Form nach einem Abwärtstrend deutet auf steigende Kurse hin.",
+      "checklist": [
+        { "id": "prior-uptrend", "text": "Vorher besteht ein Aufwärtstrend" },
+        { "id": "head-highest", "text": "Das mittlere Hoch ist klar das höchste" },
+        { "id": "similar-shoulders", "text": "Die beiden Schultern sind ähnlich hoch" },
+        { "id": "neckline-break", "text": "Der Kurs schliesst unter der Nackenlinie" },
+        { "id": "volume", "text": "Das Volumen nimmt beim Bruch zu" }
+      ],
+      "invalidation": "Der Kurs steigt nach dem Bruch wieder über die rechte Schulter.",
+      "commonMistake": "Die Formation in jede Folge von drei Hochs hineinlesen. Ohne vorherigen Aufwärtstrend gibt es nichts umzukehren.",
+      "reference": "Kopf höher als beide Schultern, Bestätigung beim Schluss unter der Nackenlinie"
+    },
+    {
+      "id": "triangles",
+      "topic": "FORMATIONS",
+      "title": "Dreiecke",
+      "summary": "Die Schwankungen werden enger, bis der Kurs ausbricht",
+      "bias": null,
+      "explanation": "Zwei Linien laufen aufeinander zu, und der Kurs pendelt in immer engeren Schwankungen dazwischen. Beim steigenden Dreieck ist die obere Linie waagrecht und die Tiefs steigen. Beim fallenden Dreieck ist die untere Linie waagrecht und die Hochs fallen. Beim symmetrischen Dreieck laufen beide Linien schräg zusammen. Häufig setzt sich der vorherige Trend fort, sicher ist das nicht.",
+      "checklist": [
+        { "id": "two-touches", "text": "Jede Linie hat mindestens zwei Berührungspunkte" },
+        { "id": "narrowing", "text": "Die Schwankungen werden sichtbar enger" },
+        { "id": "volume-declines", "text": "Das Volumen nimmt im Dreieck eher ab" },
+        { "id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Dreiecks" },
+        { "id": "before-apex", "text": "Der Ausbruch kommt deutlich vor der Spitze" }
+      ],
+      "invalidation": "Der Kurs fällt nach dem Ausbruch zurück und verlässt das Dreieck auf der Gegenseite.",
+      "commonMistake": "Die Richtung schon im Dreieck festlegen, statt den Ausbruch abzuwarten.",
+      "reference": "Zusammenlaufende Linien, Signal erst beim Schluss ausserhalb"
+    },
+    {
+      "id": "flag-pennant",
+      "topic": "FORMATIONS",
+      "title": "Flagge und Wimpel",
+      "summary": "Kurze Pause nach einer steilen Bewegung",
+      "bias": null,
+      "explanation": "Nach einer schnellen, steilen Bewegung, dem Mast, ruht der Kurs kurz aus. Die Flagge ist ein kleiner Kanal, der meist leicht gegen die Bewegung geneigt ist. Der Wimpel ist ein kleines symmetrisches Dreieck. Beide gelten als Fortsetzungsmuster: Erwartet wird ein Ausbruch in Richtung des Mastes.",
+      "checklist": [
+        { "id": "steep-pole", "text": "Vorher gibt es eine steile, klare Bewegung" },
+        { "id": "short-pause", "text": "Die Pause ist kurz und klein im Vergleich zum Mast" },
+        { "id": "volume-declines", "text": "Das Volumen geht in der Pause zurück" },
+        { "id": "breakout-direction", "text": "Der Ausbruch erfolgt in Richtung des Mastes" },
+        { "id": "volume-returns", "text": "Das Volumen nimmt beim Ausbruch wieder zu" }
+      ],
+      "invalidation": "Der Kurs bricht gegen die Richtung des Mastes aus oder gibt einen grossen Teil der Bewegung wieder ab.",
+      "commonMistake": "Eine lange Seitwärtsphase als Flagge deuten. Je länger die Pause dauert, desto weniger passt das Muster.",
+      "reference": "Steiler Mast, kurze Pause, Ausbruch in Richtung des Mastes"
+    },
+    {
+      "id": "rectangle",
+      "topic": "FORMATIONS",
+      "title": "Rechteck",
+      "summary": "Seitwärtsphase zwischen zwei waagrechten Grenzen",
+      "bias": null,
+      "explanation": "Der Kurs pendelt zwischen einer Unterstützung unten und einem Widerstand oben. Käufer und Verkäufer halten sich die Waage. Oft geht es danach in Richtung des vorherigen Trends weiter, eine Umkehr ist aber ebenso möglich. Entscheidend ist, auf welcher Seite der Kurs das Rechteck verlässt.",
+      "checklist": [
+        { "id": "horizontal-bounds", "text": "Beide Grenzen verlaufen annähernd waagrecht" },
+        { "id": "two-touches", "text": "Jede Grenze wurde mindestens zweimal berührt" },
+        { "id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Rechtecks" },
+        { "id": "volume", "text": "Das Volumen nimmt beim Ausbruch zu" }
+      ],
+      "invalidation": "Der Kurs schliesst nach dem Ausbruch wieder innerhalb des Rechtecks.",
+      "commonMistake": "In der Mitte des Rechtecks einsteigen. Dort sind beide Grenzen gleich weit entfernt, und das Verhältnis von Chance zu Risiko ist schlecht.",
+      "reference": "Waagrechte Grenzen, Signal erst beim Schluss ausserhalb"
+    },
+    {
+      "id": "fakeout",
+      "topic": "FORMATIONS",
+      "title": "Fakeout",
+      "summary": "Ein Ausbruch, der gleich wieder scheitert",
+      "bias": null,
+      "explanation": "Der Kurs durchbricht eine wichtige Marke, kehrt aber rasch wieder zurück. Wer dem Ausbruch gefolgt ist, sitzt auf der falschen Seite. Müssen viele gleichzeitig aussteigen, kann das die Gegenbewegung verstärken. Ein Schlusskurs jenseits der Marke und steigendes Volumen senken das Risiko eines Fakeouts, schliessen ihn aber nicht aus.",
+      "checklist": [
+        { "id": "known-level", "text": "Der Kurs durchbricht eine klar erkennbare Marke" },
+        { "id": "weak-volume", "text": "Das Volumen bleibt beim Ausbruch schwach" },
+        { "id": "only-wick", "text": "Nur der Docht liegt jenseits der Marke, nicht der Schlusskurs" },
+        { "id": "quick-return", "text": "Der Kurs kehrt innerhalb weniger Kerzen zurück" }
+      ],
+      "invalidation": "Der Kurs schliesst mehrmals jenseits der Marke. Dann ist der Ausbruch wahrscheinlich echt.",
+      "commonMistake": "Einen normalen Rücklauf an die Marke mit einem Fakeout verwechseln. Beim Rücklauf hält die Marke von der anderen Seite.",
+      "reference": "Durchbruch ohne Schlusskurs jenseits der Marke, schwaches Volumen, rasche Rückkehr"
+    },
+    {
+      "id": "gap-types",
+      "topic": "FORMATIONS",
+      "title": "Gap-Arten",
+      "summary": "Kurslücken und was sie aussagen können",
+      "bias": null,
+      "explanation": "Ein Gap ist ein Kursbereich, in dem nicht gehandelt wurde. Das gewöhnliche Gap entsteht in ruhigen Seitwärtsphasen und sagt wenig aus. Das Ausbruchs-Gap steht am Anfang einer Bewegung und verlässt eine Formation. Das Fortsetzungs-Gap liegt mitten in einem laufenden Trend. Das Erschöpfungs-Gap tritt gegen Ende eines Trends auf und wird meist rasch geschlossen.",
+      "checklist": [
+        { "id": "real-gap", "text": "Zwischen den beiden Kerzen liegt eine echte Lücke, auch die Dochte überlappen nicht" },
+        { "id": "context", "text": "Die Lage im Trend ist klar: Anfang, Mitte oder Ende" },
+        { "id": "volume", "text": "Das Volumen ist mit den Tagen davor verglichen" },
+        { "id": "follow-through", "text": "Die nächsten Kerzen bestätigen die Richtung" }
+      ],
+      "invalidation": "Wird ein vermutetes Ausbruchs-Gap rasch wieder geschlossen, war die Einordnung wahrscheinlich falsch.",
+      "commonMistake": "Sich darauf verlassen, dass jedes Gap bald geschlossen wird. Ausbruchs- und Fortsetzungs-Gaps können lange offen bleiben.",
+      "reference": "Gewöhnlich, Ausbruch, Fortsetzung, Erschöpfung: Die Lage im Trend entscheidet"
+    }
+  ]
+}
