@@ -1,6 +1,6 @@
 # Backlog
 
-1. Umsetzung gemäss `docs/brief-chartcraft-v1.md`, Kapitel 5. Nächster Schritt: `[BAU: Schritt 1]` Design-Tokens und Theme.
+1. Umsetzung gemäss `docs/brief-chartcraft-v1.md`, Kapitel 5. Erledigt: Schritt 1. Nächster Schritt: `[BAU: Schritt 2]` untere Leiste mit 4 leeren Tabs.
 2. Entscheid offen: künstliche oder echte Kurse für Quiz und Simulator. Nötig vor Schritt 10.
 3. Launcher-Icon auf dem Handy prüfen: Zuschnitt, Lesbarkeit in kleiner Grösse, einfarbige Variante für Themen-Icons (Android 13+). `[VERIFY IN CODE]`
 4. Bekannt: Jeder Debug-Build aus GitHub Actions hat eine andere Signatur. Vor einer neuen Debug-Version muss die alte Debug-App deinstalliert werden. Die echte App ist davon nicht betroffen.

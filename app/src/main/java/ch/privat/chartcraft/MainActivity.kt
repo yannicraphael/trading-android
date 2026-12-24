@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,20 +14,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import ch.privat.chartcraft.ui.theme.ChartCraftTheme
+import ch.privat.chartcraft.ui.theme.Spacing
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            // Standardfarben von Material 3; das eigene Farbschema ist noch nicht entschieden.
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+            ChartCraftTheme {
                 StartScreen(versionName = BuildConfig.VERSION_NAME)
             }
         }
@@ -42,10 +39,10 @@ private fun StartScreen(versionName: String) {
             modifier = Modifier
                 .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(Spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+            Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
             Text(text = stringResource(R.string.scaffold_ready), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(R.string.version_label, versionName),
