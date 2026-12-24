@@ -2927,6 +2927,7 @@
       "topic": "INDICATORS",
       "title": "MACD",
       "summary": "Zwei Durchschnitte und ihr Abstand in einem Indikator",
+      "bias": null,
       "explanation": "Die MACD-Linie ist die Differenz zwischen einem schnellen und einem langsamen Durchschnitt. Kreuzt sie ihre Signallinie, dreht der Schwung. Das Histogramm zeigt den Abstand der beiden Linien und warnt etwas früher.",
       "checklist": [
         {"id": "zero", "text": "Die Lage zur Nulllinie ist bekannt"},
@@ -3060,6 +3061,7 @@
       "topic": "INDICATORS",
       "title": "Stochastik",
       "summary": "Wo schliesst der Kurs in seiner letzten Spanne?",
+      "bias": null,
       "explanation": "Der Stochastik zeigt, wo der Schlusskurs zwischen dem höchsten und dem tiefsten Kurs der letzten 14 Kerzen liegt. Über 80 ist er nahe am Hoch, unter 20 nahe am Tief. Das Signal kommt erst mit der Kreuzung der beiden Linien.",
       "checklist": [
         {"id": "edge", "text": "Die langsame Linie liegt über 80 oder unter 20"},
@@ -3210,6 +3212,7 @@
       "topic": "INDICATORS",
       "title": "Bollinger-Bänder",
       "summary": "Ein Schlauch um den Kurs, der mit den Schwankungen atmet",
+      "bias": null,
       "explanation": "In der Mitte läuft der Durchschnitt über 20 Kerzen, aussen je ein Band im Abstand von zwei Standardabweichungen. Enge Bänder zeigen Ruhe, weite Bänder starke Bewegung. In einem Aufwärtstrend pendelt der Kurs zwischen Mitte und oberem Band.",
       "checklist": [
         {"id": "width", "text": "Eng oder weit: Die Breite ist mit früher verglichen"},
@@ -3340,6 +3343,7 @@
       "topic": "INDICATORS",
       "title": "Indikatoren richtig einsetzen",
       "summary": "Zuerst Trend und Zone, dann der Indikator",
+      "bias": null,
       "explanation": "Ein Indikator rechnet nur mit vergangenen Kursen. In einem Trend helfen Durchschnitte und der MACD, in einer Seitwärtsphase RSI und Stochastik. Überverkaufte Werte sind im Aufwärtstrend eine Gelegenheit, überkaufte sind dort kein Verkaufssignal.",
       "checklist": [
         {"id": "trend", "text": "Der höhere Trend ist bestimmt"},
