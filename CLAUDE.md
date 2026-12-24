@@ -8,11 +8,16 @@ Diese Datei gilt für jede Sitzung in diesem Repository. Für ein neues Projekt 
 
 ## 1. Projekt-Steckbrief (pro App anpassen)
 
-- **App:** SpendSense (`ch.privat.budget`)
+- **App:** ChartCraft (`ch.privat.chartcraft`, Debug-Build mit eigener App-ID `ch.privat.chartcraft.debug`)
 - **Stack:** Android, Kotlin, Jetpack Compose (Material 3), Room, Coroutines/`StateFlow`
-- **Zielgruppe:** Persönliche Finanz-App, Single-User, ruhige Typografie, hohe Informationsdichte, schnelle Erfassung
-- **Sprache:** Deutsch mit Schweizer Rechtschreibung («ss», nie «ß»); Währung im Format `CHF 1'234.50`
-- **Daten:** Nur lokal auf dem Gerät, kein Cloud-Sync, kein Login; verschlüsseltes Backup/Export auf das Gerät
+- **Zielgruppe:** Persönlicher Lern- und Simulationstrainer für Chartanalyse, Single-User, ruhige Typografie, hohe Informationsdichte, Dark und Light Mode
+- **Sprache:** Deutsch mit Schweizer Rechtschreibung («ss», nie «ß»); Kurs-, Risiko- und Prozentwerte mit `tnum`
+- **Daten:** Nur lokal auf dem Gerät, kein Cloud-Sync, kein Login; lokaler Export/Backup des Lernfortschritts
+- **Kernfunktionen (v1):**
+  - Theorie- und Regelkarten: JSON-Seed-Daten (mitgelieferte Startinhalte) zu Salomon, Murphy, Roller und Elliott-Wellen-Grundlagen, ohne Buch-Volltexte
+  - Pattern- und Fibonacci-Quiz
+  - Bar-by-Bar Chart-Simulator mit Zeichen-/Fib-Tools und Auswertung
+  - Kurz-Referenz und Fortschritt
 - **Build:** Keine lokale IDE. GitHub Actions baut und signiert die APK (GitHub Releases)
 
 ### Befehle `[VERIFY IN CODE]`
@@ -24,10 +29,13 @@ Diese Angaben sind Vorlagenwerte und stammen noch nicht aus dem echten Repo. Pha
 
 ### App-spezifische Regeln (pro App anpassen)
 Diese Regeln gelten nur für diese App. Bei einer neuen App ersetzt oder streicht du sie.
-- **Was hier als persönlich gilt (Regel 1):** Lohn, Fixkosten, Kontostände, private Notizen.
+- **Was hier als persönlich gilt (Regel 1):** `[ASSUMPTION]` Echter Lernfortschritt und Quiz-Ergebnisse, Export-/Backup-Dateien, private Notizen sowie echte Depot-, Konto- und Handelsdaten.
 - **Datenbank:** Room. Jede Schemaänderung braucht eine Migration (`Migration`-Klasse), einen Migrationstest und den Ablauf Export → Neuinstallation → Import als Prüfung (Regel 3).
-- **Beträge:** Format `CHF 1'234.50`, Darstellung mit `tnum` (siehe `docs/ui-standards.md`, Abschnitt «Finanz-Apps»).
-- **Farbsemantik:** Einnahmen und Ausgaben haben je eine feste Farbe, immer kombiniert mit Vorzeichen, Icon oder Text.
+- **Urheberrecht:** Keine urheberrechtlich geschützten Volltexte, weder in der App noch in den JSON-Seed-Daten oder im Repo.
+- **UI:** Folgt `docs/ui-standards.md`: Touch-Targets mindestens `48.dp`, Thumb-Zone, definierte Lade-, Leer- und Fehlerzustände.
+- **Zahlen:** Kurs-, Risiko- und Prozentwerte immer mit `tnum`.
+- **Farbsemantik:** Semantische Farben immer kombiniert mit Vorzeichen, Icon oder Text.
+- **Launcher-Icon:** `docs/assets/chartcraft-icon.png` als Launcher-Icon einbinden `[VERIFY IN CODE]`.
 
 ---
 
