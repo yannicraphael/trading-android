@@ -1,0 +1,19 @@
+# Build-Ergebnisse
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# Lokale Einstellungen
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Schlüssel und Passwörter gehören nie ins Repo
+*.jks
+*.keystore
+*.p12
+*.base64
+keystore.properties
