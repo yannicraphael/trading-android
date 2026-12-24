@@ -17,12 +17,15 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -80,9 +83,19 @@ private fun AppNavigationBar(currentTab: AppTab, onSelect: (AppTab) -> Unit) {
                 selected = tab == currentTab,
                 onClick = { onSelect(tab) },
                 icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
-                label = { Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { TabLabel(stringResource(tab.labelRes)) },
             )
         }
+    }
+}
+
+/** Wächst nur bis zur 1.5-fachen Schriftgrösse mit, sonst wären «Simulator» und «Fortschritt» abgeschnitten. */
+@Composable
+private fun TabLabel(text: String) {
+    val density = LocalDensity.current
+    val limited = Density(density.density, fontScale = density.fontScale.coerceAtMost(1.5f))
+    CompositionLocalProvider(LocalDensity provides limited) {
+        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
