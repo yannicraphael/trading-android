@@ -29,7 +29,7 @@ def swipe(up=True): sh('input','swipe','500',*(('1500','600') if up else ('800',
 back = lambda: (sh('input','keyevent','BACK'), time.sleep(2))
 desc = lambda s: f'content-desc="{s}"' in dump()
 
-start(); check('24 Karten geladen', has('8 Karten')); tap('Elliott-Wellen'); check('Filter Elliott', has('5 Karten') and has('5-Wellen-Impuls')); shot('hell'); tap('Alle') if has('Alle') else None
+start(); check('24 Karten geladen', has('8 Karten')); sh('input','swipe','900','320','150','320','300'); time.sleep(2); tap('Elliott-Wellen', 0); check('Filter Elliott', has('5 Karten') and has('5-Wellen-Impuls')); shot('hell'); sh('input','swipe','150','320','1000','320','300'); time.sleep(2); tap('Alle')
 tap('Doppeltop'); check('Karte im Tab Theorie offen', has('Worum geht es?'))
 tap('Fortschritt'); check('Lernstand zuerst', has('Version 0.1.') and has('keine Anlageberatung')); shot('leer')
 tap('Kurz-Referenz'); check('Kurz-Referenz', has('61.8') and has('Cluster')); shot('unten')
