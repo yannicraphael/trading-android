@@ -52,7 +52,7 @@ class CardContentTest {
 
     @Test
     fun lektionenSindVollstaendig() {
-        assertTrue(cards.filter { it.topic == Topic.FIBONACCI }.all { it.lesson != null })
+        assertTrue(cards.all { it.lesson != null })
         cards.forEach { card ->
             val lesson = card.lesson ?: return@forEach
             assertTrue(card.id, lesson.sections.size >= 4 && lesson.sources.isNotEmpty())
