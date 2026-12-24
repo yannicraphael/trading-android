@@ -1,6 +1,7 @@
 package ch.privat.chartcraft.feature.simulator
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -37,6 +39,7 @@ import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.SaveError
+import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SignedValue
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
@@ -138,9 +141,9 @@ private fun ExerciseList(overview: SimulatorUiState.Overview, actions: Simulator
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
-            items(overview.exercises, key = { it.scenarioId }) { exercise ->
-                ExerciseRow(exercise, onClick = { actions.onOpen(exercise.scenarioId) })
-            }
+            val (bitcoin, artificial) = overview.exercises.partition { it.name.isBitcoin }
+            exerciseGroup(R.string.simulator_bitcoin, R.string.simulator_bitcoin_note, bitcoin, actions.onOpen)
+            exerciseGroup(R.string.simulator_artificial, R.string.simulator_artificial_note, artificial, actions.onOpen)
         }
         overview.next?.let { next ->
             ExtendedFloatingActionButton(
@@ -161,6 +164,27 @@ private fun ExerciseList(overview: SimulatorUiState.Overview, actions: Simulator
     }
 }
 
+private fun LazyListScope.exerciseGroup(
+    @StringRes title: Int,
+    @StringRes note: Int,
+    exercises: List<ExerciseItem>,
+    onOpen: (scenarioId: String) -> Unit,
+) {
+    item(key = title) {
+        Column {
+            SectionTitle(stringResource(title))
+            Text(
+                text = stringResource(note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    items(exercises, key = { it.scenarioId }) { exercise ->
+        ExerciseRow(exercise, onClick = { onOpen(exercise.scenarioId) })
+    }
+}
+
 @Composable
 private fun ExerciseRow(exercise: ExerciseItem, onClick: () -> Unit) {
     Surface(
@@ -177,7 +201,7 @@ private fun ExerciseRow(exercise: ExerciseItem, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(exerciseName(exercise.number), style = MaterialTheme.typography.titleMedium)
+                Text(exerciseName(exercise.name), style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = statusText(exercise.status),
                     style = MaterialTheme.typography.bodyMedium,
@@ -203,8 +227,10 @@ private fun statusText(status: ExerciseStatus): String = when (status) {
 
 /** Immer zweistellig, damit die Namen in der Liste bündig stehen. */
 @Composable
-internal fun exerciseName(number: Int): String =
-    stringResource(R.string.exercise_name, number.toString().padStart(2, '0'))
+internal fun exerciseName(name: ExerciseName): String = stringResource(
+    if (name.isBitcoin) R.string.exercise_name_bitcoin else R.string.exercise_name,
+    name.number.toString().padStart(2, '0'),
+)
 
 @Composable
 private fun SimulatorSkeleton() {

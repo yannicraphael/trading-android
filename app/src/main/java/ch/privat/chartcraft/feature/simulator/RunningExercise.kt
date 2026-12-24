@@ -206,7 +206,7 @@ private fun ExerciseHeader(exercise: SimulatorUiState.Running, onLeave: () -> Un
             Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.simulator_leave))
         }
         Text(
-            text = exerciseName(exercise.number),
+            text = exerciseName(exercise.name),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier
                 .weight(1f)

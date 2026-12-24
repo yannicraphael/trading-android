@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.content.PriceHistory
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.ExitReason
@@ -68,7 +69,7 @@ internal fun ExerciseReview(review: SimulatorUiState.Review, actions: SimulatorA
     var showSolution by rememberSaveable(review.scenarioId) { mutableStateOf(true) }
     var selected by rememberSaveable(review.scenarioId) { mutableIntStateOf(0) }
     ScreenWithButtons(
-        title = exerciseName(review.number),
+        title = exerciseName(review.name),
         content = {
             LabeledValue(stringResource(R.string.review_sum), Modifier.fillMaxWidth()) {
                 SignedValue(review.sum, NumberFormat::resultInR, style = ChartCraftTheme.numbers.large)
@@ -97,6 +98,7 @@ internal fun ExerciseReview(review: SimulatorUiState.Review, actions: SimulatorA
             }
             SectionTitle(review.solution.title)
             Text(review.solution.text, style = MaterialTheme.typography.bodyLarge)
+            review.history?.let { HistoryNote(it) }
             review.cards.forEach { card ->
                 TextButton(
                     onClick = { actions.onOpenCard(card.id) },
@@ -116,6 +118,20 @@ internal fun ExerciseReview(review: SimulatorUiState.Review, actions: SimulatorA
             ) { Text(stringResource(R.string.review_repeat_action)) }
             PrimaryButton(stringResource(R.string.done), actions.onLeave)
         },
+    )
+}
+
+/** Löst auf, welcher Abschnitt der Bitcoin-Geschichte es war. */
+@Composable
+private fun HistoryNote(history: PriceHistory) {
+    Text(
+        text = stringResource(
+            R.string.review_history,
+            history.period,
+            NumberFormat.price(history.firstDollars()),
+            NumberFormat.price(history.lastDollars()),
+        ),
+        style = MaterialTheme.typography.bodyLarge,
     )
 }
 

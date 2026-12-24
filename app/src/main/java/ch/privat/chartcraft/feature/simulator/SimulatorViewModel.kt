@@ -16,7 +16,6 @@ import ch.privat.chartcraft.data.user.SimRun
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.TradePlan
-import ch.privat.chartcraft.domain.candles
 import ch.privat.chartcraft.domain.isValidAt
 import ch.privat.chartcraft.domain.snapToExtreme
 import ch.privat.chartcraft.ui.components.LoadState
@@ -100,12 +99,12 @@ class SimulatorViewModel(
 
     private suspend fun resume(scenario: Scenario, run: SimRun) {
         val drawings = repository.drawings(run.session.id)
-        active = ActiveExercise(scenario, scenario.path.candles(), run, drawings)
+        active = ActiveExercise(scenario, scenario.candles(), run, drawings)
     }
 
     private suspend fun showReview(scenario: Scenario, run: SimRun) {
         val drawings = repository.drawings(run.session.id)
-        review = reviewOf(scenario, scenario.path.candles(), run, drawings, cards)
+        review = reviewOf(scenario, scenario.candles(), run, drawings, cards)
     }
 
     /** Deckt eine Kerze auf. [close] schliesst den offenen Trade zu ihrer Eröffnung. */
