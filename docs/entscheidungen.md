@@ -13,3 +13,9 @@
 - **Brief ohne Audit:** Es gibt noch keine Screens zum Prüfen. Yannics Auftrag ersetzt deshalb das Audit aus Phase 1.
 - **Gültig mit dem Merge des Briefs:** Navigation, Farben, neue Dependencies, Datenmodell und Sicherung gemäss Tabelle E1 bis E5 in `docs/brief-chartcraft-v1.md`. Die Kursdaten für Quiz und Simulator (E6) sind noch offen.
 - **Reihenfolge:** Datenbank und Sicherung kommen vor Quiz und Simulator, damit der Lernstand von Anfang an geschützt ist.
+
+## 2026-12-24: Schritt 2, Navigation
+
+- **Bibliothek:** Navigation 3 (`androidx.navigation3`) statt der älteren Navigation. Google pflegt die ältere nur noch mit kritischen Korrekturen, und ein späterer Wechsel wäre aufwendiger.
+- **Verhalten:** Jeder Tab merkt sich seinen Verlauf. «Zurück» führt zuerst zu Theorie, dann aus der App. Ein Tipp auf den aktiven Tab führt zu dessen erstem Screen.
+- **ViewModel-Baustein:** kommt erst in Schritt 4, weil die leeren Tabs ihn noch nicht brauchen.

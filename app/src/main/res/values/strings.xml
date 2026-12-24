@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ChartCraft</string>
-    <string name="scaffold_ready">Das Grundgerüst steht. Hier entstehen die Lernkarten, das Quiz und der Chart-Simulator.</string>
+
+    <string name="tab_theory">Theorie</string>
+    <string name="tab_quiz">Quiz</string>
+    <string name="tab_simulator">Simulator</string>
+    <string name="tab_progress">Fortschritt</string>
+
+    <string name="theory_placeholder">Hier entstehen die Regelkarten zu Formationen, Trend, Fibonacci und Elliott-Wellen.</string>
+    <string name="quiz_placeholder">Hier übst du bald, Muster und Fibonacci-Niveaus im Chart zu erkennen.</string>
+    <string name="simulator_placeholder">Hier deckst du bald einen Chart Kerze für Kerze auf und planst Trades.</string>
+    <string name="progress_placeholder">Hier siehst du bald deinen Lernstand und die Kurz-Referenz.</string>
+
     <string name="version_label">Version %1$s</string>
+    <string name="disclaimer">Lern-App, keine Anlageberatung.</string>
 </resources>
