@@ -14,9 +14,25 @@ class FibonacciTest {
     }
 
     @Test
-    fun extensionSetztAmEndeDerKorrekturAn() {
-        val targets = EXTENSION_RATIOS.map { extension(100.0, 150.0, 130.0, it) }
+    fun projektionSetztAmEndeDerKorrekturAn() {
+        val targets = PROJECTION_RATIOS.map { projection(100.0, 150.0, 130.0, it) }
         assertPrices(listOf(160.9, 180.0, 193.6, 210.9, 260.9), targets)
+    }
+
+    @Test
+    fun extensionLaeuftUeberDenAnfangDerBewegungHinaus() {
+        val up = Drawing.FibExtension("a", Anchor(0, 100.0), Anchor(9, 140.0)).fibLevels()
+        assertPrices(listOf(89.12, 75.28, 35.28), up.map { it.price })
+        val down = Drawing.FibExtension("b", Anchor(0, 140.0), Anchor(9, 100.0)).fibLevels()
+        assertPrices(listOf(150.88, 164.72, 204.72), down.map { it.price })
+    }
+
+    @Test
+    fun expansionSetztAmEndeDerBewegungAn() {
+        val up = Drawing.FibExpansion("a", Anchor(0, 100.0), Anchor(9, 140.0)).fibLevels()
+        assertPrices(listOf(150.88, 164.72, 204.72), up.map { it.price })
+        val down = Drawing.FibExpansion("b", Anchor(0, 140.0), Anchor(9, 100.0)).fibLevels()
+        assertPrices(listOf(89.12, 75.28, 35.28), down.map { it.price })
     }
 
     @Test

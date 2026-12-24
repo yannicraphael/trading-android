@@ -153,6 +153,14 @@ private fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyl
             drawFibLevels(drawing, plot, style, measurer)
         }
         is Drawing.FibExtension -> {
+            drawSwing(listOf(drawing.start, drawing.end), plot, style)
+            drawFibLevels(drawing, plot, style, measurer)
+        }
+        is Drawing.FibExpansion -> {
+            drawSwing(listOf(drawing.start, drawing.end), plot, style)
+            drawFibLevels(drawing, plot, style, measurer)
+        }
+        is Drawing.FibProjection -> {
             drawSwing(listOf(drawing.a, drawing.b, drawing.c), plot, style)
             drawFibLevels(drawing, plot, style, measurer)
         }

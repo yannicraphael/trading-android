@@ -616,7 +616,7 @@
       "type": "FIB_LEVEL",
       "topic": "FIBONACCI",
       "cardId": "fib-extension",
-      "prompt": "Bewegung von 100.00 auf 150.00, Korrektur bis 130.00, danach lief der Kurs bis 180.00. Welche Extension wurde erreicht?",
+      "prompt": "Bewegung von 100.00 auf 150.00, Korrektur bis 130.00, danach lief der Kurs bis 180.00. Welche Projektion wurde erreicht?",
       "chart": {
         "path": {"points": [{"index": 0, "price": 100}, {"index": 15, "price": 150}, {"index": 24, "price": 130}, {"index": 30, "price": 152.5}, {"index": 34, "price": 145.0}, {"index": 47, "price": 180.0}, {"index": 53, "price": 167.5}, {"index": 62, "price": 160.0}], "seed": 46, "noise": 1.92},
         "visible": 50,
@@ -627,7 +627,7 @@
           {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 180.0}, "label": "D", "above": true}
         ],
         "solution": [
-          {"type": "FIB_EXTENSION", "id": "d5", "a": {"index": 0, "price": 100}, "b": {"index": 15, "price": 150}, "c": {"index": 24, "price": 130}}
+          {"type": "FIB_PROJECTION", "id": "d5", "a": {"index": 0, "price": 100}, "b": {"index": 15, "price": 150}, "c": {"index": 24, "price": 130}}
         ]
       },
       "choices": [
@@ -644,7 +644,7 @@
       "type": "FIB_LEVEL",
       "topic": "FIBONACCI",
       "cardId": "fib-extension",
-      "prompt": "Bewegung von 100.00 auf 120.00, Korrektur bis 110.00, danach lief der Kurs bis 142.36. Welche Extension wurde erreicht?",
+      "prompt": "Bewegung von 100.00 auf 120.00, Korrektur bis 110.00, danach lief der Kurs bis 142.36. Welche Projektion wurde erreicht?",
       "chart": {
         "path": {"points": [{"index": 0, "price": 100}, {"index": 15, "price": 120}, {"index": 24, "price": 110}, {"index": 30, "price": 124.56}, {"index": 34, "price": 119.71}, {"index": 47, "price": 142.36}, {"index": 53, "price": 134.27}, {"index": 62, "price": 129.42}], "seed": 47, "noise": 1.02},
         "visible": 50,
@@ -655,7 +655,7 @@
           {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 142.36}, "label": "D", "above": true}
         ],
         "solution": [
-          {"type": "FIB_EXTENSION", "id": "d5", "a": {"index": 0, "price": 100}, "b": {"index": 15, "price": 120}, "c": {"index": 24, "price": 110}}
+          {"type": "FIB_PROJECTION", "id": "d5", "a": {"index": 0, "price": 100}, "b": {"index": 15, "price": 120}, "c": {"index": 24, "price": 110}}
         ]
       },
       "choices": [
@@ -672,7 +672,7 @@
       "type": "FIB_LEVEL",
       "topic": "FIBONACCI",
       "cardId": "fib-extension",
-      "prompt": "Bewegung von 180.00 auf 130.00, Korrektur bis 160.00, danach lief der Kurs bis 96.40. Welche Extension wurde erreicht?",
+      "prompt": "Bewegung von 180.00 auf 130.00, Korrektur bis 160.00, danach lief der Kurs bis 96.40. Welche Projektion wurde erreicht?",
       "chart": {
         "path": {"points": [{"index": 0, "price": 180}, {"index": 15, "price": 130}, {"index": 24, "price": 160}, {"index": 30, "price": 131.38}, {"index": 34, "price": 140.92}, {"index": 47, "price": 96.4}, {"index": 53, "price": 112.3}, {"index": 62, "price": 121.84}], "seed": 48, "noise": 2.01},
         "visible": 50,
@@ -683,7 +683,7 @@
           {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 96.4}, "label": "D", "above": false}
         ],
         "solution": [
-          {"type": "FIB_EXTENSION", "id": "d5", "a": {"index": 0, "price": 180}, "b": {"index": 15, "price": 130}, "c": {"index": 24, "price": 160}}
+          {"type": "FIB_PROJECTION", "id": "d5", "a": {"index": 0, "price": 180}, "b": {"index": 15, "price": 130}, "c": {"index": 24, "price": 160}}
         ]
       },
       "choices": [
@@ -694,6 +694,171 @@
       ],
       "correctId": "e1272",
       "rule": "Die erste Bewegung ist 50.00 Punkte lang. Vom Ende der Korrektur aus lief der Kurs 63.60 Punkte, also 127.2\u00a0% davon."
+    },
+    {
+      "id": "fib-over-1272-down",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-overshoot",
+      "prompt": "Bewegung von 100.00 auf 140.00. Danach lief der Kurs über den Anfang hinaus bis 89.12. Welche Extension wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 140}, {"index": 25, "price": 116.0}, {"index": 28, "price": 119.2}, {"index": 47, "price": 89.12}, {"index": 53, "price": 97.12}, {"index": 62, "price": 102.32}], "seed": 61, "noise": 0.71},
+        "visible": 50,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 16, "price": 140}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 47, "price": 89.12}, "label": "D", "above": false}
+        ],
+        "solution": [
+          {"type": "FIB_EXTENSION", "id": "d4", "start": {"index": 0, "price": 100}, "end": {"index": 16, "price": 140}}
+        ]
+      },
+      "choices": [
+        {"id": "e1272", "label": "127.2\u00a0%"},
+        {"id": "e1000", "label": "100.0\u00a0%", "whyNot": "100.0\u00a0% läge bei 100.00. Der Kurs erreichte 89.12."},
+        {"id": "e1618", "label": "161.8\u00a0%", "whyNot": "161.8\u00a0% läge bei 75.28. Der Kurs erreichte 89.12."},
+        {"id": "e2618", "label": "261.8\u00a0%", "whyNot": "261.8\u00a0% läge bei 35.28. Der Kurs erreichte 89.12."}
+      ],
+      "correctId": "e1272",
+      "rule": "Die erste Bewegung ist 40.00 Punkte lang. Von ihrem Ende aus lief der Kurs 50.88 Punkte zurück, also 127.2\u00a0% davon."
+    },
+    {
+      "id": "fib-over-1618-down",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-overshoot",
+      "prompt": "Bewegung von 150.00 auf 180.00. Danach lief der Kurs über den Anfang hinaus bis 131.46. Welche Extension wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 150}, {"index": 16, "price": 180}, {"index": 25, "price": 162.0}, {"index": 28, "price": 164.4}, {"index": 47, "price": 131.46}, {"index": 53, "price": 137.46}, {"index": 62, "price": 141.36}], "seed": 62, "noise": 0.89},
+        "visible": 50,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 150}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 16, "price": 180}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 47, "price": 131.46}, "label": "D", "above": false}
+        ],
+        "solution": [
+          {"type": "FIB_EXTENSION", "id": "d4", "start": {"index": 0, "price": 150}, "end": {"index": 16, "price": 180}}
+        ]
+      },
+      "choices": [
+        {"id": "e1618", "label": "161.8\u00a0%"},
+        {"id": "e1000", "label": "100.0\u00a0%", "whyNot": "100.0\u00a0% läge bei 150.00. Der Kurs erreichte 131.46."},
+        {"id": "e1272", "label": "127.2\u00a0%", "whyNot": "127.2\u00a0% läge bei 141.84. Der Kurs erreichte 131.46."},
+        {"id": "e2618", "label": "261.8\u00a0%", "whyNot": "261.8\u00a0% läge bei 101.46. Der Kurs erreichte 131.46."}
+      ],
+      "correctId": "e1618",
+      "rule": "Die erste Bewegung ist 30.00 Punkte lang. Von ihrem Ende aus lief der Kurs 48.54 Punkte zurück, also 161.8\u00a0% davon."
+    },
+    {
+      "id": "fib-over-1618-up",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-overshoot",
+      "prompt": "Bewegung von 160.00 auf 110.00. Danach lief der Kurs über den Anfang hinaus bis 190.90. Welche Extension wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 160}, {"index": 16, "price": 110}, {"index": 25, "price": 140.0}, {"index": 28, "price": 136.0}, {"index": 47, "price": 190.9}, {"index": 53, "price": 180.9}, {"index": 62, "price": 174.4}], "seed": 63, "noise": 1.19},
+        "visible": 50,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 160}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 16, "price": 110}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 47, "price": 190.9}, "label": "D", "above": true}
+        ],
+        "solution": [
+          {"type": "FIB_EXTENSION", "id": "d4", "start": {"index": 0, "price": 160}, "end": {"index": 16, "price": 110}}
+        ]
+      },
+      "choices": [
+        {"id": "e1618", "label": "161.8\u00a0%"},
+        {"id": "e1000", "label": "100.0\u00a0%", "whyNot": "100.0\u00a0% läge bei 160.00. Der Kurs erreichte 190.90."},
+        {"id": "e1272", "label": "127.2\u00a0%", "whyNot": "127.2\u00a0% läge bei 173.60. Der Kurs erreichte 190.90."},
+        {"id": "e2618", "label": "261.8\u00a0%", "whyNot": "261.8\u00a0% läge bei 240.90. Der Kurs erreichte 190.90."}
+      ],
+      "correctId": "e1618",
+      "rule": "Die erste Bewegung ist 50.00 Punkte lang. Von ihrem Ende aus lief der Kurs 80.90 Punkte zurück, also 161.8\u00a0% davon."
+    },
+    {
+      "id": "fib-expa-1618-up",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-expansion",
+      "prompt": "Bewegung von 100.00 auf 140.00, Korrektur bis 120.00, danach lief der Kurs bis 164.72. Welche Expansion wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 15, "price": 140}, {"index": 24, "price": 120}, {"index": 30, "price": 140.12}, {"index": 34, "price": 133.42}, {"index": 47, "price": 164.72}, {"index": 53, "price": 155.78}, {"index": 62, "price": 149.07}], "seed": 64, "noise": 2.0},
+        "visible": 50,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 15, "price": 140}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 24, "price": 120}, "label": "C", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 164.72}, "label": "D", "above": true}
+        ],
+        "solution": [
+          {"type": "FIB_EXPANSION", "id": "d5", "start": {"index": 0, "price": 100}, "end": {"index": 15, "price": 140}}
+        ]
+      },
+      "choices": [
+        {"id": "e1618", "label": "161.8\u00a0%"},
+        {"id": "e1272", "label": "127.2\u00a0%", "whyNot": "127.2\u00a0% läge bei 150.88. Der Kurs erreichte 164.72."},
+        {"id": "e2000", "label": "200.0\u00a0%", "whyNot": "200.0\u00a0% läge bei 180.00. Der Kurs erreichte 164.72."},
+        {"id": "e2618", "label": "261.8\u00a0%", "whyNot": "261.8\u00a0% läge bei 204.72. Der Kurs erreichte 164.72."}
+      ],
+      "correctId": "e1618",
+      "rule": "Die erste Bewegung ist 40.00 Punkte lang und zählt als 100.0\u00a0%. Über ihr Ende hinaus lief der Kurs 24.72 Punkte, also weitere 61.8\u00a0%. Zusammen sind das 161.8\u00a0%."
+    },
+    {
+      "id": "fib-expa-1272-up",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-expansion",
+      "prompt": "Bewegung von 200.00 auf 250.00, Korrektur bis 225.00, danach lief der Kurs bis 263.60. Welche Expansion wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 200}, {"index": 15, "price": 250}, {"index": 24, "price": 225}, {"index": 30, "price": 242.37}, {"index": 34, "price": 236.58}, {"index": 47, "price": 263.6}, {"index": 53, "price": 255.88}, {"index": 62, "price": 250.09}], "seed": 65, "noise": 1.98},
+        "visible": 50,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 200}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 15, "price": 250}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 24, "price": 225}, "label": "C", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 263.6}, "label": "D", "above": true}
+        ],
+        "solution": [
+          {"type": "FIB_EXPANSION", "id": "d5", "start": {"index": 0, "price": 200}, "end": {"index": 15, "price": 250}}
+        ]
+      },
+      "choices": [
+        {"id": "e1272", "label": "127.2\u00a0%"},
+        {"id": "e1618", "label": "161.8\u00a0%", "whyNot": "161.8\u00a0% läge bei 280.90. Der Kurs erreichte 263.60."},
+        {"id": "e2000", "label": "200.0\u00a0%", "whyNot": "200.0\u00a0% läge bei 300.00. Der Kurs erreichte 263.60."},
+        {"id": "e2618", "label": "261.8\u00a0%", "whyNot": "261.8\u00a0% läge bei 330.90. Der Kurs erreichte 263.60."}
+      ],
+      "correctId": "e1272",
+      "rule": "Die erste Bewegung ist 50.00 Punkte lang und zählt als 100.0\u00a0%. Über ihr Ende hinaus lief der Kurs 13.60 Punkte, also weitere 27.2\u00a0%. Zusammen sind das 127.2\u00a0%."
+    },
+    {
+      "id": "fib-expa-1618-down",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-expansion",
+      "prompt": "Bewegung von 220.00 auf 180.00, Korrektur bis 205.00, danach lief der Kurs bis 155.28. Welche Expansion wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 220}, {"index": 15, "price": 180}, {"index": 24, "price": 205}, {"index": 30, "price": 182.63}, {"index": 34, "price": 190.08}, {"index": 47, "price": 155.28}, {"index": 53, "price": 165.22}, {"index": 62, "price": 172.68}], "seed": 66, "noise": 2.0},
+        "visible": 50,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 220}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 15, "price": 180}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 24, "price": 205}, "label": "C", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 155.28}, "label": "D", "above": false}
+        ],
+        "solution": [
+          {"type": "FIB_EXPANSION", "id": "d5", "start": {"index": 0, "price": 220}, "end": {"index": 15, "price": 180}}
+        ]
+      },
+      "choices": [
+        {"id": "e1618", "label": "161.8\u00a0%"},
+        {"id": "e1272", "label": "127.2\u00a0%", "whyNot": "127.2\u00a0% läge bei 169.12. Der Kurs erreichte 155.28."},
+        {"id": "e2000", "label": "200.0\u00a0%", "whyNot": "200.0\u00a0% läge bei 140.00. Der Kurs erreichte 155.28."},
+        {"id": "e2618", "label": "261.8\u00a0%", "whyNot": "261.8\u00a0% läge bei 115.28. Der Kurs erreichte 155.28."}
+      ],
+      "correctId": "e1618",
+      "rule": "Die erste Bewegung ist 40.00 Punkte lang und zählt als 100.0\u00a0%. Über ihr Ende hinaus lief der Kurs 24.72 Punkte, also weitere 61.8\u00a0%. Zusammen sind das 161.8\u00a0%."
     },
     {
       "id": "fib-cluster-up",

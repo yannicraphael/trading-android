@@ -1,6 +1,7 @@
 package ch.privat.chartcraft.data.content
 
 import ch.privat.chartcraft.domain.Topic
+import ch.privat.chartcraft.domain.candles
 import java.io.File
 import java.io.FileNotFoundException
 import kotlinx.coroutines.runBlocking
@@ -9,6 +10,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+
+/** Zum Beispiel «68-72, 97». */
+private val PAGES = Regex("""\d+(-\d+)?(, \d+(-\d+)?)*""")
 
 /** Prüft die mitgelieferten Regelkarten bei jedem PR. */
 class CardContentTest {
@@ -30,7 +34,7 @@ class CardContentTest {
         val expected = mapOf(
             Topic.FORMATIONS to 8,
             Topic.TREND_VOLUME to 7,
-            Topic.FIBONACCI to 4,
+            Topic.FIBONACCI to 6,
             Topic.ELLIOTT to 5,
         )
         assertEquals(expected, cards.groupingBy { it.topic }.eachCount())
@@ -44,6 +48,36 @@ class CardContentTest {
                 card.checklist.map { it.text }
             texts.forEach { assertTrue("${card.id}: «$it»", it.isNotBlank() && it == it.trim()) }
         }
+    }
+
+    @Test
+    fun lektionenSindVollstaendig() {
+        assertTrue(cards.filter { it.topic == Topic.FIBONACCI }.all { it.lesson != null })
+        cards.forEach { card ->
+            val lesson = card.lesson ?: return@forEach
+            assertTrue(card.id, lesson.sections.size >= 4 && lesson.sources.isNotEmpty())
+            lesson.sources.forEach { assertTrue("${card.id}: ${it.pages}", it.pages.matches(PAGES)) }
+            lesson.sections.forEach { section ->
+                assertTrue(card.id, section.title.isNotBlank() && section.blocks.isNotEmpty())
+                section.blocks.forEach { block -> block.requireComplete("${card.id}, ${section.title}") }
+            }
+        }
+    }
+
+    private fun LessonBlock.requireComplete(where: String) {
+        val texts = when (this) {
+            is LessonBlock.Paragraph -> listOf(text)
+            is LessonBlock.Points -> items.also { assertTrue(where, it.size >= 2) }
+            is LessonBlock.Table -> {
+                assertTrue(where, rows.isNotEmpty() && rows.all { it.size == header.size })
+                header + rows.flatten()
+            }
+            is LessonBlock.Chart -> {
+                chart.path.candles().forEach { assertTrue(where, it.low > 0) }
+                listOf(caption)
+            }
+        }
+        texts.forEach { assertTrue("$where: «$it»", it.isNotBlank() && it == it.trim()) }
     }
 
     @Test

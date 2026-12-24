@@ -26,6 +26,13 @@
     <string name="card_checklist">Checkliste</string>
     <string name="card_invalidation">Wann ungültig?</string>
     <string name="card_common_mistake">Häufiger Fehler</string>
+    <string name="view_lesson">Lektion</string>
+    <string name="view_summary">Kurzfassung</string>
+    <string name="lesson_sources">Zum Nachlesen</string>
+    <string name="lesson_source">%1$s, S. %2$s</string>
+    <string name="book_salomon">Salomon, Das grosse Lehrbuch der Chartanalyse</string>
+    <string name="book_murphy">Murphy, Technische Analyse der Finanzmärkte</string>
+    <string name="book_roller">Roller, Kursziele bestimmen mit Fibonacci</string>
     <string name="card_missing">Diese Karte gibt es nicht mehr.</string>
     <string name="card_missing_action">Zur Liste</string>
     <string name="checklist_count">%1$d / %2$d</string>
@@ -86,7 +93,9 @@
     <string name="section_mastery">Lernstand</string>
     <string name="section_reference">Kurz-Referenz</string>
     <string name="reference_retracement">Retracement</string>
-    <string name="reference_extension">Extension</string>
+    <string name="reference_extension">Extension (überschiessende Korrektur)</string>
+    <string name="reference_projection">Projektion (ab Ende der Korrektur)</string>
+    <string name="reference_expansion">Expansion (ab Ende der Bewegung)</string>
     <string name="reference_fifty">50&#160;% ist kein Fibonacci-Verhältnis, wird aber üblicherweise mitverwendet.</string>
     <string name="reference_hit_rate">R:R und nötige Trefferquote</string>
     <string name="reference_hit_rate_note">Ab dieser Trefferquote gleichen sich Gewinne und Verluste aus, ohne Gebühren gerechnet.</string>

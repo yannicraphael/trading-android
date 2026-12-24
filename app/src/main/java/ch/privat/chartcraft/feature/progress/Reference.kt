@@ -25,8 +25,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.TheoryCard
+import ch.privat.chartcraft.domain.EXPANSION_RATIOS
 import ch.privat.chartcraft.domain.EXTENSION_RATIOS
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.PROJECTION_RATIOS
 import ch.privat.chartcraft.domain.RETRACEMENT_RATIOS
 import ch.privat.chartcraft.domain.Topic
 import ch.privat.chartcraft.domain.breakEvenHitRate
@@ -124,6 +126,8 @@ private fun FibonacciLevels() {
     ) {
         RatioRow(stringResource(R.string.reference_retracement), RETRACEMENT_RATIOS)
         RatioRow(stringResource(R.string.reference_extension), EXTENSION_RATIOS)
+        RatioRow(stringResource(R.string.reference_projection), PROJECTION_RATIOS)
+        RatioRow(stringResource(R.string.reference_expansion), EXPANSION_RATIOS)
         Note(stringResource(R.string.reference_fifty))
     }
 }

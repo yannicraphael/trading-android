@@ -31,7 +31,7 @@ class ChartLogicTest {
         val range = priceRange(candles, listOf(Drawing.HorizontalLine("a", 120.0)))
         assertTrue(range.low < 95.0 && range.high > 120.0)
         // Ein sehr weites Fibonacci-Ziel darf den Kurs nicht zusammendrücken.
-        val far = Drawing.FibExtension("b", Anchor(0, 95.0), Anchor(1, 110.0), Anchor(2, 105.0))
+        val far = Drawing.FibProjection("b", Anchor(0, 95.0), Anchor(1, 110.0), Anchor(2, 105.0))
         assertTrue(priceRange(candles, listOf(far)).high < 120.0)
         val flat = priceRange(listOf(Candle(5.0, 5.0, 5.0, 5.0, 0)), emptyList())
         assertTrue(flat.size > 0)
