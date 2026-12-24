@@ -10,6 +10,9 @@ import kotlin.math.pow
 
 private const val PADDING = 0.06
 
+/** Mehr Rand, damit die Beschriftung über oder unter der äussersten Kerze Platz hat. */
+private const val PADDING_WITH_MARKS = 0.15
+
 /** Fibonacci-Niveaus dürfen den Ausschnitt höchstens um diesen Anteil vergrössern, sonst wird der Kurs zu klein. */
 private const val MAX_FIB_STRETCH = 0.35
 
@@ -27,7 +30,8 @@ internal fun priceRange(visible: List<Candle>, drawings: List<Drawing>): PriceRa
     val bottom = minOf(low, levels.minOrNull() ?: low)
     val top = maxOf(high, levels.maxOrNull() ?: high)
     // Bewegt sich der Kurs gar nicht, braucht der Chart trotzdem eine Höhe.
-    val padding = if (top > bottom) (top - bottom) * PADDING else 1.0
+    val share = if (drawings.any { it is Drawing.Mark }) PADDING_WITH_MARKS else PADDING
+    val padding = if (top > bottom) (top - bottom) * share else 1.0
     return PriceRange(bottom - padding, top + padding)
 }
 

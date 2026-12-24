@@ -52,28 +52,35 @@ def pick(name):
 adb = lambda c: subprocess.run('adb '+c, shell=True, capture_output=True, text=True).stdout.strip()
 
 import json
-Q={q['prompt']:q for q in json.load(open('app/src/main/assets/content/questions.json'))['questions']}
-def current():
-    t=texts(); p=[x for x in t if x in Q]; return Q[p[0]] if p else None
+QS=json.load(open('app/src/main/assets/content/questions.json'))['questions']
+fehler=0
+def candidates():
+    """Mehrere Fragen haben denselben Wortlaut, darum zählen auch die sichtbaren Antworten."""
+    t=texts(); c=[q for q in QS if q['prompt'] in t]
+    return [q for q in c if all(x['label'] in t for x in q['choices'])] or c
+def current(): return (candidates() or [None])[0]
 def scroll(): sh('input','swipe','500','1700','500','900','300'); time.sleep(1.5)
-def answer(right=True, q=None):
-    q=q or current()
-    c=[c['label'] for c in q['choices'] if (c['id']==q['correctId'])==right][0]
-    if c not in texts(): scroll()
-    tap(c); return q
+def label(q, right): return [c['label'] for c in q['choices'] if (c['id']==q['correctId'])==right][0]
+def answer(right=True):
+    """Antwortet und vergleicht das Urteil der App mit der richtigen Antwort aus den Seed-Daten."""
+    global fehler
+    c=candidates(); l=label(c[0], right)
+    if l not in texts(): scroll()
+    tap(l); t=texts(); falsch='Nicht richtig' in t; fehler+=falsch
+    if len(c)==1: check(f"Urteil {c[0]['id']}", falsch!=right)
+    elif falsch: check(f'Urteil bei gleichem Wortlaut ({l})', any('Richtig: '+label(q, True) in t for q in c if label(q, True)!=l))
+    else: check(f'Urteil bei gleichem Wortlaut ({l})', 'Richtig' in t and any(label(q, True)==l for q in c))
 install('v1'); start(); tap('Weiterlernen'); tap('Als verstanden markieren'); tap('Zurück')
 install('v3'); start(); check('Update behält Fortschritt', has('1 von 8 verstanden'))
 tap('Doppeltop'); shot('hell'); tap('Zurück'); tap('Fortschritt'); check('leerer Lernstand', has('Noch kein Lernstand'))
 tap('Erstes Quiz starten'); check('Quiz läuft', has('Frage 1 / 10')); check('Leiste ausgeblendet', 'Simulator' not in texts()); shot('unten')
-q=answer(); check('richtig', has('Richtig')); shot('leer')
+answer(); shot('leer')
 if 'Weiter' in texts(): tap('Weiter')
 check('Frage 2', has('Frage 2 / 10')); vorher=current()['id']; reihen=[t for t in texts()]
 kill(); start()
 if not has('Frage 2 / 10'): tap('Quiz')
 check('Weiterführen nach App-Ende', has('Frage 2 / 10') and current()['id']==vorher); check('gleiche Reihenfolge', [t for t in texts()]==reihen)
-answer(False); check('falsch mit Begründung', has('Nicht richtig')); scroll(); check('Warum nicht', has('Warum nicht')); 
-if 'Regelkarte öffnen' not in texts(): scroll()
-tap('Regelkarte öffnen'); check('Regelkarte', has('Worum geht es?') or has('Checkliste')); sh('input','keyevent','BACK'); time.sleep(2); check('zurück im Quiz', has('Frage 2 / 10'))
+answer()
 tap('Weiter')
 sh('cmd','uimode','night','yes'); time.sleep(3); shot('dunkel')
 sh('settings','put','system','accelerometer_rotation','0'); sh('settings','put','system','user_rotation','1'); time.sleep(4); shot('quer'); sh('settings','put','system','user_rotation','0'); time.sleep(4)
@@ -81,9 +88,13 @@ for i in range(8):
     answer(); 
     if i==3: shot('fehler')
     tap('Weiter')
-check('Ergebnis', has('9 / 10') and has('Fehler wiederholen')); shot('gross')
+check('Ergebnis', has(f'{10-fehler} / 10') and has('Fehler wiederholen')==(fehler>0)); shot('gross')
 tap('Fertig'); check('Start wieder da', has('Quiz starten')); tap('Fortschritt'); check('Lernstand gefüllt', has('Noch offen'))
 tap('Quiz'); tap('Fibonacci'); tap('Quiz starten'); check('nur Fibonacci', current()['topic']=='FIBONACCI')
+answer(False); check('falsch mit Begründung', has('Nicht richtig')); scroll(); check('Warum nicht', has('Warum nicht'))
+if 'Regelkarte öffnen' not in texts(): scroll()
+tap('Regelkarte öffnen'); check('Regelkarte', has('Worum geht es?') or has('Checkliste')); sh('input','keyevent','BACK'); time.sleep(2); check('zurück im Quiz', has('Frage 1 / 10'))
+tap('Weiter')
 sh('settings','put','system','font_scale','2.0'); time.sleep(4); start(); shot('schrift'); sh('input','keyevent','BACK'); time.sleep(2); check('Nachfrage', has('Quiz beenden?')); tap('Quiz beenden'); check('beendet', has('Quiz starten'))
 sh('settings','put','system','font_scale','1.0'); time.sleep(2)
 crash = adb('logcat -d -b crash'); check('kein Absturz', P not in crash)

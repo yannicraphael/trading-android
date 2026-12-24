@@ -22,15 +22,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
+
+private val AxisPadding = 8.dp
+private const val LAST_CANDLE = 0.999f
 
 data class ChartData(val candles: List<Candle>, val drawings: List<Drawing> = emptyList())
 
@@ -53,6 +58,12 @@ fun CandleChart(
         trading = ChartCraftTheme.trading,
         label = ChartCraftTheme.numbers.small,
     )
+    // Eigene Spalte für die Preise, damit sie die neuesten Kerzen nicht verdecken.
+    val density = LocalDensity.current
+    val axisWidth = remember(data, style.label, density) {
+        val widest = NumberFormat.price(data.candles.maxOfOrNull { it.high })
+        textMeasurer.measure(widest, style.label).size.width + with(density) { AxisPadding.toPx() }
+    }
     val currentViewport by rememberUpdatedState(viewport)
     val changeViewport by rememberUpdatedState(onViewportChange)
     val total = data.candles.size
@@ -65,43 +76,48 @@ fun CandleChart(
                 .fillMaxWidth()
                 .weight(1f)
                 .semantics { contentDescription = description }
-                .pointerInput(total) {
+                .pointerInput(total, axisWidth) {
                     detectHorizontalDragGestures { change, dragged ->
                         change.consume()
-                        val candles = -dragged / size.width * currentViewport.visibleCount
+                        val candles = -dragged / (size.width - axisWidth) * currentViewport.visibleCount
                         changeViewport(currentViewport.panBy(candles, total))
                     }
                 }
-                .pointerInput(total) {
-                    detectPinch { zoom, focus -> changeViewport(currentViewport.zoomBy(zoom, focus, total)) }
+                .pointerInput(total, axisWidth) {
+                    detectPinch { zoom, x ->
+                        val focus = (x / (size.width - axisWidth)).coerceIn(0f, 1f)
+                        changeViewport(currentViewport.zoomBy(zoom, focus, total))
+                    }
                 }
-                .pointerInput(total) {
+                .pointerInput(total, axisWidth) {
                     detectDragGesturesAfterLongPress(
-                        onDragStart = { crosshair = Offset(it.x / size.width, it.y / size.height) },
+                        onDragStart = { crosshair = Offset(it.x / (size.width - axisWidth), it.y / size.height) },
                         onDragEnd = { crosshair = null },
                         onDragCancel = { crosshair = null },
                     ) { change, _ ->
                         change.consume()
-                        crosshair = Offset(change.position.x / size.width, change.position.y / size.height)
+                        val position = change.position
+                        crosshair = Offset(position.x / (size.width - axisWidth), position.y / size.height)
                     }
                 },
         ) {
-            drawChart(data, viewport, crosshair, style, textMeasurer)
+            drawChart(data, viewport, crosshair, axisWidth, style, textMeasurer)
         }
     }
 }
 
-/** [fraction] ist die waagrechte Lage im Chart zwischen 0 und 1. */
-internal fun ChartViewport.indexAt(fraction: Float): Int = (firstIndex + fraction * visibleCount).toInt()
+/** Kerze an der waagrechten Lage [fraction]. Rechts von 1 liegt die Preisachse, dort gilt die letzte Kerze. */
+internal fun ChartViewport.indexAt(fraction: Float): Int =
+    (firstIndex + fraction.coerceIn(0f, LAST_CANDLE) * visibleCount).toInt()
 
-/** Meldet Zoom und Mitte der Finger als Anteil der Breite, sobald zwei Finger aufliegen. */
-private suspend fun PointerInputScope.detectPinch(onPinch: (zoom: Float, focus: Float) -> Unit) = awaitEachGesture {
+/** Meldet den Zoom und die waagrechte Mitte der Finger in Bildpunkten, sobald zwei Finger aufliegen. */
+private suspend fun PointerInputScope.detectPinch(onPinch: (zoom: Float, x: Float) -> Unit) = awaitEachGesture {
     awaitFirstDown(requireUnconsumed = false)
     do {
         val event = awaitPointerEvent()
         if (event.changes.count { it.pressed } >= 2) {
             val zoom = event.calculateZoom()
-            if (zoom != 1f) onPinch(zoom, (event.calculateCentroid().x / size.width).coerceIn(0f, 1f))
+            if (zoom != 1f) onPinch(zoom, event.calculateCentroid().x)
             event.changes.forEach { it.consume() }
         }
     } while (event.changes.any { it.pressed })

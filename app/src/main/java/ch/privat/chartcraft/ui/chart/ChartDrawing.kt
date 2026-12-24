@@ -43,11 +43,15 @@ private class Plot(val area: Rect, val viewport: ChartViewport, val range: Price
     fun point(anchor: Anchor) = Offset(x(anchor.index), y(anchor.price))
 }
 
-/** Gezeichnet wird nur der sichtbare Ausschnitt. [crosshair] ist die Lage im Chart als Anteil von 0 bis 1. */
+/**
+ * Gezeichnet wird nur der sichtbare Ausschnitt. Rechts bleibt [axisWidth] für die Preise frei.
+ * [crosshair] ist die Lage im Chart als Anteil von 0 bis 1.
+ */
 internal fun DrawScope.drawChart(
     data: ChartData,
     viewport: ChartViewport,
     crosshair: Offset?,
+    axisWidth: Float,
     style: ChartStyle,
     measurer: TextMeasurer,
 ) {
@@ -57,16 +61,16 @@ internal fun DrawScope.drawChart(
     val visible = data.candles.subList(first, last)
 
     val volumeHeight = size.height * VOLUME_SHARE
-    val area = Rect(0f, 0f, size.width, size.height - volumeHeight - 4.dp.toPx())
+    val area = Rect(0f, 0f, size.width - axisWidth, size.height - volumeHeight - 4.dp.toPx())
     val plot = Plot(area, viewport, priceRange(visible, data.drawings))
 
     drawGrid(plot, style)
-    clipRect {
+    clipRect(right = area.right) {
         drawVolume(visible, first, plot, volumeHeight, style)
         data.drawings.filterIsInstance<Drawing.Zone>().forEach { drawZone(it, plot, style) }
         visible.forEachIndexed { offset, candle -> drawCandle(candle, first + offset, plot, style) }
     }
-    clipRect(bottom = area.bottom) {
+    clipRect(right = area.right, bottom = area.bottom) {
         data.drawings.forEach { drawDrawing(it, plot, style, measurer) }
     }
     drawAxisLabels(plot, style, measurer)
