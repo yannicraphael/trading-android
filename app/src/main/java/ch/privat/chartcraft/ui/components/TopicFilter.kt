@@ -19,6 +19,7 @@ val Topic.labelRes: Int
         Topic.FORMATIONS -> R.string.topic_formations
         Topic.CANDLESTICKS -> R.string.topic_candlesticks
         Topic.TREND_VOLUME -> R.string.topic_trend_volume
+        Topic.INDICATORS -> R.string.topic_indicators
         Topic.FIBONACCI -> R.string.topic_fibonacci
         Topic.ELLIOTT -> R.string.topic_elliott
     }

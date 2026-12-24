@@ -744,6 +744,283 @@
       "rule": "Im Aufwärtstrend verbindet die Linie steigende Tiefs. Jede weitere Berührung mit Reaktion bestätigt, dass der Markt sie beachtet."
     },
     {
+      "id": "ind-q-rsi-bearish",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "rsi-divergence",
+      "prompt": "Was zeigt der RSI beim zweiten Hoch?",
+      "spoken": "Der RSI steht beim ersten Hoch bei 90 und beim zweiten bei 77.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 14, "price": 100}, {"index": 28, "price": 120}, {"index": 37, "price": 113}, {"index": 54, "price": 123}, {"index": 68, "price": 106}], "seed": 521, "noise": 1.2},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 28, "price": 120}, "label": "Hoch 1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 54, "price": 123}, "label": "Hoch 2", "above": true}
+        ],
+        "indicators": ["RSI"]
+      },
+      "choices": [
+        {"id": "bearish", "label": "Eine bearishe Divergenz: Dem Anstieg fehlt die Kraft"},
+        {"id": "bullish", "label": "Eine bullishe Divergenz", "whyNot": "Dafür müsste der Kurs ein tieferes Tief und der RSI ein höheres Tief zeigen."},
+        {"id": "confirmed", "label": "Er bestätigt das neue Hoch", "whyNot": "Dafür müsste auch der RSI ein höheres Hoch erreichen. Er bleibt aber tiefer."},
+        {"id": "oversold", "label": "Der Markt ist überverkauft", "whyNot": "Überverkauft wäre ein Wert unter 30."}
+      ],
+      "correctId": "bearish",
+      "rule": "Der Kurs macht ein höheres Hoch, der RSI ein tieferes. Das ist eine Warnung, noch kein Signal."
+    },
+    {
+      "id": "ind-q-rsi-bullish",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "rsi-divergence",
+      "prompt": "Was zeigt der RSI beim zweiten Tief?",
+      "spoken": "Der RSI steht beim ersten Tief bei 12 und beim zweiten bei 24.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 121}, {"index": 14, "price": 124}, {"index": 28, "price": 104}, {"index": 37, "price": 111}, {"index": 54, "price": 101}, {"index": 68, "price": 119}], "seed": 522, "noise": 1.2},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 28, "price": 104}, "label": "Tief 1", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 54, "price": 101}, "label": "Tief 2", "above": false}
+        ],
+        "indicators": ["RSI"]
+      },
+      "choices": [
+        {"id": "bullish", "label": "Eine bullishe Divergenz: Dem Rückgang fehlt die Kraft"},
+        {"id": "bearish", "label": "Eine bearishe Divergenz", "whyNot": "Sie entsteht an zwei Hochs. Hier vergleichst du zwei Tiefs."},
+        {"id": "confirmed", "label": "Er bestätigt das neue Tief", "whyNot": "Dafür müsste auch der RSI ein tieferes Tief erreichen. Er bleibt aber höher."},
+        {"id": "overbought", "label": "Der Markt ist überkauft", "whyNot": "Überkauft wäre ein Wert über 70."}
+      ],
+      "correctId": "bullish",
+      "rule": "Der Kurs macht ein tieferes Tief, der RSI ein höheres. Warte trotzdem auf die Bestätigung im Kurs."
+    },
+    {
+      "id": "ind-q-rsi-confirmed",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "rsi-divergence",
+      "prompt": "Kurs und RSI am zweiten Hoch: Was gilt?",
+      "spoken": "Der RSI steht beim ersten Hoch bei 79 und beim zweiten bei 91.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 103}, {"index": 26, "price": 109}, {"index": 36, "price": 104}, {"index": 50, "price": 126}, {"index": 64, "price": 136}], "seed": 523, "noise": 1.2},
+        "visible": 52,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 26, "price": 109}, "label": "Hoch 1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 50, "price": 126}, "label": "Hoch 2", "above": true}
+        ],
+        "indicators": ["RSI"]
+      },
+      "choices": [
+        {"id": "confirmed", "label": "Der RSI bestätigt den Aufwärtstrend"},
+        {"id": "bearish", "label": "Bearishe Divergenz, eine Wende droht", "whyNot": "Dafür müsste der RSI beim zweiten Hoch tiefer liegen als beim ersten. Er liegt höher."},
+        {"id": "bullish", "label": "Bullishe Divergenz", "whyNot": "Eine bullishe Divergenz entsteht an zwei Tiefs."},
+        {"id": "sell", "label": "Der Wert über 70 ist ein Verkaufssignal", "whyNot": "Überkauft heisst nur, dass der Anstieg schnell war. In einem starken Trend bleibt der RSI oft lange hoch."}
+      ],
+      "correctId": "confirmed",
+      "rule": "Kurs und RSI erreichen beide ein höheres Hoch. Der Schwung passt zum Trend."
+    },
+    {
+      "id": "ind-q-rsi-pullback",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "indicator-use",
+      "prompt": "Der höhere Trend steigt. Was sagt der RSI am Ende des Charts?",
+      "spoken": "Der RSI fiel in zehn Kerzen von 78 auf 38.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 28, "price": 124}, {"index": 39, "price": 111}, {"index": 55, "price": 131}], "seed": 524, "noise": 1.35},
+        "visible": 40,
+        "indicators": ["RSI"]
+      },
+      "choices": [
+        {"id": "dip", "label": "Rücksetzer im Aufwärtstrend, eine mögliche Kaufzone"},
+        {"id": "reversal", "label": "Der Aufwärtstrend ist sicher vorbei", "whyNot": "Ein tiefer RSI allein beendet keinen Trend. Er zeigt nur, dass der Rückgang schnell war."},
+        {"id": "overbought", "label": "Der Markt ist überkauft", "whyNot": "Überkauft wäre ein Wert über 70. Der RSI ist weit gefallen."},
+        {"id": "short", "label": "Ein guter Zeitpunkt für einen Short", "whyNot": "Im Aufwärtstrend nutzt du tiefe Werte eher für Käufe. Verkaufen würdest du gegen den Trend."}
+      ],
+      "correctId": "dip",
+      "rule": "Im Aufwärtstrend helfen tiefe Werte, einen Rücksetzer zu finden. Für den Einstieg braucht es noch eine Zone oder eine Umkehrkerze."
+    },
+    {
+      "id": "ind-q-sma-cross-up",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "moving-averages",
+      "prompt": "Was ist bei den beiden Durchschnitten zuletzt passiert?",
+      "spoken": "Der Durchschnitt über 10 Kerzen liegt am Ende bei 108.00, jener über 20 Kerzen bei 105.60. Zehn Kerzen davor lagen sie bei 103.00 und 106.20.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 122}, {"index": 8, "price": 125}, {"index": 34, "price": 102}, {"index": 40, "price": 104}, {"index": 66, "price": 127}], "seed": 525, "noise": 1.2},
+        "visible": 50,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 34, "price": 102}, "label": "Tief", "above": false}
+        ],
+        "indicators": ["SMA_10", "SMA_20"]
+      },
+      "choices": [
+        {"id": "golden", "label": "Der kurze hat den langen nach oben gekreuzt"},
+        {"id": "death", "label": "Der kurze hat den langen nach unten gekreuzt", "whyNot": "Die durchgezogene kurze Linie liegt am Ende über der gestrichelten langen."},
+        {"id": "none", "label": "Es gab keine Kreuzung", "whyNot": "Die Linien haben ihre Reihenfolge nach dem Tief gewechselt."},
+        {"id": "flat", "label": "Beide Linien laufen waagrecht", "whyNot": "Am Ende steigen beide Linien."}
+      ],
+      "correctId": "golden",
+      "rule": "Der kurze Durchschnitt reagiert schneller und kreuzt zuerst. Das spricht für einen neuen Aufwärtstrend, kommt aber verspätet."
+    },
+    {
+      "id": "ind-q-sma-sideways",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "moving-averages",
+      "prompt": "Wie nützlich sind die Kreuzungen in diesem Chart?",
+      "spoken": "Die beiden Durchschnitte kreuzen sich mehrmals zwischen 104.00 und 107.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 7, "price": 109}, {"index": 15, "price": 101}, {"index": 23, "price": 109.5}, {"index": 31, "price": 100.8}, {"index": 39, "price": 109}, {"index": 47, "price": 101.2}, {"index": 55, "price": 108.5}, {"index": 62, "price": 102}], "seed": 526, "noise": 0.9},
+        "visible": 50,
+        "indicators": ["SMA_10", "SMA_20"]
+      },
+      "choices": [
+        {"id": "useless", "label": "Kaum, der Kurs läuft seitwärts"},
+        {"id": "uptrend", "label": "Sehr, sie zeigen einen Aufwärtstrend", "whyNot": "Hochs und Tiefs liegen auf gleicher Höhe. Es gibt keinen Aufwärtstrend."},
+        {"id": "downtrend", "label": "Sehr, sie zeigen einen Abwärtstrend", "whyNot": "Die Tiefs fallen nicht. Es gibt keinen Abwärtstrend."},
+        {"id": "early", "label": "Sehr, sie kommen besonders früh", "whyNot": "Durchschnitte kommen immer verspätet. In einer Spanne ist die Bewegung dann schon fast vorbei."}
+      ],
+      "correctId": "useless",
+      "rule": "In einer Seitwärtsphase kreuzen sich die Linien ständig, und jedes Signal kommt zu spät. Hier helfen eher RSI oder Stochastik."
+    },
+    {
+      "id": "ind-q-macd-up",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "macd",
+      "prompt": "Welches Signal gibt der MACD zuletzt?",
+      "spoken": "Die MACD-Linie liegt am Ende bei minus 2.70, die Signallinie bei minus 3.70. Zehn Kerzen davor lag die MACD-Linie tiefer als die Signallinie.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 120}, {"index": 8, "price": 124}, {"index": 36, "price": 102}, {"index": 42, "price": 104}, {"index": 66, "price": 123}], "seed": 527, "noise": 1.2},
+        "visible": 46,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 36, "price": 102}, "label": "Tief", "above": false}
+        ],
+        "indicators": ["MACD"]
+      },
+      "choices": [
+        {"id": "buy-below", "label": "Kreuzung nach oben unter der Nulllinie, mögliches Kaufsignal"},
+        {"id": "sell-above", "label": "Kreuzung nach unten über der Nulllinie, mögliches Verkaufssignal", "whyNot": "Die Linien liegen unter null, und die schnelle liegt am Ende über der gestrichelten."},
+        {"id": "bearish-div", "label": "Eine bearishe Divergenz", "whyNot": "Dafür bräuchte es zwei steigende Hochs im Kurs. Hier siehst du einen Rückgang und ein Tief."},
+        {"id": "none", "label": "Kein Signal, die Linien haben sich nicht gekreuzt", "whyNot": "Die durchgezogene Linie hat die gestrichelte nach dem Tief überholt."}
+      ],
+      "correctId": "buy-below",
+      "rule": "Kaufsignale weit unter der Nulllinie sind am wertvollsten. Prüfe trotzdem zuerst den höheren Trend."
+    },
+    {
+      "id": "ind-q-macd-down",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "macd",
+      "prompt": "Welches Signal gibt der MACD zuletzt?",
+      "spoken": "Die MACD-Linie liegt am Ende bei 3.10, die Signallinie bei 4.00. Zehn Kerzen davor lag die MACD-Linie höher als die Signallinie.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 8, "price": 99}, {"index": 36, "price": 123}, {"index": 42, "price": 121}, {"index": 66, "price": 102}], "seed": 528, "noise": 1.2},
+        "visible": 46,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 36, "price": 123}, "label": "Hoch", "above": true}
+        ],
+        "indicators": ["MACD"]
+      },
+      "choices": [
+        {"id": "sell-above", "label": "Kreuzung nach unten über der Nulllinie, mögliches Verkaufssignal"},
+        {"id": "buy-below", "label": "Kreuzung nach oben unter der Nulllinie, mögliches Kaufsignal", "whyNot": "Die Linien liegen über null, und die schnelle liegt am Ende unter der gestrichelten."},
+        {"id": "strong", "label": "Der Schwung nimmt weiter zu", "whyNot": "Das Histogramm ist unter null gefallen. Der Schwung lässt also nach."},
+        {"id": "none", "label": "Kein Signal, die Linien haben sich nicht gekreuzt", "whyNot": "Die durchgezogene Linie ist nach dem Hoch unter die gestrichelte gefallen."}
+      ],
+      "correctId": "sell-above",
+      "rule": "Die schnelle Linie fällt unter die Signallinie. Verkaufssignale weit über null wiegen am meisten."
+    },
+    {
+      "id": "ind-q-stoch-range",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "stochastic",
+      "prompt": "Der Kurs läuft seitwärts. Was sagt der Stochastik am Ende?",
+      "spoken": "Die schnelle Linie stieg zuletzt von 6 auf 10, die langsame liegt bei 9.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 106}, {"index": 7, "price": 111.8}, {"index": 15, "price": 100.6}, {"index": 23, "price": 112}, {"index": 31, "price": 100.9}, {"index": 39, "price": 111.7}, {"index": 47, "price": 100.8}, {"index": 58, "price": 111}], "seed": 529, "noise": 0.9},
+        "visible": 50,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 100.6},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 112}
+        ],
+        "indicators": ["STOCHASTIC"]
+      },
+      "choices": [
+        {"id": "buy", "label": "Überverkauft mit Kreuzung nach oben, mögliches Kaufsignal"},
+        {"id": "sell", "label": "Überkauft mit Kreuzung nach unten, mögliches Verkaufssignal", "whyNot": "Überkauft wäre ein Wert über 80. Die Linien liegen unter 20."},
+        {"id": "middle", "label": "Er liegt in der Mitte, ohne Aussage", "whyNot": "Beide Linien liegen am unteren Rand."},
+        {"id": "breakout", "label": "Der Kurs ist nach unten ausgebrochen", "whyNot": "Der Kurs hat am unteren Rand der Spanne wieder gedreht."}
+      ],
+      "correctId": "buy",
+      "rule": "Am unteren Rand der Spanne dreht der Stochastik nach oben. In Seitwärtsphasen ist er am verlässlichsten."
+    },
+    {
+      "id": "ind-q-stoch-trend",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "stochastic",
+      "prompt": "Der Stochastik steht seit vielen Kerzen über 80. Was bedeutet das hier?",
+      "spoken": "Beide Linien liegen bei 96.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 8, "price": 101}, {"index": 14, "price": 103}, {"index": 66, "price": 146}], "seed": 530, "noise": 1.05},
+        "visible": 50,
+        "indicators": ["STOCHASTIC"]
+      },
+      "choices": [
+        {"id": "strength", "label": "Der Aufwärtstrend ist stark, das ist kein Verkaufssignal"},
+        {"id": "sell", "label": "Sofort verkaufen, der Kurs muss fallen", "whyNot": "Im Trend bleibt der Stochastik lange am Rand. Wer jedes Mal verkauft, verpasst die Bewegung."},
+        {"id": "range", "label": "Der Kurs läuft seitwärts", "whyNot": "Die Hochs und Tiefs steigen klar. Das ist ein Aufwärtstrend."},
+        {"id": "oversold", "label": "Der Markt ist überverkauft", "whyNot": "Überverkauft wäre ein Wert unter 20."}
+      ],
+      "correctId": "strength",
+      "rule": "In einem starken Trend schliesst der Kurs ständig nahe am Hoch. Überkauft ist dann ein Zeichen von Stärke."
+    },
+    {
+      "id": "ind-q-boll-squeeze",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "bollinger-bands",
+      "prompt": "Was sagen die Bänder am Ende des Charts?",
+      "spoken": "Das obere Band liegt bei 105.80, das untere bei 104.20.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 106}, {"index": 5, "price": 101}, {"index": 11, "price": 109}, {"index": 17, "price": 102}, {"index": 23, "price": 107}, {"index": 28, "price": 103.5}, {"index": 33, "price": 106}, {"index": 38, "price": 104.4}, {"index": 42, "price": 105.5}, {"index": 46, "price": 104.6}, {"index": 50, "price": 105.3}, {"index": 62, "price": 92}], "seed": 531, "noise": 0.52},
+        "visible": 50,
+        "indicators": ["BOLLINGER"]
+      },
+      "choices": [
+        {"id": "squeeze", "label": "Grosse Ruhe, eine stärkere Bewegung könnte folgen"},
+        {"id": "up", "label": "Der Kurs wird steigen", "whyNot": "Enge Bänder verraten nicht, in welche Richtung es geht."},
+        {"id": "trend-end", "label": "Ein starker Trend geht zu Ende", "whyNot": "Dafür wären die Bänder ungewöhnlich weit. Hier sind sie eng."},
+        {"id": "overbought", "label": "Der Markt ist überkauft", "whyNot": "Der Kurs liegt nahe der Mitte und nicht am oberen Band."}
+      ],
+      "correctId": "squeeze",
+      "rule": "Die Bänder ziehen sich zusammen, weil der Kurs kaum schwankt. Danach folgt oft Bewegung, die Richtung bleibt offen."
+    },
+    {
+      "id": "ind-q-boll-trend",
+      "type": "PATTERN",
+      "topic": "INDICATORS",
+      "cardId": "bollinger-bands",
+      "prompt": "Der Kurs berührt das obere Band. Was bedeutet das hier?",
+      "spoken": "Das obere Band liegt bei 126.30, die Mitte bei 114.10, das untere Band bei 101.90.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 102}, {"index": 6, "price": 105}, {"index": 12, "price": 101}, {"index": 18, "price": 104}, {"index": 24, "price": 102}, {"index": 66, "price": 146}], "seed": 532, "noise": 1.05},
+        "visible": 46,
+        "indicators": ["BOLLINGER"]
+      },
+      "choices": [
+        {"id": "strength", "label": "Der Trend ist stark, die Berührung allein ist kein Verkaufssignal"},
+        {"id": "sell", "label": "Verkaufssignal, der Kurs fällt zum unteren Band", "whyNot": "Erst ein Schluss unter der Mitte wäre eine Warnung. Der Kurs läuft hier am oberen Band entlang."},
+        {"id": "quiet", "label": "Der Markt ist besonders ruhig", "whyNot": "Ruhe erkennst du an engen Bändern. Hier sind sie weit offen."},
+        {"id": "range", "label": "Der Kurs pendelt seitwärts", "whyNot": "Der Durchschnitt in der Mitte steigt klar."}
+      ],
+      "correctId": "strength",
+      "rule": "In einem Aufwärtstrend pendelt der Kurs zwischen der Mitte und dem oberen Band. Achte auf die Mitte, nicht auf die Berührung."
+    },
+    {
       "id": "fib-ret-382-up",
       "type": "FIB_LEVEL",
       "topic": "FIBONACCI",

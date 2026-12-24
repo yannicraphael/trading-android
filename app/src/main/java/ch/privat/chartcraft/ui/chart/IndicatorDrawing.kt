@@ -1,0 +1,127 @@
+package ch.privat.chartcraft.ui.chart
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.unit.dp
+import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorValues
+import kotlin.math.abs
+
+private const val HISTOGRAM_ALPHA = 0.55f
+
+/** Name des Indikators, wie er im Chart steht. */
+internal val Indicator.label: String
+    get() = when (this) {
+        Indicator.SMA_10 -> "SMA 10"
+        Indicator.SMA_20 -> "SMA 20"
+        Indicator.BOLLINGER -> "Bollinger 20, 2"
+        Indicator.RSI -> "RSI 14"
+        Indicator.STOCHASTIC -> "Stochastik 14, 3, 3"
+        Indicator.MACD -> "MACD 12, 26, 9"
+    }
+
+/** Untere und obere Grenze zwischen normal und übertrieben. */
+private val Indicator.bounds: List<Double>
+    get() = when (this) {
+        Indicator.RSI -> listOf(30.0, 70.0)
+        Indicator.STOCHASTIC -> listOf(20.0, 80.0)
+        else -> emptyList()
+    }
+
+/** Linien im Kursfeld. Die Mitte ist durchgezogen, Bänder und der längere Durchschnitt sind gestrichelt. */
+internal fun DrawScope.drawOverlay(
+    indicator: Indicator,
+    values: IndicatorValues,
+    visible: IntRange,
+    x: (Int) -> Float,
+    y: (Double) -> Float,
+    style: ChartStyle,
+) {
+    val color = if (indicator == Indicator.SMA_20) style.colors.onSurfaceVariant else style.colors.primary
+    values.lines.forEachIndexed { index, line ->
+        drawSeries(line, visible, x, y, color, dashed = index > 0 || indicator == Indicator.SMA_20)
+    }
+}
+
+/** Eigenes Feld unter dem Kurs mit Grenzlinien, Linien und Balken. */
+internal fun DrawScope.drawPane(
+    indicator: Indicator,
+    values: IndicatorValues,
+    visible: IntRange,
+    area: Rect,
+    candleWidth: Float,
+    x: (Int) -> Float,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+) {
+    val (low, high) = paneRange(indicator, values, visible)
+    val y = { value: Double -> area.bottom - ((value - low) / (high - low)).toFloat() * area.height }
+    drawLine(style.colors.outline, area.topLeft, Offset(size.width, area.top), 1.dp.toPx())
+    val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
+    val levels = indicator.bounds.ifEmpty { listOf(0.0) }
+    levels.forEach { level ->
+        val height = y(level)
+        drawLine(style.colors.outline, Offset(0f, height), Offset(area.right, height), 1.dp.toPx(), pathEffect = dash)
+    }
+    clipRect(area.left, area.top, area.right, area.bottom) {
+        val width = candleWidth * 0.5f
+        visible.forEach { index ->
+            val value = values.histogram.getOrNull(index) ?: return@forEach
+            val top = minOf(y(value), y(0.0))
+            drawRect(
+                color = style.colors.outline.copy(alpha = HISTOGRAM_ALPHA),
+                topLeft = Offset(x(index) - width / 2, top),
+                size = Size(width, abs(y(value) - y(0.0))),
+            )
+        }
+        drawSeries(values.lines.first(), visible, x, y, style.colors.primary, dashed = false)
+        values.lines.drop(1).forEach { drawSeries(it, visible, x, y, style.colors.onSurfaceVariant, dashed = true) }
+    }
+    levels.forEach { level ->
+        val color = style.colors.onSurfaceVariant
+        drawLabel(level.toInt().toString(), size.width, y(level), color, style, measurer, 1f)
+    }
+}
+
+/** RSI und Stochastik laufen immer von 0 bis 100, der MACD liegt um die Nulllinie. */
+internal fun paneRange(indicator: Indicator, values: IndicatorValues, visible: IntRange): Pair<Double, Double> {
+    if (indicator.bounds.isNotEmpty()) return 0.0 to 100.0
+    val largest = (values.lines + listOf(values.histogram))
+        .flatMap { series -> visible.mapNotNull { series.getOrNull(it) } }
+        .maxOfOrNull { abs(it) } ?: 0.0
+    val limit = if (largest == 0.0) 1.0 else largest * 1.1
+    return -limit to limit
+}
+
+private fun DrawScope.drawSeries(
+    values: List<Double?>,
+    visible: IntRange,
+    x: (Int) -> Float,
+    y: (Double) -> Float,
+    color: Color,
+    dashed: Boolean,
+) {
+    val path = Path()
+    var drawing = false
+    visible.forEach { index ->
+        val value = values.getOrNull(index)
+        when {
+            value == null -> drawing = false
+            drawing -> path.lineTo(x(index), y(value))
+            else -> {
+                path.moveTo(x(index), y(value))
+                drawing = true
+            }
+        }
+    }
+    val effect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 3.dp.toPx())) else null
+    drawPath(path, color, style = Stroke(1.75.dp.toPx(), pathEffect = effect))
+}

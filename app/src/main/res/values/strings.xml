@@ -10,6 +10,7 @@
     <string name="topic_formations">Formationen</string>
     <string name="topic_candlesticks">Candlesticks</string>
     <string name="topic_trend_volume">Trend und Volumen</string>
+    <string name="topic_indicators">Indikatoren</string>
     <string name="topic_fibonacci">Fibonacci</string>
     <string name="topic_elliott">Elliott-Wellen</string>
     <string name="filter_all">Alle</string>
@@ -81,6 +82,7 @@
     <string name="chart_empty">Chart ohne Kerzen.</string>
     <string name="chart_description">Chart mit %1$d Kerzen. Der Kurs startet bei %2$s,&#160;</string>
     <string name="chart_rises">steigt auf %1$s</string>
+    <string name="chart_indicator">\u0020%1$s zuletzt %2$s.</string>
     <string name="chart_falls">fällt auf %1$s</string>
 
     <string name="mastery_empty">Noch kein Lernstand.</string>

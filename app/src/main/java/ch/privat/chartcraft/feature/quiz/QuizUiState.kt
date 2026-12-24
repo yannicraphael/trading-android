@@ -84,9 +84,9 @@ internal fun ActiveQuiz.toUiState(): QuizUiState {
         prompt = question.prompt,
         spoken = question.spoken,
         chart = if (answer == null) {
-            ChartData(candles.take(question.chart.visible), question.chart.drawings)
+            ChartData(candles.take(question.chart.visible), question.chart.drawings, question.chart.indicators)
         } else {
-            ChartData(candles, question.chart.drawings + question.chart.solution)
+            ChartData(candles, question.chart.drawings + question.chart.solution, question.chart.indicators)
         },
         // Gemischt, aber für diesen Durchgang immer gleich, auch nach Rotation oder App-Ende.
         choices = question.choices

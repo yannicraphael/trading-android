@@ -242,13 +242,13 @@ private fun CardSummary(card: TheoryCard, checkedIds: List<String>, onToggle: (S
 
 @Composable
 internal fun SchemaChart(chart: CardChart) {
-    val data = remember(chart) { ChartData(chart.path.candles(), chart.drawings) }
+    val data = remember(chart) { ChartData(chart.path.candles(), chart.drawings, chart.indicators) }
     var viewport by rememberChartViewport(data.candles.size, key = chart)
     CandleChart(
         data = data,
         viewport = viewport,
         onViewportChange = { viewport = it },
-        description = chartDescription(data.candles),
+        description = chartDescription(data),
         modifier = Modifier
             .fillMaxWidth()
             .height(SchemaHeight),

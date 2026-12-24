@@ -22,6 +22,8 @@ import ch.privat.chartcraft.ui.theme.TradingColors
 import kotlin.math.ceil
 
 private const val VOLUME_SHARE = 0.18f
+/** Ein Indikator mit eigenem Feld ersetzt das Volumen und braucht mehr Höhe. */
+private const val PANE_SHARE = 0.32f
 private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
 private const val ZONE_ALPHA = 0.18f
@@ -60,20 +62,30 @@ internal fun DrawScope.drawChart(
     val last = ceil(viewport.lastIndex).toInt().coerceIn(first + 1, data.candles.size)
     val visible = data.candles.subList(first, last)
 
-    val volumeHeight = size.height * VOLUME_SHARE
-    val area = Rect(0f, 0f, size.width - axisWidth, size.height - volumeHeight - 4.dp.toPx())
+    val pane = data.indicators.firstOrNull { it.ownPane }
+    val lowerHeight = size.height * if (pane == null) VOLUME_SHARE else PANE_SHARE
+    val area = Rect(0f, 0f, size.width - axisWidth, size.height - lowerHeight - 4.dp.toPx())
     val plot = Plot(area, viewport, priceRange(visible, data.drawings))
 
     drawGrid(plot, style)
     clipRect(right = area.right) {
-        drawVolume(visible, first, plot, volumeHeight, style)
+        if (pane == null) drawVolume(visible, first, plot, lowerHeight, style)
         data.drawings.filterIsInstance<Drawing.Zone>().forEach { drawZone(it, plot, style) }
         visible.forEachIndexed { offset, candle -> drawCandle(candle, first + offset, plot, style) }
     }
+    val shown = first until last
     clipRect(right = area.right, bottom = area.bottom) {
+        data.indicators.filterNot { it.ownPane }.forEach { indicator ->
+            drawOverlay(indicator, data.indicatorValues.getValue(indicator), shown, plot::x, plot::y, style)
+        }
         data.drawings.forEach { drawDrawing(it, plot, style, measurer) }
     }
     drawAxisLabels(plot, style, measurer)
+    if (pane != null) {
+        val paneArea = Rect(0f, size.height - lowerHeight, area.right, size.height)
+        val values = data.indicatorValues.getValue(pane)
+        drawPane(pane, values, shown, paneArea, plot.candleWidth, plot::x, style, measurer)
+    }
     if (crosshair != null) drawCrosshair(crosshair, plot, style, measurer)
 }
 
@@ -206,7 +218,7 @@ private fun DrawScope.drawCrosshair(at: Offset, plot: Plot, style: ChartStyle, m
  * Text mit Hintergrund, senkrecht um [y] zentriert. [align] ist der Anteil der Textbreite links von [x]:
  * 0 beginnt bei x, 1 endet dort.
  */
-private fun DrawScope.drawLabel(
+internal fun DrawScope.drawLabel(
     text: String,
     x: Float,
     y: Float,

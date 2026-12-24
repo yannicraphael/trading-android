@@ -141,7 +141,7 @@ private fun QuestionChart(question: QuizUiState.Question, modifier: Modifier) {
         data = question.chart,
         viewport = viewport,
         onViewportChange = { viewport = it },
-        description = listOfNotNull(chartDescription(question.chart.candles), question.spoken).joinToString(" "),
+        description = listOfNotNull(chartDescription(question.chart), question.spoken).joinToString(" "),
         modifier = modifier,
     )
 }

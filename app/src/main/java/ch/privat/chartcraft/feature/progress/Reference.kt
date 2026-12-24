@@ -65,6 +65,7 @@ internal fun LazyListScope.reference(
     topic(Topic.FORMATIONS, byTopic, onOpenCard)
     topic(Topic.CANDLESTICKS, byTopic, onOpenCard)
     topic(Topic.TREND_VOLUME, byTopic, onOpenCard)
+    topic(Topic.INDICATORS, byTopic, onOpenCard)
 }
 
 private fun LazyListScope.topic(

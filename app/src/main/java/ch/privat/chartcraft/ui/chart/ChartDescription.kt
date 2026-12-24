@@ -39,12 +39,17 @@ internal fun turningPoints(candles: List<Candle>): List<Double> {
 
 /** Beschreibt der Vorlesefunktion den Verlauf, ohne ein Muster zu nennen. */
 @Composable
-fun chartDescription(candles: List<Candle>): String {
+fun chartDescription(data: ChartData): String {
+    val candles = data.candles
     val points = turningPoints(candles)
     if (points.isEmpty()) return stringResource(R.string.chart_empty)
     val moves = points.zipWithNext().map { (from, to) ->
         stringResource(if (to >= from) R.string.chart_rises else R.string.chart_falls, NumberFormat.price(to))
     }
+    val indicators = data.indicatorValues.mapNotNull { (indicator, values) ->
+        val latest = values.lines.first().lastOrNull() ?: return@mapNotNull null
+        stringResource(R.string.chart_indicator, indicator.label, NumberFormat.price(latest))
+    }
     return stringResource(R.string.chart_description, candles.size, NumberFormat.price(points.first())) +
-        moves.joinToString(", ") + "."
+        moves.joinToString(", ") + "." + indicators.joinToString("")
 }

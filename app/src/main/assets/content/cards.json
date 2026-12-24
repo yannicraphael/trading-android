@@ -2660,7 +2660,7 @@
     },
     {
       "id": "moving-averages",
-      "topic": "TREND_VOLUME",
+      "topic": "INDICATORS",
       "title": "Gleitende Durchschnitte",
       "summary": "Glätten den Kurs und zeigen die Richtung des Trends",
       "bias": null,
@@ -2674,6 +2674,11 @@
       "invalidation": "Der Kurs pendelt ständig um die Linie. Dann fehlt ein Trend, und die Signale sind wertlos.",
       "commonMistake": "Kreuzungen in einer Seitwärtsphase handeln. Dort folgt oft ein Fehlsignal auf das nächste.",
       "reference": "Richtung der Linie und Lage des Kurses zeigen den Trend, immer mit Verzögerung",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 104}, {"index": 12, "price": 99}, {"index": 40, "price": 126}, {"index": 47, "price": 121}, {"index": 52, "price": 123}, {"index": 66, "price": 106}], "seed": 514, "noise": 1.2},
+        "drawings": [],
+        "indicators": ["SMA_10", "SMA_20"]
+      },
       "lesson": {
         "sections": [
           {
@@ -2784,7 +2789,7 @@
     },
     {
       "id": "rsi-divergence",
-      "topic": "TREND_VOLUME",
+      "topic": "INDICATORS",
       "title": "RSI und Divergenz",
       "summary": "Misst den Schwung und warnt, wenn er nachlässt",
       "bias": null,
@@ -2798,6 +2803,14 @@
       "invalidation": "Der RSI zieht nach und macht ebenfalls ein neues Hoch oder Tief.",
       "commonMistake": "Nur wegen eines RSI über 70 auf fallende Kurse setzen. In starken Trends bleibt der RSI oft lange überkauft oder überverkauft.",
       "reference": "Über 70 überkauft, unter 30 überverkauft. Divergenz: Kurs und RSI widersprechen sich",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 104}, {"index": 14, "price": 101}, {"index": 28, "price": 121}, {"index": 37, "price": 114}, {"index": 54, "price": 124}, {"index": 66, "price": 110}], "seed": 515, "noise": 1.2},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 28, "price": 121}, "label": "Hoch 1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 54, "price": 124}, "label": "Hoch 2", "above": true}
+        ],
+        "indicators": ["RSI"]
+      },
       "lesson": {
         "sections": [
           {
@@ -2907,6 +2920,551 @@
           }
         ],
         "sources": [{"book": "MURPHY", "pages": "227-247"}]
+      }
+    },
+    {
+      "id": "macd",
+      "topic": "INDICATORS",
+      "title": "MACD",
+      "summary": "Zwei Durchschnitte und ihr Abstand in einem Indikator",
+      "explanation": "Die MACD-Linie ist die Differenz zwischen einem schnellen und einem langsamen Durchschnitt. Kreuzt sie ihre Signallinie, dreht der Schwung. Das Histogramm zeigt den Abstand der beiden Linien und warnt etwas früher.",
+      "checklist": [
+        {"id": "zero", "text": "Die Lage zur Nulllinie ist bekannt"},
+        {"id": "cross", "text": "Die MACD-Linie hat die Signallinie gekreuzt"},
+        {"id": "trend", "text": "Das Signal passt zum höheren Trend"},
+        {"id": "range", "text": "Der Kurs läuft nicht seitwärts"}
+      ],
+      "invalidation": "Die Linien kreuzen sich kurz darauf wieder zurück.",
+      "commonMistake": "Jede Kreuzung handeln, auch in einer Seitwärtsphase.",
+      "reference": "12, 26, 9; Kreuzung nach oben unter null ist am wertvollsten",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 8, "price": 96}, {"index": 34, "price": 121}, {"index": 40, "price": 119}, {"index": 62, "price": 101}], "seed": 510, "noise": 1.2},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 34, "price": 121}, "label": "Hoch", "above": true}
+        ],
+        "indicators": ["MACD"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der MACD misst, wie weit sich zwei gleitende Durchschnitte voneinander entfernen. Läuft der schnelle dem langsamen davon, gewinnt der Trend an Kraft. Kommen sie sich näher, verliert er Kraft."
+              },
+              {
+                "type": "TEXT",
+                "text": "Du bekommst damit zwei Werkzeuge in einem: Die Kreuzungen folgen dem Trend, der Abstand zur Nulllinie zeigt Übertreibungen."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Baustein", "Übliche Einstellung", "Beispiel"],
+                "rows": [
+                  ["Schneller Durchschnitt", "EMA über 12 Kerzen", "106.40"],
+                  ["Langsamer Durchschnitt", "EMA über 26 Kerzen", "104.10"],
+                  ["MACD-Linie", "schnell minus langsam", "2.30"],
+                  ["Signallinie", "EMA über 9 Werte der MACD-Linie", "1.80"],
+                  ["Histogramm", "MACD-Linie minus Signallinie", "0.50"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "EMA heisst exponentieller Durchschnitt. Er gewichtet neue Kurse stärker als alte. Die Nulllinie bedeutet, dass beide Durchschnitte gleich hoch liegen."
+              }
+            ]
+          },
+          {
+            "title": "Lesen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Schau zuerst, auf welcher Seite der Nulllinie die MACD-Linie liegt. Darüber überwiegt der Aufwärtstrend, darunter der Abwärtstrend.",
+                  "Kreuzt die MACD-Linie die Signallinie nach oben, ist das ein mögliches Kaufsignal, nach unten ein mögliches Verkaufssignal.",
+                  "Kaufsignale weit unter der Nulllinie und Verkaufssignale weit darüber sind am wertvollsten.",
+                  "Vergleiche die Hochs im Kurs mit den Hochs im MACD. Ein höheres Hoch im Kurs bei tieferem Hoch im MACD ist eine Divergenz."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 118}, {"index": 10, "price": 125}, {"index": 38, "price": 103}, {"index": 44, "price": 105}, {"index": 66, "price": 122}], "seed": 501, "noise": 1.2},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 38, "price": 103}, "label": "Tief", "above": false}
+                  ],
+                  "indicators": ["MACD"]
+                },
+                "caption": "Unten der MACD: Die schnelle Linie kreuzt die Signallinie nach oben, nachdem der Kurs gedreht hat."
+              }
+            ]
+          },
+          {
+            "title": "Das Histogramm warnt früher",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die Balken zeigen den Abstand der beiden Linien. Sie werden kleiner, bevor sich die Linien kreuzen. Schrumpfen die Balken in deinem Aufwärtstrend, lässt der Schwung nach."
+              },
+              {"type": "TEXT", "text": "Nutze diese Warnung, um einen Gewinn abzusichern. Als Grund für einen Einstieg gegen den Trend taugt sie nicht."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Wochentrend steigt. Im Tageschart fällt der Kurs von 118.00 auf 108.00, und der MACD rutscht unter null. Danach kreuzt er die Signallinie nach oben, der Kurs steht bei 110.00. Einstieg bei 110.00, Stop-Loss bei 107.00 unter dem Tief, Ziel am alten Hoch bei 118.00. Das Risiko beträgt 3.00, die Chance 8.00 Punkte, das R:R rund 1:2.7."
+              },
+              {
+                "type": "TEXT",
+                "text": "Das Wochenbild bestimmt die Richtung, das Tagesbild den Zeitpunkt. Ein Tagessignal gegen den Wochentrend lässt du aus."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der MACD besteht aus Durchschnitten. Er kommt deshalb immer verspätet.",
+                  "In Seitwärtsphasen kreuzen sich die Linien ständig, ohne dass etwas folgt.",
+                  "Es gibt keine festen Grenzen wie 70 und 30. Was viel ist, siehst du nur im Vergleich mit früheren Werten desselben Titels.",
+                  "Eine Divergenz ist eine Warnung und noch kein Signal."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Blende in einem Chart den MACD ein und markiere zehn Kreuzungen. Teile sie in zwei Gruppen: mit dem höheren Trend und dagegen. Welche Gruppe hätte mehr gebracht?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "253-257"}, {"book": "SALOMON", "pages": "305"}]
+      }
+    },
+    {
+      "id": "stochastic",
+      "topic": "INDICATORS",
+      "title": "Stochastik",
+      "summary": "Wo schliesst der Kurs in seiner letzten Spanne?",
+      "explanation": "Der Stochastik zeigt, wo der Schlusskurs zwischen dem höchsten und dem tiefsten Kurs der letzten 14 Kerzen liegt. Über 80 ist er nahe am Hoch, unter 20 nahe am Tief. Das Signal kommt erst mit der Kreuzung der beiden Linien.",
+      "checklist": [
+        {"id": "edge", "text": "Die langsame Linie liegt über 80 oder unter 20"},
+        {"id": "cross", "text": "Die schnelle Linie hat die langsame gekreuzt"},
+        {"id": "range", "text": "Der Markt läuft eher seitwärts"},
+        {"id": "zone", "text": "Der Kurs steht an einer wichtigen Zone"}
+      ],
+      "invalidation": "Der Kurs bricht aus der Spanne aus und läuft weiter.",
+      "commonMistake": "Überkauft mit «muss fallen» verwechseln.",
+      "reference": "Über 80 überkauft, unter 20 überverkauft, Kreuzung abwarten",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 109}, {"index": 7, "price": 101}, {"index": 15, "price": 111.6}, {"index": 23, "price": 100.6}, {"index": 31, "price": 112}, {"index": 39, "price": 100.9}, {"index": 47, "price": 111.7}, {"index": 54, "price": 102}], "seed": 511, "noise": 0.9},
+        "drawings": [],
+        "indicators": ["STOCHASTIC"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Stochastik-Oszillator beantwortet eine einfache Frage: Wo steht der Schlusskurs innerhalb der Spanne der letzten Kerzen? Bei 100 schliesst der Kurs am oberen Rand, bei 0 am unteren."
+              },
+              {
+                "type": "TEXT",
+                "text": "Dahinter steckt eine Beobachtung. In einem gesunden Aufwärtstrend schliessen die Kerzen meist weit oben. Lässt das nach, schwächelt der Trend, auch wenn der Kurs noch steigt."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "Üblich sind 14 Kerzen. Du brauchst das höchste Hoch, das tiefste Tief und den letzten Schlusskurs."},
+              {
+                "type": "LIST",
+                "items": [
+                  "Höchstes Hoch 120.00, tiefstes Tief 100.00: Die Spanne beträgt 20.00.",
+                  "Schlusskurs 116.00: Er liegt 16.00 über dem Tief.",
+                  "16.00 geteilt durch 20.00 ergibt 80. Das ist der Wert der schnellen Linie %K.",
+                  "Der Durchschnitt der letzten drei %K-Werte ergibt die langsamere Linie %D."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TEXT",
+                "text": "Die meisten verwenden die geglättete Variante «Slow». Sie mittelt beide Linien noch einmal über drei Werte und gibt weniger Fehlsignale."
+              }
+            ]
+          },
+          {
+            "title": "Die Bereiche",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Wert", "Bedeutung"],
+                "rows": [
+                  ["über 80", "überkauft, der Kurs schliesst nahe am Hoch der Spanne"],
+                  ["20 bis 80", "keine besondere Aussage"],
+                  ["unter 20", "überverkauft, der Kurs schliesst nahe am Tief der Spanne"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Salomon zieht die Grenzen bei 70 und 30, Murphy bei 80 und 20. Mit den engeren Grenzen bekommst du mehr, aber schwächere Signale. Die App verwendet 80 und 20."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Warte, bis die langsame Linie %D in einem der beiden Randbereiche liegt.",
+                  "Suche eine Divergenz: Der Kurs macht ein tieferes Tief, %D ein höheres.",
+                  "Das Signal kommt erst, wenn %K die Linie %D kreuzt, unten nach oben oder oben nach unten.",
+                  "Prüfe, ob das Signal zum grösseren Trend passt."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 106}, {"index": 6, "price": 111.5}, {"index": 14, "price": 100.5}, {"index": 22, "price": 111.8}, {"index": 30, "price": 100.8}, {"index": 38, "price": 111.3}, {"index": 46, "price": 101}, {"index": 54, "price": 112}], "seed": 502, "noise": 0.9},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 100.5},
+                    {"type": "HORIZONTAL_LINE", "id": "d2", "price": 112}
+                  ],
+                  "indicators": ["STOCHASTIC"]
+                },
+                "caption": "In einer Seitwärtsphase wechselt der Stochastik sauber zwischen den Rändern."
+              }
+            ]
+          },
+          {
+            "title": "Stochastik oder RSI?",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Vergleich", "Stochastik", "RSI"],
+                "rows": [
+                  ["Misst", "Lage in der Spanne", "Kraft der Gewinne und Verluste"],
+                  ["Verhalten", "schnell, oft am Rand", "ruhiger, selten am Rand"],
+                  ["Stärke", "Seitwärtsphasen, Zeitpunkt", "Divergenzen, Tempo"]
+                ]
+              },
+              {"type": "TEXT", "text": "Stehen beide gleichzeitig am Rand, wiegt das Signal mehr."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs pendelt zwischen 100.00 und 112.00. Er fällt auf 101.00, der Stochastik steht bei 12, und %K kreuzt %D nach oben. Einstieg bei 102.00, Stop-Loss bei 99.00 unter der Spanne, Ziel bei 111.00. Das Risiko beträgt 3.00, die Chance 9.00 Punkte, das R:R 1:3.0."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "In einem starken Trend bleibt der Stochastik lange am Rand. Überkauft ist dann ein Zeichen von Stärke.",
+                  "Bricht der Kurs aus einer Spanne aus, steht der Stochastik schon am Rand. Das ist kein Grund, den Ausbruch auszulassen.",
+                  "Der Wert sagt nichts darüber, wie weit der Kurs noch laufen kann."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche einen Chart mit einer Seitwärtsphase und einem anschliessenden Trend. Zähle in beiden Abschnitten die Signale des Stochastik und notiere, wie viele gestimmt haben."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "247-249"}, {"book": "SALOMON", "pages": "304-305"}]
+      }
+    },
+    {
+      "id": "bollinger-bands",
+      "topic": "INDICATORS",
+      "title": "Bollinger-Bänder",
+      "summary": "Ein Schlauch um den Kurs, der mit den Schwankungen atmet",
+      "explanation": "In der Mitte läuft der Durchschnitt über 20 Kerzen, aussen je ein Band im Abstand von zwei Standardabweichungen. Enge Bänder zeigen Ruhe, weite Bänder starke Bewegung. In einem Aufwärtstrend pendelt der Kurs zwischen Mitte und oberem Band.",
+      "checklist": [
+        {"id": "width", "text": "Eng oder weit: Die Breite ist mit früher verglichen"},
+        {"id": "middle", "text": "Die Lage zur Mitte ist bekannt"},
+        {"id": "trend", "text": "Trend oder Seitwärtsphase ist bestimmt"},
+        {"id": "confirm", "text": "Eine Zone oder ein zweiter Indikator bestätigt"}
+      ],
+      "invalidation": "Der Kurs schliesst auf der anderen Seite der Mitte.",
+      "commonMistake": "Am oberen Band automatisch verkaufen.",
+      "reference": "20 Kerzen, 2 Standardabweichungen, eng heisst bald Bewegung",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 6, "price": 104}, {"index": 12, "price": 99}, {"index": 18, "price": 103}, {"index": 24, "price": 100}, {"index": 44, "price": 122}, {"index": 49, "price": 119.5}, {"index": 60, "price": 130}], "seed": 512, "noise": 1.05},
+        "drawings": [],
+        "indicators": ["BOLLINGER"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bollinger-Bänder legen sich wie ein Schlauch um den Kurs. In der Mitte läuft ein gleitender Durchschnitt, oben und unten je ein Band. Der Abstand richtet sich danach, wie stark der Kurs gerade schwankt."
+              },
+              {
+                "type": "TEXT",
+                "text": "So siehst du auf einen Blick zwei Dinge: ob der Kurs für seine Verhältnisse weit gelaufen ist, und ob der Markt ruhig oder nervös ist."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Üblich sind 20 Kerzen und zwei Standardabweichungen. Die Standardabweichung ist ein Mass dafür, wie weit die Kurse im Mittel vom Durchschnitt entfernt liegen."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Teil", "Rechnung", "Beispiel"],
+                "rows": [
+                  ["Mitte", "Durchschnitt über 20 Kerzen", "100.00"],
+                  ["Standardabweichung", "aus denselben 20 Kerzen", "2.50"],
+                  ["Oberes Band", "100.00 plus 2 mal 2.50", "105.00"],
+                  ["Unteres Band", "100.00 minus 2 mal 2.50", "95.00"]
+                ]
+              },
+              {"type": "TEXT", "text": "Als Richtwert liegen rund 95 von 100 Kursen innerhalb der Bänder."}
+            ]
+          },
+          {
+            "title": "Lesen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Berührt der Kurs ein Band, ist er für den Moment weit gelaufen. Das ist eine Beobachtung und noch kein Signal.",
+                  "Prallt er unten ab und steigt über die Mitte, wird das obere Band zum nächsten Ziel. Umgekehrt gilt dasselbe.",
+                  "In einem starken Aufwärtstrend pendelt der Kurs zwischen der Mitte und dem oberen Band.",
+                  "Fällt er dann unter die Mitte, ist das eine erste Warnung für den Trend."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Eng und weit",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Abstand der Bänder", "Was es oft bedeutet"],
+                "rows": [
+                  ["sehr eng", "Ruhe, ein neuer Trend könnte bevorstehen"],
+                  ["wird weiter", "Bewegung kommt in Gang"],
+                  ["ungewöhnlich weit", "der laufende Trend könnte bald enden"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 104}, {"index": 5, "price": 109}, {"index": 11, "price": 101}, {"index": 17, "price": 108}, {"index": 23, "price": 102.5}, {"index": 28, "price": 106}, {"index": 33, "price": 104}, {"index": 38, "price": 105.6}, {"index": 42, "price": 104.5}, {"index": 46, "price": 105.4}, {"index": 49, "price": 104.8}, {"index": 60, "price": 120}], "seed": 503, "noise": 0.6},
+                  "drawings": [],
+                  "indicators": ["BOLLINGER"]
+                },
+                "caption": "Die Bänder werden eng, dann bricht der Kurs aus und die Bänder öffnen sich."
+              },
+              {"type": "TEXT", "text": "Enge Bänder verraten dir, dass bald etwas passieren kann. In welche Richtung, verraten sie nicht."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs prallt bei 95.20 am unteren Band ab und schliesst danach über der Mitte bei 100.50. Einstieg bei 100.50, Stop-Loss bei 98.20 unter der letzten kleinen Stütze, Ziel am oberen Band bei 105.10. Das Risiko beträgt 2.30, die Chance 4.60 Punkte, das R:R 1:2.0."
+              },
+              {"type": "TEXT", "text": "Beachte, dass sich das obere Band mit jeder Kerze bewegt. Prüfe dein Ziel deshalb laufend."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Eine Berührung des oberen Bandes ist kein Verkaufssignal. In starken Trends läuft der Kurs lange am Band entlang.",
+                  "Die Bänder kennen keine Unterstützungen. Kombiniere sie mit Zonen aus dem Chart.",
+                  "Am besten wirken sie zusammen mit einem Oszillator wie dem RSI."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche in einem Chart die drei engsten Stellen der Bänder. Notiere, wie weit der Kurs in den zwanzig Kerzen danach gelaufen ist, und vergleiche das mit drei zufälligen Stellen."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "214-216"}]
+      }
+    },
+    {
+      "id": "indicator-use",
+      "topic": "INDICATORS",
+      "title": "Indikatoren richtig einsetzen",
+      "summary": "Zuerst Trend und Zone, dann der Indikator",
+      "explanation": "Ein Indikator rechnet nur mit vergangenen Kursen. In einem Trend helfen Durchschnitte und der MACD, in einer Seitwärtsphase RSI und Stochastik. Überverkaufte Werte sind im Aufwärtstrend eine Gelegenheit, überkaufte sind dort kein Verkaufssignal.",
+      "checklist": [
+        {"id": "trend", "text": "Der höhere Trend ist bestimmt"},
+        {"id": "zone", "text": "Die wichtigen Zonen sind eingezeichnet"},
+        {"id": "market", "text": "Trend oder Seitwärtsphase ist geklärt"},
+        {"id": "fit", "text": "Der Indikator passt zur Marktlage"},
+        {"id": "few", "text": "Es sind höchstens zwei Indikatoren im Einsatz"}
+      ],
+      "invalidation": "Die Zone, auf die sich der Plan stützt, bricht mit einem klaren Schlusskurs.",
+      "commonMistake": "Viele Indikatoren stapeln und jede Zustimmung als Beweis zählen.",
+      "reference": "Trend, Zone, Indikator, in dieser Reihenfolge",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 18, "price": 116}, {"index": 26, "price": 108}, {"index": 44, "price": 125}, {"index": 52, "price": 117}, {"index": 64, "price": 132}], "seed": 513, "noise": 1.2},
+        "drawings": [],
+        "indicators": ["SMA_20", "RSI"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Indikatoren rechnen nur um, was der Kurs schon gezeigt hat. Sie liefern keine neuen Informationen, machen aber manches leichter sichtbar. Darum kommt zuerst der Trend, dann die Zone und erst danach der Indikator."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die meisten Fehler entstehen, wenn jemand diese Reihenfolge umdreht und den Indikator als Ausrede nimmt, gegen den Trend zu handeln."
+              }
+            ]
+          },
+          {
+            "title": "Das passende Werkzeug",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Marktlage", "Hilfreich", "Wenig hilfreich"],
+                "rows": [
+                  ["Klarer Trend", "gleitende Durchschnitte, MACD", "überkauft und überverkauft gegen den Trend"],
+                  ["Seitwärtsphase", "RSI, Stochastik", "Kreuzungen von Durchschnitten"],
+                  ["Ruhe vor der Bewegung", "Bollinger-Bänder", "Oszillatoren am Rand"],
+                  ["Reifer Trend", "Divergenzen in RSI und MACD", "neue Einstiege ohne Rücksetzer"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Mit dem Trend",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In einem Aufwärtstrend nutzt du überverkaufte Werte, um einen Rücksetzer zu kaufen. Überkaufte Werte übergehst du oder nutzt sie höchstens, um den Stop-Loss nachzuziehen. Im Abwärtstrend gilt das Gegenteil."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 24, "price": 120}, {"index": 37, "price": 104}, {"index": 58, "price": 128}], "seed": 504, "noise": 1.35},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 37, "price": 104}, "label": "Rücksetzer", "above": false}
+                  ],
+                  "indicators": ["RSI"]
+                },
+                "caption": "Im Aufwärtstrend fällt der RSI beim Rücksetzer in die Nähe von 30, dann läuft der Trend weiter."
+              }
+            ]
+          },
+          {
+            "title": "Der Ausbruch",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Kurz nach einem Ausbruch steht fast jeder Oszillator am Rand. Wer jetzt auf einen überverkauften Wert wartet, verpasst oft die ganze Bewegung. Am Anfang eines Trends zählt der Ausbruch mehr als der Oszillator. Je älter der Trend wird, desto ernster nimmst du die Warnungen."
+              }
+            ]
+          },
+          {
+            "title": "Vorgehen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Bestimme den Trend in der höheren Zeitebene.",
+                  "Zeichne die wichtigen Zonen ein.",
+                  "Entscheide, ob der Markt einen Trend hat oder seitwärts läuft.",
+                  "Wähle dazu höchstens zwei Indikatoren, die Verschiedenes messen.",
+                  "Handle nur, wenn Kurs und Indikator dasselbe sagen."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Wochentrend steigt. Der Tageskurs fällt an eine Unterstützung bei 104.00, der RSI steht bei 32. Die nächste Kerze schliesst bei 106.00, und der RSI dreht nach oben. Einstieg bei 106.00, Stop-Loss bei 103.00, Ziel bei 114.50. Das Risiko beträgt 3.00, die Chance 8.50 Punkte, das R:R rund 1:2.8."
+              },
+              {"type": "TEXT", "text": "Trend, Zone und Indikator zeigen hier in dieselbe Richtung."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "RSI, Stochastik und MACD rechnen alle mit denselben Kursen. Drei Zustimmungen sind darum keine drei unabhängigen Beweise.",
+                  "Wer die Einstellungen so lange ändert, bis die Vergangenheit passt, hat für die Zukunft nichts gewonnen.",
+                  "Fehlt ein klares Bild, ist Abwarten eine gute Entscheidung."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm einen alten Trade oder einen beliebigen Chart. Schreibe zuerst Trend und Zone auf und blende den Indikator erst danach ein. Hätte er deine Entscheidung verändert?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "251-252, 256"}, {"book": "SALOMON", "pages": "304-305"}]
       }
     },
     {
