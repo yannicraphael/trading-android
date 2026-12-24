@@ -4,6 +4,7 @@ import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.ChartPath
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.FibLevel
 import ch.privat.chartcraft.domain.candles
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -64,5 +65,13 @@ class ChartLogicTest {
         val lines = listOf(PriceLine(PriceLineKind.STOP_LOSS, 90.0), PriceLine(PriceLineKind.TAKE_PROFIT, 120.0))
         val range = priceRange(candles, emptyList(), lines)
         assertTrue(range.low < 90.0 && range.high > 120.0)
+    }
+
+    @Test
+    fun beschriftungenUeberdeckenSichNicht() {
+        val levels = listOf(0.236, 0.382, 0.5, 0.618, 0.786).map { FibLevel("a", it, it * 100) }
+        val y = { level: FibLevel -> level.price.toFloat() }
+        assertEquals(5, readableLevels(levels, 10f, y).size)
+        assertEquals(listOf(0.618, 0.382), readableLevels(levels, 20f, y).map { it.ratio })
     }
 }
