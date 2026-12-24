@@ -21,8 +21,12 @@ data class PriceRange(val low: Double, val high: Double) {
 }
 
 /** Preisbereich der sichtbaren Kerzen und Zeichnungen mit etwas Rand. */
-internal fun priceRange(visible: List<Candle>, drawings: List<Drawing>): PriceRange {
-    val anchors = drawings.flatMap { it.anchorPrices() }
+internal fun priceRange(
+    visible: List<Candle>,
+    drawings: List<Drawing>,
+    lines: List<PriceLine> = emptyList(),
+): PriceRange {
+    val anchors = drawings.flatMap { it.anchorPrices() } + lines.map { it.price }
     val low = (visible.map { it.low } + anchors).minOrNull() ?: 0.0
     val high = (visible.map { it.high } + anchors).maxOrNull() ?: 1.0
     val stretch = (high - low) * MAX_FIB_STRETCH

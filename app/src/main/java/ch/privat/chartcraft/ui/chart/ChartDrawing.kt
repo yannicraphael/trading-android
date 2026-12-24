@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
@@ -28,11 +29,13 @@ private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
 private const val ZONE_ALPHA = 0.18f
 private const val VOLUME_ALPHA = 0.55f
+/** Rechts von den Fibonacci-Beschriftungen am linken Rand. */
+private const val LINE_LABEL_AT = 0.25f
 
 internal class ChartStyle(val colors: ColorScheme, val trading: TradingColors, val label: TextStyle)
 
 /** Rechnet Kerzennummer und Preis in Bildpunkte um. */
-private class Plot(val area: Rect, val viewport: ChartViewport, val range: PriceRange) {
+internal class Plot(val area: Rect, val viewport: ChartViewport, val range: PriceRange, val shown: IntRange) {
     val candleWidth = area.width / viewport.visibleCount
 
     /** Mitte der Kerze [index]. */
@@ -43,7 +46,23 @@ private class Plot(val area: Rect, val viewport: ChartViewport, val range: Price
     fun price(y: Float): Double = range.high - (y - area.top) / area.height * range.size
 
     fun point(anchor: Anchor) = Offset(x(anchor.index), y(anchor.price))
+
+    /** Kerze und Preis an der waagrechten Lage [fraction] und der Höhe [y] in Bildpunkten. */
+    fun anchorAt(fraction: Float, y: Float) =
+        Anchor(viewport.indexAt(fraction), price(y.coerceIn(area.top, area.bottom)))
 }
+
+/** Zeichnen und Antippen rechnen mit demselben Feld, sonst läge ein Punkt neben dem Finger. */
+internal fun Density.chartPlot(data: ChartData, viewport: ChartViewport, size: Size, axisWidth: Float): Plot {
+    val first = viewport.firstIndex.toInt().coerceIn(0, data.candles.lastIndex)
+    val last = ceil(viewport.lastIndex).toInt().coerceIn(first + 1, data.candles.size)
+    val area = Rect(0f, 0f, size.width - axisWidth, size.height - lowerAreaHeight(data, size) - 4.dp.toPx())
+    val range = priceRange(data.candles.subList(first, last), data.drawings, data.lines)
+    return Plot(area, viewport, range, first until last)
+}
+
+private fun lowerAreaHeight(data: ChartData, size: Size): Float =
+    size.height * if (data.indicators.none { it.ownPane }) VOLUME_SHARE else PANE_SHARE
 
 /**
  * Gezeichnet wird nur der sichtbare Ausschnitt. Rechts bleibt [axisWidth] für die Preise frei.
@@ -58,14 +77,13 @@ internal fun DrawScope.drawChart(
     measurer: TextMeasurer,
 ) {
     if (data.candles.isEmpty()) return
-    val first = viewport.firstIndex.toInt().coerceIn(0, data.candles.lastIndex)
-    val last = ceil(viewport.lastIndex).toInt().coerceIn(first + 1, data.candles.size)
-    val visible = data.candles.subList(first, last)
-
+    val plot = chartPlot(data, viewport, size, axisWidth)
+    val area = plot.area
+    val shown = plot.shown
+    val first = shown.first
+    val visible = data.candles.slice(shown)
     val pane = data.indicators.firstOrNull { it.ownPane }
-    val lowerHeight = size.height * if (pane == null) VOLUME_SHARE else PANE_SHARE
-    val area = Rect(0f, 0f, size.width - axisWidth, size.height - lowerHeight - 4.dp.toPx())
-    val plot = Plot(area, viewport, priceRange(visible, data.drawings))
+    val lowerHeight = lowerAreaHeight(data, size)
 
     drawGrid(plot, style)
     clipRect(right = area.right) {
@@ -73,12 +91,12 @@ internal fun DrawScope.drawChart(
         data.drawings.filterIsInstance<Drawing.Zone>().forEach { drawZone(it, plot, style) }
         visible.forEachIndexed { offset, candle -> drawCandle(candle, first + offset, plot, style) }
     }
-    val shown = first until last
     clipRect(right = area.right, bottom = area.bottom) {
         data.indicators.filterNot { it.ownPane }.forEach { indicator ->
             drawOverlay(indicator, data.indicatorValues.getValue(indicator), shown, plot::x, plot::y, style)
         }
         data.drawings.forEach { drawDrawing(it, plot, style, measurer) }
+        data.lines.forEach { drawPriceLine(it, plot, style, measurer) }
     }
     drawAxisLabels(plot, style, measurer)
     if (pane != null) {
@@ -187,6 +205,20 @@ private fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyl
             drawLabel(drawing.label, point.x, y, color, style, measurer, 0.5f)
         }
     }
+}
+
+/** Der Text auf der Linie macht SL und TP auch ohne Farbe unterscheidbar. */
+private fun DrawScope.drawPriceLine(line: PriceLine, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val (color, name) = when (line.kind) {
+        PriceLineKind.ENTRY -> style.colors.onSurface to "Einstieg"
+        PriceLineKind.STOP_LOSS -> style.trading.bearish to "SL"
+        PriceLineKind.TAKE_PROFIT -> style.trading.bullish to "TP"
+    }
+    val y = plot.y(line.price)
+    val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx()))
+    drawLine(color, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), pathEffect = dash)
+    val text = "$name\u00A0${NumberFormat.price(line.price)}"
+    drawLabel(text, plot.area.width * LINE_LABEL_AT, y, color, style, measurer, 0f)
 }
 
 /** Gestrichelte Verbindung der gemessenen Punkte. */

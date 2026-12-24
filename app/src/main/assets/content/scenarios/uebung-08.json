@@ -1,0 +1,189 @@
+{
+  "formatVersion": 1,
+  "scenario": {
+    "id": "uebung-08",
+    "number": 8,
+    "path": {
+      "points": [
+        {
+          "index": 0,
+          "price": 60.0
+        },
+        {
+          "index": 12,
+          "price": 54.0
+        },
+        {
+          "index": 20,
+          "price": 57.0
+        },
+        {
+          "index": 32,
+          "price": 50.0
+        },
+        {
+          "index": 46,
+          "price": 59.0
+        },
+        {
+          "index": 55,
+          "price": 53.4
+        },
+        {
+          "index": 82,
+          "price": 72.0
+        },
+        {
+          "index": 93,
+          "price": 66.5
+        },
+        {
+          "index": 108,
+          "price": 76.0
+        },
+        {
+          "index": 120,
+          "price": 68.0
+        },
+        {
+          "index": 126,
+          "price": 71.6
+        },
+        {
+          "index": 139,
+          "price": 63.0
+        }
+      ],
+      "seed": 808,
+      "noise": 1.5,
+      "volumes": [
+        {
+          "from": 33,
+          "to": 46,
+          "factor": 1.1
+        },
+        {
+          "from": 47,
+          "to": 55,
+          "factor": 0.7
+        },
+        {
+          "from": 56,
+          "to": 82,
+          "factor": 1.6
+        },
+        {
+          "from": 83,
+          "to": 93,
+          "factor": 0.7
+        },
+        {
+          "from": 94,
+          "to": 108,
+          "factor": 1.0
+        },
+        {
+          "from": 109,
+          "to": 139,
+          "factor": 1.1
+        }
+      ]
+    },
+    "start": 60,
+    "trends": [
+      {
+        "from": 0,
+        "direction": "SHORT"
+      },
+      {
+        "from": 47,
+        "direction": "LONG"
+      },
+      {
+        "from": 112,
+        "direction": "SHORT"
+      }
+    ],
+    "solution": {
+      "title": "Fünf Wellen und die Korrektur danach",
+      "text": "Ab Kerze 33 lässt sich ein Impuls mit fünf Wellen zählen. Welle 2 blieb über dem Start, Welle 3 war die längste, und Welle 4 drang nicht in den Bereich von Welle 1 ein. Alle drei Regeln waren erfüllt. Nach Welle 5 folgte eine Korrektur in drei Teilen. Wer spät in Welle 5 kaufte, handelte ein schon reifes Muster.",
+      "cardIds": [
+        "impulse",
+        "abc-correction",
+        "rule-wave-4"
+      ],
+      "drawings": [
+        {
+          "type": "MARK",
+          "id": "w1",
+          "at": {
+            "index": 46,
+            "price": 59.0
+          },
+          "label": "1",
+          "above": true
+        },
+        {
+          "type": "MARK",
+          "id": "w2",
+          "at": {
+            "index": 55,
+            "price": 53.4
+          },
+          "label": "2",
+          "above": false
+        },
+        {
+          "type": "MARK",
+          "id": "w3",
+          "at": {
+            "index": 82,
+            "price": 72.0
+          },
+          "label": "3",
+          "above": true
+        },
+        {
+          "type": "MARK",
+          "id": "w4",
+          "at": {
+            "index": 93,
+            "price": 66.5
+          },
+          "label": "4",
+          "above": false
+        },
+        {
+          "type": "MARK",
+          "id": "w5",
+          "at": {
+            "index": 108,
+            "price": 76.0
+          },
+          "label": "5",
+          "above": true
+        },
+        {
+          "type": "MARK",
+          "id": "a",
+          "at": {
+            "index": 120,
+            "price": 68.0
+          },
+          "label": "A",
+          "above": false
+        },
+        {
+          "type": "MARK",
+          "id": "b",
+          "at": {
+            "index": 126,
+            "price": 71.6
+          },
+          "label": "B",
+          "above": true
+        }
+      ]
+    }
+  }
+}

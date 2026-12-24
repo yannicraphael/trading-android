@@ -7,12 +7,16 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 private const val FORMAT_VERSION = 1
+internal const val SCENARIO_COUNT = 12
 
 @Serializable
 private data class CardFile(val formatVersion: Int, val cards: List<TheoryCard>)
 
 @Serializable
 private data class QuestionFile(val formatVersion: Int, val questions: List<QuizQuestion>)
+
+@Serializable
+private data class ScenarioFile(val formatVersion: Int, val scenario: Scenario)
 
 /** Liest die mitgelieferten Lerninhalte. [open] öffnet eine Datei im Ordner `assets`. */
 class ContentRepository(private val open: (path: String) -> InputStream) {
@@ -22,6 +26,10 @@ class ContentRepository(private val open: (path: String) -> InputStream) {
 
     /** Fehler wie bei [read]. */
     suspend fun loadQuestions(): List<QuizQuestion> = read("content/questions.json", ::parseQuestions)
+
+    /** Fehler wie bei [read]. */
+    suspend fun loadScenarios(): List<Scenario> =
+        (1..SCENARIO_COUNT).map { read(scenarioPath(it), ::parseScenario) }
 
     /**
      * @throws java.io.IOException wenn die Datei fehlt
@@ -42,6 +50,14 @@ internal fun parseQuestions(json: String): List<QuizQuestion> {
     val file = Json.decodeFromString<QuestionFile>(json)
     requireKnownVersion(file.formatVersion)
     return file.questions
+}
+
+internal fun scenarioPath(number: Int) = "content/scenarios/uebung-${number.toString().padStart(2, '0')}.json"
+
+internal fun parseScenario(json: String): Scenario {
+    val file = Json.decodeFromString<ScenarioFile>(json)
+    requireKnownVersion(file.formatVersion)
+    return file.scenario
 }
 
 private fun requireKnownVersion(version: Int) =

@@ -1,0 +1,133 @@
+{
+  "formatVersion": 1,
+  "scenario": {
+    "id": "uebung-10",
+    "number": 10,
+    "path": {
+      "points": [
+        {
+          "index": 0,
+          "price": 90.0
+        },
+        {
+          "index": 10,
+          "price": 86.0
+        },
+        {
+          "index": 17,
+          "price": 89.5
+        },
+        {
+          "index": 28,
+          "price": 84.0
+        },
+        {
+          "index": 36,
+          "price": 88.5
+        },
+        {
+          "index": 46,
+          "price": 84.2
+        },
+        {
+          "index": 54,
+          "price": 87.4
+        },
+        {
+          "index": 68,
+          "price": 78.0
+        },
+        {
+          "index": 79,
+          "price": 83.9
+        },
+        {
+          "index": 95,
+          "price": 73.0
+        },
+        {
+          "index": 105,
+          "price": 77.8
+        },
+        {
+          "index": 122,
+          "price": 68.0
+        },
+        {
+          "index": 130,
+          "price": 71.0
+        },
+        {
+          "index": 139,
+          "price": 66.5
+        }
+      ],
+      "seed": 1010,
+      "noise": 1.5,
+      "volumes": [
+        {
+          "from": 18,
+          "to": 54,
+          "factor": 0.8
+        },
+        {
+          "from": 55,
+          "to": 68,
+          "factor": 1.7
+        },
+        {
+          "from": 69,
+          "to": 79,
+          "factor": 0.6
+        },
+        {
+          "from": 80,
+          "to": 95,
+          "factor": 1.4
+        },
+        {
+          "from": 96,
+          "to": 105,
+          "factor": 0.7
+        }
+      ]
+    },
+    "start": 60,
+    "trends": [
+      {
+        "from": 0,
+        "direction": null
+      },
+      {
+        "from": 59,
+        "direction": "SHORT"
+      }
+    ],
+    "solution": {
+      "title": "Unterstützung wird zum Widerstand",
+      "text": "Die Marke bei 84 hielt zweimal als Unterstützung. Nach dem Bruch mit hohem Volumen lief der Kurs bis Kerze 80 genau dorthin zurück und drehte wieder nach unten. Der Rollentausch lieferte einen Short mit klarer Marke: Ein Schluss über 84 hätte die Idee widerlegt.",
+      "cardIds": [
+        "role-reversal",
+        "support-resistance",
+        "trading-plan"
+      ],
+      "drawings": [
+        {
+          "type": "HORIZONTAL_LINE",
+          "id": "level",
+          "price": 84.0
+        },
+        {
+          "type": "MARK",
+          "id": "ret",
+          "at": {
+            "index": 79,
+            "price": 83.9
+          },
+          "label": "Rücklauf",
+          "above": true
+        }
+      ]
+    }
+  }
+}

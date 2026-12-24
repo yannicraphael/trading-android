@@ -48,10 +48,12 @@ fun ProgressRoot(
     onStartQuiz: () -> Unit,
     viewModel: TheoryViewModel = viewModel(factory = TheoryViewModel.Factory),
     masteryViewModel: MasteryViewModel = viewModel(factory = MasteryViewModel.Factory),
+    simulatorViewModel: SimulatorStatsViewModel = viewModel(factory = SimulatorStatsViewModel.Factory),
     backupViewModel: BackupViewModel = viewModel(factory = BackupViewModel.Factory),
 ) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val mastery by masteryViewModel.state.collectAsStateWithLifecycle()
+    val simulator by simulatorViewModel.state.collectAsStateWithLifecycle()
     val backup by backupViewModel.state.collectAsStateWithLifecycle()
     val backupActions = rememberBackupActions(backupViewModel)
     var section by rememberSaveable { mutableStateOf(ProgressSection.MASTERY) }
@@ -59,6 +61,7 @@ fun ProgressRoot(
         section = section,
         cards = cards,
         mastery = mastery,
+        simulator = simulator,
         backup = backup,
         onSelectSection = { section = it },
         onExport = backupActions.onExport,
@@ -82,6 +85,7 @@ fun ProgressScreen(
     section: ProgressSection,
     cards: LoadState<List<TheoryCard>>,
     mastery: LoadState<List<TopicMastery>>,
+    simulator: LoadState<SimulatorStats>,
     backup: BackupUiState,
     onSelectSection: (ProgressSection) -> Unit,
     onExport: () -> Unit,
@@ -112,6 +116,9 @@ fun ProgressScreen(
         when (section) {
             ProgressSection.MASTERY -> {
                 item(key = "mastery") { MasterySection(mastery, onRetryMastery, onStartQuiz) }
+                item(key = "simulator") {
+                    SimulatorSection(simulator, Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m))
+                }
                 item(key = "backup") {
                     BackupSection(backup, onExport, Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m))
                 }

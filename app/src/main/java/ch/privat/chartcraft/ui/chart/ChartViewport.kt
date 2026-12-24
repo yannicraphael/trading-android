@@ -23,15 +23,18 @@ data class ChartViewport(val firstIndex: Float, val visibleCount: Float) {
         return ChartViewport(firstIndex + focus * (visibleCount - count), count).within(total)
     }
 
+    /** Rückt zur neuesten Kerze, die Vergrösserung bleibt. */
+    fun toLatest(total: Int): ChartViewport = copy(firstIndex = total.toFloat()).within(total)
+
     private fun within(total: Int): ChartViewport {
         val count = visibleCount.coerceIn(minVisible(total), maxVisible(total))
         return ChartViewport(firstIndex.coerceIn(0f, (total - count).coerceAtLeast(0f)), count)
     }
 
     companion object {
-        /** Zeigt alle Kerzen oder, wenn es zu viele sind, die neuesten. */
-        fun latest(total: Int): ChartViewport {
-            val count = maxVisible(total)
+        /** Zeigt die neuesten Kerzen, höchstens [limit]. */
+        fun latest(total: Int, limit: Float = MAX_VISIBLE): ChartViewport {
+            val count = minOf(maxVisible(total), limit)
             return ChartViewport((total - count).coerceAtLeast(0f), count)
         }
 
@@ -40,7 +43,7 @@ data class ChartViewport(val firstIndex: Float, val visibleCount: Float) {
     }
 }
 
-private val ViewportSaver = listSaver<MutableState<ChartViewport>, Float>(
+internal val ViewportSaver = listSaver<MutableState<ChartViewport>, Float>(
     save = { listOf(it.value.firstIndex, it.value.visibleCount) },
     restore = { (first, count) -> mutableStateOf(ChartViewport(first, count)) },
 )

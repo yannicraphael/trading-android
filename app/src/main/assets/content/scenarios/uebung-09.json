@@ -1,0 +1,139 @@
+{
+  "formatVersion": 1,
+  "scenario": {
+    "id": "uebung-09",
+    "number": 9,
+    "path": {
+      "points": [
+        {
+          "index": 0,
+          "price": 132.0
+        },
+        {
+          "index": 13,
+          "price": 122.0
+        },
+        {
+          "index": 20,
+          "price": 126.0
+        },
+        {
+          "index": 37,
+          "price": 113.0
+        },
+        {
+          "index": 45,
+          "price": 117.5
+        },
+        {
+          "index": 63,
+          "price": 104.0
+        },
+        {
+          "index": 74,
+          "price": 111.0
+        },
+        {
+          "index": 86,
+          "price": 104.6
+        },
+        {
+          "index": 99,
+          "price": 113.5
+        },
+        {
+          "index": 104,
+          "price": 110.8
+        },
+        {
+          "index": 120,
+          "price": 121.0
+        },
+        {
+          "index": 128,
+          "price": 117.6
+        },
+        {
+          "index": 139,
+          "price": 123.0
+        }
+      ],
+      "seed": 909,
+      "noise": 1.8,
+      "volumes": [
+        {
+          "from": 46,
+          "to": 63,
+          "factor": 1.4
+        },
+        {
+          "from": 64,
+          "to": 74,
+          "factor": 0.9
+        },
+        {
+          "from": 75,
+          "to": 86,
+          "factor": 0.65
+        },
+        {
+          "from": 87,
+          "to": 99,
+          "factor": 1.7
+        },
+        {
+          "from": 100,
+          "to": 104,
+          "factor": 0.7
+        }
+      ]
+    },
+    "start": 60,
+    "trends": [
+      {
+        "from": 0,
+        "direction": "SHORT"
+      },
+      {
+        "from": 95,
+        "direction": "LONG"
+      }
+    ],
+    "solution": {
+      "title": "Doppelboden nach einem Abwärtstrend",
+      "text": "Das zweite Tief lag knapp über dem ersten, und die Verkäufer brachten weniger Volumen auf. Bestätigt war der Doppelboden mit dem Schluss über dem Zwischenhoch bei 111. Wer schon am zweiten Tief kaufte, setzte auf eine Umkehr ohne Bestätigung. Der Rücklauf bis 111 bot danach einen zweiten Einstieg mit nahem Stop-Loss.",
+      "cardIds": [
+        "double-bottom",
+        "role-reversal",
+        "stop-loss"
+      ],
+      "drawings": [
+        {
+          "type": "HORIZONTAL_LINE",
+          "id": "neck",
+          "price": 111.0
+        },
+        {
+          "type": "MARK",
+          "id": "t1",
+          "at": {
+            "index": 63,
+            "price": 104.0
+          },
+          "label": "Tief 1",
+          "above": false
+        },
+        {
+          "type": "MARK",
+          "id": "t2",
+          "at": {
+            "index": 86,
+            "price": 104.6
+          },
+          "label": "Tief 2",
+          "above": false
+        }
+      ]
+    }
+  }
+}

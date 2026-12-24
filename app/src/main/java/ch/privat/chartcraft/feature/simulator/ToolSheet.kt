@@ -1,0 +1,100 @@
+package ch.privat.chartcraft.feature.simulator
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.ui.components.SectionTitle
+import ch.privat.chartcraft.ui.theme.Sizes
+import ch.privat.chartcraft.ui.theme.Spacing
+
+@get:StringRes
+internal val DrawingTool.labelRes: Int
+    get() = when (this) {
+        DrawingTool.TREND_LINE -> R.string.tool_trend_line
+        DrawingTool.HORIZONTAL_LINE -> R.string.tool_horizontal_line
+        DrawingTool.FIB_RETRACEMENT -> R.string.tool_fib_retracement
+        DrawingTool.FIB_EXTENSION -> R.string.tool_fib_extension
+        DrawingTool.FIB_PROJECTION -> R.string.tool_fib_projection
+        DrawingTool.FIB_EXPANSION -> R.string.tool_fib_expansion
+    }
+
+@get:StringRes
+private val DrawingTool.textRes: Int
+    get() = when (this) {
+        DrawingTool.TREND_LINE -> R.string.tool_trend_line_text
+        DrawingTool.HORIZONTAL_LINE -> R.string.tool_horizontal_line_text
+        DrawingTool.FIB_RETRACEMENT -> R.string.tool_fib_retracement_text
+        DrawingTool.FIB_EXTENSION -> R.string.tool_fib_extension_text
+        DrawingTool.FIB_PROJECTION -> R.string.tool_fib_projection_text
+        DrawingTool.FIB_EXPANSION -> R.string.tool_fib_expansion_text
+    }
+
+/** Was der jeweilige Punkt bedeutet, in der Reihenfolge des Antippens. */
+internal val DrawingTool.hints: List<Int>
+    get() = when (this) {
+        DrawingTool.TREND_LINE -> listOf(R.string.point_first, R.string.point_second)
+        DrawingTool.HORIZONTAL_LINE -> listOf(R.string.point_price)
+        DrawingTool.FIB_PROJECTION ->
+            listOf(R.string.point_swing_start, R.string.point_swing_end, R.string.point_correction_end)
+        DrawingTool.FIB_RETRACEMENT, DrawingTool.FIB_EXTENSION, DrawingTool.FIB_EXPANSION ->
+            listOf(R.string.point_swing_start, R.string.point_swing_end)
+    }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ToolSheet(onSelect: (DrawingTool) -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = Spacing.l),
+        ) {
+            SectionTitle(
+                stringResource(R.string.draw_choose),
+                Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+            )
+            DrawingTool.entries.forEach { tool ->
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) { onSelect(tool) }
+                        .heightIn(min = Sizes.touchTarget)
+                        .padding(horizontal = Spacing.l, vertical = Spacing.s),
+                ) {
+                    Text(stringResource(tool.labelRes), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = stringResource(tool.textRes),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .padding(horizontal = Spacing.s)
+                    .heightIn(min = Sizes.touchTarget),
+            ) { Text(stringResource(R.string.cancel)) }
+        }
+    }
+}

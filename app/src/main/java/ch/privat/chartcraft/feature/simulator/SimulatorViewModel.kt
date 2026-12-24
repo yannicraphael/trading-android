@@ -1,0 +1,223 @@
+package ch.privat.chartcraft.feature.simulator
+
+import android.database.SQLException
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import ch.privat.chartcraft.ChartCraftApplication
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.content.ContentRepository
+import ch.privat.chartcraft.data.content.Scenario
+import ch.privat.chartcraft.data.user.SimRepository
+import ch.privat.chartcraft.data.user.SimRun
+import ch.privat.chartcraft.domain.Anchor
+import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.TradePlan
+import ch.privat.chartcraft.domain.candles
+import ch.privat.chartcraft.domain.isValidAt
+import ch.privat.chartcraft.domain.snapToExtreme
+import ch.privat.chartcraft.ui.components.LoadState
+import ch.privat.chartcraft.ui.components.UiMessage
+import java.io.IOException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+/** Gehört zur Activity, damit die untere Leiste weiss, ob eine Übung läuft. */
+class SimulatorViewModel(
+    private val content: ContentRepository,
+    private val repository: SimRepository,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow<LoadState<SimulatorUiState>>(LoadState.Loading)
+    val state: StateFlow<LoadState<SimulatorUiState>> = _state.asStateFlow()
+
+    private val _saveFailed = MutableStateFlow(false)
+    val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
+
+    private var scenarios = emptyList<Scenario>()
+    private var cards = emptyList<CardLink>()
+    private var runs = emptyList<SimRun>()
+    private var active: ActiveExercise? = null
+    private var review: SimulatorUiState.Review? = null
+
+    /** Sperrt weitere Aktionen, solange gespeichert wird. So deckt jeder Tipp genau eine Kerze auf. */
+    private var busy = false
+    private var job: Job? = null
+
+    init {
+        load()
+    }
+
+    fun load() {
+        job?.cancel()
+        _state.value = LoadState.Loading
+        job = viewModelScope.launch {
+            try {
+                cards = content.loadCards().map { CardLink(it.id, it.title) }
+                scenarios = content.loadScenarios()
+                repository.runs.collect {
+                    runs = it
+                    showState()
+                }
+            } catch (e: IOException) {
+                showLoadError(e)
+            } catch (e: IllegalArgumentException) {
+                showLoadError(e)
+            } catch (e: SQLException) {
+                showLoadError(e)
+            }
+        }
+    }
+
+    /** Führt die Übung weiter, zeigt ihre Auswertung oder beginnt sie. */
+    fun open(scenarioId: String) {
+        val scenario = scenarios.find { it.id == scenarioId } ?: return
+        val own = runs.filter { it.session.scenarioId == scenarioId }
+        val open = own.lastOrNull { it.session.finishedAt == null }
+        val finished = own.lastOrNull()
+        save {
+            when {
+                open != null -> resume(scenario, open)
+                finished != null -> showReview(scenario, finished)
+                else -> resume(scenario, repository.start(scenario.id, scenario.start))
+            }
+        }
+    }
+
+    fun repeat(scenarioId: String) {
+        val scenario = scenarios.find { it.id == scenarioId } ?: return
+        save {
+            resume(scenario, repository.start(scenario.id, scenario.start))
+            review = null
+        }
+    }
+
+    private suspend fun resume(scenario: Scenario, run: SimRun) {
+        val drawings = repository.drawings(run.session.id)
+        active = ActiveExercise(scenario, scenario.path.candles(), run, drawings)
+    }
+
+    private suspend fun showReview(scenario: Scenario, run: SimRun) {
+        val drawings = repository.drawings(run.session.id)
+        review = reviewOf(scenario, scenario.path.candles(), run, drawings, cards)
+    }
+
+    /** Deckt eine Kerze auf. [close] schliesst den offenen Trade zu ihrer Eröffnung. */
+    fun reveal(close: Boolean = false) {
+        val exercise = active ?: return
+        if (exercise.isFinished) return
+        save {
+            val step = exercise.nextStep(close)
+            val session = repository.reveal(exercise.run.session, step.finished, step.trade)
+            val run = step.trade?.let(exercise.run::replacing) ?: exercise.run
+            active = exercise.copy(run = run.copy(session = session), notice = step.notice)
+        }
+    }
+
+    fun order(plan: TradePlan, checked: Set<String>) {
+        val exercise = active ?: return
+        if (exercise.isFinished || exercise.current != null || !plan.isValidAt(exercise.visible.last().close)) return
+        save {
+            val trade = repository.order(exercise.run.session, plan, checked)
+            active = exercise.copy(run = exercise.run.replacing(trade), notice = null)
+        }
+    }
+
+    fun selectTool(tool: DrawingTool?) = edit { it.copy(sketch = tool?.let { chosen -> Sketch(chosen) }) }
+
+    fun tapChart(at: Anchor, snap: Boolean) {
+        val exercise = active ?: return
+        val sketch = exercise.sketch ?: return
+        val point = if (snap) snapToExtreme(at, exercise.visible) else at
+        val points = sketch.points + point
+        if (points.size < sketch.tool.points) {
+            edit { it.copy(sketch = sketch.copy(points = points)) }
+            return
+        }
+        save {
+            val drawing = repository.draw(exercise.run.session.id, sketch.tool, points)
+            // Ergeben die Punkte keine Zeichnung, bleiben die ersten stehen und der letzte lässt sich neu wählen.
+            if (drawing != null) active = exercise.copy(drawings = exercise.drawings + drawing, sketch = null)
+        }
+    }
+
+    /** Nimmt den letzten Punkt der angefangenen Zeichnung zurück, sonst die letzte fertige Zeichnung. */
+    fun undo() {
+        val exercise = active ?: return
+        val sketch = exercise.sketch
+        if (sketch != null) {
+            edit { it.copy(sketch = sketch.copy(points = sketch.points.dropLast(1))) }
+            return
+        }
+        val last = exercise.drawings.lastOrNull() ?: return
+        save {
+            repository.removeDrawing(last.id)
+            active = exercise.copy(drawings = exercise.drawings - last)
+        }
+    }
+
+    fun showReview() {
+        val exercise = active ?: return
+        if (!exercise.isFinished) return
+        review = reviewOf(exercise.scenario, exercise.candles, exercise.run, exercise.drawings, cards)
+        active = null
+        showState()
+    }
+
+    /** Zurück zur Liste. Der Stand einer laufenden Übung ist bereits gespeichert. */
+    fun leave() {
+        if (busy) return
+        active = null
+        review = null
+        _saveFailed.value = false
+        showState()
+    }
+
+    private fun edit(change: (ActiveExercise) -> ActiveExercise) {
+        if (busy) return
+        active = active?.let(change)
+        showState()
+    }
+
+    private fun save(block: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            _saveFailed.value = try {
+                block()
+                false
+            } catch (e: SQLException) {
+                Log.e("ChartCraft", "Übung nicht gespeichert", e)
+                true
+            } finally {
+                busy = false
+            }
+            showState()
+        }
+    }
+
+    private fun showState() {
+        // Sind die Übungen noch nicht geladen, bleibt der Ladezustand oder Fehler stehen.
+        if (scenarios.isEmpty()) return
+        _state.value = LoadState.Ready(active?.toUiState() ?: review ?: overviewOf(scenarios, runs))
+    }
+
+    private fun showLoadError(cause: Exception) {
+        _state.value = LoadState.Error(UiMessage(R.string.simulator_error), details = cause.toString())
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
+                SimulatorViewModel(container.content, container.simulator)
+            }
+        }
+    }
+}

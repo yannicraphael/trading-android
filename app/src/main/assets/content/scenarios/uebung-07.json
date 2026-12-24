@@ -1,0 +1,160 @@
+{
+  "formatVersion": 1,
+  "scenario": {
+    "id": "uebung-07",
+    "number": 7,
+    "path": {
+      "points": [
+        {
+          "index": 0,
+          "price": 96.0
+        },
+        {
+          "index": 14,
+          "price": 106.0
+        },
+        {
+          "index": 21,
+          "price": 102.0
+        },
+        {
+          "index": 37,
+          "price": 115.0
+        },
+        {
+          "index": 46,
+          "price": 110.0
+        },
+        {
+          "index": 58,
+          "price": 121.0
+        },
+        {
+          "index": 66,
+          "price": 114.0
+        },
+        {
+          "index": 77,
+          "price": 128.0
+        },
+        {
+          "index": 87,
+          "price": 114.4
+        },
+        {
+          "index": 95,
+          "price": 121.4
+        },
+        {
+          "index": 107,
+          "price": 108.0
+        },
+        {
+          "index": 112,
+          "price": 112.8
+        },
+        {
+          "index": 128,
+          "price": 100.0
+        },
+        {
+          "index": 139,
+          "price": 103.0
+        }
+      ],
+      "seed": 707,
+      "noise": 1.9,
+      "volumes": [
+        {
+          "from": 47,
+          "to": 58,
+          "factor": 1.4
+        },
+        {
+          "from": 67,
+          "to": 77,
+          "factor": 1.1
+        },
+        {
+          "from": 88,
+          "to": 95,
+          "factor": 0.65
+        },
+        {
+          "from": 96,
+          "to": 107,
+          "factor": 1.7
+        },
+        {
+          "from": 108,
+          "to": 112,
+          "factor": 0.7
+        }
+      ]
+    },
+    "start": 60,
+    "trends": [
+      {
+        "from": 0,
+        "direction": "LONG"
+      },
+      {
+        "from": 101,
+        "direction": "SHORT"
+      }
+    ],
+    "solution": {
+      "title": "Schulter-Kopf-Schulter",
+      "text": "Nach dem Kopf bei 128 erreichte die rechte Schulter nur noch die Höhe der linken, mit wenig Volumen. Das tiefere Hoch war der erste Hinweis auf das Ende des Trends. Bestätigt wurde die Umkehr mit dem Schluss unter der Nackenlinie bei 114. Der Abstand vom Kopf zur Nackenlinie, rund 14 Punkte, ergibt ein Ziel bei 100.",
+      "cardIds": [
+        "head-and-shoulders",
+        "trend-structure",
+        "risk-reward"
+      ],
+      "drawings": [
+        {
+          "type": "TREND_LINE",
+          "id": "neck",
+          "a": {
+            "index": 66,
+            "price": 114.0
+          },
+          "b": {
+            "index": 87,
+            "price": 114.4
+          }
+        },
+        {
+          "type": "MARK",
+          "id": "s1",
+          "at": {
+            "index": 58,
+            "price": 121.0
+          },
+          "label": "S",
+          "above": true
+        },
+        {
+          "type": "MARK",
+          "id": "k",
+          "at": {
+            "index": 77,
+            "price": 128.0
+          },
+          "label": "K",
+          "above": true
+        },
+        {
+          "type": "MARK",
+          "id": "s2",
+          "at": {
+            "index": 95,
+            "price": 121.4
+          },
+          "label": "S",
+          "above": true
+        }
+      ]
+    }
+  }
+}
