@@ -7,3 +7,5 @@
 5. Bekannt: Jeder Debug-Build aus GitHub Actions hat eine andere Signatur. Vor einer neuen Debug-Version muss die alte Debug-App deinstalliert werden. Die echte App ist davon nicht betroffen.
 6. `CLAUDE.md`, Abschnitt 1: Der Hinweis «Room und `StateFlow` sind noch nicht eingebunden» ist seit Schritt 7 überholt. In einem eigenen PR anpassen.
 7. Zeichnen im Simulator geht nur mit dem Finger. Für die Vorlesefunktion fehlt eine Eingabe der Punkte über Felder.
+8. Audit vom Dezember 2026 (`docs/audit-2026-12.md`): vier Schritte in dieser Reihenfolge: Simulator, Wiederholung nach Plan, Startseite «Heute», neue Fragen. Der Entscheid zu Navigation, Umfang und Gebühren steht noch aus.
+9. Aus dem Audit, später: Stop-Loss und Take-Profit im Chart ziehen, Notiz pro Trade (ändert die Datenbank), Übungen mit 4-Stunden-Kerzen, Erinnerung an die Sicherung.
