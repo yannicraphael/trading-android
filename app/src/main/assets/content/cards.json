@@ -2813,6 +2813,108 @@
           {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 124}, "label": "4", "above": false},
           {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 142}, "label": "5", "above": true}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ralph Nelson Elliott beobachtete in den 1930er-Jahren, dass Stimmungen an der Börse in ähnlichen Mustern wechseln. Auf Zuversicht folgen Zweifel, dann neue Zuversicht. Im Chart sieht das wie Wellen aus."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein vollständiger Zyklus hat acht Wellen: fünf mit dem Trend und danach drei dagegen. Die fünf Wellen mit dem Trend heissen Impuls. Du findest sie auf jeder Zeitebene, denn jede grosse Welle besteht wieder aus kleineren."
+              }
+            ]
+          },
+          {
+            "title": "Die fünf Wellen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Welle", "Richtung", "Typische Stimmung"],
+                "rows": [
+                  ["1", "mit dem Trend", "kaum jemand glaubt daran"],
+                  ["2", "dagegen", "der alte Trend scheint zurück"],
+                  ["3", "mit dem Trend", "viele steigen ein"],
+                  ["4", "dagegen", "Gewinnmitnahmen, oft seitwärts"],
+                  ["5", "mit dem Trend", "grosse Zuversicht, weniger Kraft"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Wellen 1, 3 und 5 bestehen aus je fünf kleineren Wellen, die Wellen 2 und 4 meist aus drei. Zählst du bei einer Bewegung fünf Teile, zeigt sie wahrscheinlich die Richtung des grösseren Trends."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Suche einen klaren Startpunkt, zum Beispiel ein wichtiges Tief.",
+                  "Beschrifte die auffälligen Wendepunkte mit 1 bis 5.",
+                  "Prüfe die drei Pflichtregeln: Welle 2 bleibt über dem Start, Welle 3 ist nie die kürzeste, Welle 4 dringt nicht in Welle 1 ein.",
+                  "Vergleiche die Wellen 2 und 4. Ist die eine einfach und steil, verläuft die andere oft lang und seitwärts. Das nennt man Alternation.",
+                  "Suche eine zweite Zählung, die ebenfalls passt. Notiere, bei welchem Kurs welche davon ausscheidet."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Längen schätzen",
+            "blocks": [
+              {"type": "TEXT", "text": "Welle 1 läuft von 100.00 auf 116.00 und ist 16.00 Punkte lang. Welle 2 endet bei 106.00."},
+              {
+                "type": "TABLE",
+                "header": ["Welle", "Faustregel", "Rechnung", "Ergebnis"],
+                "rows": [
+                  ["3", "mindestens 1.618 mal Welle 1", "106.00 + 25.90", "131.90"],
+                  ["4", "rund 38.2\u00a0% von Welle 3", "131.90 - 9.90", "122.00"],
+                  ["5", "oft etwa so lang wie Welle 1", "122.00 + 16.00", "138.00"]
+                ]
+              },
+              {"type": "TEXT", "text": "Oft ist eine der drei Trendwellen deutlich gedehnt. Dann sind die beiden anderen meistens ähnlich lang."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Am interessantesten sind die Enden der Wellen 2 und 4, weil du dort mit dem Trend einsteigst und eine klare Grenze hast. Nach fünf fertigen Wellen ist Vorsicht angebracht, denn dann folgt eine grössere Korrektur."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Elliott-Wellen sind umstritten. Zwei erfahrene Leute zählen denselben Chart oft verschieden.",
+                  "John Murphy warnt davor, einen unklaren Verlauf in ein Wellenmuster zu zwängen. Passt nichts, lass es.",
+                  "Die Theorie entstand für grosse Aktienindizes. Bei einzelnen Aktien funktioniert sie schlechter.",
+                  "Nutze sie nur zusammen mit Trend, Zonen und Volumen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zähle einen Aufwärtstrend auf zwei verschiedene Arten. Prüfe bei beiden die drei Regeln und schreibe auf, bei welchem Kurs die jeweilige Zählung falsch wäre. Decke dann weiter auf."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "313-318, 325-330, 334-335"}, {"book": "ROLLER", "pages": "193-196"}]
       }
     },
     {
@@ -2838,6 +2940,126 @@
           {"type": "MARK", "id": "d2", "at": {"index": 43, "price": 131}, "label": "B", "above": true},
           {"type": "MARK", "id": "d3", "at": {"index": 56, "price": 108}, "label": "C", "above": false}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach fünf Wellen mit dem Trend braucht der Markt eine Pause. Diese Korrektur hat meistens drei Teile: A, B und C. In Welle A verkaufen die Ersten. In Welle B glauben viele, der Trend gehe weiter. In Welle C geben sie auf."
+              },
+              {
+                "type": "TEXT",
+                "text": "Merke dir den Unterschied: Fünf Teile zeigen den Trend, drei Teile sind eine Korrektur. Kommt nach einem Anstieg eine Bewegung mit fünf Teilen nach unten, ist sie wahrscheinlich erst Welle A, und es folgt noch mehr."
+              }
+            ]
+          },
+          {
+            "title": "Zickzack und flache Korrektur",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Merkmal", "Zickzack", "Flach"],
+                "rows": [
+                  ["Kleinere Wellen", "5, 3, 5", "3, 3, 5"],
+                  ["Welle B", "nimmt nur einen Teil von A zurück", "erreicht fast den Anfang von A"],
+                  ["Welle C", "endet klar unter A", "endet etwa auf Höhe von A"],
+                  ["Eindruck", "steil", "seitwärts"],
+                  ["Hinweis", "kräftige Korrektur", "Trend bleibt stark"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 110}, {"index": 10, "price": 138}, {"index": 20, "price": 126}, {"index": 29, "price": 133.4}, {"index": 41, "price": 121.4}, {"index": 54, "price": 136}], "seed": 251, "noise": 1.5},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 10, "price": 138}, "label": "Start", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 20, "price": 126}, "label": "A", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 29, "price": 133.4}, "label": "B", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 41, "price": 121.4}, "label": "C", "above": false}
+                  ]
+                },
+                "caption": "Zickzack: B bleibt unter dem Start von A, C endet deutlich tiefer."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 110}, {"index": 10, "price": 138}, {"index": 20, "price": 128}, {"index": 31, "price": 137.2}, {"index": 42, "price": 127.4}, {"index": 56, "price": 146}], "seed": 252, "noise": 1.5},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 10, "price": 138}, "label": "Start", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 20, "price": 128}, "label": "A", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 31, "price": 137.2}, "label": "B", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 42, "price": 127.4}, "label": "C", "above": false}
+                  ]
+                },
+                "caption": "Flache Korrektur: B kommt fast ganz zurück, C endet etwa auf Höhe von A."
+              }
+            ]
+          },
+          {
+            "title": "Dreiecke",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Dreieck ist die Ausnahme mit fünf Teilen. Es kommt meistens in Welle 4 oder in Welle B vor. Danach folgt oft noch eine letzte Bewegung in Trendrichtung, und dann ist der Trend reif für eine Wende."
+              }
+            ]
+          },
+          {
+            "title": "Ziele messen",
+            "blocks": [
+              {"type": "TEXT", "text": "Ein Impuls lief von 100.00 auf 138.00. Welle A fällt auf 126.00, Welle B steigt auf 133.40."},
+              {
+                "type": "LIST",
+                "items": [
+                  "Welle A ist 12.00 Punkte lang.",
+                  "Im Zickzack ist C oft gleich lang wie A: 133.40 minus 12.00 ergibt 121.40.",
+                  "Das Ende von Welle 4 des Impulses lag bei 122.00. Diese Stelle hält oft als Unterstützung.",
+                  "Eine Korrektur um 38.2\u00a0% des ganzen Impulses endet bei 123.50."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TEXT",
+                "text": "Alle drei Werte liegen zwischen 121.40 und 123.50. So entsteht eine Zone, in der du auf eine Wende achten kannst."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs erreicht 122.20 und bildet eine Umkehrkerze. Einstieg bei 124.00, Stop-Loss bei 120.50 unter der Zone, erstes Ziel 133.40 am Ende von Welle B. Das Risiko beträgt 3.50, die Chance 9.40 Punkte, das R:R 1:2.7."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Korrekturen sind viel schwieriger zu zählen als Impulse. Sie können sich verlängern und zu grösseren Mustern verbinden.",
+                  "Welle B täuscht oft einen neuen Trend vor. Warte, bis der Kurs das letzte wichtige Hoch überschreitet.",
+                  "Fällt der Kurs unter den Start des ganzen Impulses, war es keine Korrektur."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche nach drei Impulsen die Korrektur danach. Beschrifte A, B und C und entscheide: steil oder flach? Miss dann, wie lang C im Vergleich zu A wurde."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "316-325, 328-330"}, {"book": "ROLLER", "pages": "194-196"}]
       }
     },
     {
@@ -2866,6 +3088,113 @@
           {"type": "MARK", "id": "d6", "at": {"index": 58, "price": 143}, "label": "5", "above": true},
           {"type": "HORIZONTAL_LINE", "id": "d7", "price": 100}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Welle 1 ist der erste Schritt eines neuen Trends. Welle 2 stellt ihn auf die Probe. Sie darf fast alles zurücknehmen, aber nie mehr als die ganze Welle 1."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Grund ist einfach. Fällt der Kurs in einem vermeintlichen Aufwärtstrend unter dessen Startpunkt, gibt es ein tieferes Tief. Dann hat der neue Trend noch gar nicht begonnen. Diese Regel gehört zum Kern der Elliott-Lehre. In deinen drei Büchern ist sie nicht eigens als Regel aufgeführt."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Markiere den Startpunkt von Welle 1 am äussersten Docht.",
+                  "Markiere das Ende von Welle 1.",
+                  "Miss, wie viel Prozent Welle 2 zurücknimmt.",
+                  "Prüfe, ob der Rückgang aus drei Teilen besteht. Fünf Teile wären eine Warnung.",
+                  "Vergleiche das Volumen. In Welle 2 sollte es abnehmen."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Rechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "Welle 1 läuft von 100.00 auf 116.00."},
+              {
+                "type": "TABLE",
+                "header": ["Ende von Welle 2", "Rücknahme", "Urteil"],
+                "rows": [
+                  ["108.00", "50.0\u00a0%", "gültig, häufig"],
+                  ["106.00", "62.5\u00a0%", "gültig, häufig"],
+                  ["101.00", "93.8\u00a0%", "gültig, aber schwach"],
+                  ["99.50", "103.1\u00a0%", "Regel verletzt"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Zwischen 101.00 und 99.50 liegen nur 1.50 Punkte. Trotzdem ist die eine Zählung erlaubt und die andere nicht. Genau diese Klarheit macht die Regel nützlich."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 112}, {"index": 9, "price": 100}, {"index": 22, "price": 116}, {"index": 36, "price": 96}, {"index": 42, "price": 99}, {"index": 50, "price": 90}], "seed": 253, "noise": 1.5},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 100},
+                    {"type": "MARK", "id": "d2", "at": {"index": 9, "price": 100}, "label": "Start", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 22, "price": 116}, "label": "1?", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 36, "price": 96}, "label": "2?", "above": false}
+                  ]
+                },
+                "caption": "Regel verletzt: Der Kurs fällt unter den Start bei 100. Die Zählung ist falsch."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die Regel liefert dir den Stop-Loss gleich mit. Welle 2 endet bei 106.00, der Kurs dreht, und du steigst bei 108.00 ein. Der Stop-Loss liegt bei 99.50, knapp unter dem Start."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Wert"],
+                "rows": [["Risiko", "8.50"], ["Mögliches Ziel von Welle 3", "131.90"], ["Chance", "23.90"], ["R:R", "1:2.8"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein engerer Stop-Loss unter 106.00 ist auch möglich. Er wird aber öfter ausgelöst, obwohl die Zählung noch gültig ist."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Dass Welle 2 gültig ist, beweist noch keine Welle 3. Die Bestätigung kommt erst über dem Ende von Welle 1.",
+                  "Nimmt Welle 2 mehr als etwa 80\u00a0% zurück, bleibt die Zählung erlaubt, ist aber wenig überzeugend.",
+                  "Miss mit den Dochten und bleib dabei. Wer je nach Wunsch zwischen Docht und Schlusskurs wechselt, findet immer eine passende Zählung."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche fünf mögliche Startpunkte eines Trends. Zeichne auf der Höhe des Starts eine waagrechte Linie. Notiere, bei wie vielen der Kurs sie wieder unterschritt und wie tief Welle 2 bei den übrigen ging."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "315-318, 328-330"}, {"book": "ROLLER", "pages": "194-196"}]
       }
     },
     {
@@ -2893,6 +3222,119 @@
           {"type": "MARK", "id": "d5", "at": {"index": 44, "price": 127}, "label": "4", "above": false},
           {"type": "MARK", "id": "d6", "at": {"index": 56, "price": 144}, "label": "5", "above": true}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In Welle 3 merken die meisten, dass ein neuer Trend läuft. Viele steigen gleichzeitig ein, und das Volumen ist hoch. Darum ist sie oft die längste und kräftigste Welle."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Regel verlangt aber weniger: Welle 3 darf nur nicht die kürzeste der drei Trendwellen sein. Wäre sie es, hätte der Trend ausgerechnet dann keine Kraft, wenn die meisten mitmachen. Auch diese Regel stammt aus der Elliott-Lehre und steht in deinen drei Büchern nicht ausdrücklich."
+              }
+            ]
+          },
+          {
+            "title": "Prüfen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Miss Welle 1 vom Start bis zu ihrem Ende in Punkten.",
+                  "Miss Welle 3 vom Ende der Welle 2 bis zu ihrem Ende.",
+                  "Miss Welle 5 vom Ende der Welle 4 bis zu ihrem Ende.",
+                  "Vergleiche. Nur wenn Welle 3 kürzer ist als beide anderen, ist die Zählung falsch."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Beispiele",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Welle 1", "Welle 3", "Welle 5", "Urteil"],
+                "rows": [
+                  ["16", "26", "16", "gültig, typisch"],
+                  ["16", "14", "10", "gültig, Welle 3 ist die mittlere"],
+                  ["10", "14", "22", "gültig, Welle 5 ist gedehnt"],
+                  ["16", "12", "15", "Regel verletzt"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 116}, {"index": 17, "price": 108}, {"index": 26, "price": 120}, {"index": 33, "price": 117}, {"index": 45, "price": 132}, {"index": 54, "price": 123}], "seed": 254, "noise": 1.5},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "Start", "above": false},
+                    {"type": "MARK", "id": "d2", "at": {"index": 11, "price": 116}, "label": "1", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 108}, "label": "2", "above": false},
+                    {"type": "MARK", "id": "d4", "at": {"index": 26, "price": 120}, "label": "3", "above": true},
+                    {"type": "MARK", "id": "d5", "at": {"index": 33, "price": 117}, "label": "4", "above": false},
+                    {"type": "MARK", "id": "d6", "at": {"index": 45, "price": 132}, "label": "5", "above": true}
+                  ]
+                },
+                "caption": "Regel verletzt: Welle 3 ist hier kürzer als Welle 1 und als Welle 5."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Manchmal gibt dir die Regel eine Obergrenze. Welle 1 läuft von 100.00 auf 116.00 und ist 16.00 Punkte lang. Welle 3 läuft von 106.00 auf 120.00 und misst nur 14.00 Punkte. Jetzt darf Welle 5 höchstens 14.00 Punkte lang werden."
+              },
+              {
+                "type": "TEXT",
+                "text": "Endet Welle 4 bei 117.00, liegt die Grenze also bei 131.00. Steigst du bei 118.50 ein, mit Stop-Loss bei 115.50 und Ziel 130.00, beträgt das Risiko 3.00 und die Chance 11.50 Punkte. Das R:R ist 1:3.8. Steigt der Kurs über 131.00, stimmt die Zählung nicht. Das ist dann kein Fehler des Marktes, sondern ein Hinweis auf einen stärkeren Trend."
+              }
+            ]
+          },
+          {
+            "title": "Ist Welle 3 wirklich gestartet?",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Kurs überschreitet das Ende von Welle 1.",
+                  "Das Volumen nimmt deutlich zu.",
+                  "Rücksetzer sind kurz und werden schnell gekauft.",
+                  "Welle 3 erreicht oft mindestens das 1.618-Fache von Welle 1."
+                ]
+              },
+              {"type": "TEXT", "text": "Fehlen mehrere dieser Merkmale, könnte es auch Welle B einer Korrektur sein."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Endgültig prüfen kannst du die Regel erst, wenn Welle 5 läuft oder beendet ist.",
+                  "«Nie die kürzeste» heisst nicht «immer die längste». In Rohstoffmärkten ist oft Welle 5 gedehnt.",
+                  "Vergleiche bei sehr grossen Bewegungen Prozentwerte statt Punkte."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Miss in drei gezählten Impulsen die Wellen 1, 3 und 5 und trage sie in eine Tabelle ein. Welche ist jeweils die längste? Suche danach ein Beispiel, bei dem die Regel verletzt ist, und versuche eine andere Zählung."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "315-318, 328-330"}, {"book": "ROLLER", "pages": "194-196"}]
       }
     },
     {
@@ -2921,6 +3363,110 @@
           {"type": "MARK", "id": "d6", "at": {"index": 57, "price": 144}, "label": "5", "above": true},
           {"type": "HORIZONTAL_LINE", "id": "d7", "price": 117}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach der kräftigen Welle 3 nehmen viele ihre Gewinne mit. Welle 4 ist darum oft ruhig und zieht sich seitwärts. Sie soll aber nicht in den Preisbereich von Welle 1 zurückfallen."
+              },
+              {
+                "type": "TEXT",
+                "text": "Du kennst den Gedanken vom Rollentausch: Das Ende von Welle 1 war zuerst ein Widerstand und sollte danach als Unterstützung halten. Fällt der Kurs darunter, ist der Trend schwächer, als ein Impuls es sein darf."
+              }
+            ]
+          },
+          {
+            "title": "Prüfen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zeichne am Ende von Welle 1 eine waagrechte Linie.",
+                  "Beobachte in Welle 4, ob ein Docht diese Linie unterschreitet.",
+                  "Bleibt der Kurs darüber, ist die Regel erfüllt.",
+                  "Unterschreitet er sie, prüfe eine andere Zählung oder eine Diagonale."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Wo endet Welle 4?",
+            "blocks": [
+              {"type": "TEXT", "text": "Welle 1 endete bei 116.00, Welle 3 lief von 106.00 auf 132.00."},
+              {
+                "type": "TABLE",
+                "header": ["Hinweis", "Kurs"],
+                "rows": [["38.2\u00a0% von Welle 3", "122.10"], ["50.0\u00a0% von Welle 3", "119.00"], ["Grenze durch Welle 1", "116.00"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Achte auch auf die Form. War Welle 2 kurz und steil, dauert Welle 4 oft länger und bildet zum Beispiel ein Dreieck. War Welle 2 kompliziert, ist Welle 4 eher einfach."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs dreht bei 122.00, und du steigst bei 123.00 ein. Der Stop-Loss liegt bei 115.50 unter der Grenze. Das Ziel für Welle 5 ist 138.00."
+              },
+              {"type": "TABLE", "header": ["Angabe", "Wert"], "rows": [["Risiko", "7.50"], ["Chance", "15.00"], ["R:R", "1:2.0"]]},
+              {
+                "type": "TEXT",
+                "text": "Welle 5 ist die letzte des Impulses. Ziehe den Stop-Loss nach, sobald der Kurs ein neues Hoch erreicht, und achte auf eine Divergenz im RSI."
+              }
+            ]
+          },
+          {
+            "title": "Ausnahmen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Diagonalen sind keilförmige Impulse, bei denen sich die Wellen 1 und 4 überschneiden. Sie kommen vor allem am Anfang oder am Ende grösserer Bewegungen vor.",
+                  "An Terminmärkten, etwa bei Rohstoffen, wird die Regel laut John Murphy weniger streng angewendet."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Nach dem Impuls",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Das Ende von Welle 4 bleibt wichtig. Die Korrektur nach fünf Wellen stoppt oft in dieser Gegend und fällt normalerweise nicht darunter. Im Beispiel wäre das der Bereich um 122.00."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Eine Ausnahme ist kein Freipass. Ohne sichtbare Keilform ist die Zählung bei einer Überschneidung falsch.",
+                  "Welle 4 kann lange dauern. Viele werden dabei ungeduldig und steigen zu früh ein."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne bei drei Impulsen die Linie am Ende von Welle 1. Miss den Abstand zum Tief von Welle 4 und beschreibe die Form der Wellen 2 und 4 mit je einem Wort. Passt die Alternation?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "325-330, 334"}, {"book": "ROLLER", "pages": "194-196"}]
       }
     }
   ]
