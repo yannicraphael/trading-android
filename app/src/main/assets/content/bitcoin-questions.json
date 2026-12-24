@@ -10,7 +10,8 @@
    "chart": {
     "history": {
      "period": "10. Juli bis 20. Oktober 2019",
-     "dollarsPerPoint": 120.9895,
+     "firstDollars": 12098.95,
+     "lastDollars": 8235.74,
      "candles": [
       [103.93, 109.1, 95.46, 100.0, 19838],
       [100.02, 100.05, 90.64, 93.8, 18469],
@@ -179,7 +180,8 @@
    "chart": {
     "history": {
      "period": "5. März bis 10. Juli 2024",
-     "dollarsPerPoint": 637.96,
+     "firstDollars": 63796.0,
+     "lastDollars": 57733.0,
      "candles": [
       [107.15, 108.49, 92.97, 100.0, 7391],
       [100.03, 106.03, 98.51, 103.64, 4235],
@@ -359,7 +361,8 @@
    "chart": {
     "history": {
      "period": "1. Februar bis 10. Juni 2021",
-     "dollarsPerPoint": 335.3274,
+     "firstDollars": 33532.74,
+     "lastDollars": 36707.54,
      "candles": [
       [98.74, 103.59, 96.42, 100.0, 8374],
       [99.89, 107.38, 99.7, 105.93, 7226],
@@ -574,7 +577,8 @@
    "chart": {
     "history": {
      "period": "10. Juli bis 20. November 2023",
-     "dollarsPerPoint": 304.21,
+     "firstDollars": 30421.0,
+     "lastDollars": 37480.0,
      "candles": [
       [99.17, 102.02, 98.5, 100.0, 1899],
       [99.99, 101.26, 99.64, 100.66, 1275],
@@ -746,7 +750,8 @@
    "chart": {
     "history": {
      "period": "25. November 2025 bis 10. März 2026",
-     "dollarsPerPoint": 873.31,
+     "firstDollars": 87331.0,
+     "lastDollars": 69963.0,
      "candles": [
       [101.08, 101.3, 98.56, 100.0, 2871],
       [100.0, 103.8, 98.82, 103.6, 2971],
@@ -890,7 +895,8 @@
    "chart": {
     "history": {
      "period": "25. März bis 15. Juli 2023",
-     "dollarsPerPoint": 274.99,
+     "firstDollars": 27499.0,
+     "lastDollars": 30301.0,
      "candles": [
       [99.99, 101.13, 98.95, 100.0, 964],
       [99.98, 102.61, 99.83, 101.84, 1100],
@@ -1040,7 +1046,8 @@
    "chart": {
     "history": {
      "period": "5. April bis 15. Juli 2020",
-     "dollarsPerPoint": 67.752,
+     "firstDollars": 6775.2,
+     "lastDollars": 9190.07,
      "candles": [
       [101.65, 102.05, 98.57, 100.0, 3982],
       [100.08, 108.88, 99.98, 108.52, 13683],
@@ -1227,7 +1234,8 @@
    "chart": {
     "history": {
      "period": "15. Januar bis 30. April 2016",
-     "dollarsPerPoint": 3.6,
+     "firstDollars": 360.0,
+     "lastDollars": 448.37,
      "candles": [
       [119.32, 119.39, 100.0, 100.0, 37327],
       [100.17, 108.91, 97.78, 107.48, 25019],
@@ -1419,7 +1427,8 @@
    "chart": {
     "history": {
      "period": "25. Juli bis 24. Oktober 2019",
-     "dollarsPerPoint": 98.8396,
+     "firstDollars": 9883.96,
+     "lastDollars": 7435.0,
      "candles": [
       [98.96, 103.07, 98.48, 100.0, 6378],
       [100.02, 100.14, 97.63, 99.63, 5570],
@@ -1596,7 +1605,8 @@
    "chart": {
     "history": {
      "period": "28. April bis 20. Juli 2018",
-     "dollarsPerPoint": 93.4511,
+     "firstDollars": 9345.11,
+     "lastDollars": 7330.84,
      "candles": [
       [95.41, 101.04, 94.75, 100.0, 15558],
       [100.08, 102.07, 98.23, 100.52, 10941],
@@ -1782,7 +1792,8 @@
    "chart": {
     "history": {
      "period": "10. April bis 8. Juni 2017",
-     "dollarsPerPoint": 12.0925,
+     "firstDollars": 1209.25,
+     "lastDollars": 2806.0,
      "candles": [
       [99.67, 100.86, 98.82, 100.0, 3657],
       [100.06, 101.63, 99.07, 100.81, 3488],
@@ -1883,7 +1894,8 @@
    "chart": {
     "history": {
      "period": "25. Januar bis 10. Mai 2021",
-     "dollarsPerPoint": 322.6122,
+     "firstDollars": 32261.22,
+     "lastDollars": 55880.72,
      "candles": [
       [100.09, 108.14, 99.0, 100.0, 10039],
       [100.01, 102.15, 95.62, 100.75, 11555],

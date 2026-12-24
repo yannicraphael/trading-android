@@ -5,7 +5,8 @@
     "number": 5,
     "history": {
       "period": "20. Juli bis 6. Dezember 2024",
-      "dollarsPerPoint": 671.55,
+      "firstDollars": 67155.0,
+      "lastDollars": 99898.0,
       "candles": [
         [99.33, 100.69, 98.7, 100.0, 1187],
         [100.01, 101.8, 98.03, 101.49, 1881],

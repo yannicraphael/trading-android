@@ -5,7 +5,8 @@
     "number": 3,
     "history": {
       "period": "10. Mai bis 26. September 2021",
-      "dollarsPerPoint": 558.8072,
+      "firstDollars": 55880.72,
+      "lastDollars": 43204.73,
       "candles": [
         [104.39, 106.66, 95.74, 100.0, 6589],
         [99.95, 101.95, 97.53, 101.58, 4203],

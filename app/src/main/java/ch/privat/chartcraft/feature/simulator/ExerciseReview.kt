@@ -128,8 +128,8 @@ private fun HistoryNote(history: PriceHistory) {
         text = stringResource(
             R.string.review_history,
             history.period,
-            NumberFormat.price(history.firstDollars()),
-            NumberFormat.price(history.lastDollars()),
+            NumberFormat.price(history.firstDollars),
+            NumberFormat.price(history.lastDollars),
         ),
         style = MaterialTheme.typography.bodyLarge,
     )

@@ -5,7 +5,8 @@
     "number": 10,
     "history": {
       "period": "10. Februar bis 29. Juni 2022",
-      "dollarsPerPoint": 435.246,
+      "firstDollars": 43524.6,
+      "lastDollars": 20093.18,
       "candles": [
         [102.07, 105.34, 99.28, 100.0, 2693],
         [100.04, 101.02, 96.46, 97.43, 2170],

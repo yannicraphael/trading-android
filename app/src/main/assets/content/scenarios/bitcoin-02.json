@@ -5,7 +5,8 @@
     "number": 2,
     "history": {
       "period": "10. November 2017 bis 29. März 2018",
-      "dollarsPerPoint": 65.8818,
+      "firstDollars": 6588.18,
+      "lastDollars": 7088.38,
       "candles": [
         [108.54, 111.46, 97.59, 100.0, 26614],
         [100.0, 103.52, 94.38, 96.46, 14943],

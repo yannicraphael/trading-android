@@ -12,8 +12,10 @@ import kotlinx.serialization.Serializable
 data class PriceHistory(
     /** Erst in der Auswertung sichtbar. */
     val period: String,
-    /** Ein Punkt im Chart entspricht so vielen Dollar. */
-    val dollarsPerPoint: Double,
+    /** Erster Schlusskurs in Dollar, er entspricht im Chart 100 Punkten. */
+    val firstDollars: Double,
+    /** Letzter Schlusskurs in Dollar. */
+    val lastDollars: Double,
     /** Je Kerze Eröffnung, Hoch, Tief, Schluss und Volumen. */
     private val candles: List<List<Double>>,
 ) {
@@ -23,13 +25,5 @@ data class PriceHistory(
 
     fun candles(): List<Candle> = candles.map { (open, high, low, close, volume) ->
         Candle(open, high, low, close, volume.roundToLong())
-    }
-
-    fun firstDollars(): Double = candles.first()[CLOSE] * dollarsPerPoint
-
-    fun lastDollars(): Double = candles.last()[CLOSE] * dollarsPerPoint
-
-    private companion object {
-        const val CLOSE = 3
     }
 }
