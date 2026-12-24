@@ -34,6 +34,7 @@ private fun Gallery() = Column(
         SignedValue(0.0, NumberFormat::signedPercent); SignedValue(null, NumberFormat::resultInR)
     }
     NumberText(NumberFormat.price(1234567890.12), Modifier.width(150.dp), ChartCraftTheme.numbers.large)
+    NumberText(NumberFormat.price(1234567890.12), Modifier.width(60.dp), ChartCraftTheme.numbers.large)
     LabeledValue("R:R") { NumberText(NumberFormat.riskReward(2.5)) }
     LabeledValue("Durchschnittliches Ergebnis pro Trade") { SignedValue(1.8, NumberFormat::resultInR) }
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { DirectionLabel(Direction.LONG); DirectionLabel(Direction.SHORT) }

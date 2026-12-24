@@ -11,22 +11,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
 
-private val SmallestNumberSize = 12.sp
+private val SmallestNumberSize = 12.dp
 
 /**
  * Jeder Kurs-, Risiko- und Prozentwert läuft hier durch: gleich breite Ziffern, immer eine Zeile.
- * Reicht der Platz nicht, schrumpft die Schrift bis 12 sp.
+ * Reicht der Platz nicht, schrumpft die Schrift bis 12 dp, auch bei stark vergrösserter Systemschrift.
+ * Passt der Wert selbst dann nicht, zeigen Punkte an, dass etwas fehlt.
  */
 @Composable
 fun NumberText(
@@ -37,15 +40,16 @@ fun NumberText(
     contentDescription: String? = null,
 ) {
     val spoken = contentDescription ?: spokenNumber(text)
+    val smallest = with(LocalDensity.current) { SmallestNumberSize.toSp() }
     BasicText(
         text = text,
         modifier = modifier.semantics { this.contentDescription = spoken },
         style = style.copy(color = color),
         maxLines = 1,
         softWrap = false,
-        overflow = TextOverflow.Clip,
-        autoSize = if (style.fontSize.value > SmallestNumberSize.value) {
-            TextAutoSize.StepBased(minFontSize = SmallestNumberSize, maxFontSize = style.fontSize, stepSize = 1.sp)
+        overflow = TextOverflow.Ellipsis,
+        autoSize = if (style.fontSize.value > smallest.value) {
+            TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 1.sp)
         } else {
             null
         },

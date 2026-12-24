@@ -71,7 +71,7 @@ data/user/       Room, Export, Import
 
 - **1 R** ist das geplante Risiko, also der Abstand vom Einstieg zum Stop-Loss.
 - Alle Werte laufen durch `NumberText`: `tnum`, `maxLines = 1`, `softWrap = false`.
-- Zahlen werden nie stillschweigend abgeschnitten: Zuerst schrumpft die Schrift bis `12.sp`, danach rückt der Wert auf eine eigene Zeile.
+- Zahlen werden nie stillschweigend abgeschnitten: Zuerst schrumpft die Schrift bis `12.dp`, danach rückt der Wert auf eine eigene Zeile.
 - Formatierung mit fest eingestellten Symbolen statt Geräte-Sprache, damit sie überall gleich aussieht. Gerundet wird nur in der Anzeige (`HALF_UP`), nie in der Rechnung. Aus `−0.0` wird `0.0`.
 
 ### 1.4 Farbe ist nie allein
