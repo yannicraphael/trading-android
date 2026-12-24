@@ -5,7 +5,8 @@
     "number": 9,
     "history": {
       "period": "10. Januar bis 29. Mai 2025",
-      "dollarsPerPoint": 947.02,
+      "firstDollars": 94702.0,
+      "lastDollars": 105578.0,
       "candles": [
         [97.72, 101.16, 97.39, 100.0, 1799],
         [100.0, 100.29, 99.09, 99.86, 640],

@@ -59,10 +59,13 @@ class ScenarioContentTest {
     fun echteKurseBeginnenBei100UndErgebenDollar() {
         val bitcoin = scenarios.mapNotNull { it.history }
         assertEquals(BITCOIN_COUNT, bitcoin.size)
-        bitcoin.forEach { assertEquals(it.period, 100.0, it.candles().first().close, 0.0) }
+        bitcoin.forEach {
+            assertEquals(it.period, 100.0, it.candles().first().close, 0.0)
+            assertEquals(it.period, it.lastDollars, it.candles().last().close * it.firstDollars / 100, it.firstDollars / 10_000)
+        }
         assertEquals("10. November 2017 bis 29. März 2018", bitcoin[1].period)
-        assertEquals(6_588.18, bitcoin[1].firstDollars(), 0.01)
-        assertEquals(7_088.38, bitcoin[1].lastDollars(), 1.0)
+        assertEquals(6_588.18, bitcoin[1].firstDollars, 0.0)
+        assertEquals(7_088.38, bitcoin[1].lastDollars, 0.0)
     }
 
     @Test
