@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -58,6 +60,13 @@ android {
     buildFeatures {
         buildConfig = true
         compose = true
+    }
+
+    // Die volle Fehlermeldung steht so direkt im Protokoll von GitHub Actions.
+    testOptions {
+        unitTests.all {
+            it.testLogging { exceptionFormat = TestExceptionFormat.FULL }
+        }
     }
 }
 
