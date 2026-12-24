@@ -13,6 +13,7 @@
     <string name="topic_indicators">Indikatoren</string>
     <string name="topic_fibonacci">Fibonacci</string>
     <string name="topic_elliott">Elliott-Wellen</string>
+    <string name="topic_risk">Risiko</string>
     <string name="filter_all">Alle</string>
     <string name="filter_reset">Filter zurücksetzen</string>
     <string name="theory_empty">Keine Karte passt zu diesem Filter.</string>

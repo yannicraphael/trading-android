@@ -22,6 +22,7 @@ val Topic.labelRes: Int
         Topic.INDICATORS -> R.string.topic_indicators
         Topic.FIBONACCI -> R.string.topic_fibonacci
         Topic.ELLIOTT -> R.string.topic_elliott
+        Topic.RISK -> R.string.topic_risk
     }
 
 /** «Alle» und ein Chip pro Thema. Eine leere Auswahl bedeutet «Alle». Die Anordnung bestimmt der Aufrufer. */

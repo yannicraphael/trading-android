@@ -61,6 +61,7 @@ internal fun LazyListScope.reference(
     val byTopic = cards.data.groupBy { it.topic }
     topic(Topic.FIBONACCI, byTopic, onOpenCard) { FibonacciLevels() }
     topic(Topic.ELLIOTT, byTopic, onOpenCard)
+    topic(Topic.RISK, byTopic, onOpenCard)
     item(key = "hit-rate") { HitRates() }
     topic(Topic.FORMATIONS, byTopic, onOpenCard)
     topic(Topic.CANDLESTICKS, byTopic, onOpenCard)
