@@ -24,7 +24,7 @@ def check(name, cond):
 def start(): sh('am', 'start', '-W', '-n', f'{P}/ch.privat.chartcraft.MainActivity'); time.sleep(4)
 
 has = lambda s: any(s in t for t in texts())
-def swipe(up=True): sh('input','swipe','500',*(('1500','600') if up else ('800','1900')),'300'); time.sleep(2)
+def swipe(up=True): sh('input','swipe','500','1500' if up else '800','500','600' if up else '1900','300'); time.sleep(2)
 
 back = lambda: (sh('input','keyevent','BACK'), time.sleep(2))
 desc = lambda s: f'content-desc="{s}"' in dump()

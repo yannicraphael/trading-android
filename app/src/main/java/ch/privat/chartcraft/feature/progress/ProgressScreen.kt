@@ -30,6 +30,7 @@ import ch.privat.chartcraft.BuildConfig
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.TheoryCard
 import ch.privat.chartcraft.feature.theory.TheoryViewModel
+import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
@@ -96,7 +97,7 @@ private fun SectionSwitch(selected: ProgressSection, onSelect: (ProgressSection)
                 onClick = { onSelect(section) },
                 shape = SegmentedButtonDefaults.itemShape(index, ProgressSection.entries.size),
                 modifier = Modifier.heightIn(min = Sizes.touchTarget),
-                label = { Text(stringResource(section.labelRes)) },
+                label = { LimitedFontScale { Text(stringResource(section.labelRes)) } },
             )
         }
     }
