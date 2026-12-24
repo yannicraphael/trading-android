@@ -9,8 +9,13 @@ def dump():
     return x
 def texts(): return [t for t in re.findall(r' text="([^"]+)"', dump())]
 def tap(label, i=-1):
-    x = dump(); m = [n for n in re.findall(r'<node[^>]*>', x) if f'text="{label}"' in n or f'content-desc="{label}"' in n][i]
-    a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', m).groups())
+    for _ in range(5):
+        m = [n for n in re.findall(r'<node[^>]*>', dump()) if f'text="{label}"' in n or f'content-desc="{label}"' in n]
+        if m: break
+        time.sleep(2)
+    else:
+        print('NICHT GEFUNDEN', label, texts(), flush=True); shot('rueck')
+    a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', m[i]).groups())
     sh('input', 'tap', str((a + c) // 2), str((b + d) // 2)); time.sleep(2)
 def shot(name):
     subprocess.run(f'adb exec-out screencap -p > /tmp/{name}.png ', shell=True)
@@ -75,7 +80,7 @@ def find(l, n=8):
 def finish():
     while pos() and pos()<140 and has('Nächste Kerze'): many(min(20,140-pos()))
 # Vorgängerversion mit gespeicherter Übung, dann Update
-install('v1'); start(); tap('Weiterlernen'); tap('Als verstanden markieren'); tap('Zurück')
+install('v1'); start(); time.sleep(10); tap('Weiterlernen'); tap('Als verstanden markieren'); tap('Zurück')
 tap('Simulator'); tap('Neue Übung'); tap('Long'); tap('Long eröffnen'); many(5)
 install('v3'); start(); check('Update behält Verstanden', has('1 von 8 verstanden'))
 tap('Simulator'); check('Update behält Übung', has('Angefangen, Kerze 65 von 140'))
