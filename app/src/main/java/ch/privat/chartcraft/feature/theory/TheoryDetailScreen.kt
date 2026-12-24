@@ -1,6 +1,7 @@
 package ch.privat.chartcraft.feature.theory
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -63,6 +64,7 @@ import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private val SchemaHeight = 220.dp
+private val CompactHeight = 360.dp
 private val SkeletonHeights = listOf(24.dp, 120.dp, 240.dp, 80.dp)
 
 @Composable
@@ -109,8 +111,7 @@ fun TheoryDetailScreen(
                     onAction = onBack,
                 )
             } else {
-                Column {
-                    CardContent(loaded, onPractice = { onPractice(loaded.topic) }, Modifier.weight(1f))
+                CardContent(loaded, onPractice = { onPractice(loaded.topic) }) {
                     StateContainer(state = understood, onRetry = onRetryProgress, skeleton = {}) {
                         UnderstoodBar(understood = it, saveFailed = saveFailed, onSetUnderstood = onSetUnderstood)
                     }
@@ -142,8 +143,9 @@ private fun DetailHeader(title: String, onBack: () -> Unit) {
     }
 }
 
+/** Im Querformat scrollen Umschalter und [bottomBar] mit, sonst bliebe kaum Platz zum Lesen. */
 @Composable
-private fun CardContent(card: TheoryCard, onPractice: () -> Unit, modifier: Modifier = Modifier) {
+private fun CardContent(card: TheoryCard, onPractice: () -> Unit, bottomBar: @Composable () -> Unit) {
     // Häkchen gelten nur, solange die Karte offen ist. Rotation und App-Ende durch Android überstehen sie.
     var checkedIds by rememberSaveable(card.id) { mutableStateOf(emptyList<String>()) }
     var showLesson by rememberSaveable(card.id) { mutableStateOf(card.lesson != null) }
@@ -151,39 +153,45 @@ private fun CardContent(card: TheoryCard, onPractice: () -> Unit, modifier: Modi
     val lessonScroll = rememberScrollState()
     val summaryScroll = rememberScrollState()
 
-    Column(modifier) {
+    val viewSwitch: @Composable (Modifier) -> Unit = { modifier ->
         if (card.lesson != null) {
-            ViewSwitch(
-                showLesson = showLesson,
-                onChange = { showLesson = it },
-                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
-            )
+            ViewSwitch(showLesson = showLesson, onChange = { showLesson = it }, modifier = modifier)
         }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(if (showLesson) lessonScroll else summaryScroll)
-                .padding(Spacing.l),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xl),
-        ) {
-            CardLabels(card)
-            card.chart?.let { SchemaChart(it) }
-            if (showLesson && card.lesson != null) {
-                LessonContent(card.lesson)
-            } else {
-                CardSummary(
-                    card = card,
-                    checkedIds = checkedIds,
-                    onToggle = { id -> checkedIds = if (id in checkedIds) checkedIds - id else checkedIds + id },
-                )
-            }
-            OutlinedButton(
-                onClick = onPractice,
+    }
+
+    BoxWithConstraints {
+        val compact = maxHeight < CompactHeight
+        Column {
+            if (!compact) viewSwitch(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs))
+            Column(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .heightIn(min = Sizes.touchTarget),
-            ) { Text(stringResource(R.string.practice_topic)) }
+                    .verticalScroll(if (showLesson) lessonScroll else summaryScroll)
+                    .padding(Spacing.l),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xl),
+            ) {
+                if (compact) viewSwitch(Modifier)
+                CardLabels(card)
+                card.chart?.let { SchemaChart(it) }
+                if (showLesson && card.lesson != null) {
+                    LessonContent(card.lesson)
+                } else {
+                    CardSummary(
+                        card = card,
+                        checkedIds = checkedIds,
+                        onToggle = { id -> checkedIds = if (id in checkedIds) checkedIds - id else checkedIds + id },
+                    )
+                }
+                OutlinedButton(
+                    onClick = onPractice,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Sizes.touchTarget),
+                ) { Text(stringResource(R.string.practice_topic)) }
+                if (compact) bottomBar()
+            }
+            if (!compact) bottomBar()
         }
     }
 }
