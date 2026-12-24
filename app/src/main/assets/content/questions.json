@@ -1753,6 +1753,331 @@
       ],
       "correctId": "rule-3",
       "rule": "Welle 4 endet bei 153.00 und dringt in den Bereich von Welle 1 ein, die bei 150.00 endete."
+    },
+    {
+      "id": "risk-q-size",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "position-size",
+      "prompt": "Du riskierst 100.00. Einstieg und Stop-Loss siehst du im Chart. Wie viele Stücke kaufst du?",
+      "spoken": "Der Einstieg liegt bei 105.00, der Stop-Loss bei 102.50.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 14, "price": 110}, {"index": 24, "price": 103.4}, {"index": 36, "price": 112}, {"index": 46, "price": 103.6}, {"index": 49, "price": 105}, {"index": 64, "price": 114}], "seed": 621, "noise": 1.05},
+        "visible": 49,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 105},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 102.5},
+          {"type": "MARK", "id": "d3", "at": {"index": 3, "price": 105}, "label": "105.00", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 3, "price": 102.5}, "label": "102.50", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "40", "label": "40 Stück"},
+        {"id": "95", "label": "95 Stück", "whyNot": "Das wäre der Betrag geteilt durch den Kurs. Riskiert ist aber nur der Abstand zum Stop-Loss."},
+        {"id": "250", "label": "250 Stück", "whyNot": "Dann würdest du 625.00 riskieren. Du teilst durch 2.50, du multiplizierst nicht."},
+        {"id": "25", "label": "25 Stück", "whyNot": "Das passt zu einem Abstand von 4.00. Hier sind es 2.50."}
+      ],
+      "correctId": "40",
+      "rule": "105.00 minus 102.50 ergibt 2.50 Risiko pro Stück. 100.00 geteilt durch 2.50 ergibt 40 Stück."
+    },
+    {
+      "id": "risk-q-wide",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "position-size",
+      "prompt": "Der Stop-Loss muss von A nach B, doppelt so weit weg. Das Risiko in Franken soll gleich bleiben. Was tust du?",
+      "spoken": "Der Einstieg liegt bei 105.00, A bei 103.50 und B bei 102.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 118}, {"index": 12, "price": 104}, {"index": 20, "price": 109}, {"index": 31, "price": 102.6}, {"index": 40, "price": 107}, {"index": 46, "price": 103.2}, {"index": 49, "price": 105}, {"index": 64, "price": 115}], "seed": 622, "noise": 1.05},
+        "visible": 49,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 103.5},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 102},
+          {"type": "MARK", "id": "d3", "at": {"index": 3, "price": 103.5}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 3, "price": 102}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 48, "price": 105}, "label": "Einstieg", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "half", "label": "Halb so viele Stücke kaufen"},
+        {"id": "same", "label": "Gleich viele Stücke kaufen", "whyNot": "Dann verlierst du am Stop-Loss doppelt so viel."},
+        {"id": "double", "label": "Doppelt so viele Stücke kaufen", "whyNot": "Damit wäre der mögliche Verlust viermal so gross."},
+        {"id": "skip", "label": "Den Stop-Loss trotzdem bei A lassen", "whyNot": "A liegt mitten in den normalen Schwankungen. Der Stop-Loss folgt dem Chart, nicht dem Wunsch."}
+      ],
+      "correctId": "half",
+      "rule": "Doppelter Abstand, halbe Stückzahl: So bleibt der mögliche Verlust gleich."
+    },
+    {
+      "id": "risk-q-stop-place",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "stop-loss",
+      "prompt": "Du kaufst an der Zone. Wo gehört der Stop-Loss hin?",
+      "spoken": "Die Zone liegt zwischen 103.00 und 104.50, A bei 103.80, B bei 102.30 und C bei 97.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 98}, {"index": 12, "price": 113}, {"index": 22, "price": 103.2}, {"index": 33, "price": 112}, {"index": 44, "price": 103.4}, {"index": 47, "price": 105.2}, {"index": 62, "price": 117}], "seed": 623, "noise": 1.05},
+        "visible": 47,
+        "drawings": [
+          {"type": "ZONE", "id": "d1", "low": 103, "high": 104.5, "label": "Zone"},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 103.8},
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 102.3},
+          {"type": "HORIZONTAL_LINE", "id": "d4", "price": 97},
+          {"type": "MARK", "id": "d5", "at": {"index": 8, "price": 103.8}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d6", "at": {"index": 8, "price": 102.3}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d7", "at": {"index": 24, "price": 97}, "label": "C", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "b", "label": "B, knapp unter der Zone"},
+        {"id": "a", "label": "A, mitten in der Zone", "whyNot": "In der Zone sind Dochte normal. Du würdest oft unnötig ausgestoppt."},
+        {"id": "c", "label": "C, weit unter der Zone", "whyNot": "Schon unter der Zone ist die Idee widerlegt. So weit weg verschlechtert sich nur das R:R."},
+        {"id": "none", "label": "Nirgends, die Zone hält sicher", "whyNot": "Keine Zone hält sicher. Ohne Stop-Loss ist der mögliche Verlust offen."}
+      ],
+      "correctId": "b",
+      "rule": "Der Stop-Loss liegt dort, wo deine Idee widerlegt ist: hinter der Zone, mit etwas Luft."
+    },
+    {
+      "id": "risk-q-short-stop",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "stop-loss",
+      "prompt": "Du gehst nach dem Abprall am Widerstand short. Wo liegt der Stop-Loss?",
+      "spoken": "Der Widerstand liegt bei 115.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 114.8}, {"index": 22, "price": 106}, {"index": 34, "price": 115}, {"index": 38, "price": 111.5}, {"index": 54, "price": 99}], "seed": 624, "noise": 1.05},
+        "visible": 39,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 115},
+          {"type": "MARK", "id": "d2", "at": {"index": 3, "price": 115}, "label": "Widerstand", "above": true}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 116},
+          {"type": "MARK", "id": "d4", "at": {"index": 24, "price": 116}, "label": "Stop-Loss", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "above", "label": "Über dem Widerstand"},
+        {"id": "below", "label": "Unter dem letzten Tief bei 106.00", "whyNot": "Dort liegt beim Short eher das Ziel. Der Stop-Loss muss auf der Seite liegen, die dir schadet."},
+        {"id": "entry", "label": "Genau am Einstieg", "whyNot": "Jede kleinste Gegenbewegung würde ihn auslösen."},
+        {"id": "at", "label": "Genau auf dem Hoch bei 115.00", "whyNot": "Ein kurzer Docht an das alte Hoch würde ihn auslösen. Er braucht etwas Luft."}
+      ],
+      "correctId": "above",
+      "rule": "Beim Short verlierst du, wenn der Kurs steigt. Der Stop-Loss liegt darum über dem Widerstand, mit etwas Luft."
+    },
+    {
+      "id": "risk-q-trail",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "stop-loss",
+      "prompt": "Du hast bei 105.00 gekauft und bist im Gewinn. Wohin ziehst du den Stop-Loss nach?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 99}, {"index": 10, "price": 108}, {"index": 18, "price": 103.5}, {"index": 30, "price": 117}, {"index": 38, "price": 111}, {"index": 46, "price": 121}, {"index": 60, "price": 129}], "seed": 625, "noise": 1.05},
+        "visible": 47,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 105},
+          {"type": "MARK", "id": "d2", "at": {"index": 3, "price": 105}, "label": "Einstieg", "above": true}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 110.3},
+          {"type": "MARK", "id": "d4", "at": {"index": 38, "price": 111}, "label": "Stop-Loss", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "higher-low", "label": "Unter das letzte höhere Tief bei 111.00"},
+        {"id": "old", "label": "Gar nicht, er bleibt unter 103.50", "whyNot": "Dann gibst du bei einer Wende den ganzen Gewinn wieder her."},
+        {"id": "price", "label": "Direkt unter den aktuellen Kurs", "whyNot": "Eine normale Schwankung würde dich sofort ausstoppen."},
+        {"id": "lower", "label": "Weiter nach unten, damit der Trade Platz hat", "whyNot": "Beim Kauf wird der Stop-Loss nie nach unten verschoben."}
+      ],
+      "correctId": "higher-low",
+      "rule": "Solange die Tiefs steigen, lebt der Trend. Unter dem letzten höheren Tief wäre er in Frage gestellt."
+    },
+    {
+      "id": "risk-q-rr",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "risk-reward",
+      "prompt": "Wie gross ist das R:R dieses Plans?",
+      "spoken": "Das Ziel liegt bei 112.50, der Einstieg bei 105.00 und der Stop-Loss bei 102.50.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 122}, {"index": 14, "price": 107}, {"index": 24, "price": 113}, {"index": 38, "price": 103.3}, {"index": 41, "price": 105}, {"index": 60, "price": 114}], "seed": 626, "noise": 1.05},
+        "visible": 42,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 112.5},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 105},
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 102.5},
+          {"type": "MARK", "id": "d4", "at": {"index": 22, "price": 112.5}, "label": "112.50", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 4, "price": 105}, "label": "105.00", "above": true},
+          {"type": "MARK", "id": "d6", "at": {"index": 4, "price": 102.5}, "label": "102.50", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "3", "label": "1:3.0"},
+        {"id": "2", "label": "1:2.0", "whyNot": "Dafür müsste das Ziel bei 110.00 liegen."},
+        {"id": "7.5", "label": "1:7.5", "whyNot": "7.50 ist die Chance in Punkten. Sie muss noch durch das Risiko geteilt werden."},
+        {"id": "0.3", "label": "1:0.3", "whyNot": "Hier sind Chance und Risiko vertauscht."}
+      ],
+      "correctId": "3",
+      "rule": "Risiko 105.00 minus 102.50 gleich 2.50, Chance 112.50 minus 105.00 gleich 7.50. 7.50 geteilt durch 2.50 ergibt 3."
+    },
+    {
+      "id": "risk-q-obstacle",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "risk-reward",
+      "prompt": "Einstieg 104.00, Stop-Loss 102.00, geplantes Ziel 110.00. Was stört an diesem Plan?",
+      "spoken": "Der Kurs drehte zweimal bei 107.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 112}, {"index": 8, "price": 103}, {"index": 15, "price": 107}, {"index": 23, "price": 102.6}, {"index": 31, "price": 107.1}, {"index": 38, "price": 102.8}, {"index": 41, "price": 104}, {"index": 48, "price": 107}, {"index": 60, "price": 101}], "seed": 627, "noise": 0.9},
+        "visible": 42,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 110},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 104},
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 102},
+          {"type": "MARK", "id": "d4", "at": {"index": 22, "price": 110}, "label": "Ziel", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 3, "price": 102}, "label": "Stop-Loss", "above": false}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d6", "price": 107}
+        ]
+      },
+      "choices": [
+        {"id": "resistance", "label": "Bei 107.00 liegt ein Widerstand vor dem Ziel"},
+        {"id": "stop", "label": "Der Stop-Loss liegt auf der falschen Seite", "whyNot": "Beim Kauf liegt er unter dem Einstieg. Das stimmt hier."},
+        {"id": "ratio", "label": "Das R:R wäre mit diesem Ziel zu klein", "whyNot": "Auf dem Papier sind es 1:3.0. Das Problem ist, ob das Ziel erreichbar ist."},
+        {"id": "nothing", "label": "Nichts, der Plan ist gut", "whyNot": "Der Kurs ist bei 107.00 schon zweimal gescheitert. Das gehört in die Rechnung."}
+      ],
+      "correctId": "resistance",
+      "rule": "Bis zum Widerstand sind es nur 3.00 Punkte Chance bei 2.00 Risiko, also 1:1.5. Diesen Trade lässt du eher aus."
+    },
+    {
+      "id": "risk-q-hitrate",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "risk-reward",
+      "prompt": "Dein R:R beträgt 1:3. Wie viele Trades müssen ohne Kosten mindestens aufgehen, damit du nichts verlierst?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 104}, {"index": 12, "price": 99}, {"index": 24, "price": 110}, {"index": 34, "price": 103.4}, {"index": 37, "price": 105}, {"index": 54, "price": 114}], "seed": 628, "noise": 1.05},
+        "visible": 38,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 112.5},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 105},
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 102.5},
+          {"type": "MARK", "id": "d4", "at": {"index": 3, "price": 112.5}, "label": "Ziel", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 12, "price": 105}, "label": "Einstieg", "above": true},
+          {"type": "MARK", "id": "d6", "at": {"index": 20, "price": 102.5}, "label": "Stop-Loss", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "25", "label": "Einer von vier"},
+        {"id": "50", "label": "Jeder zweite", "whyNot": "Das gilt bei einem R:R von 1:1."},
+        {"id": "75", "label": "Drei von vier", "whyNot": "Hier sind Gewinne und Verluste vertauscht."},
+        {"id": "33", "label": "Einer von drei", "whyNot": "Das gilt bei einem R:R von 1:2."}
+      ],
+      "correctId": "25",
+      "rule": "Ein Gewinn von 3 deckt drei Verluste von je 1. Einer von vier genügt, das sind 25\u00a0%."
+    },
+    {
+      "id": "risk-q-buy-stop",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "order-types",
+      "prompt": "Du willst erst kaufen, wenn der Kurs über den Widerstand steigt. Welcher Auftrag passt?",
+      "spoken": "Der Widerstand liegt bei 110.00, der Kurs darunter.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 98}, {"index": 10, "price": 109.8}, {"index": 18, "price": 103.5}, {"index": 28, "price": 110}, {"index": 35, "price": 105.5}, {"index": 40, "price": 108}, {"index": 56, "price": 121}], "seed": 629, "noise": 1.05},
+        "visible": 41,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 110},
+          {"type": "MARK", "id": "d2", "at": {"index": 3, "price": 110}, "label": "Widerstand", "above": true}
+        ],
+        "solution": [
+          {"type": "MARK", "id": "d3", "at": {"index": 43, "price": 110.5}, "label": "Kauf-Stop", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "stop", "label": "Kauf-Stop knapp über der Linie"},
+        {"id": "limit", "label": "Kauf-Limit knapp über der Linie", "whyNot": "Ein Kauf-Limit über dem Kurs wird sofort ausgeführt, also schon vor dem Ausbruch."},
+        {"id": "market", "label": "Market-Auftrag jetzt", "whyNot": "Damit kaufst du sofort, ohne auf den Ausbruch zu warten."},
+        {"id": "sell", "label": "Verkaufs-Stop unter der Linie", "whyNot": "Das ist ein Auftrag zum Verkaufen, nicht zum Kaufen."}
+      ],
+      "correctId": "stop",
+      "rule": "Ein Kauf-Stop liegt über dem Kurs und wird erst ausgelöst, wenn der Kurs dorthin steigt."
+    },
+    {
+      "id": "risk-q-buy-limit",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "order-types",
+      "prompt": "Der Ausbruch ist passiert. Du willst beim Rücklauf an die Linie kaufen. Welcher Auftrag passt?",
+      "spoken": "Die Linie liegt bei 110.00, der Kurs darüber.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 98}, {"index": 10, "price": 109.8}, {"index": 18, "price": 103.5}, {"index": 28, "price": 110}, {"index": 34, "price": 105.5}, {"index": 44, "price": 116}, {"index": 51, "price": 110.3}, {"index": 64, "price": 123}], "seed": 630, "noise": 1.05},
+        "visible": 45,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 110},
+          {"type": "MARK", "id": "d2", "at": {"index": 3, "price": 110}, "label": "Linie", "above": true}
+        ],
+        "solution": [
+          {"type": "MARK", "id": "d3", "at": {"index": 51, "price": 110.3}, "label": "Kauf-Limit", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "limit", "label": "Kauf-Limit knapp über der Linie"},
+        {"id": "stop", "label": "Kauf-Stop über dem letzten Hoch", "whyNot": "Damit kaufst du beim nächsten Hoch und nicht beim Rücklauf."},
+        {"id": "market", "label": "Market-Auftrag jetzt", "whyNot": "Damit bezahlst du den hohen Kurs von heute und wartest nicht auf den Rücklauf."},
+        {"id": "stoplimit", "label": "Verkaufs-Stop unter der Linie", "whyNot": "Das ist ein Auftrag zum Verkaufen, zum Beispiel dein späterer Stop-Loss."}
+      ],
+      "correctId": "limit",
+      "rule": "Ein Kauf-Limit wartet unter dem Kurs auf einen besseren Preis. Kommt der Kurs nicht zurück, kaufst du nicht."
+    },
+    {
+      "id": "risk-q-averaging",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "drawdown",
+      "prompt": "Du hast bei 110.00 gekauft, der Kurs steht kurz vor deinem Stop-Loss. Was tust du?",
+      "spoken": "Der Stop-Loss liegt bei 105.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 102}, {"index": 12, "price": 113}, {"index": 20, "price": 107}, {"index": 29, "price": 111.5}, {"index": 41, "price": 105.8}, {"index": 56, "price": 95}], "seed": 631, "noise": 1.05},
+        "visible": 42,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 110},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 105},
+          {"type": "MARK", "id": "d3", "at": {"index": 3, "price": 110}, "label": "Einstieg", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 17, "price": 105}, "label": "Stop-Loss", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "keep", "label": "Den Stop-Loss stehen lassen"},
+        {"id": "add", "label": "Nachkaufen, um den Durchschnittspreis zu senken", "whyNot": "Damit vergrösserst du eine Position, die gerade falsch liegt. Aus einem kleinen Fehler wird ein grosser."},
+        {"id": "move", "label": "Den Stop-Loss tiefer setzen", "whyNot": "Dann war es kein Stop-Loss. Der geplante Verlust wächst."},
+        {"id": "remove", "label": "Den Stop-Loss entfernen und abwarten", "whyNot": "Jetzt ist der mögliche Verlust offen. Genau das sollte der Plan verhindern."}
+      ],
+      "correctId": "keep",
+      "rule": "Der Verlust war geplant und ist klein. Halte dich an den Plan und werte ihn danach aus."
+    },
+    {
+      "id": "risk-q-prejudice",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "trading-plan",
+      "prompt": "Welcher Satz beschreibt den Chart, ohne ihn zu deuten?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 6, "price": 107.8}, {"index": 14, "price": 100.4}, {"index": 22, "price": 108}, {"index": 30, "price": 100.2}, {"index": 38, "price": 107.9}, {"index": 46, "price": 100.5}, {"index": 60, "price": 112}], "seed": 632, "noise": 0.9},
+        "visible": 42,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 100},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 108}
+        ]
+      },
+      "choices": [
+        {"id": "describe", "label": "Der Kurs pendelt zwischen 100.00 und 108.00"},
+        {"id": "fall", "label": "Der Kurs ist zu hoch und muss bald fallen", "whyNot": "Das ist eine Meinung. Wer so beginnt, sieht nur noch, was dazu passt."},
+        {"id": "rise", "label": "Hier sammeln grosse Käufer, der Kurs wird steigen", "whyNot": "Das kann man im Chart nicht sehen. Es ist eine Vermutung."},
+        {"id": "wait", "label": "Der Markt wartet auf gute Nachrichten", "whyNot": "Der Chart zeigt Kurse und keine Gründe."}
+      ],
+      "correctId": "describe",
+      "rule": "Beschreibe zuerst, deute danach. So bleibst du offen für das, was gegen deine Idee spricht."
     }
   ]
 }

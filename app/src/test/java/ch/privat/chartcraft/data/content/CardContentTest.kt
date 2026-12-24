@@ -38,6 +38,7 @@ class CardContentTest {
             Topic.INDICATORS to 6,
             Topic.FIBONACCI to 6,
             Topic.ELLIOTT to 5,
+            Topic.RISK to 6,
         )
         assertEquals(expected, cards.groupingBy { it.topic }.eachCount())
     }

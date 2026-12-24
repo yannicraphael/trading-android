@@ -4975,6 +4975,790 @@
         ],
         "sources": [{"book": "MURPHY", "pages": "325-330, 334"}, {"book": "ROLLER", "pages": "194-196"}]
       }
+    },
+    {
+      "id": "position-size",
+      "topic": "RISK",
+      "title": "Positionsgrösse",
+      "summary": "Zuerst der mögliche Verlust, dann die Stückzahl",
+      "bias": null,
+      "explanation": "Du legst fest, welchen Teil deines Kapitals du höchstens verlieren willst, zum Beispiel 1\u00a0%. Diesen Betrag teilst du durch den Abstand zwischen Einstieg und Stop-Loss. Das Ergebnis ist die Stückzahl. Ein weiter Stop-Loss bedeutet also weniger Stücke und nicht mehr Risiko.",
+      "checklist": [
+        {"id": "amount", "text": "Der Betrag pro Trade steht fest"},
+        {"id": "distance", "text": "Der Stop-Loss kommt aus dem Chart"},
+        {"id": "size", "text": "Die Stückzahl ist ausgerechnet und abgerundet"},
+        {"id": "total", "text": "Das Risiko aller offenen Trades ist geprüft"}
+      ],
+      "invalidation": "Der Abstand zum Stop-Loss ändert sich vor dem Einstieg. Dann rechnest du neu.",
+      "commonMistake": "Zuerst eine runde Stückzahl kaufen und danach den Stop-Loss suchen.",
+      "reference": "Stückzahl = Risikobetrag geteilt durch Abstand zum Stop-Loss",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 42}, {"index": 14, "price": 51}, {"index": 24, "price": 47.5}, {"index": 34, "price": 54}, {"index": 44, "price": 48.4}, {"index": 47, "price": 50}, {"index": 60, "price": 58}], "seed": 610, "noise": 0.6},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 50},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 48},
+          {"type": "MARK", "id": "d3", "at": {"index": 2, "price": 50}, "label": "Einstieg", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 2, "price": 48}, "label": "Stop-Loss", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bevor du überlegst, wie viel du gewinnen kannst, legst du fest, wie viel du höchstens verlieren willst. Aus diesem Betrag ergibt sich, wie viele Stücke du kaufst. Die Reihenfolge ist entscheidend: zuerst der Stop-Loss im Chart, dann die Stückzahl."
+              },
+              {
+                "type": "TEXT",
+                "text": "Viele machen es umgekehrt. Sie kaufen eine runde Zahl und merken erst später, wie viel dabei auf dem Spiel steht."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Bestimme den Betrag, den du pro Trade riskierst. Im Beispiel ist das 1\u00a0% von 10000.00, also 100.00.",
+                  "Lies im Chart den Einstieg und den Stop-Loss ab: 50.00 und 48.00.",
+                  "Rechne den Abstand aus: 2.00 pro Stück.",
+                  "Teile den Betrag durch den Abstand: 100.00 geteilt durch 2.00 ergibt 50 Stück."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Runde immer ab. Gebühren und ein möglicher schlechterer Ausführungskurs kommen noch dazu."}
+            ]
+          },
+          {
+            "title": "Abstand und Stückzahl",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Einstieg", "Stop-Loss", "Abstand", "Stückzahl", "Möglicher Verlust"],
+                "rows": [["50.00", "49.00", "1.00", "100", "100.00"], ["50.00", "48.00", "2.00", "50", "100.00"], ["50.00", "46.00", "4.00", "25", "100.00"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der mögliche Verlust bleibt gleich, nur die Stückzahl ändert sich. Ein weiter Stop-Loss ist also nicht riskanter, solange du entsprechend weniger kaufst."
+              }
+            ]
+          },
+          {
+            "title": "Wie viel Prozent?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "John Murphy nennt für Terminmärkte höchstens 5\u00a0% des Kapitals pro Markt. Für das Üben ist das viel. Die Beispiele dieser App rechnen mit 1\u00a0%, damit auch eine lange Verlustserie verkraftbar bleibt."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Risiko pro Trade", "Kapital nach 10 Verlusten in Folge"],
+                "rows": [["1\u00a0%", "rund 90\u00a0%"], ["5\u00a0%", "rund 60\u00a0%"], ["10\u00a0%", "rund 35\u00a0%"]]
+              }
+            ]
+          },
+          {
+            "title": "Einsatz und Risiko",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die beiden Beträge werden oft verwechselt. Im Beispiel kaufst du 50 Stück zu 50.00 und setzt 2500.00 ein. Riskiert sind aber nur die 100.00 bis zum Stop-Loss."
+              },
+              {
+                "type": "TEXT",
+                "text": "Begrenze trotzdem auch den Einsatz. Ein Kurssprung über Nacht kann den Stop-Loss überspringen, und dann zählt die ganze Position."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Die Rechnung stimmt nur, wenn du den Stop-Loss wirklich einhältst.",
+                  "Mehrere Positionen, die sich ähnlich bewegen, sind zusammen ein einziges grosses Risiko.",
+                  "Verschiebe den Stop-Loss nie näher heran, nur um mehr kaufen zu können."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Rechne für drei Charts die Stückzahl aus, mit 10000.00 Spielgeld und 1\u00a0% Risiko. Wie verändert sie sich, wenn du nur 0.5\u00a0% riskierst?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "384-387, 392"}]
+      }
+    },
+    {
+      "id": "stop-loss",
+      "topic": "RISK",
+      "title": "Stop-Loss setzen",
+      "summary": "Der Kurs, an dem deine Idee widerlegt ist",
+      "bias": null,
+      "explanation": "Der Stop-Loss liegt hinter einer Stelle, die im Chart etwas bedeutet: unter einer Unterstützung, unter dem letzten Tief oder unter dem Kerzenmuster. Du legst ihn vor dem Einstieg fest. Läuft der Kurs in deine Richtung, darfst du ihn nachziehen, aber nie zurücksetzen.",
+      "checklist": [
+        {"id": "before", "text": "Er steht vor dem Einstieg fest"},
+        {"id": "behind", "text": "Er liegt hinter einer Zone oder einem Tief"},
+        {"id": "air", "text": "Er lässt Luft für normale Dochte"},
+        {"id": "never-back", "text": "Er wird nur in Richtung Gewinn verschoben"}
+      ],
+      "invalidation": "Der Kurs erreicht den Stop-Loss. Der Trade ist beendet, ohne Diskussion.",
+      "commonMistake": "Den Stop-Loss verschieben, sobald der Kurs näher kommt.",
+      "reference": "Hinter die Zone, etwas Luft, nur nachziehen",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 109}, {"index": 20, "price": 104}, {"index": 33, "price": 117}, {"index": 41, "price": 111}, {"index": 56, "price": 124}], "seed": 611, "noise": 1.05},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 20, "price": 104}, "label": "Tief 1", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 41, "price": 111}, "label": "Tief 2", "above": false},
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 110.3}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Stop-Loss ist der Kurs, an dem deine Idee widerlegt ist. Du legst ihn vor dem Einstieg fest, solange du noch ruhig denkst. Er ist kein Zeichen von Zweifel, er gehört zu jedem Plan."
+              },
+              {"type": "TEXT", "text": "Frage dich: Welcher Kurs dürfte nicht mehr vorkommen, wenn ich recht habe? Dahinter liegt der Stop-Loss."}
+            ]
+          },
+          {
+            "title": "Die richtige Stelle",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Einstieg", "Stop-Loss beim Kauf"],
+                "rows": [
+                  ["An einer Unterstützung", "unter der Zone"],
+                  ["Nach einem Ausbruch", "unter der überwundenen Linie oder dem letzten Tief"],
+                  ["An einer Trendlinie", "unter der Linie und dem letzten Tief"],
+                  ["Nach einem Kerzenmuster", "unter dem Tief des Musters"]
+                ]
+              },
+              {"type": "TEXT", "text": "Beim Short gilt alles umgekehrt: Der Stop-Loss liegt über dem Widerstand oder dem letzten Hoch."},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 99}, {"index": 12, "price": 114}, {"index": 20, "price": 104}, {"index": 30, "price": 112}, {"index": 38, "price": 103.2}, {"index": 56, "price": 120}], "seed": 601, "noise": 1.05},
+                  "drawings": [
+                    {"type": "ZONE", "id": "d1", "low": 103, "high": 104.5, "label": "Zone"},
+                    {"type": "HORIZONTAL_LINE", "id": "d2", "price": 102.5},
+                    {"type": "MARK", "id": "d3", "at": {"index": 8, "price": 102.5}, "label": "Stop-Loss", "above": false}
+                  ]
+                },
+                "caption": "Der Stop-Loss liegt unter der Zone. Ein kurzer Docht in die Zone löst ihn nicht aus."
+              }
+            ]
+          },
+          {
+            "title": "Zu eng oder zu weit",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zu eng: Das normale Hin und Her löst den Stop-Loss aus, obwohl deine Idee stimmt.",
+                  "Zu weit: Du bleibst zu lange in einer falschen Idee, und das Verhältnis von Chance zu Risiko wird schlecht.",
+                  "Passend: Er liegt hinter einer Stelle, die im Chart etwas bedeutet, mit etwas Luft für Dochte."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Schwankt ein Markt stark, braucht der Stop-Loss mehr Abstand. Gleiche das mit einer kleineren Stückzahl aus."}
+            ]
+          },
+          {
+            "title": "Nachziehen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Läuft der Kurs in deine Richtung, darfst du den Stop-Loss nachziehen. Beim Kauf bedeutet das: nur nach oben, nie nach unten."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Warte, bis der Kurs ein neues Hoch gemacht hat.",
+                  "Setze den Stop-Loss unter das letzte höhere Tief.",
+                  "Wiederhole das bei jedem neuen höheren Tief."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "So wird aus einem möglichen Verlust Schritt für Schritt ein gesicherter Gewinn."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eine Unterstützung liegt zwischen 103.00 und 104.50. Du kaufst bei 105.00 und setzt den Stop-Loss bei 102.50. Das Risiko beträgt 2.50 pro Stück. Steigt der Kurs auf 113.00 und bildet danach ein höheres Tief bei 109.00, ziehst du den Stop-Loss auf 108.50 nach. Damit sind 3.50 pro Stück gesichert."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Stop-Loss garantiert keinen Preis. Bei einer Kurslücke wird zum nächsten möglichen Kurs verkauft.",
+                  "Runde Zahlen und auffällige Tiefs sehen alle. Direkt dort wird er oft kurz ausgelöst.",
+                  "Ein Stop-Loss, den du im letzten Moment entfernst, war keiner."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne in fünf Charts einen Einstieg und den Stop-Loss ein. Schreibe jeweils einen Satz dazu, warum deine Idee an dieser Stelle widerlegt ist."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "386-387, 390-393"}, {"book": "SALOMON", "pages": "316-317"}]
+      }
+    },
+    {
+      "id": "risk-reward",
+      "topic": "RISK",
+      "title": "Chance und Risiko",
+      "summary": "Wie viel kannst du gewinnen im Vergleich zum Verlust?",
+      "bias": null,
+      "explanation": "Das R:R vergleicht den Weg bis zum Stop-Loss mit dem Weg bis zum Ziel. Bei 1:3 reicht es, wenn einer von vier Trades aufgeht. Das Ziel muss aus dem Chart kommen, zum Beispiel vom nächsten Widerstand.",
+      "checklist": [
+        {"id": "risk", "text": "Der Weg zum Stop-Loss ist gemessen"},
+        {"id": "reward", "text": "Das Ziel kommt aus dem Chart"},
+        {"id": "clear", "text": "Vor dem Ziel liegt kein starkes Hindernis"},
+        {"id": "ratio", "text": "Das R:R beträgt mindestens 1:2, besser 1:3"}
+      ],
+      "invalidation": "Ein neues Hindernis entsteht vor dem Ziel. Dann stimmt die Rechnung nicht mehr.",
+      "commonMistake": "Das Ziel so weit wegschieben, bis das Verhältnis gut aussieht.",
+      "reference": "1:1 braucht 50\u00a0% Treffer, 1:2 rund 33\u00a0%, 1:3 nur 25\u00a0%",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 122}, {"index": 14, "price": 108}, {"index": 24, "price": 115}, {"index": 38, "price": 103.3}, {"index": 42, "price": 105.5}, {"index": 60, "price": 121}], "seed": 612, "noise": 1.05},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 116.5},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 106},
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 102.5},
+          {"type": "MARK", "id": "d4", "at": {"index": 2, "price": 116.5}, "label": "Ziel", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 2, "price": 106}, "label": "Einstieg", "above": true},
+          {"type": "MARK", "id": "d6", "at": {"index": 2, "price": 102.5}, "label": "Stop-Loss", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Du musst nicht oft recht haben, um Gewinn zu machen. Entscheidend ist, dass deine Gewinne grösser sind als deine Verluste. Das Verhältnis R:R stellt beides nebeneinander: Risiko zu Chance."
+              },
+              {
+                "type": "TEXT",
+                "text": "Bei 1:3 riskierst du einen Teil, um drei zu gewinnen. Eine Abkürzung dafür ist R. Ein Gewinn von 3 R ist dreimal so gross wie dein geplanter Verlust."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Risiko: Einstieg minus Stop-Loss, zum Beispiel 105.00 minus 102.50 gleich 2.50.",
+                  "Chance: Ziel minus Einstieg, zum Beispiel 112.50 minus 105.00 gleich 7.50.",
+                  "Verhältnis: 7.50 geteilt durch 2.50 ergibt 3, das R:R beträgt 1:3.0."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 96}, {"index": 14, "price": 110}, {"index": 24, "price": 103.4}, {"index": 36, "price": 112}, {"index": 46, "price": 103.6}, {"index": 48, "price": 105}, {"index": 62, "price": 113.5}], "seed": 602, "noise": 1.05},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 112.5},
+                    {"type": "HORIZONTAL_LINE", "id": "d2", "price": 105},
+                    {"type": "HORIZONTAL_LINE", "id": "d3", "price": 102.5},
+                    {"type": "MARK", "id": "d4", "at": {"index": 2, "price": 112.5}, "label": "Ziel", "above": true},
+                    {"type": "MARK", "id": "d5", "at": {"index": 2, "price": 105}, "label": "Einstieg", "above": true},
+                    {"type": "MARK", "id": "d6", "at": {"index": 2, "price": 102.5}, "label": "Stop-Loss", "above": false}
+                  ]
+                },
+                "caption": "Risiko und Chance im Chart: Der Weg zum Ziel ist dreimal so lang wie der zum Stop-Loss."
+              }
+            ]
+          },
+          {
+            "title": "Wie oft musst du recht haben?",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["R:R", "Nötige Trefferquote ohne Kosten"],
+                "rows": [["1:1", "50\u00a0%"], ["1:2", "rund 33\u00a0%"], ["1:3", "25\u00a0%"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Murphy schreibt, dass auch gute Trader an den Terminmärkten nur mit rund 40\u00a0% ihrer Trades gewinnen. Mit einem R:R von 1:3 reicht das gut aus. Er nennt 1:3 als üblichen Massstab."
+              }
+            ]
+          },
+          {
+            "title": "Ein Rechenbeispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zehn Trades mit je 100.00 Risiko und einem R:R von 1:3. Vier gewinnen und bringen 1200.00, sechs verlieren und kosten 600.00. Am Ende bleiben 600.00 Gewinn, obwohl mehr als die Hälfte der Trades schiefging."
+              }
+            ]
+          },
+          {
+            "title": "Das Ziel ehrlich setzen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Das Ziel kommt aus dem Chart und nicht aus dem Wunsch nach einer schönen Zahl. Geeignet sind der nächste Widerstand, das Messziel einer Formation oder ein Fibonacci-Niveau. Liegt vorher ein starker Widerstand im Weg, ist das dein Ziel."
+              },
+              {
+                "type": "TEXT",
+                "text": "Passt das R:R dann nicht, lässt du den Trade aus. Den Stop-Loss enger zu setzen, damit die Rechnung aufgeht, ist Selbstbetrug."
+              }
+            ]
+          },
+          {
+            "title": "Gewinne laufen lassen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Wenige grosse Gewinne machen oft den Unterschied. Du kannst die Position teilen: Einen Teil verkaufst du am ersten Ziel, den Rest lässt du mit nachgezogenem Stop-Loss laufen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein sehr weites Ziel ergibt ein schönes R:R, wird aber selten erreicht.",
+                  "Die Tabelle rechnet ohne Gebühren. In Wirklichkeit brauchst du etwas mehr Treffer.",
+                  "Das Verhältnis sagt nichts darüber, wie wahrscheinlich das Ziel ist. Das beurteilst du mit Trend und Zonen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche fünf Einstiege in alten Charts. Bestimme Stop-Loss und Ziel, bevor du weiterscrollst, und rechne das R:R aus. Welche hättest du auslassen müssen?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "387"}, {"book": "ROLLER", "pages": "99"}]
+      }
+    },
+    {
+      "id": "order-types",
+      "topic": "RISK",
+      "title": "Auftragsarten",
+      "summary": "Market, Limit und Stop richtig verwenden",
+      "bias": null,
+      "explanation": "Ein Limit-Auftrag wartet auf einen besseren Preis, ein Stop-Auftrag auf eine Bestätigung. Ein Market-Auftrag wird sofort ausgeführt, aber zu einem ungewissen Preis. Du kannst dir entweder den Preis oder die Ausführung sichern, nie beides.",
+      "checklist": [
+        {"id": "intent", "text": "Es ist klar, ob du auf Rücksetzer oder Ausbruch wartest"},
+        {"id": "type", "text": "Der Auftrag passt dazu"},
+        {"id": "exit", "text": "Stop-Loss und Ziel sind gleich mit erfasst"},
+        {"id": "side", "text": "Die Lage über oder unter dem Kurs ist kontrolliert"}
+      ],
+      "invalidation": "Der Kurs läuft ohne dich weiter. Dann wartest du auf die nächste Gelegenheit.",
+      "commonMistake": "Limit und Stop verwechseln und sofort zum falschen Preis kaufen.",
+      "reference": "Kauf-Limit unter dem Kurs, Kauf-Stop darüber",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 10, "price": 109.8}, {"index": 18, "price": 103.5}, {"index": 27, "price": 110}, {"index": 34, "price": 105.5}, {"index": 42, "price": 109}, {"index": 56, "price": 121}], "seed": 613, "noise": 1.05},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 110},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 104},
+          {"type": "MARK", "id": "d3", "at": {"index": 3, "price": 110}, "label": "Kauf-Stop", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 3, "price": 104}, "label": "Kauf-Limit", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Auftrag sagt deinem Broker, was er kaufen oder verkaufen soll und unter welcher Bedingung. Die Wahl entscheidet, ob dir der Preis oder die sichere Ausführung wichtiger ist. Beides zugleich gibt es nicht."
+              }
+            ]
+          },
+          {
+            "title": "Die wichtigsten Aufträge",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Auftrag", "So funktioniert er", "Nachteil"],
+                "rows": [
+                  ["Market", "sofort zum nächsten Kurs", "der Preis ist ungewiss"],
+                  ["Limit", "nur zu deinem Preis oder besser", "vielleicht keine Ausführung"],
+                  ["Stop", "wird beim Erreichen eines Kurses zum Market-Auftrag", "der Preis kann schlechter sein"],
+                  ["Stop-Limit", "wird beim Erreichen eines Kurses zum Limit-Auftrag", "bei einem Sprung keine Ausführung"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Wo liegt der Auftrag?",
+            "blocks": [
+              {"type": "TEXT", "text": "Angenommen, der Kurs steht bei 100.00."},
+              {
+                "type": "TABLE",
+                "header": ["Absicht", "Auftrag", "Beispiel"],
+                "rows": [
+                  ["Im Rücksetzer kaufen", "Kauf-Limit unter dem Kurs", "97.00"],
+                  ["Den Ausbruch kaufen", "Kauf-Stop über dem Kurs", "103.50"],
+                  ["Verlust begrenzen", "Verkaufs-Stop unter dem Kurs", "95.50"],
+                  ["Gewinn mitnehmen", "Verkaufs-Limit über dem Kurs", "110.00"]
+                ]
+              },
+              {"type": "TEXT", "text": "Merke dir: Ein Limit wartet auf einen besseren Preis, ein Stop auf eine Bestätigung."}
+            ]
+          },
+          {
+            "title": "Drei Wege in den Ausbruch",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vorher einsteigen: Der Preis ist gut, aber der Ausbruch kann ausbleiben.",
+                  "Beim Ausbruch einsteigen: Du hast eine Bestätigung, bezahlst aber mehr.",
+                  "Auf den Rücklauf warten: Preis und Bestätigung passen, aber starke Märkte kommen oft nicht mehr zurück."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Du kannst die Position auch aufteilen und zwei dieser Wege verbinden."},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 98}, {"index": 10, "price": 110}, {"index": 18, "price": 103}, {"index": 28, "price": 109.8}, {"index": 35, "price": 105}, {"index": 44, "price": 114.5}, {"index": 51, "price": 110.4}, {"index": 64, "price": 121}], "seed": 603, "noise": 1.05},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 110},
+                    {"type": "MARK", "id": "d2", "at": {"index": 42, "price": 110.5}, "label": "Kauf-Stop", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 51, "price": 110.4}, "label": "Kauf-Limit", "above": false}
+                  ]
+                },
+                "caption": "Kauf-Stop über dem Widerstand oder Kauf-Limit beim Rücklauf an die Linie."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Widerstand liegt bei 110.00. Du legst einen Kauf-Stop auf 110.50. Wird er ausgeführt, setzt du sofort den Verkaufs-Stop bei 107.50 und das Verkaufs-Limit bei 119.50. Das Risiko beträgt 3.00, die Chance 9.00 Punkte, das R:R 1:3.0. Damit steht der ganze Plan, bevor es hektisch wird."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "In schnellen Märkten liegt der Ausführungskurs oft etwas neben dem Stop.",
+                  "Nicht jeder Broker bietet alle Aufträge an, und die Namen unterscheiden sich.",
+                  "Ein Market-Auftrag in einem wenig gehandelten Titel kann teuer werden."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm einen Chart mit einem Rechteck. Schreibe für einen Kauf in der Spanne und für einen Kauf beim Ausbruch alle drei Aufträge auf: Einstieg, Stop-Loss und Ziel."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "389-394"}]
+      }
+    },
+    {
+      "id": "drawdown",
+      "topic": "RISK",
+      "title": "Verlustserien überstehen",
+      "summary": "Feste Grenzen halten dich im Spiel",
+      "bias": null,
+      "explanation": "Drawdown heisst der Rückgang vom höchsten Stand des Kapitals. Je tiefer er ist, desto schwerer wird der Weg zurück: Nach 50\u00a0% Verlust brauchst du 100\u00a0% Gewinn. Darum legst du Grenzen pro Trade, pro Tag und für alle offenen Positionen zusammen fest.",
+      "checklist": [
+        {"id": "per-trade", "text": "Die Grenze pro Trade steht fest"},
+        {"id": "open", "text": "Die Grenze für alle offenen Trades steht fest"},
+        {"id": "day", "text": "Es gibt eine Regel, wann für heute Schluss ist"},
+        {"id": "correlated", "text": "Ähnliche Positionen zählen zusammen"},
+        {"id": "no-averaging", "text": "Verlustpositionen werden nicht vergrössert"}
+      ],
+      "invalidation": "Eine deiner Grenzen ist erreicht. Dann machst du eine Pause.",
+      "commonMistake": "Nach einem Verlust den Einsatz erhöhen, um ihn schnell zurückzuholen.",
+      "reference": "10\u00a0% Verlust braucht 11\u00a0% Gewinn, 50\u00a0% Verlust braucht 100\u00a0%",
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Verlustserien gehören dazu, auch bei guten Regeln. Die Frage ist nur, ob dein Kapital sie übersteht. Der Rückgang vom höchsten Stand deines Kapitals bis zum tiefsten danach heisst Drawdown."
+              },
+              {
+                "type": "TEXT",
+                "text": "Gutes Risikomanagement ist darum zuerst eine Frage des Überlebens. Wer noch Kapital hat, kann die nächste gute Phase nutzen."
+              }
+            ]
+          },
+          {
+            "title": "Warum Verluste schwerer wiegen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Verlust", "Nötiger Gewinn, um wieder am Anfang zu stehen"],
+                "rows": [["10\u00a0%", "rund 11\u00a0%"], ["20\u00a0%", "25\u00a0%"], ["50\u00a0%", "100\u00a0%"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Aus 10000.00 werden nach 50\u00a0% Verlust 5000.00. Um wieder bei 10000.00 zu sein, musst du dein Geld verdoppeln. Kleine Verluste holst du leicht auf, grosse kaum."
+              }
+            ]
+          },
+          {
+            "title": "Feste Grenzen",
+            "blocks": [
+              {"type": "TEXT", "text": "Lege deine Grenzen fest, wenn gerade nichts läuft. Die Zahlen sind Beispiele dieser App."},
+              {
+                "type": "LIST",
+                "items": [
+                  "Pro Trade riskierst du höchstens 1\u00a0%.",
+                  "Alle offenen Trades zusammen riskieren höchstens 5\u00a0%.",
+                  "Nach drei Verlusten an einem Tag ist Schluss.",
+                  "Nach 10\u00a0% Drawdown machst du eine Pause und wertest deine Trades aus."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TEXT",
+                "text": "Murphy rät für Terminmärkte ausserdem, höchstens die Hälfte des Kapitals gleichzeitig einzusetzen. Der Rest bleibt als Reserve."
+              }
+            ]
+          },
+          {
+            "title": "Streuen, aber richtig",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Vier Positionen, die immer gemeinsam steigen und fallen, sind keine Streuung. Prüfe, ob sich die Märkte wirklich unterschiedlich bewegen. Zu viele Positionen sind aber auch schlecht, weil du sie nicht mehr im Blick hast und einzelne Gewinne kaum noch zählen."
+              }
+            ]
+          },
+          {
+            "title": "Nach Gewinnen und Verlusten",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach einer Gewinnserie fühlt sich alles leicht an, und viele erhöhen genau dann den Einsatz. Trifft die nächste Verlustserie die grösseren Positionen, ist der Gewinn schnell weg."
+              },
+              {
+                "type": "TEXT",
+                "text": "Wer mit einem festen Prozentsatz rechnet, löst das von selbst: Wächst das Kapital, wächst der Betrag langsam mit. Schrumpft es, wird er kleiner. Murphy sieht es bei Verlusten teilweise anders und hält grössere Positionen nach einem Rückgang für denkbar. Für Lernende ist das riskant."
+              }
+            ]
+          },
+          {
+            "title": "Aufstocken",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Stocke nur Positionen auf, die im Gewinn liegen.",
+                  "Jede weitere Portion ist kleiner als die vorherige.",
+                  "Ziehe den Stop-Loss für die ganze Position nach."
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Eine Verlustposition zu vergrössern, um den Durchschnittspreis zu senken, macht aus einem kleinen Fehler einen grossen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Kein Prozentsatz schützt vor schlechten Regeln. Er verschafft dir nur Zeit, sie zu verbessern.",
+                  "Grenzen wirken nur, wenn du sie auch an schlechten Tagen einhältst."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Wirf zehnmal eine Münze. Kopf bringt 2\u00a0%, Zahl kostet 1\u00a0%. Notiere den Verlauf und die längste Verlustserie. Wiederhole es mit doppeltem Einsatz."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "384-389, 397"}]
+      }
+    },
+    {
+      "id": "trading-plan",
+      "topic": "RISK",
+      "title": "Handelsplan und Tagebuch",
+      "summary": "Alle Antworten, bevor der Trade beginnt",
+      "bias": null,
+      "explanation": "Ein Plan nennt Trend, Zone, Einstieg, Stop-Loss, Ziel und Stückzahl. Dazu gehört ein Gegenplan für den Fall, dass du falsch liegst. Im Tagebuch hältst du danach fest, ob du dem Plan gefolgt bist und was du lernst.",
+      "checklist": [
+        {"id": "describe", "text": "Der Chart ist zuerst ohne Meinung beschrieben"},
+        {"id": "levels", "text": "Einstieg, Stop-Loss und Ziel stehen fest"},
+        {"id": "size", "text": "Die Stückzahl ist berechnet"},
+        {"id": "alternative", "text": "Der Gegenplan steht"},
+        {"id": "journal", "text": "Der Trade ist im Tagebuch erfasst"}
+      ],
+      "invalidation": "Du kannst eine Frage der Prüfliste nicht beantworten. Dann gibt es keinen Trade.",
+      "commonMistake": "Den Plan erst nach dem Einstieg schreiben, passend zum Ergebnis.",
+      "reference": "Trend, Zone, Einstieg, Stop-Loss, Ziel, Stückzahl, Gegenplan",
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Handelsplan beantwortet alle Fragen, bevor Geld auf dem Spiel steht. Er schützt dich vor Entscheidungen aus Angst oder Gier. Ein Tagebuch zeigt dir danach, ob der Plan gut war."
+              },
+              {"type": "TEXT", "text": "Drei Teile gehören zusammen: Was erwarte ich? Wann steige ich ein und aus? Wie viel setze ich ein?"}
+            ]
+          },
+          {
+            "title": "Beschreiben, dann deuten",
+            "blocks": [
+              {"type": "TEXT", "text": "Salomon empfiehlt, zuerst nur zu beschreiben, was im Chart zu sehen ist. Vergleiche die beiden Sätze:"},
+              {
+                "type": "TABLE",
+                "header": ["Beschreibung", "Vorurteil"],
+                "rows": [["Der Kurs pendelt seit acht Kerzen zwischen 100.00 und 104.00.", "Der Kurs ist viel zu hoch und muss fallen."]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Wer mit einer Meinung beginnt, findet im Chart immer einen Beleg dafür. Wer beschreibt, sieht auch, was dagegen spricht."
+              }
+            ]
+          },
+          {
+            "title": "Die Prüfliste",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Wohin zeigt der Trend in der höheren Zeitebene?",
+                  "Wo liegen die wichtigen Zonen und Trendlinien?",
+                  "Welche Formation oder welches Kerzenmuster ist zu sehen?",
+                  "Bestätigen Volumen und Indikator das Bild?",
+                  "Wo ist der Einstieg, und mit welchem Auftrag?",
+                  "Wo ist die Idee widerlegt?",
+                  "Wo liegt das Ziel, und wie gross ist das R:R?",
+                  "Wie viele Stücke ergibt das bei deinem Risiko?"
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Fehlt eine Antwort, gibt es keinen Trade."}
+            ]
+          },
+          {
+            "title": "Der Gegenplan",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schreibe zu jeder Erwartung auf, was du tust, wenn das Gegenteil eintritt. Dann überrascht dich der Markt nicht, und du musst unter Druck nichts Neues erfinden."
+              }
+            ]
+          },
+          {
+            "title": "Ein Beispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Wochentrend steigt, der Kurs liegt an der Unterstützung bei 104.00. Ein Hammer ist bestätigt. Kauf bei 106.00, Stop-Loss bei 103.00, Ziel bei 115.00, R:R 1:3.0. Bei 100.00 Risiko ergibt das 33 Stück. Gegenplan: Schliesst der Kurs unter 103.00, warte ich auf die nächste Zone bei 98.00."
+              }
+            ]
+          },
+          {
+            "title": "Das Tagebuch",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Vor dem Trade", "Nach dem Trade"],
+                "rows": [
+                  ["Bild des Charts und Begründung", "Ergebnis in R"],
+                  ["Einstieg, Stop-Loss, Ziel", "Habe ich den Plan eingehalten?"],
+                  ["Gefühl in einem Wort", "Was mache ich nächstes Mal anders?"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Halte auch Trades fest, die du nur auf dem Papier gemacht oder verpasst hast. Ein guter Trade ist einer, der dem Plan folgte, auch wenn er Geld gekostet hat."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein Plan garantiert keinen Gewinn. Er sorgt dafür, dass du aus deinen Fehlern lernen kannst.",
+                  "Nach wenigen Trades ist jedes Ergebnis Zufall. Werte mindestens zwanzig aus, bevor du etwas änderst.",
+                  "Halte den Plan kurz. Was du nicht in zwei Minuten durchgehen kannst, benutzt du nicht."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Wähle einen Chart und fülle die ganze Prüfliste aus. Lege ihn weg und wiederhole die Übung nach drei Tagen ohne die alten Notizen. Wo weichen deine Antworten ab?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "383-384, 397, 438"}, {"book": "SALOMON", "pages": "315-321"}]
+      }
     }
   ]
 }
