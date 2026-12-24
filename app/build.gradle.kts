@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 // GitHub Actions übergibt die Nummer mit -PversionCode=…; ohne Angabe gilt 1.
@@ -59,6 +61,11 @@ android {
     }
 }
 
+// Die Schema-Dateien gehören ins Repo. Sie sind die Grundlage für spätere Migrationstests.
+room3 {
+    schemaDirectory("$projectDir/schemas")
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -68,7 +75,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.sqlite.bundled)
     implementation(libs.kotlinx.serialization.json)
+    ksp(libs.androidx.room.compiler)
 
+    // Dieselbe Datenbank-Bibliothek für den Computer, auf dem die Tests laufen.
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.junit)
 }

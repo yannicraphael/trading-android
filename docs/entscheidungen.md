@@ -34,3 +34,10 @@
 
 - **Texte:** Yannic hat die 16 neuen Karten gelesen und fürs Erste freigegeben. Änderungen am Wortlaut sind jederzeit möglich, die IDs bleiben gleich.
 - **Kurz-Referenz:** Sie nutzt das Feld `reference` der Regelkarten. Jeder Text steht so nur an einer Stelle.
+
+## 2026-12-24: Schritt 7, Datenbank
+
+- **Room 3 statt Room 2:** Room 3 ist die aktuelle stabile Hauptversion mit neuem Paketnamen. Ein Wechsel mit bereits gespeicherten Nutzerdaten wäre riskanter als der direkte Start damit.
+- **Mitgeliefertes SQLite:** Die App bringt ihre eigene Datenbank-Bibliothek mit, statt jene des Handys zu nutzen. So gilt überall dieselbe Version, und eine beschädigte Datei wird nicht automatisch gelöscht. Die APK wird dadurch etwas grösser.
+- **Tests ohne Emulator:** Dieselbe Bibliothek läuft auch auf dem Computer von GitHub. Datenbank-Tests brauchen darum keinen Emulator. Das gilt auch als Grundlage für spätere Migrationstests.
+- **Schema im Repo:** Die Prüfung schlägt fehl, wenn eine Änderung am Datenmodell ohne aktuelle Schema-Datei in `app/schemas` kommt.

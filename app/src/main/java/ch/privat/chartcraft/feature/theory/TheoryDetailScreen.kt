@@ -4,15 +4,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,7 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,6 +47,7 @@ import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
 import ch.privat.chartcraft.ui.components.map
+import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private val SkeletonHeights = listOf(24.dp, 120.dp, 240.dp, 80.dp)
@@ -51,16 +59,30 @@ fun TheoryDetailRoot(
     viewModel: TheoryViewModel = viewModel(factory = TheoryViewModel.Factory),
 ) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
+    val understood by viewModel.understood.collectAsStateWithLifecycle()
+    val saveFailedFor by viewModel.saveFailedFor.collectAsStateWithLifecycle()
     TheoryDetailScreen(
         card = cards.map { all -> all.find { it.id == cardId } },
+        understood = understood.map { cardId in it },
+        saveFailed = saveFailedFor == cardId,
         onBack = onBack,
         onRetry = viewModel::load,
+        onRetryProgress = viewModel::loadProgress,
+        onSetUnderstood = { viewModel.setUnderstood(cardId, it) },
     )
 }
 
 /** Der Inhalt von [card] ist null, wenn es die Karte nach einem App-Update nicht mehr gibt. */
 @Composable
-fun TheoryDetailScreen(card: LoadState<TheoryCard?>, onBack: () -> Unit, onRetry: () -> Unit) {
+fun TheoryDetailScreen(
+    card: LoadState<TheoryCard?>,
+    understood: LoadState<Boolean>,
+    saveFailed: Boolean,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    onRetryProgress: () -> Unit,
+    onSetUnderstood: (Boolean) -> Unit,
+) {
     Column(Modifier.fillMaxSize()) {
         DetailHeader(title = (card as? LoadState.Ready)?.data?.title.orEmpty(), onBack = onBack)
         StateContainer(state = card, onRetry = onRetry, skeleton = { DetailSkeleton() }) { loaded ->
@@ -71,7 +93,12 @@ fun TheoryDetailScreen(card: LoadState<TheoryCard?>, onBack: () -> Unit, onRetry
                     onAction = onBack,
                 )
             } else {
-                CardContent(loaded)
+                Column {
+                    CardContent(loaded, Modifier.weight(1f))
+                    StateContainer(state = understood, onRetry = onRetryProgress, skeleton = {}) {
+                        UnderstoodBar(understood = it, saveFailed = saveFailed, onSetUnderstood = onSetUnderstood)
+                    }
+                }
             }
         }
     }
@@ -100,13 +127,13 @@ private fun DetailHeader(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun CardContent(card: TheoryCard) {
+private fun CardContent(card: TheoryCard, modifier: Modifier = Modifier) {
     // Häkchen gelten nur, solange die Karte offen ist. Rotation und App-Ende durch Android überstehen sie.
     var checkedIds by rememberSaveable(card.id) { mutableStateOf(emptyList<String>()) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = modifier
+            .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.xl),
@@ -132,6 +159,38 @@ private fun CardContent(card: TheoryCard) {
         }
         TextSection(stringResource(R.string.card_invalidation), card.invalidation)
         TextSection(stringResource(R.string.card_common_mistake), card.commonMistake)
+    }
+}
+
+/** Bleibt unten stehen, damit der Knopf mit dem Daumen erreichbar ist. */
+@Composable
+private fun UnderstoodBar(understood: Boolean, saveFailed: Boolean, onSetUnderstood: (Boolean) -> Unit) {
+    Column(
+        modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        if (saveFailed) {
+            Text(
+                text = stringResource(R.string.save_error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        val buttonModifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.primaryButton)
+        if (understood) {
+            OutlinedButton(onClick = { onSetUnderstood(false) }, modifier = buttonModifier) {
+                Icon(painterResource(R.drawable.ic_check), contentDescription = null)
+                Spacer(Modifier.width(Spacing.s))
+                Text(stringResource(R.string.understood_undo))
+            }
+        } else {
+            Button(onClick = { onSetUnderstood(true) }, modifier = buttonModifier) {
+                Text(stringResource(R.string.understood_mark))
+            }
+        }
     }
 }
 
