@@ -22,6 +22,8 @@ data class TheoryCard(
     val reference: String,
     /** Schema des Musters. Fehlt bei Themen, die der Chart nicht zeigen kann, zum Beispiel beim RSI. */
     val chart: CardChart? = null,
+    /** Fehlt, solange die Karte nur eine Kurzfassung hat. */
+    val lesson: Lesson? = null,
 )
 
 @Serializable

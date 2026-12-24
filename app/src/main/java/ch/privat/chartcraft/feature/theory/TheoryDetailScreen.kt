@@ -1,6 +1,7 @@
 package ch.privat.chartcraft.feature.theory
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +64,7 @@ import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private val SchemaHeight = 220.dp
+private val CompactHeight = 360.dp
 private val SkeletonHeights = listOf(24.dp, 120.dp, 240.dp, 80.dp)
 
 @Composable
@@ -106,8 +111,7 @@ fun TheoryDetailScreen(
                     onAction = onBack,
                 )
             } else {
-                Column {
-                    CardContent(loaded, onPractice = { onPractice(loaded.topic) }, Modifier.weight(1f))
+                CardContent(loaded, onPractice = { onPractice(loaded.topic) }) {
                     StateContainer(state = understood, onRetry = onRetryProgress, skeleton = {}) {
                         UnderstoodBar(understood = it, saveFailed = saveFailed, onSetUnderstood = onSetUnderstood)
                     }
@@ -139,51 +143,105 @@ private fun DetailHeader(title: String, onBack: () -> Unit) {
     }
 }
 
+/** Im Querformat scrollen Umschalter und [bottomBar] mit, sonst bliebe kaum Platz zum Lesen. */
 @Composable
-private fun CardContent(card: TheoryCard, onPractice: () -> Unit, modifier: Modifier = Modifier) {
+private fun CardContent(card: TheoryCard, onPractice: () -> Unit, bottomBar: @Composable () -> Unit) {
     // Häkchen gelten nur, solange die Karte offen ist. Rotation und App-Ende durch Android überstehen sie.
     var checkedIds by rememberSaveable(card.id) { mutableStateOf(emptyList<String>()) }
+    var showLesson by rememberSaveable(card.id) { mutableStateOf(card.lesson != null) }
+    // Jede Ansicht merkt sich ihre Leseposition.
+    val lessonScroll = rememberScrollState()
+    val summaryScroll = rememberScrollState()
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(Spacing.l),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xl),
-    ) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(card.topic.labelRes),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            BiasLabel(card.bias)
+    val viewSwitch: @Composable (Modifier) -> Unit = { modifier ->
+        if (card.lesson != null) {
+            ViewSwitch(showLesson = showLesson, onChange = { showLesson = it }, modifier = modifier)
         }
-        card.chart?.let { SchemaChart(it) }
-        TextSection(stringResource(R.string.card_explanation), card.explanation)
+    }
+
+    BoxWithConstraints {
+        val compact = maxHeight < CompactHeight
         Column {
-            ChecklistHeader(checked = checkedIds.size, total = card.checklist.size)
-            RuleChecklist(
-                items = card.checklist.map { ChecklistItem(it.id, it.text, checked = it.id in checkedIds) },
-                onToggle = { id -> checkedIds = if (id in checkedIds) checkedIds - id else checkedIds + id },
-            )
+            if (!compact) viewSwitch(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(if (showLesson) lessonScroll else summaryScroll)
+                    .padding(Spacing.l),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xl),
+            ) {
+                if (compact) viewSwitch(Modifier)
+                CardLabels(card)
+                card.chart?.let { SchemaChart(it) }
+                if (showLesson && card.lesson != null) {
+                    LessonContent(card.lesson)
+                } else {
+                    CardSummary(
+                        card = card,
+                        checkedIds = checkedIds,
+                        onToggle = { id -> checkedIds = if (id in checkedIds) checkedIds - id else checkedIds + id },
+                    )
+                }
+                OutlinedButton(
+                    onClick = onPractice,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Sizes.touchTarget),
+                ) { Text(stringResource(R.string.practice_topic)) }
+                if (compact) bottomBar()
+            }
+            if (!compact) bottomBar()
         }
-        TextSection(stringResource(R.string.card_invalidation), card.invalidation)
-        TextSection(stringResource(R.string.card_common_mistake), card.commonMistake)
-        OutlinedButton(
-            onClick = onPractice,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = Sizes.touchTarget),
-        ) { Text(stringResource(R.string.practice_topic)) }
     }
 }
 
 @Composable
-private fun SchemaChart(chart: CardChart) {
+private fun ViewSwitch(showLesson: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
+        val views = listOf(true to R.string.view_lesson, false to R.string.view_summary)
+        views.forEachIndexed { index, (lesson, label) ->
+            SegmentedButton(
+                selected = showLesson == lesson,
+                onClick = { onChange(lesson) },
+                shape = SegmentedButtonDefaults.itemShape(index, views.size),
+                modifier = Modifier.heightIn(min = Sizes.touchTarget),
+            ) { Text(stringResource(label)) }
+        }
+    }
+}
+
+@Composable
+private fun CardLabels(card: TheoryCard) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(card.topic.labelRes),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BiasLabel(card.bias)
+    }
+}
+
+@Composable
+private fun CardSummary(card: TheoryCard, checkedIds: List<String>, onToggle: (String) -> Unit) {
+    TextSection(stringResource(R.string.card_explanation), card.explanation)
+    Column {
+        ChecklistHeader(checked = checkedIds.size, total = card.checklist.size)
+        RuleChecklist(
+            items = card.checklist.map { ChecklistItem(it.id, it.text, checked = it.id in checkedIds) },
+            onToggle = onToggle,
+        )
+    }
+    TextSection(stringResource(R.string.card_invalidation), card.invalidation)
+    TextSection(stringResource(R.string.card_common_mistake), card.commonMistake)
+}
+
+@Composable
+internal fun SchemaChart(chart: CardChart) {
     val data = remember(chart) { ChartData(chart.path.candles(), chart.drawings) }
     var viewport by rememberChartViewport(data.candles.size, key = chart)
     CandleChart(

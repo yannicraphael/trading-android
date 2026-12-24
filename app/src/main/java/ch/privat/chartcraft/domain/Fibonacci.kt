@@ -1,13 +1,21 @@
 package ch.privat.chartcraft.domain
 
 val RETRACEMENT_RATIOS = listOf(0.236, 0.382, 0.5, 0.618, 0.786)
-val EXTENSION_RATIOS = listOf(0.618, 1.0, 1.272, 1.618, 2.618)
+val EXTENSION_RATIOS = listOf(1.272, 1.618, 2.618)
+val PROJECTION_RATIOS = listOf(0.618, 1.0, 1.272, 1.618, 2.618)
+val EXPANSION_RATIOS = listOf(1.272, 1.618, 2.618)
 
-/** Bewegung von [start] nach [end]. Gilt für Auf- und Abwärtsbewegungen. */
+/**
+ * Bewegung von [start] nach [end]. Gilt für Auf- und Abwärtsbewegungen.
+ * Über 1.0 ist es eine Extension: Die Korrektur läuft über den Anfang der Bewegung hinaus.
+ */
 fun retracement(start: Double, end: Double, ratio: Double): Double = end - ratio * (end - start)
 
 /** Drei Punkte: Bewegung [a] nach [b], Korrektur bis [c], Ziel in Richtung der Bewegung. */
-fun extension(a: Double, b: Double, c: Double, ratio: Double): Double = c + ratio * (b - a)
+fun projection(a: Double, b: Double, c: Double, ratio: Double): Double = c + ratio * (b - a)
+
+/** Verlängert die Bewegung von [start] nach [end] direkt an ihrem Ende. 1.0 ist das Ende selbst. */
+fun expansion(start: Double, end: Double, ratio: Double): Double = end + (ratio - 1) * (end - start)
 
 data class FibLevel(val sourceId: String, val ratio: Double, val price: Double)
 

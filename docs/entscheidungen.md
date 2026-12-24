@@ -56,3 +56,10 @@
 - **Künstliche Charts als Bauplan:** Fragen und Regelkarten speichern nur Wendepunkte, Schwankung und Volumen. Die App berechnet daraus immer dieselben Kerzen. So bleiben die Dateien klein und lesbar, und Wendepunkte treffen die genannten Kurse genau.
 - **Zahlen in den Fragen geprüft:** Ein Test vergleicht bei jeder Cluster-Frage die Zonen mit den berechneten Niveaus und stellt sicher, dass keine Zeichnung in den verdeckten Teil des Charts zeigt.
 - **Angefangenes Quiz:** Es erscheint beim nächsten Öffnen des Quiz-Tabs direkt wieder. Wer es beendet, behält die gegebenen Antworten.
+
+## 2026-12-24: Lektionen nach den drei Büchern
+
+- **Ziel von Yannic:** Das Wissen aus den Büchern von Salomon, Murphy und Roller steht im Zentrum der App. Die Karten bekommen darum ausführliche Lektionen mit Schritten, Rechenbeispielen, Grenzen und Übung. Die bisherigen Texte bleiben als Kurzfassung.
+- **Eigene Worte:** Texte, Zahlen und Charts sind selbst erstellt. Jede Lektion nennt die Buchseiten zum Nachlesen. Buchtexte, Abbildungen und die Bücher selbst kommen nie ins Repo.
+- **Fibonacci-Begriffe nach Roller:** Die bisherige Karte «Extension» heisst neu «Projektion» (Ziel ab dem Ende der Korrektur). «Extension» ist die überschiessende Korrektur, «Expansion» setzt am Ende der Bewegung an. Die ID `fib-extension` bleibt bei der Projektion, damit der gespeicherte Fortschritt erhalten bleibt. Das ersetzt die Begriffe im Brief.
+- **Vorerst öffentlich:** Yannic stellt das Repo im Januar 2027 auf privat und arbeitet bis dahin mit dem öffentlichen weiter. Darum gilt besonders: nur eigene Texte, keine Buchauszüge, keine PDFs und keine persönlichen Daten.

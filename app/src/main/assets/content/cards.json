@@ -9,11 +9,11 @@
       "bias": "SHORT",
       "explanation": "Nach einem Anstieg scheitert der Kurs zweimal in einem ähnlichen Bereich. Das zeigt, dass den Käufern dort die Kraft ausgeht. Die Nackenlinie liegt am Tief zwischen den beiden Hochs. Erst wenn der Kurs darunter schliesst, gilt die Formation als bestätigt.",
       "checklist": [
-        { "id": "prior-uptrend", "text": "Vorher besteht ein Aufwärtstrend" },
-        { "id": "similar-highs", "text": "Zwei Hochs liegen auf ähnlicher Höhe" },
-        { "id": "clear-pullback", "text": "Dazwischen liegt ein deutlicher Rücksetzer" },
-        { "id": "neckline-break", "text": "Der Kurs schliesst unter der Nackenlinie" },
-        { "id": "volume", "text": "Das Volumen nimmt beim Bruch zu" }
+        {"id": "prior-uptrend", "text": "Vorher besteht ein Aufwärtstrend"},
+        {"id": "similar-highs", "text": "Zwei Hochs liegen auf ähnlicher Höhe"},
+        {"id": "clear-pullback", "text": "Dazwischen liegt ein deutlicher Rücksetzer"},
+        {"id": "neckline-break", "text": "Der Kurs schliesst unter der Nackenlinie"},
+        {"id": "volume", "text": "Das Volumen nimmt beim Bruch zu"}
       ],
       "invalidation": "Der Kurs schliesst klar über den beiden Hochs.",
       "commonMistake": "Einstieg schon beim zweiten Hoch, bevor die Nackenlinie gebrochen ist. Bis dahin kann es auch eine Seitwärtsphase im Aufwärtstrend sein.",
@@ -25,6 +25,103 @@
           {"type": "MARK", "id": "d2", "at": {"index": 16, "price": 128}, "label": "1", "above": true},
           {"type": "MARK", "id": "d3", "at": {"index": 33, "price": 127.6}, "label": "2", "above": true}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Doppeltop erzählt von Käufern, denen die Kraft ausgeht. Der Kurs erreicht nach einem langen Anstieg ein Hoch und fällt zurück. Beim zweiten Versuch kommt er nur noch etwa gleich weit. Wer beim ersten Hoch gekauft hat, wird nervös. Fällt der Kurs unter das Tief zwischen den Hochs, sind alle Käufer dieser Phase im Minus, und viele steigen aus."
+              },
+              {"type": "TEXT", "text": "Von weitem sieht das Muster aus wie ein M. Stefan Salomon nennt es darum M-Formation."}
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vorher läuft ein klarer Aufwärtstrend. Ohne ihn gibt es nichts umzukehren.",
+                  "Das erste Hoch kommt mit viel Volumen und oft mit grosser Zuversicht.",
+                  "Der Rücksetzer dazwischen ist deutlich. Sein Tief bestimmt die Nackenlinie.",
+                  "Das zweite Hoch liegt ungefähr auf gleicher Höhe, meist mit weniger Volumen.",
+                  "Der Kurs schliesst unter der Nackenlinie. Erst jetzt ist die Formation fertig."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TEXT",
+                "text": "Auf dem Tageschart dauert das Muster zwischen etwa zwei Wochen und einem Jahr. Je höher und breiter es ist, desto mehr Gewicht hat es."
+              }
+            ]
+          },
+          {
+            "title": "Kursziel",
+            "blocks": [
+              {"type": "TEXT", "text": "Miss den Abstand von den Hochs zur Nackenlinie und trage ihn vom Bruch aus nach unten ab."},
+              {
+                "type": "TEXT",
+                "text": "Hochs bei 128.00, Nackenlinie bei 117.00: Die Höhe beträgt 11.00 Punkte, das Ziel liegt bei 106.00. Das ist ein Richtwert. Liegt schon bei 108.00 eine starke Unterstützung, nimm lieber diese als Ziel."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Beim Bruch", "Beim Rücklauf"],
+                "rows": [
+                  ["Einstieg", "116.00", "116.80"],
+                  ["Stop-Loss", "128.50", "120.00"],
+                  ["Risiko", "12.50", "3.20"],
+                  ["Chance bis 106.00", "10.00", "10.80"],
+                  ["R:R", "1:0.8", "1:3.4"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Vergleich zeigt ein häufiges Problem: Mit dem Stop-Loss über den Hochs lohnt sich der Einstieg beim Bruch kaum. Oft kehrt der Kurs nochmals zur Nackenlinie zurück. Dort ist das Verhältnis viel besser. Dafür verpasst du die Fälle, in denen kein Rücklauf kommt."
+              }
+            ]
+          },
+          {
+            "title": "Verwechslungen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Rechteck: Ohne Bruch der Nackenlinie kann der Kurs einfach seitwärts laufen und danach weiter steigen. Das ist sogar häufig.",
+                  "Zwei Hochs dicht nebeneinander: Ohne deutlichen Rücksetzer ist es nur eine kurze Pause.",
+                  "Dreifachtop: Ein dritter Versuch auf gleicher Höhe ist möglich. Die Regeln bleiben gleich."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ungültig ist die Idee, wenn der Kurs klar über beiden Hochs schliesst. Steigt er kurz darüber und fällt gleich zurück, bleibt das Muster möglich. Das ist sogar ein zusätzliches Zeichen von Schwäche."
+              },
+              {"type": "TEXT", "text": "Schliesst der Kurs nach dem Bruch wieder über der Nackenlinie, ist Vorsicht angebracht."}
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche zwei ähnlich hohe Hochs und decke alles rechts davon ab. Notiere Nackenlinie, Ziel und Stop-Loss, bevor du weiter aufdeckst. Halte auch fest, wie oft der Bruch ausblieb."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "164-166"}, {"book": "MURPHY", "pages": "112-115, 126-131"}]
       }
     },
     {
@@ -35,11 +132,11 @@
       "bias": "LONG",
       "explanation": "Nach einem Rückgang dreht der Kurs zweimal in einem ähnlichen Bereich nach oben. Das zeigt, dass dort Käufer bereitstehen. Die Nackenlinie liegt am Hoch zwischen den beiden Tiefs. Erst wenn der Kurs darüber schliesst, gilt die Formation als bestätigt.",
       "checklist": [
-        { "id": "prior-downtrend", "text": "Vorher besteht ein Abwärtstrend" },
-        { "id": "similar-lows", "text": "Zwei Tiefs liegen auf ähnlicher Höhe" },
-        { "id": "clear-recovery", "text": "Dazwischen liegt eine deutliche Erholung" },
-        { "id": "neckline-break", "text": "Der Kurs schliesst über der Nackenlinie" },
-        { "id": "volume", "text": "Das Volumen nimmt beim Ausbruch deutlich zu" }
+        {"id": "prior-downtrend", "text": "Vorher besteht ein Abwärtstrend"},
+        {"id": "similar-lows", "text": "Zwei Tiefs liegen auf ähnlicher Höhe"},
+        {"id": "clear-recovery", "text": "Dazwischen liegt eine deutliche Erholung"},
+        {"id": "neckline-break", "text": "Der Kurs schliesst über der Nackenlinie"},
+        {"id": "volume", "text": "Das Volumen nimmt beim Ausbruch deutlich zu"}
       ],
       "invalidation": "Der Kurs schliesst klar unter den beiden Tiefs.",
       "commonMistake": "Ein schwaches Volumen beim Ausbruch übersehen. Bei Ausbrüchen nach oben gilt steigendes Volumen als besonders wichtige Bestätigung.",
@@ -51,6 +148,117 @@
           {"type": "MARK", "id": "d2", "at": {"index": 16, "price": 102}, "label": "1", "above": false},
           {"type": "MARK", "id": "d3", "at": {"index": 33, "price": 102.4}, "label": "2", "above": false}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Doppelboden ist das Gegenstück zum Doppeltop und sieht aus wie ein W. Nach einem Rückgang drehen Käufer den Kurs an einer Stelle nach oben. Er fällt nochmals dorthin zurück, und wieder greifen Käufer zu. Wer noch verkaufen wollte, hat es nun weitgehend getan."
+              },
+              {
+                "type": "TEXT",
+                "text": "Einfach gespiegelt ist das Muster aber nicht. Ein Kurs kann fallen, weil Käufer fehlen. Zum Steigen braucht er echte Nachfrage. Darum ist das Volumen hier viel wichtiger als beim Doppeltop."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vorher läuft ein deutlicher Abwärtstrend.",
+                  "Das erste Tief kommt oft mit viel Volumen, manchmal nach einem Ausverkauf.",
+                  "Die Erholung danach ist klar sichtbar. Ihr Hoch bestimmt die Nackenlinie.",
+                  "Das zweite Tief liegt ungefähr gleich hoch und kommt mit weniger Volumen.",
+                  "Der Kurs schliesst über der Nackenlinie, und das Volumen steigt deutlich an."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Oben und unten im Vergleich",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Merkmal", "Doppeltop", "Doppelboden"],
+                "rows": [
+                  ["Dauer", "eher kurz", "eher lang"],
+                  ["Schwankungen", "heftig", "ruhiger"],
+                  ["Volumen beim Bruch", "hilfreich", "sehr wichtig"],
+                  ["Rücklauf", "möglich", "häufig"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Doppelboden kommt auch mitten in einem grossen Aufwärtstrend vor. Dann beendet er eine Korrektur. Diese Fälle sind besonders interessant, weil du in Richtung des grossen Trends handelst."
+              }
+            ]
+          },
+          {
+            "title": "Kursziel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Tiefs bei 102.00, Nackenlinie bei 113.00: Die Höhe beträgt 11.00 Punkte. Vom Bruch bei 113.00 aus liegt das Ziel bei 124.00."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs schliesst mit viel Volumen bei 115.50 und fällt danach auf 113.20 zurück. Das Volumen nimmt dabei ab. Du steigst bei 113.80 ein, der Stop-Loss liegt bei 110.40 unter dem Tief des Rücklaufs."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Wert"],
+                "rows": [["Risiko", "3.40"], ["Chance bis 124.00", "10.20"], ["R:R", "1:3.0"], ["Nötige Trefferquote", "25.0\u00a0%"]]
+              }
+            ]
+          },
+          {
+            "title": "Verwechslungen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Pause im Abwärtstrend: Zwei Tiefs ohne Bruch der Nackenlinie sind nur ein Rechteck. Meistens geht es danach weiter abwärts.",
+                  "Schwacher Ausbruch: Ein Bruch mit wenig Volumen scheitert häufiger. Warte dann auf einen Rücklauf, der hält.",
+                  "V-Wende: Dreht der Kurs ohne zweites Tief, gibt es keine Nackenlinie und damit auch keinen klaren Plan."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schliesst der Kurs klar unter beiden Tiefs, ist die Idee hinfällig. Ein kurzer Ausrutscher darunter mit sofortiger Rückkehr heisst Bärenfalle. Er kann den Boden sogar bestätigen, weil die letzten Verkäufer ausgestiegen sind."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein kleiner Doppelboden beendet keinen jahrelangen Abwärtstrend. Die Grösse der Formation sollte zur erwarteten Wende passen."
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche je drei Doppelböden mit starkem und mit schwachem Volumen beim Ausbruch. Notiere, wie viele das Kursziel erreichten und wie oft vorher ein Rücklauf kam."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "164-166"}, {"book": "MURPHY", "pages": "112-115, 126-131"}]
       }
     },
     {
@@ -61,11 +269,11 @@
       "bias": "SHORT",
       "explanation": "In einem Aufwärtstrend folgen drei Hochs aufeinander. Das mittlere, der Kopf, überragt die beiden Schultern. Dass die rechte Schulter tiefer bleibt als der Kopf, zeigt nachlassende Kraft. Die Nackenlinie verbindet die beiden Tiefs neben dem Kopf und kann schräg liegen. Die umgekehrte Form nach einem Abwärtstrend deutet auf steigende Kurse hin.",
       "checklist": [
-        { "id": "prior-uptrend", "text": "Vorher besteht ein Aufwärtstrend" },
-        { "id": "head-highest", "text": "Das mittlere Hoch ist klar das höchste" },
-        { "id": "similar-shoulders", "text": "Die beiden Schultern sind ähnlich hoch" },
-        { "id": "neckline-break", "text": "Der Kurs schliesst unter der Nackenlinie" },
-        { "id": "volume", "text": "Das Volumen nimmt beim Bruch zu" }
+        {"id": "prior-uptrend", "text": "Vorher besteht ein Aufwärtstrend"},
+        {"id": "head-highest", "text": "Das mittlere Hoch ist klar das höchste"},
+        {"id": "similar-shoulders", "text": "Die beiden Schultern sind ähnlich hoch"},
+        {"id": "neckline-break", "text": "Der Kurs schliesst unter der Nackenlinie"},
+        {"id": "volume", "text": "Das Volumen nimmt beim Bruch zu"}
       ],
       "invalidation": "Der Kurs steigt nach dem Bruch wieder über die rechte Schulter.",
       "commonMistake": "Die Formation in jede Folge von drei Hochs hineinlesen. Ohne vorherigen Aufwärtstrend gibt es nichts umzukehren.",
@@ -78,6 +286,119 @@
           {"type": "MARK", "id": "d3", "at": {"index": 30, "price": 130}, "label": "K", "above": true},
           {"type": "MARK", "id": "d4", "at": {"index": 48, "price": 119}, "label": "S", "above": true}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die Schulter-Kopf-Schulter-Formation, kurz SKS, zeigt Schritt für Schritt, wie ein Aufwärtstrend stirbt. Zuerst gibt es ein normales Hoch, die linke Schulter. Dann folgt ein höheres Hoch, der Kopf. Der nächste Anstieg schafft es nicht mehr auf diese Höhe, das ist die rechte Schulter."
+              },
+              {
+                "type": "TEXT",
+                "text": "Damit fehlt zum ersten Mal ein höheres Hoch. Bricht der Kurs auch noch das letzte Tief, hat sich die Struktur gedreht: tiefere Hochs und tiefere Tiefs."
+              }
+            ]
+          },
+          {
+            "title": "Was in jeder Phase passiert",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Phase", "Kurs", "Volumen"],
+                "rows": [
+                  ["Linke Schulter", "neues Hoch im Trend", "hoch"],
+                  ["Kopf", "höheres Hoch", "oft schon tiefer"],
+                  ["Rechte Schulter", "tieferes Hoch", "klar am tiefsten"],
+                  ["Bruch", "Schluss unter der Nackenlinie", "nimmt zu"],
+                  ["Rücklauf", "zurück zur Linie", "gering"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vorher läuft ein langer Aufwärtstrend. Er sollte mindestens zwei- bis dreimal so gross und so lang sein wie die Formation selbst.",
+                  "Drei Hochs folgen aufeinander, das mittlere ist klar das höchste.",
+                  "Der Rückgang vom Kopf fällt unter das Hoch der linken Schulter. Das ist ein frühes Warnzeichen.",
+                  "Die Nackenlinie verbindet die beiden Tiefs neben dem Kopf. Sie darf leicht schräg liegen.",
+                  "Der Kurs schliesst klar unter der Nackenlinie, zum Beispiel um 1 bis 3\u00a0% oder an zwei Tagen nacheinander."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Kursziel",
+            "blocks": [
+              {"type": "TEXT", "text": "Miss senkrecht vom Kopf zur Nackenlinie und trage die Strecke am Bruch nach unten ab."},
+              {
+                "type": "TEXT",
+                "text": "Der Kopf liegt bei 130.00, die Nackenlinie darunter bei 111.00. Die Höhe beträgt 19.00 Punkte. Bricht der Kurs bei 111.50, liegt das Ziel bei 92.50. Mehr als den ganzen Anstieg davor solltest du nie erwarten."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Einstieg im Rücklauf bei 110.50, Stop-Loss bei 114.50 knapp über der Nackenlinie, Ziel 92.50. Das Risiko beträgt 4.00, die Chance 18.00 Punkte, das R:R 1:4.5. Der vorsichtigere Stop-Loss über der rechten Schulter bei 120.00 kostet 9.50 Punkte Risiko, das R:R sinkt auf 1:1.9."
+              }
+            ]
+          },
+          {
+            "title": "Die umgekehrte Form",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach einem Abwärtstrend kann das Muster auf dem Kopf stehen. Es deutet dann auf steigende Kurse hin. Die Regeln sind gleich, nur das Volumen zählt mehr: Beim Bruch der Nackenlinie muss es deutlich zunehmen, sonst ist das Signal fraglich."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 134}, {"index": 12, "price": 106}, {"index": 19, "price": 110}, {"index": 29, "price": 98}, {"index": 39, "price": 110}, {"index": 47, "price": 105}, {"index": 55, "price": 115}, {"index": 59, "price": 111}, {"index": 68, "price": 123}], "seed": 241, "noise": 1.5, "volumes": [{"from": 51, "to": 56, "factor": 2.4}]},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 110},
+                    {"type": "MARK", "id": "d2", "at": {"index": 12, "price": 106}, "label": "Schulter", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 29, "price": 98}, "label": "Kopf", "above": false},
+                    {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 105}, "label": "Schulter", "above": false}
+                  ]
+                },
+                "caption": "Umgekehrte SKS: Der Ausbruch über 110 kommt mit deutlich mehr Volumen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Schliesst der Kurs nach dem Bruch klar über der Nackenlinie, ist das Muster wahrscheinlich gescheitert. Dann läuft der alte Trend oft kräftig weiter.",
+                  "Drei Hochs in einer Seitwärtsphase sind keine SKS. Der Trend davor fehlt.",
+                  "Fällt die Nackenlinie steil ab, kommt das Signal spät und ein grosser Teil der Bewegung ist schon vorbei."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Beschrifte in einem Chart linke Schulter, Kopf, rechte Schulter und Nackenlinie. Prüfe dann die Grösse des Trends davor und das Volumen in jeder Phase. Streiche alle Beispiele, bei denen eines davon nicht passt."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "137-138"}, {"book": "MURPHY", "pages": "115-125"}]
       }
     },
     {
@@ -88,11 +409,11 @@
       "bias": null,
       "explanation": "Zwei Linien laufen aufeinander zu, und der Kurs pendelt in immer engeren Schwankungen dazwischen. Beim steigenden Dreieck ist die obere Linie waagrecht und die Tiefs steigen. Beim fallenden Dreieck ist die untere Linie waagrecht und die Hochs fallen. Beim symmetrischen Dreieck laufen beide Linien schräg zusammen. Häufig setzt sich der vorherige Trend fort, sicher ist das nicht.",
       "checklist": [
-        { "id": "two-touches", "text": "Jede Linie hat mindestens zwei Berührungspunkte" },
-        { "id": "narrowing", "text": "Die Schwankungen werden sichtbar enger" },
-        { "id": "volume-declines", "text": "Das Volumen nimmt im Dreieck eher ab" },
-        { "id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Dreiecks" },
-        { "id": "before-apex", "text": "Der Ausbruch kommt deutlich vor der Spitze" }
+        {"id": "two-touches", "text": "Jede Linie hat mindestens zwei Berührungspunkte"},
+        {"id": "narrowing", "text": "Die Schwankungen werden sichtbar enger"},
+        {"id": "volume-declines", "text": "Das Volumen nimmt im Dreieck eher ab"},
+        {"id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Dreiecks"},
+        {"id": "before-apex", "text": "Der Ausbruch kommt deutlich vor der Spitze"}
       ],
       "invalidation": "Der Kurs fällt nach dem Ausbruch zurück und verlässt das Dreieck auf der Gegenseite.",
       "commonMistake": "Die Richtung schon im Dreieck festlegen, statt den Ausbruch abzuwarten.",
@@ -103,6 +424,122 @@
           {"type": "TREND_LINE", "id": "d1", "a": {"index": 13, "price": 126}, "b": {"index": 54, "price": 115.6}},
           {"type": "TREND_LINE", "id": "d2", "a": {"index": 22, "price": 106}, "b": {"index": 54, "price": 113.3}}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In einem Dreieck werden die Schwankungen immer kleiner. Käufer und Verkäufer nähern sich an, und viele warten ab. Diese Ruhe endet meist mit einer kräftigen Bewegung, weil sich auf beiden Seiten Aufträge angesammelt haben."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Form verrät, welche Seite drängt. Steigen die Tiefs bei gleichbleibenden Hochs, zahlen die Käufer immer mehr. Fallen die Hochs bei gleichbleibenden Tiefs, geben die Verkäufer immer schneller nach."
+              }
+            ]
+          },
+          {
+            "title": "Drei Formen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Form", "Obere Linie", "Untere Linie", "Tendenz"],
+                "rows": [
+                  ["Steigend", "waagrecht", "steigt", "nach oben"],
+                  ["Fallend", "fällt", "waagrecht", "nach unten"],
+                  ["Symmetrisch", "fällt", "steigt", "wie der Trend davor"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 98}, {"index": 12, "price": 119.6}, {"index": 20, "price": 109}, {"index": 28, "price": 119.7}, {"index": 35, "price": 113}, {"index": 42, "price": 119.7}, {"index": 47, "price": 116}, {"index": 52, "price": 124}, {"index": 62, "price": 133}], "seed": 242, "noise": 1.5, "volumes": [{"from": 20, "to": 46, "factor": 0.6}, {"from": 49, "to": 53, "factor": 2}]},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 120},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 20, "price": 108.6}, "b": {"index": 50, "price": 117.6}}
+                  ]
+                },
+                "caption": "Steigendes Dreieck: Der Widerstand bei 120 hält, die Tiefs steigen, dann folgt der Ausbruch."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Du brauchst mindestens vier Wendepunkte, zwei auf jeder Linie. Oft sind es sechs.",
+                  "Die Linien laufen aufeinander zu.",
+                  "Das Volumen nimmt im Verlauf ab.",
+                  "Der Kurs schliesst ausserhalb einer Linie. Ein Docht genügt nicht.",
+                  "Beim Ausbruch nimmt das Volumen zu. Nach oben ist das besonders wichtig."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Der richtige Zeitpunkt",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Dreieck hat ein Ablaufdatum. Miss die Strecke vom Anfang bis zur Spitze, an der sich die Linien treffen. Der Ausbruch sollte etwa zwischen zwei Dritteln und drei Vierteln dieser Strecke kommen. Bei einer Länge von 40 Kerzen ist das zwischen Kerze 27 und Kerze 30."
+              },
+              {
+                "type": "TEXT",
+                "text": "Läuft der Kurs bis in die Spitze hinein, verliert das Muster seine Kraft. Auf dem Tageschart dauert ein Dreieck meist einen bis drei Monate. Ein viel kürzeres ist eher ein Wimpel."
+              }
+            ]
+          },
+          {
+            "title": "Kursziel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Miss die Höhe an der breitesten Stelle und trage sie am Ausbruch ab. Beginnt das Dreieck zwischen 126.00 und 106.00, ist es 20.00 Punkte hoch. Bei einem Ausbruch auf 116.50 liegt das Ziel bei 136.50."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Einstieg bei 117.50 nach dem Schlusskurs ausserhalb, Stop-Loss bei 112.50 unter dem letzten Tief im Dreieck, Ziel 136.50. Das Risiko beträgt 5.00, die Chance 19.00 Punkte, das R:R 1:3.8."
+              },
+              {
+                "type": "TEXT",
+                "text": "Nach dem Ausbruch kehrt der Kurs oft nochmals an die Linie zurück. Nimmt das Volumen dabei ab, ist das eine zweite Gelegenheit."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Lege die Richtung nicht im Voraus fest. Auch ein steigendes Dreieck kann nach unten brechen.",
+                  "Fällt der Kurs nach dem Ausbruch auf die andere Seite hinaus, ist die Idee ungültig.",
+                  "Laufen die Linien auseinander statt zusammen, ist es kein normales Dreieck. Es zeigt einen nervösen Markt und tritt oft an wichtigen Hochs auf."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne bei drei Dreiecken beide Linien bis zur Spitze. Markiere den Bereich zwischen zwei Dritteln und drei Vierteln. Vergleiche die Ausbrüche in diesem Bereich mit den späteren."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "195-226"}, {"book": "MURPHY", "pages": "140-149"}]
       }
     },
     {
@@ -113,11 +550,11 @@
       "bias": null,
       "explanation": "Nach einer schnellen, steilen Bewegung, dem Mast, ruht der Kurs kurz aus. Die Flagge ist ein kleiner Kanal, der meist leicht gegen die Bewegung geneigt ist. Der Wimpel ist ein kleines symmetrisches Dreieck. Beide gelten als Fortsetzungsmuster: Erwartet wird ein Ausbruch in Richtung des Mastes.",
       "checklist": [
-        { "id": "steep-pole", "text": "Vorher gibt es eine steile, klare Bewegung" },
-        { "id": "short-pause", "text": "Die Pause ist kurz und klein im Vergleich zum Mast" },
-        { "id": "volume-declines", "text": "Das Volumen geht in der Pause zurück" },
-        { "id": "breakout-direction", "text": "Der Ausbruch erfolgt in Richtung des Mastes" },
-        { "id": "volume-returns", "text": "Das Volumen nimmt beim Ausbruch wieder zu" }
+        {"id": "steep-pole", "text": "Vorher gibt es eine steile, klare Bewegung"},
+        {"id": "short-pause", "text": "Die Pause ist kurz und klein im Vergleich zum Mast"},
+        {"id": "volume-declines", "text": "Das Volumen geht in der Pause zurück"},
+        {"id": "breakout-direction", "text": "Der Ausbruch erfolgt in Richtung des Mastes"},
+        {"id": "volume-returns", "text": "Das Volumen nimmt beim Ausbruch wieder zu"}
       ],
       "invalidation": "Der Kurs bricht gegen die Richtung des Mastes aus oder gibt einen grossen Teil der Bewegung wieder ab.",
       "commonMistake": "Eine lange Seitwärtsphase als Flagge deuten. Je länger die Pause dauert, desto weniger passt das Muster.",
@@ -128,6 +565,113 @@
           {"type": "TREND_LINE", "id": "d1", "a": {"index": 18, "price": 128}, "b": {"index": 38, "price": 121.4}},
           {"type": "TREND_LINE", "id": "d2", "a": {"index": 23, "price": 123.5}, "b": {"index": 38, "price": 118.7}}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach einer schnellen Bewegung nehmen einige ihre Gewinne mit. Der Kurs ruht kurz aus, fällt aber kaum zurück, weil andere noch einsteigen wollen. Diese Pause sieht aus wie eine Flagge oder ein Wimpel an einem Mast. Danach geht es oft mit ähnlichem Schwung weiter."
+              },
+              {
+                "type": "TEXT",
+                "text": "John Murphy zählt beide zu den zuverlässigsten Fortsetzungsmustern. Das gilt aber nur, wenn vorher wirklich ein steiler Mast da war."
+              }
+            ]
+          },
+          {
+            "title": "Der Unterschied",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Merkmal", "Flagge", "Wimpel"],
+                "rows": [
+                  ["Linien", "laufen parallel", "laufen zusammen"],
+                  ["Neigung", "leicht gegen den Mast", "eher waagrecht"],
+                  ["Ähnlich wie", "kleiner Kanal", "kleines Dreieck"],
+                  ["Dauer", "bis etwa 3 Wochen", "bis etwa 3 Wochen"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Mast ist fast senkrecht und kommt mit viel Volumen.",
+                  "Die Pause ist klein. Als Faustregel gibt sie weniger als die Hälfte des Mastes ab.",
+                  "Das Volumen trocknet in der Pause aus.",
+                  "Der Kurs schliesst in Richtung des Mastes ausserhalb der Pause.",
+                  "Das Volumen nimmt dabei wieder deutlich zu."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "In Abwärtstrends dauern diese Pausen oft nur ein bis zwei Wochen, weil Kurse schneller fallen als steigen."},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 130}, {"index": 8, "price": 129}, {"index": 17, "price": 104}, {"index": 21, "price": 108}, {"index": 24, "price": 106}, {"index": 29, "price": 110.5}, {"index": 32, "price": 108.5}, {"index": 36, "price": 112}, {"index": 44, "price": 101}, {"index": 54, "price": 87}], "seed": 243, "noise": 1.5, "volumes": [{"from": 9, "to": 17, "factor": 2}, {"from": 18, "to": 36, "factor": 0.6}, {"from": 39, "to": 44, "factor": 2}]},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 17, "price": 103.5}, "b": {"index": 37, "price": 108.9}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 21, "price": 108.5}, "b": {"index": 37, "price": 112.8}}
+                  ]
+                },
+                "caption": "Bärische Flagge: Nach dem steilen Fall steigt der Kurs leicht an und bricht dann weiter ein."
+              }
+            ]
+          },
+          {
+            "title": "Kursziel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Flaggen erscheinen oft etwa in der Mitte einer Bewegung. Darum trägst du die Länge des Mastes am Ausbruch nochmals ab."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Mast reicht von 101.50 bis 128.00 und ist 26.50 Punkte lang. Bricht der Kurs bei 123.00 aus der Flagge aus, liegt das Ziel bei 149.50. Vorsichtiger ist es, bei 128.00 schon einen Teil des Gewinns zu sichern."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Einstieg bei 123.50, Stop-Loss bei 118.50 unter dem Tief der Flagge, Ziel 149.50. Das Risiko beträgt 5.00, die Chance 26.00 Punkte, das R:R 1:5.2."
+              },
+              {"type": "TEXT", "text": "Solche Verhältnisse sind verlockend. Rechne trotzdem damit, dass das volle Ziel oft nicht erreicht wird."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ohne Mast gibt es kein grosses Kursziel. Dann zählt nur die Höhe der kleinen Pause.",
+                  "Dauert die Pause länger als etwa drei Wochen, ist es eher ein Rechteck oder ein Dreieck.",
+                  "Bricht der Kurs gegen den Mast aus, ist die Idee ungültig.",
+                  "Steigt das Volumen während der Pause, geben Grosse vielleicht schon ab."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche fünf steile Bewegungen. Miss jeweils den Mast und die Pause danach. Notiere, wie viel vom Mast die Pause abgab und wie weit der Kurs nach dem Ausbruch wirklich lief."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "227-228"}, {"book": "MURPHY", "pages": "151-155"}]
       }
     },
     {
@@ -138,10 +682,10 @@
       "bias": null,
       "explanation": "Der Kurs pendelt zwischen einer Unterstützung unten und einem Widerstand oben. Käufer und Verkäufer halten sich die Waage. Oft geht es danach in Richtung des vorherigen Trends weiter, eine Umkehr ist aber ebenso möglich. Entscheidend ist, auf welcher Seite der Kurs das Rechteck verlässt.",
       "checklist": [
-        { "id": "horizontal-bounds", "text": "Beide Grenzen verlaufen annähernd waagrecht" },
-        { "id": "two-touches", "text": "Jede Grenze wurde mindestens zweimal berührt" },
-        { "id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Rechtecks" },
-        { "id": "volume", "text": "Das Volumen nimmt beim Ausbruch zu" }
+        {"id": "horizontal-bounds", "text": "Beide Grenzen verlaufen annähernd waagrecht"},
+        {"id": "two-touches", "text": "Jede Grenze wurde mindestens zweimal berührt"},
+        {"id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Rechtecks"},
+        {"id": "volume", "text": "Das Volumen nimmt beim Ausbruch zu"}
       ],
       "invalidation": "Der Kurs schliesst nach dem Ausbruch wieder innerhalb des Rechtecks.",
       "commonMistake": "In der Mitte des Rechtecks einsteigen. Dort sind beide Grenzen gleich weit entfernt, und das Verhältnis von Chance zu Risiko ist schlecht.",
@@ -152,6 +696,101 @@
           {"type": "HORIZONTAL_LINE", "id": "d1", "price": 116},
           {"type": "HORIZONTAL_LINE", "id": "d2", "price": 106}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In einem Rechteck pendelt der Kurs zwischen zwei waagrechten Grenzen. Unten warten Käufer, oben warten Verkäufer, und keine Seite setzt sich durch. Solche Phasen heissen auch Range."
+              },
+              {
+                "type": "TEXT",
+                "text": "Meistens ist es eine Pause, und danach läuft der alte Trend weiter. Sicher ist das nicht: Zwei oder drei Hochs auf gleicher Höhe können auch ein Doppel- oder Dreifachtop sein. Erst der Ausbruch gibt die Antwort."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Jede Grenze wurde mindestens zweimal berührt.",
+                  "Beide Grenzen verlaufen annähernd waagrecht.",
+                  "Die Höhe reicht aus, damit sich ein Handel lohnt.",
+                  "Ein Schlusskurs ausserhalb beendet das Rechteck. Mehr Volumen macht ihn glaubwürdiger."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Auf dem Tageschart dauern Rechtecke oft einen bis drei Monate."}
+            ]
+          },
+          {
+            "title": "Hinweise auf die Richtung",
+            "blocks": [
+              {"type": "TEXT", "text": "Anders als beim Dreieck muss das Volumen hier nicht abnehmen. Schau genau, bei welchen Bewegungen es höher ist."},
+              {
+                "type": "TABLE",
+                "header": ["Viel Volumen bei", "Hinweis"],
+                "rows": [["Anstiegen", "eher Ausbruch nach oben"], ["Rückgängen", "eher Ausbruch nach unten"], ["beiden gleich", "kein Hinweis"]]
+              },
+              {"type": "TEXT", "text": "Auch die Lage hilft. Erreicht der Kurs den unteren Rand nicht mehr, werden die Käufer ungeduldig."}
+            ]
+          },
+          {
+            "title": "Zwei Arten zu handeln",
+            "blocks": [
+              {"type": "TEXT", "text": "Du kannst in der Range handeln oder auf den Ausbruch warten. Das Rechteck reicht hier von 106.00 bis 116.00."},
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "In der Range", "Nach dem Ausbruch"],
+                "rows": [
+                  ["Einstieg", "107.00", "116.80"],
+                  ["Stop-Loss", "104.50", "113.80"],
+                  ["Ziel", "115.00", "126.00"],
+                  ["Risiko", "2.50", "3.00"],
+                  ["Chance", "8.00", "9.20"],
+                  ["R:R", "1:3.2", "1:3.1"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Das Ziel nach dem Ausbruch entspricht der Höhe: 116.00 plus 10.00 ergibt 126.00. Der Einstieg erfolgt hier erst im Rücklauf an die obere Grenze, die nun als Unterstützung dient."
+              },
+              {
+                "type": "TEXT",
+                "text": "Kaufe in einem Aufwärtstrend lieber am unteren Rand, als am oberen auf fallende Kurse zu setzen. So hast du den grossen Trend auf deiner Seite."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "In der Mitte sind beide Grenzen gleich weit weg. Dort gibt es keinen guten Einstieg.",
+                  "Schliesst der Kurs nach einem Ausbruch wieder innerhalb, war es wahrscheinlich ein Fakeout.",
+                  "Gleitende Durchschnitte geben in Rechtecken viele falsche Signale. Der RSI ist hier nützlicher.",
+                  "Je öfter eine Grenze getestet wird, desto näher rückt der Ausbruch."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche drei Rechtecke. Vergleiche in jedem das Volumen der Anstiege mit dem der Rückgänge und lege dich auf eine Richtung fest. Decke dann den Ausbruch auf und zähle deine Treffer."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "235-241"}, {"book": "MURPHY", "pages": "156-160"}]
       }
     },
     {
@@ -162,10 +801,10 @@
       "bias": null,
       "explanation": "Der Kurs durchbricht eine wichtige Marke, kehrt aber rasch wieder zurück. Wer dem Ausbruch gefolgt ist, sitzt auf der falschen Seite. Müssen viele gleichzeitig aussteigen, kann das die Gegenbewegung verstärken. Ein Schlusskurs jenseits der Marke und steigendes Volumen senken das Risiko eines Fakeouts, schliessen ihn aber nicht aus.",
       "checklist": [
-        { "id": "known-level", "text": "Der Kurs durchbricht eine klar erkennbare Marke" },
-        { "id": "weak-volume", "text": "Das Volumen bleibt beim Ausbruch schwach" },
-        { "id": "only-wick", "text": "Nur der Docht liegt jenseits der Marke, nicht der Schlusskurs" },
-        { "id": "quick-return", "text": "Der Kurs kehrt innerhalb weniger Kerzen zurück" }
+        {"id": "known-level", "text": "Der Kurs durchbricht eine klar erkennbare Marke"},
+        {"id": "weak-volume", "text": "Das Volumen bleibt beim Ausbruch schwach"},
+        {"id": "only-wick", "text": "Nur der Docht liegt jenseits der Marke, nicht der Schlusskurs"},
+        {"id": "quick-return", "text": "Der Kurs kehrt innerhalb weniger Kerzen zurück"}
       ],
       "invalidation": "Der Kurs schliesst mehrmals jenseits der Marke. Dann ist der Ausbruch wahrscheinlich echt.",
       "commonMistake": "Einen normalen Rücklauf an die Marke mit einem Fakeout verwechseln. Beim Rücklauf hält die Marke von der anderen Seite.",
@@ -176,6 +815,109 @@
           {"type": "HORIZONTAL_LINE", "id": "d1", "price": 117},
           {"type": "MARK", "id": "d2", "at": {"index": 43, "price": 119.8}, "label": "Fakeout", "above": true}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Fakeout ist ein Ausbruch, der gleich wieder scheitert. Er entsteht, weil viele ihre Aufträge an derselben Stelle haben. Knapp über einem Widerstand liegen die Kaufaufträge für den Ausbruch und die Stop-Loss-Aufträge der Verkäufer. Sind sie ausgeführt und kommt niemand nach, fehlt dem Kurs die Kraft."
+              },
+              {
+                "type": "TEXT",
+                "text": "Wer beim Ausbruch gekauft hat, sitzt nun in der Falle. Muss er verkaufen, verstärkt das die Bewegung in die andere Richtung. Darum läuft der Kurs nach einem Fakeout oft schnell zur Gegenseite."
+              }
+            ]
+          },
+          {
+            "title": "Zwei Fallen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Name", "Was passiert", "Danach oft"],
+                "rows": [["Bullenfalle", "kurz über den Widerstand", "fallende Kurse"], ["Bärenfalle", "kurz unter die Unterstützung", "steigende Kurse"]]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 112}, {"index": 10, "price": 100.6}, {"index": 19, "price": 109}, {"index": 28, "price": 100.7}, {"index": 36, "price": 107}, {"index": 43, "price": 100.8}, {"index": 44, "price": 97}, {"index": 45, "price": 101.5}, {"index": 46, "price": 103}, {"index": 62, "price": 117}], "seed": 244, "noise": 1.5},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 100},
+                    {"type": "MARK", "id": "d2", "at": {"index": 44, "price": 97}, "label": "Bärenfalle", "above": false}
+                  ]
+                },
+                "caption": "Bärenfalle: Der Kurs fällt kurz unter 100, kehrt sofort zurück und steigt."
+              }
+            ]
+          },
+          {
+            "title": "Echter Ausbruch oder nicht?",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Merkmal", "Eher echt", "Eher Fakeout"],
+                "rows": [
+                  ["Schlusskurs", "klar ausserhalb", "wieder innerhalb"],
+                  ["Abstand", "1 bis 3\u00a0%", "wenige Punkte"],
+                  ["Volumen", "deutlich höher", "normal oder tiefer"],
+                  ["Nächste Kerzen", "bleiben draussen", "kehren zurück"],
+                  ["Grosser Trend", "gleiche Richtung", "Gegenrichtung"]
+                ]
+              },
+              {"type": "TEXT", "text": "Kein Merkmal genügt allein. Sprechen drei oder mehr für dieselbe Seite, hast du einen brauchbaren Hinweis."}
+            ]
+          },
+          {
+            "title": "So schützt du dich",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Warte auf den Schlusskurs. Viele Fakeouts bestehen nur aus einem Docht.",
+                  "Verlange bei wichtigen Marken einen zweiten Schlusskurs oder einen Mindestabstand.",
+                  "Steige lieber beim Rücklauf ein, wenn die Marke von der anderen Seite hält.",
+                  "Setze den Stop-Loss so, dass er eine Rückkehr in die alte Zone erkennt.",
+                  "Akzeptiere den kleinen Verlust sofort. Eine Hoffnung ist kein Plan."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Fakeout ist auch selbst ein Signal. Der Widerstand liegt bei 117.00. Der Kurs steigt bis 119.80 und schliesst zwei Kerzen später bei 115.90. Einstieg short bei 115.50, Stop-Loss bei 120.30 über der Spitze, Ziel 106.00 am unteren Rand der Range. Das Risiko beträgt 4.80, die Chance 9.50 Punkte, das R:R rund 1:2.0."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Strengere Filter verhindern Fakeouts, kosten aber Punkte bei echten Ausbrüchen. Beides gleichzeitig geht nicht.",
+                  "Ein Rücklauf ist kein Fakeout, solange die Marke von der anderen Seite hält.",
+                  "Schliesst der Kurs erneut und mehrmals jenseits der Marke, war deine Einschätzung falsch."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Sammle zehn Ausbrüche aus Rechtecken. Notiere Schlusskurs, Abstand und Volumen und entscheide dich, bevor du weiter aufdeckst. Rechne aus, welcher Filter dir die meisten Fehler erspart hätte."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "86-88"}, {"book": "MURPHY", "pages": "82-85, 124-125"}]
       }
     },
     {
@@ -186,10 +928,10 @@
       "bias": null,
       "explanation": "Ein Gap ist ein Kursbereich, in dem nicht gehandelt wurde. Das gewöhnliche Gap entsteht in ruhigen Seitwärtsphasen und sagt wenig aus. Das Ausbruchs-Gap steht am Anfang einer Bewegung und verlässt eine Formation. Das Fortsetzungs-Gap liegt mitten in einem laufenden Trend. Das Erschöpfungs-Gap tritt gegen Ende eines Trends auf und wird meist rasch geschlossen.",
       "checklist": [
-        { "id": "real-gap", "text": "Zwischen den beiden Kerzen liegt eine echte Lücke, auch die Dochte überlappen nicht" },
-        { "id": "context", "text": "Die Lage im Trend ist klar: Anfang, Mitte oder Ende" },
-        { "id": "volume", "text": "Das Volumen ist mit den Tagen davor verglichen" },
-        { "id": "follow-through", "text": "Die nächsten Kerzen bestätigen die Richtung" }
+        {"id": "real-gap", "text": "Zwischen den beiden Kerzen liegt eine echte Lücke, auch die Dochte überlappen nicht"},
+        {"id": "context", "text": "Die Lage im Trend ist klar: Anfang, Mitte oder Ende"},
+        {"id": "volume", "text": "Das Volumen ist mit den Tagen davor verglichen"},
+        {"id": "follow-through", "text": "Die nächsten Kerzen bestätigen die Richtung"}
       ],
       "invalidation": "Wird ein vermutetes Ausbruchs-Gap rasch wieder geschlossen, war die Einordnung wahrscheinlich falsch.",
       "commonMistake": "Sich darauf verlassen, dass jedes Gap bald geschlossen wird. Ausbruchs- und Fortsetzungs-Gaps können lange offen bleiben.",
@@ -201,6 +943,117 @@
           {"type": "MARK", "id": "d2", "at": {"index": 39, "price": 125.5}, "label": "Fortsetzung", "above": false},
           {"type": "MARK", "id": "d3", "at": {"index": 54, "price": 149}, "label": "Erschöpfung", "above": true}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Gap ist eine Lücke im Chart. Der Kurs springt auf ein neues Niveau, und dazwischen wird nicht gehandelt. Auf dem Tageschart passiert das meist über Nacht, zum Beispiel nach einer wichtigen Nachricht."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Gap zeigt, dass sich die Meinung schlagartig geändert hat. Grundsätzlich bestätigt es die Richtung, in die der Kurs gesprungen ist. Was es im Einzelnen bedeutet, hängt davon ab, wo im Trend es liegt."
+              }
+            ]
+          },
+          {
+            "title": "Die vier Arten",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Art", "Lage", "Bedeutung"],
+                "rows": [
+                  ["Gewöhnlich", "in einer Seitwärtsphase", "meist unwichtig"],
+                  ["Ausbruch", "am Ende einer Formation", "Beginn einer Bewegung"],
+                  ["Fortsetzung", "mitten im Trend", "Trend ist stark"],
+                  ["Erschöpfung", "nach langem, steilem Trend", "mögliche Wende"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Prüfe, ob die Lücke echt ist. Auch die Dochte der beiden Kerzen dürfen sich nicht überlappen.",
+                  "Bestimme die Lage: Seitwärtsphase, Ausbruch, Mitte oder spätes Ende?",
+                  "Vergleiche das Volumen. Ein Ausbruchs-Gap kommt mit viel Handel.",
+                  "Beobachte die nächsten Kerzen. Bleibt die Lücke mindestens drei Kerzen offen, spricht das für die Richtung.",
+                  "Zähle die Gaps im Trend. Nach sechs oder mehr gilt eine Bewegung als müde."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Gaps als Zonen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein offenes Gap wirkt oft wie eine Unterstützung oder ein Widerstand. Springt der Kurs von 107.00 auf 112.00, liegt nach dem Sprung vor allem zwischen 109.50 und 112.00 eine Unterstützung. Schliesst der Kurs unter 107.00, ist die Lücke gefüllt, und das Signal gilt nicht mehr."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Satz «Jedes Gap wird geschlossen» stimmt so nicht. Gewöhnliche und Erschöpfungs-Gaps werden oft rasch gefüllt. Ausbruchs- und Fortsetzungs-Gaps bleiben manchmal jahrelang offen."
+              }
+            ]
+          },
+          {
+            "title": "Kursziel beim Fortsetzungs-Gap",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Dieses Gap liegt oft ungefähr in der Mitte der Bewegung. Startete der Trend bei 103.00 und liegt das Gap um 124.00, sind schon 21.00 Punkte geschafft. Eine ähnliche Strecke darüber ergibt ein Ziel bei 145.00."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach dem Ausbruchs-Gap von 107.00 auf 112.00 fällt der Kurs auf 110.50 zurück und dreht. Einstieg bei 111.50, Stop-Loss bei 106.50 unter der Lücke, Ziel 124.00. Das Risiko beträgt 5.00, die Chance 12.50 Punkte, das R:R 1:2.5."
+              }
+            ]
+          },
+          {
+            "title": "Die Umkehrinsel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach einem langen Trend springt der Kurs nochmals weiter, bleibt einige Tage dort und springt dann in die Gegenrichtung zurück. Die Kerzen dazwischen sehen aus wie eine Insel. Das ist ein starkes Zeichen dafür, dass die Stimmung gekippt ist."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Welche Art ein Gap ist, weisst du oft erst nach einigen Kerzen.",
+                  "Ein Gap kann deinen Stop-Loss überspringen. Der Verlust wird dann grösser als geplant.",
+                  "Märkte, die rund um die Uhr laufen, haben kaum Gaps."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Markiere in einem Tageschart zehn Gaps und bestimme jede Art, bevor du weiter aufdeckst. Notiere, wie viele innerhalb von drei Kerzen geschlossen wurden und zu welcher Art sie gehörten."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "261-266"}, {"book": "MURPHY", "pages": "105-108"}]
       }
     },
     {
@@ -211,10 +1064,10 @@
       "bias": null,
       "explanation": "Ein Aufwärtstrend besteht aus steigenden Hochs und steigenden Tiefs, ein Abwärtstrend aus fallenden Hochs und fallenden Tiefs. Fehlt beides, bewegt sich der Kurs seitwärts. Ein Trend gilt so lange als intakt, bis die Struktur bricht. Im Aufwärtstrend ist das der Fall, wenn der Kurs unter das letzte wichtige Tief fällt.",
       "checklist": [
-        { "id": "two-highs", "text": "Mindestens zwei Hochs zeigen in dieselbe Richtung" },
-        { "id": "two-lows", "text": "Mindestens zwei Tiefs zeigen in dieselbe Richtung" },
-        { "id": "higher-timeframe", "text": "Die nächsthöhere Zeiteinheit ist geprüft" },
-        { "id": "last-swing", "text": "Das letzte wichtige Hoch oder Tief ist markiert" }
+        {"id": "two-highs", "text": "Mindestens zwei Hochs zeigen in dieselbe Richtung"},
+        {"id": "two-lows", "text": "Mindestens zwei Tiefs zeigen in dieselbe Richtung"},
+        {"id": "higher-timeframe", "text": "Die nächsthöhere Zeiteinheit ist geprüft"},
+        {"id": "last-swing", "text": "Das letzte wichtige Hoch oder Tief ist markiert"}
       ],
       "invalidation": "Der Kurs schliesst im Aufwärtstrend unter dem letzten wichtigen Tief oder im Abwärtstrend über dem letzten wichtigen Hoch.",
       "commonMistake": "Jede kleine Gegenbewegung als Trendwechsel deuten. Rücksetzer gehören zu jedem Trend.",
@@ -229,6 +1082,118 @@
           {"type": "MARK", "id": "d5", "at": {"index": 34, "price": 115}, "label": "T2", "above": false},
           {"type": "MARK", "id": "d6", "at": {"index": 52, "price": 124}, "label": "T3", "above": false}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Kurse laufen fast nie gerade. Sie steigen, fallen etwas zurück, steigen wieder. Aus diesem Zickzack entstehen Hochpunkte und Tiefpunkte. Ihre Reihenfolge zeigt dir, welche Seite sich durchsetzt."
+              },
+              {
+                "type": "TEXT",
+                "text": "In einem Aufwärtstrend zahlen die Käufer jedes Mal etwas mehr als beim letzten Rücksetzer. Darum liegen die Tiefs immer höher. In einem Abwärtstrend geben die Verkäufer schon früher nach, und die Hochs liegen immer tiefer. Liegen Hochs und Tiefs auf ähnlicher Höhe, sind sich beide Seiten uneinig."
+              }
+            ]
+          },
+          {
+            "title": "Die drei Richtungen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Trend", "Hochs", "Tiefs"],
+                "rows": [["Aufwärts", "höher", "höher"], ["Abwärts", "tiefer", "tiefer"], ["Seitwärts", "etwa gleich", "etwa gleich"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Die dritte Richtung wird oft vergessen. John Murphy schätzt, dass Märkte mindestens ein Drittel der Zeit seitwärts laufen. Dann ist Abwarten oft die beste Entscheidung."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Markiere die auffälligen Hochpunkte. Ein Hochpunkt ist eine Kerze, neben der links und rechts tiefere Hochs liegen.",
+                  "Markiere ebenso die Tiefpunkte.",
+                  "Prüfe die Reihenfolge. Für einen Aufwärtstrend brauchst du zwei steigende Tiefpunkte.",
+                  "Warte auf die Bestätigung: Der Kurs muss das Hoch zwischen den beiden Tiefpunkten überschreiten. Vorher ist der Aufwärtstrend nur eine Vermutung.",
+                  "Beim Abwärtstrend gilt dasselbe umgekehrt: zwei fallende Hochpunkte und ein Kurs unter dem Tief dazwischen."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 113}, {"index": 21, "price": 107}, {"index": 32, "price": 119}, {"index": 39, "price": 114.5}, {"index": 52, "price": 127}], "seed": 231, "noise": 1.5},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 113},
+                    {"type": "MARK", "id": "d2", "at": {"index": 0, "price": 100}, "label": "T1", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 12, "price": 113}, "label": "H1", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 21, "price": 107}, "label": "T2", "above": false}
+                  ]
+                },
+                "caption": "Bestätigt ist der Aufwärtstrend erst, wenn der Kurs nach T2 über H1 steigt."
+              },
+              {"type": "TEXT", "text": "Eine Reihe von steigenden Kerzen ohne Rücksetzer ist noch kein Trend. Es ist eine einzelne Bewegung."}
+            ]
+          },
+          {
+            "title": "Drei Zeitebenen",
+            "blocks": [
+              {"type": "TEXT", "text": "Jeder Trend steckt in einem grösseren und enthält kleinere. Als grobe Einteilung gilt:"},
+              {
+                "type": "TABLE",
+                "header": ["Ebene", "Dauer"],
+                "rows": [["Langfristig", "ab etwa einem Jahr"], ["Mittelfristig", "einige Wochen bis Monate"], ["Kurzfristig", "bis etwa drei oder vier Wochen"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Darum ist die Frage «Wie ist der Trend?» unvollständig. Ein Kurs kann langfristig steigen und kurzfristig fallen. Beginne immer mit der höchsten Ebene und handle möglichst in ihre Richtung. Ein kurzfristiger Abwärtstrend, der in einem langfristigen Aufwärtstrend endet, ist oft eine gute Kaufgelegenheit."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Beispiel: Tief bei 100.00, Hoch bei 113.00, zweites Tief bei 107.00. Der Aufwärtstrend ist bestätigt, sobald der Kurs über 113.00 steigt. Ein Einstieg bei 113.50 hat seinen natürlichen Stop-Loss unter dem zweiten Tief, zum Beispiel bei 106.50. Das Risiko beträgt 7.00 Punkte."
+              },
+              {
+                "type": "TEXT",
+                "text": "Bildet der Kurs danach ein neues Tief bei 115.00, kannst du den Stop-Loss auf 114.50 nachziehen. So bleibst du dabei, solange die Struktur hält, und steigst aus, wenn sie bricht."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein einzelnes tieferes Tief beendet den Aufwärtstrend auf dieser Ebene. Es bedeutet aber noch nicht, dass ein Abwärtstrend begonnen hat.",
+                  "Verfehlt der Kurs das letzte Hoch, ist das eine Warnung und noch kein Signal.",
+                  "Kurzfristige Trends haben nur kurzfristige Folgen. Leite aus einem Tageschart kein Ziel für das nächste Jahr ab."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm einen Chart und markiere alle Hochpunkte in einer Farbe und alle Tiefpunkte in einer anderen. Schreibe unter jeden Abschnitt «aufwärts», «abwärts» oder «seitwärts». Wechsle dann eine Zeitebene höher und prüfe, ob du dort zum gleichen Ergebnis kommst."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "61-76, 86-88"}, {"book": "MURPHY", "pages": "63-68"}]
       }
     },
     {
@@ -239,10 +1204,10 @@
       "bias": null,
       "explanation": "Im Aufwärtstrend verbindet die Trendlinie steigende Tiefs, im Abwärtstrend fallende Hochs. Zwei Punkte genügen, um sie zu zeichnen. Erst eine dritte Berührung mit Reaktion zeigt, dass der Markt sie beachtet. Eine sehr steile Linie hält selten lange. Ein Bruch warnt vor einem schwächeren Trend, beweist aber noch keine Umkehr.",
       "checklist": [
-        { "id": "correct-side", "text": "Die Linie liegt unter den Tiefs oder über den Hochs" },
-        { "id": "third-touch", "text": "Es gibt mindestens eine dritte Berührung" },
-        { "id": "no-cutting", "text": "Die Linie schneidet keine Kerzenkörper" },
-        { "id": "slope", "text": "Die Steigung ist nicht extrem steil" }
+        {"id": "correct-side", "text": "Die Linie liegt unter den Tiefs oder über den Hochs"},
+        {"id": "third-touch", "text": "Es gibt mindestens eine dritte Berührung"},
+        {"id": "no-cutting", "text": "Die Linie schneidet keine Kerzenkörper"},
+        {"id": "slope", "text": "Die Steigung ist nicht extrem steil"}
       ],
       "invalidation": "Der Kurs schliesst klar jenseits der Linie und kehrt nicht rasch zurück.",
       "commonMistake": "Die Linie so lange verschieben, bis sie zur eigenen Meinung passt.",
@@ -255,6 +1220,121 @@
           {"type": "MARK", "id": "d3", "at": {"index": 38, "price": 115.2}, "label": "2", "above": false},
           {"type": "MARK", "id": "d4", "at": {"index": 58, "price": 123.2}, "label": "3", "above": false}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eine Trendlinie macht sichtbar, wie schnell ein Trend läuft und wo er zuletzt gedreht hat. In einem Aufwärtstrend verbindet sie die Tiefpunkte und liegt unter dem Kurs. In einem Abwärtstrend verbindet sie die Hochpunkte und liegt darüber."
+              },
+              {
+                "type": "TEXT",
+                "text": "Solange der Kurs an der Linie abprallt, bleibt das Tempo des Trends erhalten. Bricht er durch, hat sich etwas geändert. Der Bruch ist oft eines der ersten Warnzeichen."
+              }
+            ]
+          },
+          {
+            "title": "Zeichnen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Suche zwei klare Tiefpunkte, von denen der zweite höher liegt.",
+                  "Warte, bis der Kurs das Hoch dazwischen überschritten hat.",
+                  "Verbinde die beiden Tiefpunkte genau, inklusive der Dochte, und verlängere die Linie nach rechts.",
+                  "Die Linie ist jetzt vorläufig. Gültig wird sie erst, wenn der Kurs sie ein drittes Mal berührt und dort abprallt.",
+                  "Lass eine gebrochene Linie im Chart. Sie wirkt später oft in umgekehrter Rolle."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Wie aussagekräftig ist sie?",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Dauer: Eine Linie über neun Monate zählt mehr als eine über neun Tage.",
+                  "Berührungen: Je öfter sie gehalten hat, desto mehr Leute beachten sie.",
+                  "Steigung: Eine mittlere Steigung mit regelmässigen Pausen ist am stabilsten. Sehr steile Linien brechen bald, sehr flache zeigen einen schwachen Trend.",
+                  "Nähe: Die Linie sollte dicht am Kurs entlanglaufen. Liegt sie weit weg, sagt sie wenig über die aktuelle Stimmung."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Wann ist sie gebrochen?",
+            "blocks": [
+              {"type": "TEXT", "text": "Nicht jeder Docht unter der Linie ist ein Bruch. Diese Filter helfen dir, Fehlsignale auszusortieren:"},
+              {
+                "type": "TABLE",
+                "header": ["Filter", "Regel"],
+                "rows": [
+                  ["Schlusskurs", "Der Kurs schliesst jenseits der Linie"],
+                  ["Abstand", "Langfristig 2 bis 3\u00a0%, kurzfristig etwa 1\u00a0%"],
+                  ["Zeit", "Zwei Schlusskurse nacheinander"],
+                  ["Volumen", "Der Bruch kommt mit deutlich mehr Handel"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Jeder Filter hat seinen Preis. Ist er streng, vermeidest du Fehlsignale, steigst aber später aus. Ist er locker, reagierst du früher und liegst öfter falsch. Wähle einen Filter und bleib dabei."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eine Aufwärtstrendlinie verläuft heute bei 115.00. Der Kurs prallt mit einer Umkehrkerze ab, und du steigst bei 117.00 ein. Der Stop-Loss liegt knapp 2\u00a0% unter der Linie bei 113.00. Das Risiko beträgt 4.00 Punkte. Das letzte Hoch bei 125.00 ist das erste Ziel, die Chance liegt bei 8.00 Punkten. Das ergibt ein R:R von 1:2.0."
+              },
+              {
+                "type": "TEXT",
+                "text": "Nach einem Bruch lässt sich ein grobes Ziel schätzen. Lag der höchste Punkt des Trends 12.00 Punkte senkrecht über der Linie, ist unterhalb der Bruchstelle eine ähnliche Strecke möglich."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 113}, {"index": 18, "price": 107.2}, {"index": 28, "price": 122}, {"index": 38, "price": 115.2}, {"index": 46, "price": 124}, {"index": 54, "price": 115}, {"index": 60, "price": 122.6}, {"index": 72, "price": 106}], "seed": 232, "noise": 1.5},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 70, "price": 128}},
+                    {"type": "MARK", "id": "d2", "at": {"index": 54, "price": 115}, "label": "Bruch", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 60, "price": 122.6}, "label": "Rücklauf", "above": true}
+                  ]
+                },
+                "caption": "Nach dem Bruch kehrt der Kurs von unten an die Linie zurück und scheitert dort."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Wird eine Linie gebrochen und danach eine flachere, verliert der Trend an Kraft. Bricht auch die dritte, ist eine Wende wahrscheinlich. Man nennt das Fächerprinzip.",
+                  "Eine gebrochene Trendlinie allein ist noch kein neuer Trend. Dafür braucht es ein tieferes Tief.",
+                  "Eine Linie, die du mehrmals verschieben musst, bis sie passt, zeigt eher deinen Wunsch als den Markt."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne in einem Chart alle Trendlinien, die nach den Regeln möglich sind. Streiche dann jene, die weit vom Kurs entfernt sind oder nur zwei Berührungen haben. Notiere bei den übrigen, welcher Filter den Bruch am besten angezeigt hätte."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "64-72, 81-86"}, {"book": "MURPHY", "pages": "78-90"}]
       }
     },
     {
@@ -265,10 +1345,10 @@
       "bias": null,
       "explanation": "Eine Unterstützung liegt unter dem Kurs. Dort waren Käufer bisher stark genug, um einen Rückgang zu stoppen. Ein Widerstand liegt über dem Kurs. Dort haben Verkäufer den Anstieg gebremst. Beides sind eher Zonen als exakte Linien. Je öfter und je deutlicher der Kurs dort gedreht hat, desto mehr Marktteilnehmer achten darauf.",
       "checklist": [
-        { "id": "two-reactions", "text": "Der Kurs hat dort mindestens zweimal gedreht" },
-        { "id": "zone", "text": "Die Marke ist als Zone eingezeichnet, nicht als exakter Strich" },
-        { "id": "recent", "text": "Die Reaktionen sind auf dieser Zeiteinheit gut sichtbar" },
-        { "id": "distance", "text": "Der Abstand bis zur nächsten Marke ist bekannt" }
+        {"id": "two-reactions", "text": "Der Kurs hat dort mindestens zweimal gedreht"},
+        {"id": "zone", "text": "Die Marke ist als Zone eingezeichnet, nicht als exakter Strich"},
+        {"id": "recent", "text": "Die Reaktionen sind auf dieser Zeiteinheit gut sichtbar"},
+        {"id": "distance", "text": "Der Abstand bis zur nächsten Marke ist bekannt"}
       ],
       "invalidation": "Der Kurs schliesst klar jenseits der Zone, am besten mit erhöhtem Volumen.",
       "commonMistake": "Den Stop-Loss genau auf die Marke setzen. Kurze Ausschläge über eine Zone hinaus sind häufig.",
@@ -279,6 +1359,94 @@
           {"type": "ZONE", "id": "d1", "low": 119.2, "high": 120.6, "label": "Widerstand"},
           {"type": "ZONE", "id": "d2", "low": 103.5, "high": 104.9, "label": "Unterstützung"}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eine Unterstützung ist ein Bereich, in dem bisher genug Käufer auftauchten, um einen Rückgang zu stoppen. Ein Widerstand ist ein Bereich, in dem genug Verkäufer einen Anstieg stoppten."
+              },
+              {
+                "type": "TEXT",
+                "text": "Dahinter steckt Erinnerung. Stell dir vor, viele haben bei 100.00 gekauft, und der Kurs steigt auf 110.00. Wer dabei ist, möchte bei einem Rücksetzer nachkaufen. Wer zu früh verkauft hat, möchte wieder hinein. Wer noch wartet, nimmt sich vor, beim nächsten Mal zuzugreifen. Sie alle schauen auf dieselbe Stelle bei 100.00. Kommt der Kurs dorthin zurück, treffen ihre Aufträge zusammen."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Suche waagrechte Bereiche, in denen der Kurs mindestens zweimal gedreht hat.",
+                  "Zeichne eine Zone und keine haarfeine Linie. Sie reicht etwa von den Schlusskursen bis zu den äussersten Dochten.",
+                  "Prüfe, wie viel dort gehandelt wurde und wie lange sich der Kurs dort aufhielt.",
+                  "Bevorzuge Zonen, die noch nicht lange zurückliegen.",
+                  "Schau auch auf runde Zahlen wie 50, 100 oder 1000. Viele setzen ihre Aufträge genau dort."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Was eine Zone stark macht",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Merkmal", "Stärker", "Schwächer"],
+                "rows": [["Berührungen", "mehrere", "eine"], ["Volumen", "hoch", "gering"], ["Dauer", "Wochen", "Stunden"], ["Alter", "kürzlich", "lange her"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Auch Trendlinien, gleitende Durchschnitte und Fibonacci-Niveaus können als Unterstützung oder Widerstand wirken. Fallen mehrere davon zusammen, wird die Stelle wichtiger."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eine Unterstützung liegt zwischen 103.50 und 104.90, ein Widerstand zwischen 119.20 und 120.60. Der Kurs fällt in die Unterstützung und bildet eine Umkehrkerze. Du steigst bei 106.00 ein. Der Stop-Loss liegt bei 102.50, also unter der ganzen Zone. Als Ziel nimmst du 119.00, knapp vor dem Widerstand."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Wert"],
+                "rows": [["Risiko", "3.50"], ["Chance", "13.00"], ["R:R", "1:3.7"], ["Nötige Trefferquote", "21.2\u00a0%"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Lege Stop-Loss-Aufträge nie genau auf eine runde Zahl oder auf den Rand der Zone. Bei einer Long-Position gehören sie etwas darunter, bei einer Short-Position etwas darüber."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Keine Zone hält für immer. In einem Aufwärtstrend werden Widerstände meist irgendwann überschritten, in einem Abwärtstrend Unterstützungen unterschritten.",
+                  "Mitten zwischen zwei Zonen ist das Verhältnis von Chance zu Risiko meist schlecht. Dort gibt es nichts zu tun.",
+                  "Schliesst der Kurs klar jenseits der Zone, ist die Idee hinfällig. Als Richtwert gelten 1\u00a0% bei kurzfristigen und 3\u00a0% bei wichtigen langfristigen Zonen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne in einem Chart höchstens vier Zonen ein. Begründe jede mit mindestens zwei Merkmalen aus der Tabelle. Decke dann weiter auf und zähle, wie oft der Kurs dort reagiert hat und wie oft er einfach durchlief."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "54-57"}, {"book": "MURPHY", "pages": "68-77"}]
       }
     },
     {
@@ -289,10 +1457,10 @@
       "bias": null,
       "explanation": "Durchbricht der Kurs einen Widerstand, wird dieser Bereich oft zur Unterstützung. Fällt er unter eine Unterstützung, wird sie oft zum Widerstand. Häufig kehrt der Kurs nach dem Bruch nochmals an die Marke zurück. Hält sie von der anderen Seite, spricht das für einen echten Ausbruch. Dieser Rücklauf kommt oft vor, aber nicht immer.",
       "checklist": [
-        { "id": "clear-break", "text": "Der Kurs hat klar jenseits der Marke geschlossen" },
-        { "id": "pullback", "text": "Der Kurs ist an die Marke zurückgekehrt" },
-        { "id": "holds", "text": "Die Marke hält von der anderen Seite" },
-        { "id": "reaction", "text": "Eine Kerze zeigt die Reaktion in Richtung des Ausbruchs" }
+        {"id": "clear-break", "text": "Der Kurs hat klar jenseits der Marke geschlossen"},
+        {"id": "pullback", "text": "Der Kurs ist an die Marke zurückgekehrt"},
+        {"id": "holds", "text": "Die Marke hält von der anderen Seite"},
+        {"id": "reaction", "text": "Eine Kerze zeigt die Reaktion in Richtung des Ausbruchs"}
       ],
       "invalidation": "Der Kurs schliesst wieder auf der alten Seite der Marke.",
       "commonMistake": "Beim Rücklauf einsteigen, bevor eine Reaktion sichtbar ist. Der Rücklauf kann auch der Anfang eines Fakeouts sein.",
@@ -304,6 +1472,112 @@
           {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 115.8}, "label": "Widerstand", "above": true},
           {"type": "MARK", "id": "d3", "at": {"index": 50, "price": 116.2}, "label": "Unterstützung", "above": false}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Wird ein Widerstand überwunden, kann er zur Unterstützung werden. Fällt eine Unterstützung, kann sie zum Widerstand werden. Stefan Salomon nennt das Polaritätswechsel, in dieser App heisst es Rollentausch."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Grund sind Menschen, die falsch lagen. Wer bei einer Unterstützung gekauft hat und nun im Minus ist, wartet oft auf eine Erholung, um ohne Verlust auszusteigen. Kommt der Kurs zurück, verkaufen diese Leute genau dort, wo sie früher gekauft haben. Aus Käufern sind Verkäufer geworden."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Es gibt eine klare Zone, an der der Kurs mindestens zweimal gedreht hat.",
+                  "Der Kurs schliesst deutlich jenseits davon, am besten mit mehr Volumen.",
+                  "Er entfernt sich ein gutes Stück. Je weiter er läuft, desto mehr Leute merken, dass sie falsch lagen.",
+                  "Er kehrt zur Zone zurück. Diese Rückkehr heisst Rücklauf oder Pullback.",
+                  "Er dreht dort und läuft in Richtung des Ausbruchs weiter. Erst jetzt ist der Rollentausch bestätigt."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 128}, {"index": 10, "price": 110.3}, {"index": 18, "price": 119}, {"index": 27, "price": 110.2}, {"index": 34, "price": 117}, {"index": 43, "price": 102}, {"index": 50, "price": 109.8}, {"index": 57, "price": 104}, {"index": 66, "price": 93}], "seed": 233, "noise": 1.5, "volumes": [{"from": 38, "to": 43, "factor": 2}]},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 110},
+                    {"type": "MARK", "id": "d2", "at": {"index": 27, "price": 110.2}, "label": "Unterstützung", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 50, "price": 109.8}, "label": "Widerstand", "above": true}
+                  ]
+                },
+                "caption": "Umgekehrter Fall: Aus der Unterstützung bei 110 wird nach dem Bruch ein Widerstand."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {"type": "TEXT", "text": "Ein Widerstand bei 116.00 wird überwunden. Der Kurs steigt bis 124.00 und kommt auf 116.20 zurück."},
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Beim Ausbruch", "Beim Rücklauf"],
+                "rows": [
+                  ["Einstieg", "118.00", "117.50"],
+                  ["Stop-Loss", "111.50", "114.50"],
+                  ["Risiko", "6.50", "3.00"],
+                  ["Chance bis 130.00", "12.00", "12.50"],
+                  ["R:R", "1:1.8", "1:4.2"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Beim Ausbruch muss der Stop-Loss tiefer liegen, weil noch nicht klar ist, ob die Zone hält. Beim Rücklauf darf er näher heran: Fällt der Kurs klar unter die alte Zone zurück, war der Ausbruch falsch."
+              },
+              {
+                "type": "TEXT",
+                "text": "Wer nur auf Rückläufe wartet, verpasst Ausbrüche, die ohne Pause weiterlaufen. Oft sind das gerade die stärksten."
+              }
+            ]
+          },
+          {
+            "title": "Was der Rücklauf verrät",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Dreht der Kurs schon vor der Zone, ist die neue Richtung stark. Es finden sich nicht einmal genug Gegenspieler, um ihn bis zur Marke zu bringen.",
+                  "Nimmt das Volumen im Rücklauf ab, ist das ein gutes Zeichen. Steigt es, ist Vorsicht angebracht.",
+                  "Bleibt der Kurs lange in der Zone hängen, ist der Rollentausch fraglich."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ohne klaren Bruch gibt es keinen Rollentausch. Ein Docht über die Zone genügt nicht.",
+                  "Schliesst der Kurs auf der alten Seite, ist die Idee ungültig. Das ist dann ein Fakeout, und der Kurs läuft oft rasch zur anderen Seite.",
+                  "Kommt der Kurs zum dritten oder vierten Mal zurück, ist die Zone abgenutzt."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche in drei Charts einen überwundenen Widerstand. Prüfe, ob der Kurs zurückkam, wie nah er der Zone kam und wie sich das Volumen dabei verhielt. Schreibe Einstieg, Stop-Loss und R:R für beide Varianten auf."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "57-59"}, {"book": "MURPHY", "pages": "71-77"}]
       }
     },
     {
@@ -314,10 +1588,10 @@
       "bias": null,
       "explanation": "Das Volumen misst, wie viel in einer Kerze gehandelt wurde. In einem gesunden Trend steigt es eher bei Bewegungen in Trendrichtung und geht bei Gegenbewegungen zurück. Ein Ausbruch mit deutlich erhöhtem Volumen wirkt glaubwürdiger als einer ohne. Macht der Kurs neue Hochs bei immer kleinerem Volumen, lässt der Schwung möglicherweise nach.",
       "checklist": [
-        { "id": "compare", "text": "Das Volumen ist mit dem Durchschnitt der letzten Kerzen verglichen" },
-        { "id": "with-trend", "text": "Das Volumen steigt in Trendrichtung" },
-        { "id": "against-trend", "text": "Das Volumen fällt bei Gegenbewegungen" },
-        { "id": "breakout", "text": "Beim Ausbruch ist das Volumen erhöht" }
+        {"id": "compare", "text": "Das Volumen ist mit dem Durchschnitt der letzten Kerzen verglichen"},
+        {"id": "with-trend", "text": "Das Volumen steigt in Trendrichtung"},
+        {"id": "against-trend", "text": "Das Volumen fällt bei Gegenbewegungen"},
+        {"id": "breakout", "text": "Beim Ausbruch ist das Volumen erhöht"}
       ],
       "invalidation": "Die Bewegung läuft weiter, obwohl das Volumen dagegen sprach. Der Kurs hat immer Vorrang.",
       "commonMistake": "Das Volumen allein als Signal verwenden. Es bestätigt eine Bewegung, sagt aber keine Richtung voraus.",
@@ -325,6 +1599,118 @@
       "chart": {
         "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 113}, {"index": 18, "price": 108}, {"index": 30, "price": 122}, {"index": 37, "price": 116.5}, {"index": 50, "price": 132}, {"index": 60, "price": 127}], "seed": 113, "noise": 1.5, "volumes": [{"from": 0, "to": 11, "factor": 1.8}, {"from": 12, "to": 18, "factor": 0.7}, {"from": 19, "to": 30, "factor": 2}, {"from": 31, "to": 37, "factor": 0.7}, {"from": 38, "to": 50, "factor": 2.3}, {"from": 51, "to": 60, "factor": 0.7}]},
         "drawings": []
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs zeigt, wohin der Markt läuft. Das Volumen zeigt, wie viele mitlaufen. Es zählt die gehandelten Aktien oder Kontrakte in einer Kerze und steht als Balken unter dem Chart."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Anstieg mit viel Volumen bedeutet, dass laufend neue Käufer dazukommen. Steigt der Kurs bei immer weniger Handel, kaufen nur noch wenige. Der Trend kann weiterlaufen, aber er steht auf dünnem Eis. Das Volumen kommt immer an zweiter Stelle: Es bestätigt oder warnt, das Signal gibt der Kurs."
+              }
+            ]
+          },
+          {
+            "title": "Die Grundregel",
+            "blocks": [
+              {"type": "TEXT", "text": "Das Volumen sollte in Richtung des Trends zunehmen und in der Gegenrichtung abnehmen."},
+              {
+                "type": "TABLE",
+                "header": ["Lage", "Gesund", "Warnung"],
+                "rows": [
+                  ["Aufwärtstrend, Kurs steigt", "viel", "wenig"],
+                  ["Aufwärtstrend, Kurs fällt", "wenig", "viel"],
+                  ["Abwärtstrend, Kurs fällt", "viel", "wenig"],
+                  ["Abwärtstrend, Kurs steigt", "wenig", "viel"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vergleiche das Volumen immer mit den letzten 20 bis 50 Kerzen. Ein einzelner Balken sagt nichts.",
+                  "Schau zuerst auf die Bewegungen in Trendrichtung und danach auf die Korrekturen.",
+                  "Prüfe neue Hochs. Liegt das Volumen tiefer als beim letzten Hoch, fehlt die Bestätigung.",
+                  "Prüfe Ausbrüche. Je mehr Volumen dabei ist, desto glaubwürdiger sind sie.",
+                  "Achte auf Stillstand bei viel Volumen nach einem langen Trend. Dann geben die einen ab, was die anderen noch kaufen."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 114}, {"index": 18, "price": 109}, {"index": 29, "price": 122}, {"index": 36, "price": 117}, {"index": 48, "price": 127}, {"index": 60, "price": 112}], "seed": 234, "noise": 1.5, "volumes": [{"from": 0, "to": 11, "factor": 2.2}, {"from": 12, "to": 18, "factor": 0.8}, {"from": 19, "to": 29, "factor": 1.5}, {"from": 30, "to": 36, "factor": 0.7}, {"from": 37, "to": 48, "factor": 0.8}, {"from": 49, "to": 60, "factor": 1.9}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 11, "price": 114}, "label": "1", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 29, "price": 122}, "label": "2", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 48, "price": 127}, "label": "3", "above": true}
+                  ]
+                },
+                "caption": "Der Kurs macht neue Hochs, das Volumen nimmt jedes Mal ab. Das ist eine Warnung."
+              }
+            ]
+          },
+          {
+            "title": "Volumen bei Formationen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Beim Doppeltop hat das zweite Hoch oft weniger Volumen als das erste.",
+                  "Bei Dreiecken und Flaggen trocknet das Volumen während der Pause aus.",
+                  "Beim Ausbruch sollte es deutlich ansteigen.",
+                  "Nach einem langen Rückgang kann eine extreme Volumenspitze ein Ausverkauf sein. Danach fehlen die Verkäufer, und eine Erholung wird wahrscheinlicher."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Durchschnitt der letzten 20 Kerzen liegt bei 40'000 Stück. Der Kurs bricht über 117.00 aus, und die Ausbruchskerze zeigt 95'000 Stück. Das ist das 2.4-Fache, der Ausbruch ist gut bestätigt."
+              },
+              {
+                "type": "TEXT",
+                "text": "Kommt derselbe Ausbruch mit 30'000 Stück, gibt es zwei vernünftige Wege. Entweder du wartest auf einen Rücklauf, der hält, oder du steigst mit einer kleineren Position ein. Das Volumen entscheidet also nicht über Ja oder Nein, sondern darüber, wie viel du der Sache zutraust."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Bei wenig gehandelten Titeln ist das Volumen zufällig. Aussagekräftig ist es vor allem bei grossen, liquiden Werten.",
+                  "Feiertage, Verfallstage und Nachrichten verzerren die Balken.",
+                  "Für Währungen gibt es keine zentrale Börse. Das angezeigte Volumen stammt dort nur vom eigenen Anbieter.",
+                  "Weniger Volumen in einer Korrektur ist normal und kein Warnzeichen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche einen Aufwärtstrend mit mindestens drei Hochs. Notiere bei jedem Hoch das ungefähre Volumen und vergleiche. Entscheide, ob der Trend bestätigt ist, und decke erst dann weiter auf."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "120-127"}, {"book": "MURPHY", "pages": "166-173"}]
       }
     },
     {
@@ -335,14 +1721,121 @@
       "bias": null,
       "explanation": "Ein gleitender Durchschnitt berechnet laufend den Mittelwert der letzten Schlusskurse, zum Beispiel aus 50 oder 200 Kerzen. Steigt die Linie und liegt der Kurs darüber, spricht das für einen Aufwärtstrend. Kurze Durchschnitte reagieren schneller, liefern aber mehr Fehlsignale. Alle laufen dem Kurs hinterher, weil sie nur aus vergangenen Werten bestehen.",
       "checklist": [
-        { "id": "slope", "text": "Die Linie steigt oder fällt erkennbar" },
-        { "id": "price-side", "text": "Der Kurs liegt auf der passenden Seite der Linie" },
-        { "id": "trending", "text": "Der Markt läuft nicht seitwärts" },
-        { "id": "period", "text": "Die gewählte Länge passt zur eigenen Haltedauer" }
+        {"id": "slope", "text": "Die Linie steigt oder fällt erkennbar"},
+        {"id": "price-side", "text": "Der Kurs liegt auf der passenden Seite der Linie"},
+        {"id": "trending", "text": "Der Markt läuft nicht seitwärts"},
+        {"id": "period", "text": "Die gewählte Länge passt zur eigenen Haltedauer"}
       ],
       "invalidation": "Der Kurs pendelt ständig um die Linie. Dann fehlt ein Trend, und die Signale sind wertlos.",
       "commonMistake": "Kreuzungen in einer Seitwärtsphase handeln. Dort folgt oft ein Fehlsignal auf das nächste.",
-      "reference": "Richtung der Linie und Lage des Kurses zeigen den Trend, immer mit Verzögerung"
+      "reference": "Richtung der Linie und Lage des Kurses zeigen den Trend, immer mit Verzögerung",
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein gleitender Durchschnitt rechnet aus, zu welchem Preis im Mittel der letzten Kerzen gehandelt wurde. Zufälliges Zittern verschwindet, und die Richtung wird sichtbar. Du kannst ihn dir als gebogene Trendlinie vorstellen."
+              },
+              {
+                "type": "TEXT",
+                "text": "Er hat eine Schwäche, die du nie vergessen darfst: Er blickt nur zurück. Er folgt dem Kurs und sagt nichts voraus. Jedes Signal kommt darum mit Verspätung."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Beim einfachen Durchschnitt über 5 Kerzen zählst du die letzten 5 Schlusskurse zusammen und teilst durch 5. Mit jeder neuen Kerze fällt die älteste weg."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Kerze", "Schlusskurs", "Durchschnitt"],
+                "rows": [["5", "104.00", "102.00"], ["6", "108.00", "103.60"], ["7", "106.00", "104.60"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Die ersten vier Schlusskurse waren hier 100.00, 101.00, 102.00 und 103.00. Achte auf Kerze 7: Der Kurs fällt, der Durchschnitt steigt trotzdem weiter. Das ist die Verspätung."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der exponentielle Durchschnitt, kurz EMA, gewichtet neue Kurse stärker. Er dreht früher, gibt aber auch öfter Fehlsignale."
+              }
+            ]
+          },
+          {
+            "title": "Welche Länge?",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Länge", "Vorteil", "Nachteil"],
+                "rows": [
+                  ["Kurz, etwa 10 bis 20", "früher dabei", "viele Fehlsignale"],
+                  ["Mittel, etwa 50", "guter Mittelweg", "merklich verspätet"],
+                  ["Lang, etwa 200", "ruhig, zeigt den grossen Trend", "gibt bei einer Wende viel Gewinn ab"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Lange Durchschnitte sind besser, solange ein Trend läuft. Kurze sind besser, wenn er gerade dreht. Eine perfekte Länge gibt es nicht."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Schau zuerst auf die Neigung. Steigt die Linie, zeigt der Trend nach oben.",
+                  "Schau dann auf die Lage. Liegt der Kurs darüber, unterstützt das den Aufwärtstrend.",
+                  "Ein Schlusskurs auf der anderen Seite ist ein erstes Signal. Stärker ist es, wenn auch die Linie selbst dreht.",
+                  "Mit zwei Durchschnitten wartest du auf die Kreuzung. Steigt der kurze über den langen, spricht das für einen Aufwärtstrend.",
+                  "Zwei Linien geben weniger Fehlsignale als eine, reagieren dafür später."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In einem Aufwärtstrend liegt die 50er-Linie bei 109.00 und steigt. Der Kurs fällt auf 109.40 und bildet eine Umkehrkerze. Einstieg bei 111.00, Stop-Loss bei 107.00 unter der Linie und unter dem letzten Tief. Das Risiko beträgt 4.00 Punkte. Mit einem Ziel bei 121.00 ergibt sich ein R:R von 1:2.5."
+              },
+              {"type": "TEXT", "text": "Du kannst den Durchschnitt auch zum Ausstieg nutzen: Du bleibst dabei, bis der Kurs darunter schliesst."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "In Seitwärtsphasen kreuzt der Kurs die Linie ständig. Dann entstehen viele kleine Verluste nacheinander.",
+                  "Darum gilt: Prüfe zuerst mit Hochs und Tiefs, ob es überhaupt einen Trend gibt.",
+                  "Der Kurs dreht nicht wegen der Linie. Sie wirkt vor allem dort, wo auch eine Zone oder eine Trendlinie liegt.",
+                  "Wer so lange an der Länge schraubt, bis sie zur Vergangenheit passt, hat für die Zukunft nichts gewonnen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Blende in einem Chart eine 20er- und eine 50er-Linie ein. Zähle in einer Trendphase und in einer Seitwärtsphase, wie oft sie sich kreuzen. Notiere, wie viele dieser Signale einen Gewinn gebracht hätten."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "201-214"}]
+      }
     },
     {
       "id": "rsi-divergence",
@@ -352,14 +1845,124 @@
       "bias": null,
       "explanation": "Der RSI vergleicht die Stärke der letzten Anstiege und Rückgänge, üblicherweise über 14 Kerzen. Er schwankt zwischen 0 und 100. Werte über 70 gelten als überkauft, Werte unter 30 als überverkauft. Eine Divergenz entsteht, wenn Kurs und RSI sich widersprechen. Bärisch ist sie, wenn der Kurs ein höheres Hoch macht, der RSI aber ein tieferes. Bullisch ist sie, wenn der Kurs ein tieferes Tief macht, der RSI aber ein höheres.",
       "checklist": [
-        { "id": "two-swings", "text": "Zwei klare Hochs oder zwei klare Tiefs sind verglichen" },
-        { "id": "contradiction", "text": "Kurs und RSI laufen in verschiedene Richtungen" },
-        { "id": "trend-context", "text": "Die Stärke des laufenden Trends ist berücksichtigt" },
-        { "id": "price-confirmation", "text": "Der Kurs selbst bestätigt die Wende" }
+        {"id": "two-swings", "text": "Zwei klare Hochs oder zwei klare Tiefs sind verglichen"},
+        {"id": "contradiction", "text": "Kurs und RSI laufen in verschiedene Richtungen"},
+        {"id": "trend-context", "text": "Die Stärke des laufenden Trends ist berücksichtigt"},
+        {"id": "price-confirmation", "text": "Der Kurs selbst bestätigt die Wende"}
       ],
       "invalidation": "Der RSI zieht nach und macht ebenfalls ein neues Hoch oder Tief.",
       "commonMistake": "Nur wegen eines RSI über 70 auf fallende Kurse setzen. In starken Trends bleibt der RSI oft lange überkauft oder überverkauft.",
-      "reference": "Über 70 überkauft, unter 30 überverkauft. Divergenz: Kurs und RSI widersprechen sich"
+      "reference": "Über 70 überkauft, unter 30 überverkauft. Divergenz: Kurs und RSI widersprechen sich",
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der RSI vergleicht, wie stark der Kurs an steigenden und an fallenden Tagen war. Er liegt immer zwischen 0 und 100. Ein hoher Wert bedeutet, dass zuletzt fast nur Käufer am Zug waren."
+              },
+              {
+                "type": "TEXT",
+                "text": "Er misst also das Tempo und nicht die Richtung. Stell dir ein Auto vor, das bergauf fährt: Lange bevor es zurückrollt, wird es langsamer. Genau dieses Langsamerwerden soll der RSI zeigen."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Üblich sind 14 Kerzen. Man nimmt den durchschnittlichen Gewinn der steigenden und den durchschnittlichen Verlust der fallenden Kerzen."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Durchschnittlicher Gewinn: 0.90",
+                  "Durchschnittlicher Verlust: 0.30",
+                  "Verhältnis: 0.90 geteilt durch 0.30 ergibt 3.00",
+                  "RSI: 100 minus 100 geteilt durch 4.00 ergibt 75"
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Mit weniger Kerzen schlägt der RSI stärker aus, mit mehr Kerzen wird er ruhiger."}
+            ]
+          },
+          {
+            "title": "Die Bereiche",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Wert", "Bedeutung"],
+                "rows": [["über 70", "überkauft, der Anstieg war schnell"], ["um 50", "ausgeglichen"], ["unter 30", "überverkauft, der Rückgang war schnell"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "In starken Aufwärtstrends verschiebt sich die obere Grenze eher auf 80, in starken Abwärtstrends die untere auf 20. Überkauft heisst nicht, dass der Kurs fallen muss. In einem starken Trend kann der RSI wochenlang hoch bleiben."
+              }
+            ]
+          },
+          {
+            "title": "Divergenz erkennen",
+            "blocks": [
+              {"type": "TEXT", "text": "Eine Divergenz ist ein Widerspruch zwischen Kurs und RSI."},
+              {
+                "type": "TABLE",
+                "header": ["Art", "Kurs", "RSI"],
+                "rows": [["Bearish", "höheres Hoch", "tieferes Hoch"], ["Bullish", "tieferes Tief", "höheres Tief"]]
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Suche zwei auffällige Hochs im Kurs, das zweite höher.",
+                  "Lies den RSI an genau diesen beiden Stellen ab.",
+                  "Liegt er beim zweiten Hoch tiefer, fehlt dem Anstieg die Kraft.",
+                  "Am ernstesten ist das Zeichen, wenn der RSI beim ersten Hoch über 70 lag.",
+                  "Warte auf die Bestätigung: Der RSI fällt unter sein letztes Zwischentief, oder der Kurs bricht eine Unterstützung."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs steigt von 118.00 auf ein neues Hoch bei 121.00, der RSI fällt dabei von 78 auf 69. Dazwischen lag ein Tief bei 114.00. Wer schon gekauft hat, zieht den Stop-Loss nach oder nimmt einen Teil des Gewinns mit."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Short-Einstieg kommt erst infrage, wenn der Kurs unter 114.00 schliesst. Einstieg bei 113.50, Stop-Loss bei 118.50, Risiko 5.00 Punkte. Liegt die nächste Unterstützung bei 103.50, beträgt das R:R 1:2.0."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Trend hat Vorrang. Nutze den RSI im Aufwärtstrend vor allem, um Rücksetzer zu kaufen, und nicht, um gegen den Trend zu wetten.",
+                  "Eine Divergenz kann sich drei- oder viermal wiederholen, bevor der Kurs dreht.",
+                  "Am nützlichsten ist der RSI in Seitwärtsphasen. Am Anfang eines starken Trends führt er oft in die Irre.",
+                  "Steigen Kurs und RSI gemeinsam auf neue Hochs, ist der Trend bestätigt. Dann gibt es nichts zu tun."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche in einem Chart mit RSI alle Stellen über 70. Notiere, wie oft der Kurs danach wirklich gefallen ist. Suche dann alle Divergenzen und vergleiche, welche der beiden Regeln häufiger recht hatte."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "227-247"}]
+      }
     },
     {
       "id": "swing-selection",
@@ -369,10 +1972,10 @@
       "bias": null,
       "explanation": "Ein Swing ist eine klare Bewegung von einem wichtigen Tief zu einem wichtigen Hoch oder umgekehrt. Alle Fibonacci-Niveaus hängen davon ab, wo du ihn beginnen und enden lässt. Wähle eine Bewegung, die auf einen Blick erkennbar ist, und bleib bei einer Methode: entweder immer von Docht zu Docht oder immer von Schlusskurs zu Schlusskurs.",
       "checklist": [
-        { "id": "obvious", "text": "Die Bewegung ist auf einen Blick erkennbar" },
-        { "id": "extremes", "text": "Start und Ende sind das tatsächliche Tief und Hoch der Bewegung" },
-        { "id": "direction", "text": "Die Messung folgt der Richtung der Bewegung" },
-        { "id": "completed", "text": "Die Bewegung ist abgeschlossen, eine Korrektur hat begonnen" }
+        {"id": "obvious", "text": "Die Bewegung ist auf einen Blick erkennbar"},
+        {"id": "extremes", "text": "Start und Ende sind das tatsächliche Tief und Hoch der Bewegung"},
+        {"id": "direction", "text": "Die Messung folgt der Richtung der Bewegung"},
+        {"id": "completed", "text": "Die Bewegung ist abgeschlossen, eine Korrektur hat begonnen"}
       ],
       "invalidation": "Der Kurs überschreitet das Ende der gemessenen Bewegung. Dann ist die Messung neu zu ziehen.",
       "commonMistake": "Den Swing nachträglich so wählen, dass ein Niveau genau passt.",
@@ -384,6 +1987,109 @@
           {"type": "MARK", "id": "d2", "at": {"index": 36, "price": 138}, "label": "Ende", "above": true},
           {"type": "TREND_LINE", "id": "d3", "a": {"index": 8, "price": 100}, "b": {"index": 36, "price": 138}}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Fibonacci-Niveau ist nur so gut wie die Bewegung, an der du es misst. Verschiebst du den Anfang oder das Ende, verschieben sich alle Linien mit. Darum kommt vor jeder Rechnung die Frage: Welche Bewegung sehen auch die anderen?"
+              },
+              {
+                "type": "TEXT",
+                "text": "Eine Bewegung von einem wichtigen Tief zu einem wichtigen Hoch, oder umgekehrt, heisst Swing. Ihre beiden Enden heissen Ankerpunkte. Je auffälliger diese Punkte sind, desto mehr Marktteilnehmer messen dort. Erst wenn viele an derselben Marke Aufträge platzieren, hat die Marke eine Wirkung."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zoome heraus, bis du den ganzen Trend siehst. Suche die Wendepunkte, die dir sofort ins Auge fallen.",
+                  "Prüfe, ob die Bewegung abgeschlossen ist. In einem Aufwärtstrend ist das der Fall, wenn der Kurs nach dem Hoch ein tieferes Hoch und ein tieferes Tief bildet.",
+                  "Setze den ersten Ankerpunkt an den Anfang der Bewegung und den zweiten an ihr Ende. In einem Aufwärtstrend misst du also vom Tief zum Hoch, in einem Abwärtstrend vom Hoch zum Tief.",
+                  "Nimm die äussersten Kurse, also das Ende des Dochts. Bleib bei allen Messungen im gleichen Chart bei dieser Methode.",
+                  "Kontrolliere die Richtung: 0\u00a0% liegt immer am Ende der Bewegung, 100\u00a0% an ihrem Anfang."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein gutes Zeichen für einen Ankerpunkt ist es, wenn dort zusätzlich etwas passiert ist. Das kann eine Umkehrformation, eine auffällige Umkehrkerze oder eine alte Unterstützung sein."
+              }
+            ]
+          },
+          {
+            "title": "Mehrere mögliche Anfänge",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In einem langen Trend gibt es oft mehrere Tiefs, die als Anfang in Frage kommen. Du musst dich dann nicht für eines entscheiden. Verbinde jedes dieser Tiefs mit demselben Hoch und zeichne mehrere Retracements. In einem Abwärtstrend verbindest du mehrere Hochs mit demselben Tief."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 121}, {"index": 15, "price": 110}, {"index": 30, "price": 150}, {"index": 45, "price": 125}, {"index": 60, "price": 146}], "seed": 117, "noise": 1.8},
+                  "drawings": [
+                    {"type": "FIB_RETRACEMENT", "id": "d1", "start": {"index": 0, "price": 100}, "end": {"index": 30, "price": 150}},
+                    {"type": "FIB_RETRACEMENT", "id": "d2", "start": {"index": 15, "price": 110}, "end": {"index": 30, "price": 150}},
+                    {"type": "ZONE", "id": "d3", "low": 124.7, "high": 125.6, "label": "125"}
+                  ]
+                },
+                "caption": "Zwei Messungen mit demselben Hoch. Bei rund 125 liegen zwei Niveaus fast aufeinander."
+              },
+              {
+                "type": "TEXT",
+                "text": "Interessant sind die Stellen, an denen sich Niveaus aus verschiedenen Messungen häufen. Mehr dazu steht in der Karte «Cluster»."
+              }
+            ]
+          },
+          {
+            "title": "Beispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Kurs steigt von 100.00 auf 150.00, mit einem Zwischentief bei 110.00. Je nach Anfang erhältst du andere Marken:"
+              },
+              {
+                "type": "TABLE",
+                "header": ["Niveau", "Ab 100.00", "Ab 110.00"],
+                "rows": [["38.2\u00a0%", "130.90", "134.72"], ["50.0\u00a0%", "125.00", "130.00"], ["61.8\u00a0%", "119.10", "125.28"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Unterschied beträgt bis gut 6 Punkte. Wer den Anfang nachträglich so wählt, dass eine Linie genau trifft, lernt nichts über den Markt."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Solange die Bewegung läuft, wandert ihr Ende mit. Steigt der Kurs über das gemessene Hoch, musst du neu messen.",
+                  "Bei Titeln mit sehr wenig Handel fehlt die Masse der Marktteilnehmer. Dort sagen die Niveaus wenig aus.",
+                  "In einer Seitwärtsphase gibt es keine klare Bewegung und damit auch nichts Sinnvolles zu messen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Öffne einen beliebigen Chart und decke die rechte Hälfte ab. Lege die beiden Ankerpunkte fest und schreibe auf, warum du genau diese gewählt hast. Decke erst dann weiter auf. Wiederhole das mit zehn Charts. Du wirst merken, dass die Wahl jedes Mal schneller geht."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "49-50, 60-62, 68-72"}, {"book": "MURPHY", "pages": "97-99"}]
       }
     },
     {
@@ -394,10 +2100,10 @@
       "bias": null,
       "explanation": "Das Retracement misst, welchen Anteil einer Bewegung der Kurs wieder abgibt. Üblich sind 23.6\u00a0%, 38.2\u00a0%, 50.0\u00a0%, 61.8\u00a0% und 78.6\u00a0%. Steigt der Kurs von 100 auf 150, liegt das Niveau von 61.8\u00a0% bei 119.10. 50\u00a0% ist kein Fibonacci-Verhältnis, wird aber üblicherweise mitverwendet. Ein Niveau ist ein Bereich, in dem du auf eine Reaktion achtest, und kein automatischer Wendepunkt.",
       "checklist": [
-        { "id": "swing", "text": "Der Swing ist klar gewählt" },
-        { "id": "trend", "text": "Der übergeordnete Trend ist bekannt" },
-        { "id": "confluence", "text": "Am Niveau liegt noch etwas anderes, zum Beispiel eine Unterstützung" },
-        { "id": "reaction", "text": "Der Kurs zeigt dort eine sichtbare Reaktion" }
+        {"id": "swing", "text": "Der Swing ist klar gewählt"},
+        {"id": "trend", "text": "Der übergeordnete Trend ist bekannt"},
+        {"id": "confluence", "text": "Am Niveau liegt noch etwas anderes, zum Beispiel eine Unterstützung"},
+        {"id": "reaction", "text": "Der Kurs zeigt dort eine sichtbare Reaktion"}
       ],
       "invalidation": "Der Kurs läuft über den Startpunkt der Bewegung hinaus. Dann ist es keine Korrektur dieser Bewegung mehr.",
       "commonMistake": "Blind am Niveau einsteigen, ohne eine Reaktion des Kurses abzuwarten.",
@@ -409,20 +2115,284 @@
           {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 150}, "label": "B", "above": true},
           {"type": "FIB_RETRACEMENT", "id": "d3", "start": {"index": 0, "price": 100}, "end": {"index": 28, "price": 150}}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Kein Trend läuft in einer geraden Linie. Nach einem Anstieg nehmen einige Käufer Gewinne mit, und der Kurs fällt ein Stück zurück. Diese Gegenbewegung heisst Korrektur. Das Retracement misst, wie viel der vorherigen Bewegung sie zurücknimmt."
+              },
+              {
+                "type": "TEXT",
+                "text": "Schon Charles Dow beobachtete, dass Korrekturen meist zwischen einem Drittel und zwei Dritteln zurücklaufen, oft rund die Hälfte. Die Fibonacci-Verhältnisse 38.2\u00a0% und 61.8\u00a0% liegen nahe bei diesen Dritteln. 50.0\u00a0% ist kein Fibonacci-Verhältnis im engeren Sinn, wird aber genauso beachtet."
+              }
+            ]
+          },
+          {
+            "title": "Die Niveaus",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Niveau", "Bedeutung"],
+                "rows": [
+                  ["23.6\u00a0%", "Sehr schwache Korrektur, der Trend ist stark"],
+                  ["38.2\u00a0%", "Übliche Korrektur in einem starken Trend"],
+                  ["50.0\u00a0%", "Die Mitte, sehr häufig beachtet"],
+                  ["61.8\u00a0%", "Tiefe Korrektur, der Trend lebt noch"],
+                  ["78.6\u00a0%", "Letzte Verteidigungslinie"]
+                ]
+              },
+              {"type": "TEXT", "text": "In einem Aufwärtstrend sind diese Niveaus mögliche Unterstützungen, in einem Abwärtstrend mögliche Widerstände."}
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Bestimme die abgeschlossene Bewegung und lege die Ankerpunkte fest.",
+                  "Zeichne das Retracement vom Anfang zum Ende der Bewegung.",
+                  "Schau nach links. Gibt es bei einem der Niveaus schon eine alte Unterstützung oder einen alten Widerstand? Dann ist es wichtiger als die anderen.",
+                  "Warte, bis der Kurs ein Niveau erreicht und dort reagiert. Eine Umkehrkerze oder ein höheres Tief ist eine Reaktion, die blosse Berührung noch nicht.",
+                  "Behandle jedes Niveau als Zone. Eine Abweichung von wenigen Zehntelprozent ist normal."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 160}, {"index": 9, "price": 141}, {"index": 14, "price": 146}, {"index": 28, "price": 110}, {"index": 34, "price": 122}, {"index": 39, "price": 117}, {"index": 48, "price": 140.9}, {"index": 62, "price": 114}], "seed": 215, "noise": 1.8},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 160}, "label": "A", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 110}, "label": "B", "above": false},
+                    {"type": "FIB_RETRACEMENT", "id": "d3", "start": {"index": 0, "price": 160}, "end": {"index": 28, "price": 110}}
+                  ]
+                },
+                "caption": "Abwärtstrend: Hier sind die Niveaus Widerstände. Die Korrektur dreht bei 61.8\u00a0%."
+              }
+            ]
+          },
+          {
+            "title": "Rechnen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bewegung von 100.00 auf 150.00, also 50.00 Punkte. Das Niveau 61.8\u00a0% liegt bei 150.00 minus 0.618 mal 50.00, das ergibt 119.10. Im Abwärtstrend zählst du den Betrag zum Tief dazu."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs dreht bei 119.10 und bildet eine Umkehrkerze mit Hoch bei 121.50. Du steigst erst ein, wenn der Kurs dieses Hoch überschreitet, zum Beispiel bei 122.00. Das erste Ziel ist das alte Hoch bei 150.00."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Vergleich", "Enger Stop-Loss", "Weiter Stop-Loss"],
+                "rows": [
+                  ["Lage", "unter der Umkehrkerze", "unter 78.6\u00a0%"],
+                  ["Kurs", "118.00", "110.00"],
+                  ["Risiko", "4.00", "12.00"],
+                  ["Chance", "28.00", "28.00"],
+                  ["R:R", "1:7.0", "1:2.3"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der enge Stop-Loss sieht auf dem Papier besser aus. Er wird aber viel öfter ausgelöst, weil Korrekturen oft noch einen zweiten Anlauf nehmen. Der weite Stop-Loss hält das aus, kostet im Verlustfall aber dreimal so viel. Mit einer kleineren Position gleichst du das aus."
+              }
+            ]
+          },
+          {
+            "title": "Die letzte Verteidigungslinie",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Karin Roller legt besonderes Gewicht auf 78.6\u00a0%. Schliesst der Kurs jenseits dieser Marke, ist es meist keine Korrektur mehr, und der Kurs läuft in der Regel bis zum Anfang der Bewegung. John Murphy zieht die Grenze schon bei zwei Dritteln. Beide Ansätze sagen dasselbe: Je tiefer die Korrektur, desto wahrscheinlicher ist eine Trendwende."
+              },
+              {
+                "type": "TEXT",
+                "text": "Entscheidend ist der Schlusskurs auf der Zeitebene, auf der du gemessen hast. Ein kurzer Docht darunter genügt nicht."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein Retracement gilt nicht ewig. Nimmt der Kurs den Trend wieder auf oder läuft er über 100\u00a0% hinaus, ist die Messung erledigt.",
+                  "Vorher weisst du nie, welches Niveau hält. Wer bei jedem kauft, sammelt Verluste.",
+                  "Eine Korrektur besteht oft aus drei Teilen. Nach dem ersten Schub ist sie selten fertig."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche in drei Charts eine abgeschlossene Bewegung. Rechne die Niveaus 38.2, 50.0 und 61.8\u00a0% zuerst von Hand aus und zeichne sie danach ein. Notiere, wo die Korrektur gedreht hat und ob dort auch eine alte Marke lag."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "45-46, 60-64, 72-78"}, {"book": "MURPHY", "pages": "97-100, 329-330"}]
+      }
+    },
+    {
+      "id": "fib-overshoot",
+      "topic": "FIBONACCI",
+      "title": "Extension",
+      "summary": "Wenn eine Korrektur über den Anfang der Bewegung hinausläuft",
+      "bias": null,
+      "explanation": "Läuft eine Korrektur über 100\u00a0% hinaus, ist sie keine Korrektur mehr. Die Extension verlängert das Retracement und nennt mögliche Ziele dieser Bewegung: 127.2\u00a0%, 161.8\u00a0% und seltener 261.8\u00a0%. Stieg der Kurs von 100 auf 140 und fällt danach unter 100, liegt das Niveau 161.8\u00a0% bei 75.28.",
+      "checklist": [
+        {"id": "beyond-786", "text": "Der Kurs hat jenseits von 78.6\u00a0% geschlossen"},
+        {"id": "beyond-start", "text": "Der Anfang der Bewegung ist überschritten"},
+        {"id": "no-pause", "text": "Unterwegs gab es keine klare Gegenbewegung"},
+        {"id": "old-levels", "text": "Alte Marken bei den Zielen sind geprüft"}
+      ],
+      "invalidation": "Der Kurs kehrt über den Anfang der Bewegung zurück und schliesst dort. Dann ist die Ausdehnung gescheitert.",
+      "commonMistake": "Eine Position gegen die Bewegung eröffnen, nur weil ein Niveau erreicht ist.",
+      "reference": "127.2, 161.8 und 261.8\u00a0% der ersten Bewegung, gemessen ab ihrem Ende",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 17, "price": 140}, {"index": 27, "price": 119}, {"index": 30, "price": 121}, {"index": 40, "price": 96}, {"index": 43, "price": 99}, {"index": 52, "price": 75.28}, {"index": 62, "price": 88}], "seed": 217, "noise": 1.8},
+        "drawings": [
+          {"type": "FIB_EXTENSION", "id": "d1", "start": {"index": 0, "price": 100}, "end": {"index": 17, "price": 140}},
+          {"type": "MARK", "id": "d2", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 140}, "label": "B", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Du hast ein Retracement gezeichnet und erwartest eine Wende. Stattdessen läuft der Kurs durch alle Niveaus, auch durch 78.6\u00a0%, und überschreitet den Anfang der Bewegung. Aus der vermeintlichen Korrektur ist eine eigene Bewegung geworden. Karin Roller nennt das Extension: Die Korrektur dehnt sich über 100\u00a0% hinaus aus."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Extension beantwortet die Frage, wie weit dieser Überschuss laufen könnte. Du brauchst dafür keine neue Messung. Du verlängerst das Retracement, das schon im Chart liegt."
+              }
+            ]
+          },
+          {
+            "title": "Begriffe nicht verwechseln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Viele Programme und Webseiten nennen jedes Fibonacci-Ziel «Extension». In dieser App gelten die Begriffe von Karin Roller:"
+              },
+              {
+                "type": "TABLE",
+                "header": ["Name", "Punkte", "Angesetzt am"],
+                "rows": [
+                  ["Retracement", "2", "Ende der Bewegung, unter 100\u00a0%"],
+                  ["Extension", "2", "Ende der Bewegung, über 100\u00a0%"],
+                  ["Projektion", "3", "Ende der Korrektur"],
+                  ["Expansion", "2", "Ende der Bewegung, in Trendrichtung"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Kurs schliesst jenseits von 78.6\u00a0%. Das ist die Vorwarnung.",
+                  "Der Kurs überschreitet 100\u00a0%, also den Anfang der Bewegung.",
+                  "Er macht das ohne nennenswerte Pause. Gab es unterwegs eine klare Gegenbewegung, passt eine Projektion besser.",
+                  "Schalte in deinem Retracement die Niveaus 127.2\u00a0% und 161.8\u00a0% dazu.",
+                  "Schau nach links, ob bei einem dieser Niveaus eine alte Marke liegt."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Rechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "Eine Aufwärtsbewegung lief von 100.00 auf 140.00, also 40.00 Punkte. Danach fällt der Kurs unter 100.00."},
+              {
+                "type": "TABLE",
+                "header": ["Niveau", "Rechnung", "Marke"],
+                "rows": [
+                  ["127.2\u00a0%", "140.00 − 1.272 × 40.00", "89.12"],
+                  ["161.8\u00a0%", "140.00 − 1.618 × 40.00", "75.28"],
+                  ["261.8\u00a0%", "140.00 − 2.618 × 40.00", "35.28"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "127.2\u00a0% und 161.8\u00a0% sind die üblichen Ziele. 261.8\u00a0% und mehr kommen nur in sehr starken Bewegungen vor."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {"type": "TEXT", "text": "Die Extension hilft dir auf zwei Arten."},
+              {
+                "type": "TEXT",
+                "text": "Bist du in Richtung der Ausdehnung im Markt, ist sie ein mögliches Ziel. Bei einem Short-Einstieg bei 99.00 und einem Stop-Loss bei 104.00 riskierst du 5.00 Punkte. Bis 89.12 beträgt die Chance 9.88, das ergibt ein R:R von 1:2.0. Bis 75.28 sind es 23.72, also 1:4.7."
+              },
+              {
+                "type": "TEXT",
+                "text": "Suchst du eine Wende, ist sie eine Zone, in der du aufmerksam wirst. Kaufe nicht, nur weil 161.8\u00a0% erreicht ist. Warte auf eine Umkehrkerze und auf ein höheres Hoch. Der Stop-Loss kommt unter das letzte Tief."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Überschreitet der Kurs ein Niveau deutlich, ist das nächste das wahrscheinlichere Ziel.",
+                  "Gegen den übergeordneten Trend endet die Ausdehnung oft schon bei 127.2\u00a0%.",
+                  "Eine Wende an der Extension ist ein Einstieg gegen eine sehr starke Bewegung. Das Risiko eines Fehlversuchs ist entsprechend hoch."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm einen Chart, in dem ein Retracement nicht gehalten hat. Rechne 127.2\u00a0% und 161.8\u00a0% von Hand aus. Prüfe, ob der Kurs dort reagiert hat, und miss die Abweichung in Prozent."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "79-89, 125-128"}]
       }
     },
     {
       "id": "fib-extension",
       "topic": "FIBONACCI",
-      "title": "Extension",
+      "title": "Projektion",
       "summary": "Mögliche Ziele nach dem Ende einer Korrektur",
       "bias": null,
-      "explanation": "Die Extension braucht drei Punkte: Start der Bewegung, Ende der Bewegung und Ende der Korrektur. Die Länge der ersten Bewegung wird mit einem Verhältnis multipliziert und am Ende der Korrektur angesetzt. Üblich sind 61.8\u00a0%, 100.0\u00a0%, 127.2\u00a0%, 161.8\u00a0% und 261.8\u00a0%. Steigt der Kurs von 100 auf 150 und korrigiert bis 130, liegt das Ziel bei 100.0\u00a0% auf 180.00.",
+      "explanation": "Die Projektion braucht drei Punkte: Start der Bewegung, Ende der Bewegung und Ende der Korrektur. Die Länge der ersten Bewegung wird mit einem Verhältnis multipliziert und am Ende der Korrektur angesetzt. Üblich sind 61.8\u00a0%, 100.0\u00a0%, 127.2\u00a0%, 161.8\u00a0% und 261.8\u00a0%. Steigt der Kurs von 100 auf 150 und korrigiert bis 130, liegt das Ziel bei 100.0\u00a0% auf 180.00.",
       "checklist": [
-        { "id": "three-points", "text": "Alle drei Punkte sind klar erkennbar" },
-        { "id": "correction-done", "text": "Die Korrektur ist wahrscheinlich beendet" },
-        { "id": "obstacles", "text": "Widerstände oder Unterstützungen auf dem Weg sind geprüft" },
-        { "id": "risk-reward", "text": "Das Verhältnis von Chance zu Risiko passt zum Ziel" }
+        {"id": "three-points", "text": "Alle drei Punkte sind klar erkennbar"},
+        {"id": "correction-done", "text": "Die Korrektur ist wahrscheinlich beendet"},
+        {"id": "obstacles", "text": "Widerstände oder Unterstützungen auf dem Weg sind geprüft"},
+        {"id": "risk-reward", "text": "Das Verhältnis von Chance zu Risiko passt zum Ziel"}
       ],
       "invalidation": "Der Kurs läuft über das Ende der Korrektur hinaus zurück. Dann stimmt der dritte Punkt nicht mehr.",
       "commonMistake": "Das weiteste Ziel als wahrscheinlich ansehen. Je weiter ein Ziel entfernt ist, desto seltener wird es erreicht.",
@@ -430,11 +2400,266 @@
       "chart": {
         "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 150}, {"index": 26, "price": 130}, {"index": 33, "price": 152}, {"index": 38, "price": 146}, {"index": 52, "price": 180}, {"index": 60, "price": 172}], "seed": 116, "noise": 1.8},
         "drawings": [
-          {"type": "FIB_EXTENSION", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 150}, "c": {"index": 26, "price": 130}},
+          {"type": "FIB_PROJECTION", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 150}, "c": {"index": 26, "price": 130}},
           {"type": "MARK", "id": "d2", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
           {"type": "MARK", "id": "d3", "at": {"index": 16, "price": 150}, "label": "B", "above": true},
           {"type": "MARK", "id": "d4", "at": {"index": 26, "price": 130}, "label": "C", "above": false}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Trends laufen oft in Etappen: Bewegung, Korrektur, nächste Bewegung. Die Projektion geht davon aus, dass die zweite Bewegung in einem Verhältnis zur ersten steht. Sie nimmt die Länge der ersten Bewegung und trägt sie am Ende der Korrektur ab."
+              },
+              {
+                "type": "TEXT",
+                "text": "Sind beide Bewegungen gleich lang, ist das Ziel die 100.0\u00a0%-Projektion. Läuft die zweite weiter, sind 127.2\u00a0% und 161.8\u00a0% die nächsten Marken. Bei den Elliott-Wellen gilt 161.8\u00a0% der ersten Welle, angesetzt am Ende der zweiten, als übliches Mindestziel für Welle 3."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Suche eine klare erste Bewegung von A nach B.",
+                  "Warte, bis die Korrektur bis C beendet ist. Am besten endet sie an einem Retracement-Niveau und mit einer Umkehrkerze.",
+                  "Prüfe, ob der Kurs die Richtung der ersten Bewegung wieder aufnimmt.",
+                  "Setze die Projektion mit den drei Punkten A, B und C.",
+                  "Schau, welche alten Marken auf dem Weg zum Ziel liegen."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Rechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "A liegt bei 100.00, B bei 150.00 und C bei 130.00. Die erste Bewegung ist 50.00 Punkte lang."},
+              {
+                "type": "TABLE",
+                "header": ["Niveau", "Rechnung", "Ziel"],
+                "rows": [
+                  ["100.0\u00a0%", "130.00 + 1.000 × 50.00", "180.00"],
+                  ["127.2\u00a0%", "130.00 + 1.272 × 50.00", "193.60"],
+                  ["161.8\u00a0%", "130.00 + 1.618 × 50.00", "210.90"]
+                ]
+              },
+              {"type": "TEXT", "text": "In einem Abwärtstrend ziehst du den Betrag von C ab."},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 180}, {"index": 15, "price": 130}, {"index": 25, "price": 160}, {"index": 32, "price": 131}, {"index": 37, "price": 138}, {"index": 51, "price": 96.4}, {"index": 60, "price": 106}], "seed": 216, "noise": 1.8},
+                  "drawings": [
+                    {"type": "FIB_PROJECTION", "id": "d1", "a": {"index": 0, "price": 180}, "b": {"index": 15, "price": 130}, "c": {"index": 25, "price": 160}},
+                    {"type": "MARK", "id": "d2", "at": {"index": 0, "price": 180}, "label": "A", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 15, "price": 130}, "label": "B", "above": false},
+                    {"type": "MARK", "id": "d4", "at": {"index": 25, "price": 160}, "label": "C", "above": true}
+                  ]
+                },
+                "caption": "Abwärtstrend: Das Ziel 127.2\u00a0% liegt bei 96.40."
+              }
+            ]
+          },
+          {
+            "title": "Welches Ziel ist realistisch?",
+            "blocks": [
+              {"type": "TEXT", "text": "Karin Roller macht die Wahl vom übergeordneten Trend abhängig:"},
+              {
+                "type": "LIST",
+                "items": [
+                  "Handelst du mit dem übergeordneten Trend, sind 161.8\u00a0% ein vernünftiges Ziel, manchmal auch 261.8\u00a0%.",
+                  "Handelst du gegen ihn, plane mit 100.0\u00a0% oder 127.2\u00a0%.",
+                  "Kommt die zweite Bewegung nicht in Schwung, kann sie schon bei 61.8\u00a0% oder 78.6\u00a0% enden."
+                ]
+              },
+              {"type": "TEXT", "text": "Setze das Ziel etwas vor das Niveau. Viele andere haben ihre Aufträge an derselben Stelle."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Vergleich", "Früh nach C", "Beim Bruch von B"],
+                "rows": [
+                  ["Einstieg", "134.00", "151.00"],
+                  ["Stop-Loss unter C", "128.00", "128.00"],
+                  ["Risiko", "6.00", "23.00"],
+                  ["Chance bis 180.00", "46.00", "29.00"],
+                  ["R:R bis 180.00", "1:7.7", "1:1.3"],
+                  ["R:R bis 210.90", "1:12.8", "1:2.6"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der frühe Einstieg hat das bessere Verhältnis. Dafür weisst du dann noch nicht, ob die Korrektur wirklich fertig ist, und er geht öfter schief. Der späte Einstieg wartet auf den Beweis und bezahlt dafür mit einem höheren Risiko."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Fällt der Kurs unter C, war die Korrektur noch nicht beendet. Dann stimmt der dritte Punkt nicht, und die Ziele verfallen.",
+                  "Manche Programme bieten nur zwei Punkte an. Verschiebst du dort ein Retracement von Hand, muss die Preisachse linear eingestellt sein, sonst stimmen die Ziele nicht.",
+                  "Ein Ziel ist kein Versprechen. Ohne festes Ziel und ohne Stop-Loss kannst du aber auch kein R:R berechnen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche eine Bewegung mit abgeschlossener Korrektur. Rechne die drei Ziele aus, bevor du weiterdeckst. Entscheide anhand des übergeordneten Trends, welches du nehmen würdest, und vergleiche danach."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "89-104, 128-132"}, {"book": "MURPHY", "pages": "329"}]
+      }
+    },
+    {
+      "id": "fib-expansion",
+      "topic": "FIBONACCI",
+      "title": "Expansion",
+      "summary": "Ziele direkt ab dem Ende der ersten Bewegung",
+      "bias": null,
+      "explanation": "Die Expansion verlängert eine Bewegung direkt an ihrem Ende. Die Tiefe der Korrektur spielt für die Rechnung keine Rolle. Üblich sind 127.2\u00a0% und 161.8\u00a0%. Steigt der Kurs von 100 auf 140, liegt das Ziel bei 161.8\u00a0% auf 164.72.",
+      "checklist": [
+        {"id": "two-points", "text": "Anfang und Ende der Bewegung sind klar erkennbar"},
+        {"id": "correction-seen", "text": "Eine Korrektur hat stattgefunden"},
+        {"id": "resumed", "text": "Der Kurs läuft wieder in die alte Richtung"},
+        {"id": "higher-trend", "text": "Der übergeordnete Trend passt zum gewählten Ziel"},
+        {"id": "risk-reward", "text": "Das Verhältnis von Chance zu Risiko passt zum Ziel"}
+      ],
+      "invalidation": "Die Korrektur schliesst jenseits von 78.6\u00a0% der Bewegung. Dann ist die alte Richtung in Frage gestellt.",
+      "commonMistake": "Ohne Korrektur einsteigen, weil das Ziel schon feststeht. Dann fehlt eine sinnvolle Stelle für den Stop-Loss.",
+      "reference": "127.2 und 161.8\u00a0% der ersten Bewegung, angesetzt an ihrem Ende",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 17, "price": 140}, {"index": 28, "price": 120}, {"index": 36, "price": 141}, {"index": 40, "price": 136}, {"index": 53, "price": 164.72}, {"index": 62, "price": 156}], "seed": 218, "noise": 1.8},
+        "drawings": [
+          {"type": "FIB_EXPANSION", "id": "d1", "start": {"index": 0, "price": 100}, "end": {"index": 17, "price": 140}},
+          {"type": "MARK", "id": "d2", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 140}, "label": "B", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die Expansion ist die einfachste Art, ein Ziel zu bestimmen. Du nimmst die Länge der ersten Bewegung und verlängerst sie direkt an ihrem Ende. Wie tief die Korrektur danach läuft, spielt für die Rechnung keine Rolle."
+              },
+              {
+                "type": "TEXT",
+                "text": "Das ist praktisch, wenn der Kurs auf einem Allzeithoch steht. Links im Chart gibt es dann keine alten Marken mehr, an denen du dich orientieren könntest. Auch wenn die Korrektur noch gar nicht begonnen hat, kannst du schon eine Marke ausrechnen."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Suche eine abgeschlossene Bewegung von A nach B.",
+                  "Warte die Korrektur ab, auch wenn sie nicht in die Rechnung eingeht. Erst sie bietet dir einen Einstieg mit sinnvollem Stop-Loss.",
+                  "Der Kurs nimmt die alte Richtung wieder auf.",
+                  "Setze die Expansion mit A und B."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Rechnen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "A liegt bei 100.00, B bei 140.00. Die Bewegung ist 40.00 Punkte lang und zählt bereits als 100\u00a0%. Für 127.2\u00a0% fehlen also noch 27.2\u00a0%, für 161.8\u00a0% noch 61.8\u00a0%."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Niveau", "Rechnung", "Ziel"],
+                "rows": [
+                  ["127.2\u00a0%", "140.00 + 0.272 × 40.00", "150.88"],
+                  ["161.8\u00a0%", "140.00 + 0.618 × 40.00", "164.72"],
+                  ["261.8\u00a0%", "140.00 + 1.618 × 40.00", "204.72"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Projektion oder Expansion?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Beide beschreiben dieselbe Lage, sie setzen nur an einem anderen Ort an. Angenommen, die Korrektur endet bei 120.00:"
+              },
+              {
+                "type": "TABLE",
+                "header": ["Niveau", "Projektion ab 120.00", "Expansion ab 140.00"],
+                "rows": [["127.2\u00a0%", "170.88", "150.88"], ["161.8\u00a0%", "184.72", "164.72"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "In diesem Beispiel liegt die Expansion 20.00 Punkte tiefer, sie ist also vorsichtiger. Der Abstand ist immer gleich gross: Es ist die Länge der ersten Bewegung minus die Länge der Korrektur."
+              },
+              {
+                "type": "TEXT",
+                "text": "Keine der beiden Varianten ist grundsätzlich besser. Schau in alten Charts deines Titels nach, an welchen Marken der Kurs häufiger gedreht hat, und bleib dann bei dieser Variante. Liegen beide Ziele nahe beieinander, ist die Zone besonders interessant."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs dreht bei 120.00 und steigt wieder über 140.00. Du steigst bei 141.00 ein, der Stop-Loss liegt unter dem Tief bei 119.00. Das Risiko beträgt 22.00 Punkte. Bis 164.72 sind es 23.72 Punkte, das R:R ist also nur 1:1.1."
+              },
+              {
+                "type": "TEXT",
+                "text": "Liegt nach der Korrektur ein höheres Tief bei 132.00, kannst du den Stop-Loss auf 131.00 setzen. Das Risiko sinkt auf 10.00 Punkte, das R:R steigt auf 1:2.4. Die Rechnung zeigt dir, ob sich das Warten auf einen besseren Einstieg lohnt."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Mit dem übergeordneten Trend sind 161.8\u00a0% ein vernünftiges Ziel, gegen ihn eher 127.2\u00a0%.",
+                  "Eine sehr tiefe Korrektur schwächt die Idee. Nach einem Schluss jenseits von 78.6\u00a0% solltest du nicht mehr mit der alten Richtung rechnen.",
+                  "Auf einer logarithmischen Preisachse sehen gleiche Abstände verschieden lang aus. Verlass dich auf die Rechnung und nicht auf das Auge."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm eine Bewegung mit abgeschlossener Korrektur. Rechne für 161.8\u00a0% die Projektion und die Expansion aus. Decke dann weiter auf und notiere, welche Marke näher am nächsten Wendepunkt lag. Nach zehn Beispielen siehst du, was zu deinem Titel passt."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "105-116, 128-132"}]
       }
     },
     {
@@ -445,10 +2670,10 @@
       "bias": null,
       "explanation": "Misst du mehrere Bewegungen, fallen manchmal Niveaus aus verschiedenen Messungen fast zusammen. So eine Zone heisst Cluster. Sie wird stärker beachtet als ein einzelnes Niveau, weil verschiedene Messungen auf denselben Bereich zeigen. Niveaus aus einer einzigen Messung bilden nie einen Cluster.",
       "checklist": [
-        { "id": "two-measurements", "text": "Die Niveaus stammen aus mindestens zwei verschiedenen Messungen" },
-        { "id": "narrow", "text": "Die Zone ist im Vergleich zu den Kerzen schmal" },
-        { "id": "meaningful-swings", "text": "Jede Messung beruht auf einem klaren Swing" },
-        { "id": "reaction", "text": "Der Kurs zeigt in der Zone eine Reaktion" }
+        {"id": "two-measurements", "text": "Die Niveaus stammen aus mindestens zwei verschiedenen Messungen"},
+        {"id": "narrow", "text": "Die Zone ist im Vergleich zu den Kerzen schmal"},
+        {"id": "meaningful-swings", "text": "Jede Messung beruht auf einem klaren Swing"},
+        {"id": "reaction", "text": "Der Kurs zeigt in der Zone eine Reaktion"}
       ],
       "invalidation": "Der Kurs schliesst klar jenseits der ganzen Zone.",
       "commonMistake": "So viele Messungen einzeichnen, bis überall ein Cluster entsteht. Wenige klare Swings sagen mehr aus.",
@@ -460,6 +2685,105 @@
           {"type": "FIB_RETRACEMENT", "id": "d2", "start": {"index": 15, "price": 110}, "end": {"index": 30, "price": 150}},
           {"type": "ZONE", "id": "d3", "low": 124.7, "high": 125.6, "label": "Cluster"}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein einzelnes Fibonacci-Niveau ist schnell gezeichnet, und fast immer liegt irgendeines in der Nähe des Kurses. Aussagekräftiger wird es, wenn zwei oder drei Niveaus aus verschiedenen Messungen fast auf denselben Preis fallen. Eine solche Häufung heisst Cluster."
+              },
+              {
+                "type": "TEXT",
+                "text": "Dahinter steht eine einfache Überlegung. Nicht alle messen dieselbe Bewegung. Fallen die Ergebnisse trotzdem zusammen, liegen an dieser Stelle vermutlich Aufträge von mehreren Gruppen."
+              }
+            ]
+          },
+          {
+            "title": "Woraus ein Cluster entsteht",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Mehrere Retracements: Verschiedene Tiefs werden mit demselben Hoch verbunden.",
+                  "Retracement und Projektion: Das Retracement der grossen Bewegung trifft auf das Ziel der kleinen Bewegung.",
+                  "Zwei Zeitebenen: Ein Niveau aus dem Wochenchart fällt mit einem aus dem Tageschart zusammen.",
+                  "Fibonacci und Chartmarke: Ein Niveau liegt auf einer alten Unterstützung, einem Widerstand oder am Rand eines Gaps."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zeichne zuerst die Messung der grössten klaren Bewegung.",
+                  "Zeichne danach höchstens zwei weitere Messungen dazu.",
+                  "Suche Stellen, an denen sich Niveaus aus verschiedenen Messungen fast berühren.",
+                  "Prüfe den Abstand. Er sollte klein sein im Vergleich zu einer durchschnittlichen Kerze.",
+                  "Schau nach links, ob dort schon früher etwas passiert ist."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Rechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "Das Hoch liegt bei 150.00. Die grosse Bewegung beginnt bei 100.00, die kleine bei 110.00."},
+              {
+                "type": "TABLE",
+                "header": ["Niveau", "Grosse Bewegung", "Kleine Bewegung"],
+                "rows": [["38.2\u00a0%", "130.90", "134.72"], ["50.0\u00a0%", "125.00", "130.00"], ["61.8\u00a0%", "119.10", "125.28"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "50.0\u00a0% der grossen und 61.8\u00a0% der kleinen Bewegung liegen nur 0.28 Punkte auseinander. Das ist ein Cluster. 130.90 und 130.00 liegen ebenfalls nahe beieinander, mit 0.90 Punkten aber weniger dicht."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {"type": "TEXT", "text": "Ein Cluster kann dir als Einstiegszone oder als Ziel dienen."},
+              {
+                "type": "TEXT",
+                "text": "Als Einstieg: Der Kurs erreicht 125.00, bildet eine Umkehrkerze und steigt über deren Hoch bei 127.00. Der Stop-Loss kommt unter das nächste Niveau, hier unter 119.10, zum Beispiel auf 118.50. Das Risiko beträgt 8.50, die Chance bis 150.00 ist 23.00. Das R:R liegt bei 1:2.7."
+              },
+              {
+                "type": "TEXT",
+                "text": "Als Ziel: Fällt dein Projektionsziel mit einem Retracement der höheren Zeitebene zusammen, nimm den Gewinn dort mit oder ziehe den Stop-Loss nach. Oft kehrt der Kurs an solchen Stellen rasch um."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zeichnest du genug Linien, findest du überall einen Cluster. Mehr als drei Messungen machen den Chart nicht besser, nur voller.",
+                  "Zwei Niveaus aus derselben Messung sind nie ein Cluster.",
+                  "Ein Cluster sagt, wo etwas passieren könnte, aber nicht, dass es passiert. Ohne Reaktion des Kurses gibt es keinen Einstieg."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm einen Aufwärtstrend mit zwei klaren Zwischentiefs. Zeichne alle drei Retracements und markiere die dichteste Zone, bevor du weiterdeckst. Prüfe danach, ob der Kurs dort reagiert hat. Notiere auch die Fälle, in denen nichts passiert ist."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "68-72, 97-98, 114-115"}]
       }
     },
     {
@@ -470,11 +2794,11 @@
       "bias": null,
       "explanation": "Ein Impuls besteht aus fünf Wellen. Die Wellen 1, 3 und 5 laufen in Trendrichtung, die Wellen 2 und 4 korrigieren dagegen. Welle 3 ist oft die längste und kräftigste, das ist aber keine Pflicht. Pflicht sind nur die drei Regeln, die auf eigenen Karten stehen. Häufig unterscheiden sich die Wellen 2 und 4 in ihrer Form: Ist die eine steil, verläuft die andere eher seitwärts.",
       "checklist": [
-        { "id": "five-waves", "text": "Fünf Wellen sind klar abgrenzbar" },
-        { "id": "rule-1", "text": "Regel 1 zu Welle 2 ist erfüllt" },
-        { "id": "rule-2", "text": "Regel 2 zu Welle 3 ist erfüllt" },
-        { "id": "rule-3", "text": "Regel 3 zu Welle 4 ist erfüllt" },
-        { "id": "alternative", "text": "Eine zweite mögliche Zählung ist geprüft" }
+        {"id": "five-waves", "text": "Fünf Wellen sind klar abgrenzbar"},
+        {"id": "rule-1", "text": "Regel 1 zu Welle 2 ist erfüllt"},
+        {"id": "rule-2", "text": "Regel 2 zu Welle 3 ist erfüllt"},
+        {"id": "rule-3", "text": "Regel 3 zu Welle 4 ist erfüllt"},
+        {"id": "alternative", "text": "Eine zweite mögliche Zählung ist geprüft"}
       ],
       "invalidation": "Eine der drei Regeln ist verletzt. Dann ist die Zählung falsch, nicht der Markt.",
       "commonMistake": "Sich auf eine einzige Zählung festlegen. Oft sind mehrere Zählungen gleichzeitig möglich.",
@@ -489,6 +2813,108 @@
           {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 124}, "label": "4", "above": false},
           {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 142}, "label": "5", "above": true}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ralph Nelson Elliott beobachtete in den 1930er-Jahren, dass Stimmungen an der Börse in ähnlichen Mustern wechseln. Auf Zuversicht folgen Zweifel, dann neue Zuversicht. Im Chart sieht das wie Wellen aus."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein vollständiger Zyklus hat acht Wellen: fünf mit dem Trend und danach drei dagegen. Die fünf Wellen mit dem Trend heissen Impuls. Du findest sie auf jeder Zeitebene, denn jede grosse Welle besteht wieder aus kleineren."
+              }
+            ]
+          },
+          {
+            "title": "Die fünf Wellen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Welle", "Richtung", "Typische Stimmung"],
+                "rows": [
+                  ["1", "mit dem Trend", "kaum jemand glaubt daran"],
+                  ["2", "dagegen", "der alte Trend scheint zurück"],
+                  ["3", "mit dem Trend", "viele steigen ein"],
+                  ["4", "dagegen", "Gewinnmitnahmen, oft seitwärts"],
+                  ["5", "mit dem Trend", "grosse Zuversicht, weniger Kraft"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Wellen 1, 3 und 5 bestehen aus je fünf kleineren Wellen, die Wellen 2 und 4 meist aus drei. Zählst du bei einer Bewegung fünf Teile, zeigt sie wahrscheinlich die Richtung des grösseren Trends."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Suche einen klaren Startpunkt, zum Beispiel ein wichtiges Tief.",
+                  "Beschrifte die auffälligen Wendepunkte mit 1 bis 5.",
+                  "Prüfe die drei Pflichtregeln: Welle 2 bleibt über dem Start, Welle 3 ist nie die kürzeste, Welle 4 dringt nicht in Welle 1 ein.",
+                  "Vergleiche die Wellen 2 und 4. Ist die eine einfach und steil, verläuft die andere oft lang und seitwärts. Das nennt man Alternation.",
+                  "Suche eine zweite Zählung, die ebenfalls passt. Notiere, bei welchem Kurs welche davon ausscheidet."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Längen schätzen",
+            "blocks": [
+              {"type": "TEXT", "text": "Welle 1 läuft von 100.00 auf 116.00 und ist 16.00 Punkte lang. Welle 2 endet bei 106.00."},
+              {
+                "type": "TABLE",
+                "header": ["Welle", "Faustregel", "Rechnung", "Ergebnis"],
+                "rows": [
+                  ["3", "mindestens 1.618 mal Welle 1", "106.00 + 25.90", "131.90"],
+                  ["4", "rund 38.2\u00a0% von Welle 3", "131.90 - 9.90", "122.00"],
+                  ["5", "oft etwa so lang wie Welle 1", "122.00 + 16.00", "138.00"]
+                ]
+              },
+              {"type": "TEXT", "text": "Oft ist eine der drei Trendwellen deutlich gedehnt. Dann sind die beiden anderen meistens ähnlich lang."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Am interessantesten sind die Enden der Wellen 2 und 4, weil du dort mit dem Trend einsteigst und eine klare Grenze hast. Nach fünf fertigen Wellen ist Vorsicht angebracht, denn dann folgt eine grössere Korrektur."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Elliott-Wellen sind umstritten. Zwei erfahrene Leute zählen denselben Chart oft verschieden.",
+                  "John Murphy warnt davor, einen unklaren Verlauf in ein Wellenmuster zu zwängen. Passt nichts, lass es.",
+                  "Die Theorie entstand für grosse Aktienindizes. Bei einzelnen Aktien funktioniert sie schlechter.",
+                  "Nutze sie nur zusammen mit Trend, Zonen und Volumen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zähle einen Aufwärtstrend auf zwei verschiedene Arten. Prüfe bei beiden die drei Regeln und schreibe auf, bei welchem Kurs die jeweilige Zählung falsch wäre. Decke dann weiter auf."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "313-318, 325-330, 334-335"}, {"book": "ROLLER", "pages": "193-196"}]
       }
     },
     {
@@ -499,10 +2925,10 @@
       "bias": null,
       "explanation": "Nach einem Impuls folgt eine Korrektur, in der einfachen Form mit drei Wellen. A läuft gegen den Trend, B erholt sich, C läuft nochmals gegen den Trend. Beim Zickzack ist die Korrektur steil, und C geht meist deutlich über das Ende von A hinaus. Bei der flachen Korrektur nimmt B fast die ganze Welle A zurück. Daneben gibt es Dreiecke mit fünf Wellen und zusammengesetzte Formen.",
       "checklist": [
-        { "id": "prior-impulse", "text": "Vorher ist ein Impuls mit fünf Wellen erkennbar" },
-        { "id": "three-waves", "text": "Die Gegenbewegung hat drei Teile" },
-        { "id": "form", "text": "Die Form ist bestimmt: steil oder flach" },
-        { "id": "c-target", "text": "Mögliche Ziele für Welle C sind gemessen" }
+        {"id": "prior-impulse", "text": "Vorher ist ein Impuls mit fünf Wellen erkennbar"},
+        {"id": "three-waves", "text": "Die Gegenbewegung hat drei Teile"},
+        {"id": "form", "text": "Die Form ist bestimmt: steil oder flach"},
+        {"id": "c-target", "text": "Mögliche Ziele für Welle C sind gemessen"}
       ],
       "invalidation": "Die Gegenbewegung läuft über den Anfang des ganzen Impulses hinaus. Dann ist es keine Korrektur dieses Impulses mehr.",
       "commonMistake": "Welle B für den Beginn des neuen Trends halten und zu früh einsteigen.",
@@ -514,6 +2940,126 @@
           {"type": "MARK", "id": "d2", "at": {"index": 43, "price": 131}, "label": "B", "above": true},
           {"type": "MARK", "id": "d3", "at": {"index": 56, "price": 108}, "label": "C", "above": false}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach fünf Wellen mit dem Trend braucht der Markt eine Pause. Diese Korrektur hat meistens drei Teile: A, B und C. In Welle A verkaufen die Ersten. In Welle B glauben viele, der Trend gehe weiter. In Welle C geben sie auf."
+              },
+              {
+                "type": "TEXT",
+                "text": "Merke dir den Unterschied: Fünf Teile zeigen den Trend, drei Teile sind eine Korrektur. Kommt nach einem Anstieg eine Bewegung mit fünf Teilen nach unten, ist sie wahrscheinlich erst Welle A, und es folgt noch mehr."
+              }
+            ]
+          },
+          {
+            "title": "Zickzack und flache Korrektur",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Merkmal", "Zickzack", "Flach"],
+                "rows": [
+                  ["Kleinere Wellen", "5, 3, 5", "3, 3, 5"],
+                  ["Welle B", "nimmt nur einen Teil von A zurück", "erreicht fast den Anfang von A"],
+                  ["Welle C", "endet klar unter A", "endet etwa auf Höhe von A"],
+                  ["Eindruck", "steil", "seitwärts"],
+                  ["Hinweis", "kräftige Korrektur", "Trend bleibt stark"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 110}, {"index": 10, "price": 138}, {"index": 20, "price": 126}, {"index": 29, "price": 133.4}, {"index": 41, "price": 121.4}, {"index": 54, "price": 136}], "seed": 251, "noise": 1.5},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 10, "price": 138}, "label": "Start", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 20, "price": 126}, "label": "A", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 29, "price": 133.4}, "label": "B", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 41, "price": 121.4}, "label": "C", "above": false}
+                  ]
+                },
+                "caption": "Zickzack: B bleibt unter dem Start von A, C endet deutlich tiefer."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 110}, {"index": 10, "price": 138}, {"index": 20, "price": 128}, {"index": 31, "price": 137.2}, {"index": 42, "price": 127.4}, {"index": 56, "price": 146}], "seed": 252, "noise": 1.5},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 10, "price": 138}, "label": "Start", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 20, "price": 128}, "label": "A", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 31, "price": 137.2}, "label": "B", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 42, "price": 127.4}, "label": "C", "above": false}
+                  ]
+                },
+                "caption": "Flache Korrektur: B kommt fast ganz zurück, C endet etwa auf Höhe von A."
+              }
+            ]
+          },
+          {
+            "title": "Dreiecke",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Dreieck ist die Ausnahme mit fünf Teilen. Es kommt meistens in Welle 4 oder in Welle B vor. Danach folgt oft noch eine letzte Bewegung in Trendrichtung, und dann ist der Trend reif für eine Wende."
+              }
+            ]
+          },
+          {
+            "title": "Ziele messen",
+            "blocks": [
+              {"type": "TEXT", "text": "Ein Impuls lief von 100.00 auf 138.00. Welle A fällt auf 126.00, Welle B steigt auf 133.40."},
+              {
+                "type": "LIST",
+                "items": [
+                  "Welle A ist 12.00 Punkte lang.",
+                  "Im Zickzack ist C oft gleich lang wie A: 133.40 minus 12.00 ergibt 121.40.",
+                  "Das Ende von Welle 4 des Impulses lag bei 122.00. Diese Stelle hält oft als Unterstützung.",
+                  "Eine Korrektur um 38.2\u00a0% des ganzen Impulses endet bei 123.50."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TEXT",
+                "text": "Alle drei Werte liegen zwischen 121.40 und 123.50. So entsteht eine Zone, in der du auf eine Wende achten kannst."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs erreicht 122.20 und bildet eine Umkehrkerze. Einstieg bei 124.00, Stop-Loss bei 120.50 unter der Zone, erstes Ziel 133.40 am Ende von Welle B. Das Risiko beträgt 3.50, die Chance 9.40 Punkte, das R:R 1:2.7."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Korrekturen sind viel schwieriger zu zählen als Impulse. Sie können sich verlängern und zu grösseren Mustern verbinden.",
+                  "Welle B täuscht oft einen neuen Trend vor. Warte, bis der Kurs das letzte wichtige Hoch überschreitet.",
+                  "Fällt der Kurs unter den Start des ganzen Impulses, war es keine Korrektur."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche nach drei Impulsen die Korrektur danach. Beschrifte A, B und C und entscheide: steil oder flach? Miss dann, wie lang C im Vergleich zu A wurde."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "316-325, 328-330"}, {"book": "ROLLER", "pages": "194-196"}]
       }
     },
     {
@@ -524,9 +3070,9 @@
       "bias": null,
       "explanation": "Welle 2 korrigiert Welle 1 und darf dabei viel zurücknehmen, aber nie mehr als die ganze Welle 1. Im Aufwärtstrend heisst das: Das Tief von Welle 2 liegt über dem Startpunkt von Welle 1. Der Startpunkt ist darum eine klare Marke, an der die Zählung endet.",
       "checklist": [
-        { "id": "start-marked", "text": "Der Startpunkt von Welle 1 ist markiert" },
-        { "id": "wave-2-inside", "text": "Das Ende von Welle 2 liegt auf der richtigen Seite des Startpunkts" },
-        { "id": "wicks-checked", "text": "Auch die Dochte sind geprüft, nicht nur die Schlusskurse" }
+        {"id": "start-marked", "text": "Der Startpunkt von Welle 1 ist markiert"},
+        {"id": "wave-2-inside", "text": "Das Ende von Welle 2 liegt auf der richtigen Seite des Startpunkts"},
+        {"id": "wicks-checked", "text": "Auch die Dochte sind geprüft, nicht nur die Schlusskurse"}
       ],
       "invalidation": "Der Kurs überschreitet in Welle 2 den Startpunkt von Welle 1.",
       "commonMistake": "Eine verletzte Regel als Ausnahme gelten lassen, weil die Zählung sonst gut aussieht.",
@@ -542,6 +3088,113 @@
           {"type": "MARK", "id": "d6", "at": {"index": 58, "price": 143}, "label": "5", "above": true},
           {"type": "HORIZONTAL_LINE", "id": "d7", "price": 100}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Welle 1 ist der erste Schritt eines neuen Trends. Welle 2 stellt ihn auf die Probe. Sie darf fast alles zurücknehmen, aber nie mehr als die ganze Welle 1."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Grund ist einfach. Fällt der Kurs in einem vermeintlichen Aufwärtstrend unter dessen Startpunkt, gibt es ein tieferes Tief. Dann hat der neue Trend noch gar nicht begonnen. Diese Regel gehört zum Kern der Elliott-Lehre. In deinen drei Büchern ist sie nicht eigens als Regel aufgeführt."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Markiere den Startpunkt von Welle 1 am äussersten Docht.",
+                  "Markiere das Ende von Welle 1.",
+                  "Miss, wie viel Prozent Welle 2 zurücknimmt.",
+                  "Prüfe, ob der Rückgang aus drei Teilen besteht. Fünf Teile wären eine Warnung.",
+                  "Vergleiche das Volumen. In Welle 2 sollte es abnehmen."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Rechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "Welle 1 läuft von 100.00 auf 116.00."},
+              {
+                "type": "TABLE",
+                "header": ["Ende von Welle 2", "Rücknahme", "Urteil"],
+                "rows": [
+                  ["108.00", "50.0\u00a0%", "gültig, häufig"],
+                  ["106.00", "62.5\u00a0%", "gültig, häufig"],
+                  ["101.00", "93.8\u00a0%", "gültig, aber schwach"],
+                  ["99.50", "103.1\u00a0%", "Regel verletzt"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Zwischen 101.00 und 99.50 liegen nur 1.50 Punkte. Trotzdem ist die eine Zählung erlaubt und die andere nicht. Genau diese Klarheit macht die Regel nützlich."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 112}, {"index": 9, "price": 100}, {"index": 22, "price": 116}, {"index": 36, "price": 96}, {"index": 42, "price": 99}, {"index": 50, "price": 90}], "seed": 253, "noise": 1.5},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 100},
+                    {"type": "MARK", "id": "d2", "at": {"index": 9, "price": 100}, "label": "Start", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 22, "price": 116}, "label": "1?", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 36, "price": 96}, "label": "2?", "above": false}
+                  ]
+                },
+                "caption": "Regel verletzt: Der Kurs fällt unter den Start bei 100. Die Zählung ist falsch."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die Regel liefert dir den Stop-Loss gleich mit. Welle 2 endet bei 106.00, der Kurs dreht, und du steigst bei 108.00 ein. Der Stop-Loss liegt bei 99.50, knapp unter dem Start."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Wert"],
+                "rows": [["Risiko", "8.50"], ["Mögliches Ziel von Welle 3", "131.90"], ["Chance", "23.90"], ["R:R", "1:2.8"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein engerer Stop-Loss unter 106.00 ist auch möglich. Er wird aber öfter ausgelöst, obwohl die Zählung noch gültig ist."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Dass Welle 2 gültig ist, beweist noch keine Welle 3. Die Bestätigung kommt erst über dem Ende von Welle 1.",
+                  "Nimmt Welle 2 mehr als etwa 80\u00a0% zurück, bleibt die Zählung erlaubt, ist aber wenig überzeugend.",
+                  "Miss mit den Dochten und bleib dabei. Wer je nach Wunsch zwischen Docht und Schlusskurs wechselt, findet immer eine passende Zählung."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche fünf mögliche Startpunkte eines Trends. Zeichne auf der Höhe des Starts eine waagrechte Linie. Notiere, bei wie vielen der Kurs sie wieder unterschritt und wie tief Welle 2 bei den übrigen ging."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "315-318, 328-330"}, {"book": "ROLLER", "pages": "194-196"}]
       }
     },
     {
@@ -552,9 +3205,9 @@
       "bias": null,
       "explanation": "Vergleiche die Länge der drei Wellen in Trendrichtung. Welle 3 darf kürzer sein als eine der beiden anderen, aber nicht kürzer als beide. Sie muss also nicht die längste sein. Aus der Regel folgt auch: Ist Welle 3 kürzer als Welle 1, muss Welle 5 kürzer als Welle 3 bleiben.",
       "checklist": [
-        { "id": "wave-1-measured", "text": "Welle 1 ist gemessen" },
-        { "id": "wave-3-measured", "text": "Welle 3 ist gemessen" },
-        { "id": "wave-5-compared", "text": "Welle 5 ist mit beiden verglichen" }
+        {"id": "wave-1-measured", "text": "Welle 1 ist gemessen"},
+        {"id": "wave-3-measured", "text": "Welle 3 ist gemessen"},
+        {"id": "wave-5-compared", "text": "Welle 5 ist mit beiden verglichen"}
       ],
       "invalidation": "Welle 3 ist kürzer als Welle 1 und auch kürzer als Welle 5.",
       "commonMistake": "Aus «nie die kürzeste» ein «immer die längste» machen.",
@@ -569,6 +3222,119 @@
           {"type": "MARK", "id": "d5", "at": {"index": 44, "price": 127}, "label": "4", "above": false},
           {"type": "MARK", "id": "d6", "at": {"index": 56, "price": 144}, "label": "5", "above": true}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In Welle 3 merken die meisten, dass ein neuer Trend läuft. Viele steigen gleichzeitig ein, und das Volumen ist hoch. Darum ist sie oft die längste und kräftigste Welle."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Regel verlangt aber weniger: Welle 3 darf nur nicht die kürzeste der drei Trendwellen sein. Wäre sie es, hätte der Trend ausgerechnet dann keine Kraft, wenn die meisten mitmachen. Auch diese Regel stammt aus der Elliott-Lehre und steht in deinen drei Büchern nicht ausdrücklich."
+              }
+            ]
+          },
+          {
+            "title": "Prüfen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Miss Welle 1 vom Start bis zu ihrem Ende in Punkten.",
+                  "Miss Welle 3 vom Ende der Welle 2 bis zu ihrem Ende.",
+                  "Miss Welle 5 vom Ende der Welle 4 bis zu ihrem Ende.",
+                  "Vergleiche. Nur wenn Welle 3 kürzer ist als beide anderen, ist die Zählung falsch."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Beispiele",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Welle 1", "Welle 3", "Welle 5", "Urteil"],
+                "rows": [
+                  ["16", "26", "16", "gültig, typisch"],
+                  ["16", "14", "10", "gültig, Welle 3 ist die mittlere"],
+                  ["10", "14", "22", "gültig, Welle 5 ist gedehnt"],
+                  ["16", "12", "15", "Regel verletzt"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 116}, {"index": 17, "price": 108}, {"index": 26, "price": 120}, {"index": 33, "price": 117}, {"index": 45, "price": 132}, {"index": 54, "price": 123}], "seed": 254, "noise": 1.5},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "Start", "above": false},
+                    {"type": "MARK", "id": "d2", "at": {"index": 11, "price": 116}, "label": "1", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 108}, "label": "2", "above": false},
+                    {"type": "MARK", "id": "d4", "at": {"index": 26, "price": 120}, "label": "3", "above": true},
+                    {"type": "MARK", "id": "d5", "at": {"index": 33, "price": 117}, "label": "4", "above": false},
+                    {"type": "MARK", "id": "d6", "at": {"index": 45, "price": 132}, "label": "5", "above": true}
+                  ]
+                },
+                "caption": "Regel verletzt: Welle 3 ist hier kürzer als Welle 1 und als Welle 5."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Manchmal gibt dir die Regel eine Obergrenze. Welle 1 läuft von 100.00 auf 116.00 und ist 16.00 Punkte lang. Welle 3 läuft von 106.00 auf 120.00 und misst nur 14.00 Punkte. Jetzt darf Welle 5 höchstens 14.00 Punkte lang werden."
+              },
+              {
+                "type": "TEXT",
+                "text": "Endet Welle 4 bei 117.00, liegt die Grenze also bei 131.00. Steigst du bei 118.50 ein, mit Stop-Loss bei 115.50 und Ziel 130.00, beträgt das Risiko 3.00 und die Chance 11.50 Punkte. Das R:R ist 1:3.8. Steigt der Kurs über 131.00, stimmt die Zählung nicht. Das ist dann kein Fehler des Marktes, sondern ein Hinweis auf einen stärkeren Trend."
+              }
+            ]
+          },
+          {
+            "title": "Ist Welle 3 wirklich gestartet?",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Kurs überschreitet das Ende von Welle 1.",
+                  "Das Volumen nimmt deutlich zu.",
+                  "Rücksetzer sind kurz und werden schnell gekauft.",
+                  "Welle 3 erreicht oft mindestens das 1.618-Fache von Welle 1."
+                ]
+              },
+              {"type": "TEXT", "text": "Fehlen mehrere dieser Merkmale, könnte es auch Welle B einer Korrektur sein."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Endgültig prüfen kannst du die Regel erst, wenn Welle 5 läuft oder beendet ist.",
+                  "«Nie die kürzeste» heisst nicht «immer die längste». In Rohstoffmärkten ist oft Welle 5 gedehnt.",
+                  "Vergleiche bei sehr grossen Bewegungen Prozentwerte statt Punkte."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Miss in drei gezählten Impulsen die Wellen 1, 3 und 5 und trage sie in eine Tabelle ein. Welche ist jeweils die längste? Suche danach ein Beispiel, bei dem die Regel verletzt ist, und versuche eine andere Zählung."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "315-318, 328-330"}, {"book": "ROLLER", "pages": "194-196"}]
       }
     },
     {
@@ -579,9 +3345,9 @@
       "bias": null,
       "explanation": "Im Aufwärtstrend bleibt das Tief von Welle 4 über dem Hoch von Welle 1, im Abwärtstrend gilt es umgekehrt. Eine Ausnahme sind Diagonalen. Das sind keilförmige Muster aus fünf Wellen, die am Anfang oder am Ende einer grösseren Bewegung vorkommen. Dort überschneiden sich die Wellen 1 und 4 üblicherweise.",
       "checklist": [
-        { "id": "wave-1-end", "text": "Das Ende von Welle 1 ist markiert" },
-        { "id": "no-overlap", "text": "Welle 4 bleibt ausserhalb des Bereichs von Welle 1" },
-        { "id": "diagonal-checked", "text": "Bei einer Überschneidung ist geprüft, ob eine Diagonale vorliegt" }
+        {"id": "wave-1-end", "text": "Das Ende von Welle 1 ist markiert"},
+        {"id": "no-overlap", "text": "Welle 4 bleibt ausserhalb des Bereichs von Welle 1"},
+        {"id": "diagonal-checked", "text": "Bei einer Überschneidung ist geprüft, ob eine Diagonale vorliegt"}
       ],
       "invalidation": "Welle 4 überschneidet sich mit Welle 1, und es liegt keine Diagonale vor.",
       "commonMistake": "Jede Überschneidung als Diagonale erklären. Eine Diagonale braucht eine erkennbare Keilform und die passende Lage.",
@@ -597,6 +3363,110 @@
           {"type": "MARK", "id": "d6", "at": {"index": 57, "price": 144}, "label": "5", "above": true},
           {"type": "HORIZONTAL_LINE", "id": "d7", "price": 117}
         ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach der kräftigen Welle 3 nehmen viele ihre Gewinne mit. Welle 4 ist darum oft ruhig und zieht sich seitwärts. Sie soll aber nicht in den Preisbereich von Welle 1 zurückfallen."
+              },
+              {
+                "type": "TEXT",
+                "text": "Du kennst den Gedanken vom Rollentausch: Das Ende von Welle 1 war zuerst ein Widerstand und sollte danach als Unterstützung halten. Fällt der Kurs darunter, ist der Trend schwächer, als ein Impuls es sein darf."
+              }
+            ]
+          },
+          {
+            "title": "Prüfen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zeichne am Ende von Welle 1 eine waagrechte Linie.",
+                  "Beobachte in Welle 4, ob ein Docht diese Linie unterschreitet.",
+                  "Bleibt der Kurs darüber, ist die Regel erfüllt.",
+                  "Unterschreitet er sie, prüfe eine andere Zählung oder eine Diagonale."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Wo endet Welle 4?",
+            "blocks": [
+              {"type": "TEXT", "text": "Welle 1 endete bei 116.00, Welle 3 lief von 106.00 auf 132.00."},
+              {
+                "type": "TABLE",
+                "header": ["Hinweis", "Kurs"],
+                "rows": [["38.2\u00a0% von Welle 3", "122.10"], ["50.0\u00a0% von Welle 3", "119.00"], ["Grenze durch Welle 1", "116.00"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Achte auch auf die Form. War Welle 2 kurz und steil, dauert Welle 4 oft länger und bildet zum Beispiel ein Dreieck. War Welle 2 kompliziert, ist Welle 4 eher einfach."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs dreht bei 122.00, und du steigst bei 123.00 ein. Der Stop-Loss liegt bei 115.50 unter der Grenze. Das Ziel für Welle 5 ist 138.00."
+              },
+              {"type": "TABLE", "header": ["Angabe", "Wert"], "rows": [["Risiko", "7.50"], ["Chance", "15.00"], ["R:R", "1:2.0"]]},
+              {
+                "type": "TEXT",
+                "text": "Welle 5 ist die letzte des Impulses. Ziehe den Stop-Loss nach, sobald der Kurs ein neues Hoch erreicht, und achte auf eine Divergenz im RSI."
+              }
+            ]
+          },
+          {
+            "title": "Ausnahmen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Diagonalen sind keilförmige Impulse, bei denen sich die Wellen 1 und 4 überschneiden. Sie kommen vor allem am Anfang oder am Ende grösserer Bewegungen vor.",
+                  "An Terminmärkten, etwa bei Rohstoffen, wird die Regel laut John Murphy weniger streng angewendet."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Nach dem Impuls",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Das Ende von Welle 4 bleibt wichtig. Die Korrektur nach fünf Wellen stoppt oft in dieser Gegend und fällt normalerweise nicht darunter. Im Beispiel wäre das der Bereich um 122.00."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Eine Ausnahme ist kein Freipass. Ohne sichtbare Keilform ist die Zählung bei einer Überschneidung falsch.",
+                  "Welle 4 kann lange dauern. Viele werden dabei ungeduldig und steigen zu früh ein."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne bei drei Impulsen die Linie am Ende von Welle 1. Miss den Abstand zum Tief von Welle 4 und beschreibe die Form der Wellen 2 und 4 mit je einem Wort. Passt die Alternation?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "325-330, 334"}, {"book": "ROLLER", "pages": "194-196"}]
       }
     }
   ]

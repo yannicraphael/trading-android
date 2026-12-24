@@ -39,7 +39,9 @@ private fun Drawing.anchorPrices(): List<Double> = when (this) {
     is Drawing.TrendLine -> listOf(a.price, b.price)
     is Drawing.HorizontalLine -> listOf(price)
     is Drawing.FibRetracement -> listOf(start.price, end.price)
-    is Drawing.FibExtension -> listOf(a.price, b.price, c.price)
+    is Drawing.FibExtension -> listOf(start.price, end.price)
+    is Drawing.FibProjection -> listOf(a.price, b.price, c.price)
+    is Drawing.FibExpansion -> listOf(start.price, end.price)
     is Drawing.Zone -> listOf(low, high)
     is Drawing.Mark -> listOf(at.price)
 }

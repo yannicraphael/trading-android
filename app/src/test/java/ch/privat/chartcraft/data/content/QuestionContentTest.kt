@@ -19,8 +19,9 @@ class QuestionContentTest {
     private val cards = parseCards(File("src/main/assets/content/cards.json").readText())
 
     @Test
-    fun zehnFragenProThema() {
-        assertEquals(Topic.entries.associateWith { 10 }, questions.groupingBy { it.topic }.eachCount())
+    fun mindestensZehnFragenProThema() {
+        val counts = questions.groupingBy { it.topic }.eachCount()
+        Topic.entries.forEach { assertTrue(it.name, counts.getValue(it) >= 10) }
         assertEquals(questions.size, questions.map { it.id }.distinct().size)
         assertFalse("ß" in text)
     }
