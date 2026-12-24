@@ -63,6 +63,7 @@ internal fun LazyListScope.reference(
     topic(Topic.ELLIOTT, byTopic, onOpenCard)
     item(key = "hit-rate") { HitRates() }
     topic(Topic.FORMATIONS, byTopic, onOpenCard)
+    topic(Topic.CANDLESTICKS, byTopic, onOpenCard)
     topic(Topic.TREND_VOLUME, byTopic, onOpenCard)
 }
 

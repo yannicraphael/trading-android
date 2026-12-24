@@ -26,10 +26,19 @@ data class ChartPath(
     /** Kerzen, die mit einer Kurslücke zur vorherigen eröffnen. */
     val gaps: List<Int> = emptyList(),
     val volumes: List<VolumePhase> = emptyList(),
+    /** Kerzen mit fest vorgegebener Form, zum Beispiel ein Hammer. Sie ersetzen die berechneten. */
+    val shapes: List<CandleShape> = emptyList(),
 ) {
     init {
         require(points.size >= 2 && points.first().index == 0) { "Der Chart braucht einen Start bei 0 und ein Ende" }
         require(points.zipWithNext().all { (a, b) -> a.index < b.index }) { "Punkte müssen nach Kerze sortiert sein" }
+    }
+}
+
+@Serializable
+data class CandleShape(val index: Int, val open: Double, val high: Double, val low: Double, val close: Double) {
+    init {
+        require(high >= maxOf(open, close) && low <= minOf(open, close)) { "Kerze $index: Hoch und Tief passen nicht" }
     }
 }
 
@@ -44,7 +53,10 @@ fun ChartPath.candles(): List<Candle> {
     points.zipWithNext().forEachIndexed { segment, (from, to) ->
         val first = if (segment == 0) 0 else from.index + 1
         for (index in first..to.index) {
-            val candle = candleAt(index, segment, from, to, previousClose, random)
+            val computed = candleAt(index, segment, from, to, previousClose, random)
+            val shape = shapes.find { it.index == index }
+            val candle = shape?.let { computed.copy(open = it.open, high = it.high, low = it.low, close = it.close) }
+                ?: computed
             result += candle
             previousClose = candle.close
         }

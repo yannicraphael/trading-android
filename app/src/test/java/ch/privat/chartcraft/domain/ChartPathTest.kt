@@ -36,4 +36,20 @@ class ChartPathTest {
         assertTrue(candles[11].low > candles[10].high)
         assertTrue(candles[11].volume > 2 * candles[10].volume)
     }
+
+    @Test
+    fun vorgegebeneKerzeErsetztNurDieEine() {
+        val candles = path.copy(shapes = listOf(CandleShape(25, 120.0, 121.0, 116.0, 120.8))).candles()
+        assertEquals(120.0, candles[25].open, 0.0)
+        assertEquals(121.0, candles[25].high, 0.0)
+        assertEquals(116.0, candles[25].low, 0.0)
+        assertEquals(120.8, candles[25].close, 0.0)
+        assertEquals(path.candles().take(25), candles.take(25))
+        assertEquals(path.candles().drop(27), candles.drop(27))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun unmoeglicheKerzeWirdAbgelehnt() {
+        CandleShape(1, open = 100.0, high = 99.0, low = 95.0, close = 98.0)
+    }
 }

@@ -33,6 +33,7 @@ class CardContentTest {
     fun jedesThemaHatDenVorgesehenenUmfang() {
         val expected = mapOf(
             Topic.FORMATIONS to 8,
+            Topic.CANDLESTICKS to 7,
             Topic.TREND_VOLUME to 7,
             Topic.FIBONACCI to 6,
             Topic.ELLIOTT to 5,

@@ -236,6 +236,273 @@
       "rule": "Schlusskurse jenseits der Marke und hohes Volumen sprechen für einen echten Ausbruch. Eine Garantie gibt es nie."
     },
     {
+      "id": "candle-q-hammer",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-hammer",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 136}, {"index": 11, "price": 121}, {"index": 17, "price": 126}, {"index": 33, "price": 105}, {"index": 35, "price": 108.8}, {"index": 47, "price": 120}], "seed": 401, "noise": 1.2, "shapes": [{"index": 34, "open": 104.8, "high": 105.8, "low": 101.0, "close": 105.6}, {"index": 35, "open": 105.7, "high": 109.2, "low": 105.4, "close": 108.8}]},
+        "visible": 36,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 34, "price": 101}, "label": "Hammer", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "hammer", "label": "Hammer"},
+        {"id": "hanging-man", "label": "Hanging Man", "whyNot": "Die Form ist gleich, aber ein Hanging Man steht nach einem Anstieg. Hier fiel der Kurs vorher."},
+        {"id": "shooting-star", "label": "Shooting Star", "whyNot": "Beim Shooting Star zeigt der lange Docht nach oben. Hier zeigt er nach unten."},
+        {"id": "doji", "label": "Doji", "whyNot": "Ein Doji hat praktisch keinen Körper und meist auf beiden Seiten einen Docht."}
+      ],
+      "correctId": "hammer",
+      "rule": "Nach einem Rückgang zeigt der lange untere Docht, dass Käufer eingriffen. Die steigende nächste Kerze bestätigt den Hammer."
+    },
+    {
+      "id": "candle-q-shooting-star",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-shooting-star",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 88}, {"index": 11, "price": 102}, {"index": 17, "price": 98}, {"index": 33, "price": 119}, {"index": 35, "price": 116.2}, {"index": 47, "price": 104}], "seed": 402, "noise": 1.2, "shapes": [{"index": 34, "open": 119.4, "high": 124.5, "low": 119.0, "close": 119.8}, {"index": 35, "open": 119.6, "high": 119.9, "low": 115.8, "close": 116.2}]},
+        "visible": 36,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 34, "price": 124.5}, "label": "Shooting Star", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "shooting-star", "label": "Shooting Star"},
+        {"id": "inverted-hammer", "label": "Inverted Hammer", "whyNot": "Die Form ist gleich, aber ein Inverted Hammer steht nach einem Rückgang. Hier stieg der Kurs vorher."},
+        {"id": "hanging-man", "label": "Hanging Man", "whyNot": "Beim Hanging Man zeigt der lange Docht nach unten. Hier zeigt er nach oben."},
+        {"id": "engulfing", "label": "Bearish Engulfing", "whyNot": "Dafür müsste der zweite Körper einen grösseren ersten umschliessen. Entscheidend ist hier der lange Docht."}
+      ],
+      "correctId": "shooting-star",
+      "rule": "Nach einem Anstieg wurden hohe Kurse sofort zum Verkaufen genutzt. Die fallende nächste Kerze bestätigt das Muster."
+    },
+    {
+      "id": "candle-q-hanging-man",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-hammer",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 88}, {"index": 11, "price": 102}, {"index": 17, "price": 98}, {"index": 33, "price": 119}, {"index": 35, "price": 115.3}, {"index": 47, "price": 104}], "seed": 403, "noise": 1.2, "shapes": [{"index": 34, "open": 119.6, "high": 120.0, "low": 115.0, "close": 119.0}, {"index": 35, "open": 118.7, "high": 118.9, "low": 114.9, "close": 115.3}]},
+        "visible": 36,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 34, "price": 120}, "label": "Hanging Man", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "hanging-man", "label": "Hanging Man"},
+        {"id": "hammer", "label": "Hammer", "whyNot": "Die Form ist gleich, aber ein Hammer steht nach einem Rückgang. Hier stieg der Kurs vorher."},
+        {"id": "shooting-star", "label": "Shooting Star", "whyNot": "Beim Shooting Star zeigt der lange Docht nach oben. Hier zeigt er nach unten."},
+        {"id": "morning-star", "label": "Morning Star", "whyNot": "Der Morning Star besteht aus drei Kerzen nach einem Rückgang."}
+      ],
+      "correctId": "hanging-man",
+      "rule": "Kleiner Körper oben und langer Docht nach unten nach einem Anstieg. Die fallende nächste Kerze bestätigt die Warnung."
+    },
+    {
+      "id": "candle-q-inverted-hammer",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-shooting-star",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 136}, {"index": 11, "price": 121}, {"index": 17, "price": 126}, {"index": 33, "price": 105}, {"index": 35, "price": 110.2}, {"index": 47, "price": 121}], "seed": 404, "noise": 1.2, "shapes": [{"index": 34, "open": 104.6, "high": 109.6, "low": 104.3, "close": 105.2}, {"index": 35, "open": 105.6, "high": 110.6, "low": 105.3, "close": 110.2}]},
+        "visible": 36,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 34, "price": 104.3}, "label": "Inverted Hammer", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "inverted-hammer", "label": "Inverted Hammer"},
+        {"id": "shooting-star", "label": "Shooting Star", "whyNot": "Die Form ist gleich, aber ein Shooting Star steht nach einem Anstieg. Hier fiel der Kurs vorher."},
+        {"id": "hammer", "label": "Hammer", "whyNot": "Beim Hammer zeigt der lange Docht nach unten. Hier zeigt er nach oben."},
+        {"id": "doji", "label": "Doji", "whyNot": "Die Kerze hat einen kleinen, aber klaren Körper, und nur ein Docht ist lang."}
+      ],
+      "correctId": "inverted-hammer",
+      "rule": "Nach einem Rückgang melden sich erste Käufer. Die nächste Kerze schliesst über dem Docht und bestätigt das schwächere Signal."
+    },
+    {
+      "id": "candle-q-engulfing",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-engulfing",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 136}, {"index": 11, "price": 121}, {"index": 17, "price": 126}, {"index": 33, "price": 107.5}, {"index": 35, "price": 110}, {"index": 47, "price": 121}], "seed": 405, "noise": 1.2, "shapes": [{"index": 34, "open": 107.4, "high": 107.9, "low": 105.6, "close": 105.9}, {"index": 35, "open": 105.4, "high": 110.6, "low": 105.0, "close": 110.0}]},
+        "visible": 36,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 35, "price": 105}, "label": "Engulfing", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "bullish-engulfing", "label": "Bullish Engulfing"},
+        {"id": "piercing-line", "label": "Piercing Line", "whyNot": "Dort reicht der zweite Körper nur über die Mitte des ersten. Hier umschliesst er ihn ganz."},
+        {"id": "dark-cloud", "label": "Dark Cloud Cover", "whyNot": "Das Dark Cloud Cover steht nach einem Anstieg und endet mit einer fallenden Kerze."},
+        {"id": "morning-star", "label": "Morning Star", "whyNot": "Beim Morning Star liegt zwischen den zwei grossen Kerzen eine kleine."}
+      ],
+      "correctId": "bullish-engulfing",
+      "rule": "Der steigende Körper umschliesst den fallenden davor vollständig. Nach einem Rückgang ist das ein Zeichen für eine Wende nach oben."
+    },
+    {
+      "id": "candle-q-piercing",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-engulfing",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 136}, {"index": 11, "price": 121}, {"index": 17, "price": 126}, {"index": 33, "price": 111.5}, {"index": 35, "price": 109.5}, {"index": 47, "price": 121}], "seed": 406, "noise": 1.2, "shapes": [{"index": 34, "open": 111.0, "high": 111.3, "low": 105.6, "close": 106.0}, {"index": 35, "open": 104.8, "high": 109.9, "low": 104.4, "close": 109.5}]},
+        "visible": 36,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 108.5}
+        ]
+      },
+      "choices": [
+        {"id": "piercing-line", "label": "Piercing Line"},
+        {"id": "bullish-engulfing", "label": "Bullish Engulfing", "whyNot": "Der zweite Körper müsste den ersten ganz umschliessen. Er endet hier unter dessen oberem Rand."},
+        {"id": "hammer", "label": "Hammer", "whyNot": "Ein Hammer ist eine einzelne Kerze mit langem unterem Docht. Hier sind es zwei lange Körper."},
+        {"id": "evening-star", "label": "Evening Star", "whyNot": "Der Evening Star steht nach einem Anstieg und besteht aus drei Kerzen."}
+      ],
+      "correctId": "piercing-line",
+      "rule": "Die zweite Kerze startet tiefer und schliesst über der Mitte der ersten bei 108.50, aber nicht über deren Eröffnung bei 111.00."
+    },
+    {
+      "id": "candle-q-dark-cloud",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-engulfing",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 88}, {"index": 11, "price": 102}, {"index": 17, "price": 98}, {"index": 33, "price": 114.5}, {"index": 35, "price": 116.6}, {"index": 47, "price": 101}], "seed": 407, "noise": 1.2, "shapes": [{"index": 34, "open": 115.0, "high": 120.3, "low": 114.7, "close": 120.0}, {"index": 35, "open": 121.0, "high": 121.5, "low": 116.2, "close": 116.6}]},
+        "visible": 36,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 117.5}
+        ]
+      },
+      "choices": [
+        {"id": "dark-cloud", "label": "Dark Cloud Cover"},
+        {"id": "bearish-engulfing", "label": "Bearish Engulfing", "whyNot": "Der zweite Körper müsste unter die Eröffnung der ersten Kerze reichen. Er endet hier darüber."},
+        {"id": "shooting-star", "label": "Shooting Star", "whyNot": "Ein Shooting Star hat einen kleinen Körper und einen langen oberen Docht."},
+        {"id": "piercing-line", "label": "Piercing Line", "whyNot": "Die Piercing Line ist das Gegenstück nach einem Rückgang."}
+      ],
+      "correctId": "dark-cloud",
+      "rule": "Die zweite Kerze startet höher und schliesst unter der Mitte der ersten bei 117.50. Das ist die schwächere Verwandte des Engulfing."
+    },
+    {
+      "id": "candle-q-morning-star",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-star",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 136}, {"index": 11, "price": 121}, {"index": 17, "price": 126}, {"index": 33, "price": 111.5}, {"index": 36, "price": 110.2}, {"index": 48, "price": 123}], "seed": 408, "noise": 1.2, "shapes": [{"index": 34, "open": 111.0, "high": 111.4, "low": 105.6, "close": 106.0}, {"index": 35, "open": 105.0, "high": 105.7, "low": 104.0, "close": 105.3}, {"index": 36, "open": 105.9, "high": 110.6, "low": 105.7, "close": 110.2}]},
+        "visible": 37,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 108.5},
+          {"type": "MARK", "id": "d2", "at": {"index": 35, "price": 104}, "label": "Morning Star", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "morning-star", "label": "Morning Star"},
+        {"id": "evening-star", "label": "Evening Star", "whyNot": "Der Evening Star steht nach einem Anstieg. Hier fiel der Kurs vorher."},
+        {"id": "bullish-engulfing", "label": "Bullish Engulfing", "whyNot": "Ein Engulfing besteht aus zwei Kerzen. Hier liegt eine kleine zwischen zwei grossen."},
+        {"id": "three-methods", "label": "Rising Three", "whyNot": "Dort liegen kleine Kerzen zwischen zwei langen steigenden Kerzen in einem Aufwärtstrend."}
+      ],
+      "correctId": "morning-star",
+      "rule": "Lange fallende Kerze, kleine Kerze, dann eine kräftige steigende, die über der Mitte der ersten schliesst."
+    },
+    {
+      "id": "candle-q-evening-star",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-star",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 88}, {"index": 11, "price": 102}, {"index": 17, "price": 98}, {"index": 33, "price": 114.5}, {"index": 36, "price": 115.9}, {"index": 48, "price": 100}], "seed": 409, "noise": 1.2, "shapes": [{"index": 34, "open": 115.0, "high": 120.4, "low": 114.7, "close": 120.0}, {"index": 35, "open": 121.0, "high": 122.0, "low": 120.4, "close": 120.8}, {"index": 36, "open": 120.1, "high": 120.3, "low": 115.4, "close": 115.9}]},
+        "visible": 37,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 117.5},
+          {"type": "MARK", "id": "d2", "at": {"index": 35, "price": 122}, "label": "Evening Star", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "evening-star", "label": "Evening Star"},
+        {"id": "morning-star", "label": "Morning Star", "whyNot": "Der Morning Star steht nach einem Rückgang. Hier stieg der Kurs vorher."},
+        {"id": "dark-cloud", "label": "Dark Cloud Cover", "whyNot": "Das Dark Cloud Cover besteht aus zwei Kerzen. Hier liegt eine kleine dazwischen."},
+        {"id": "hanging-man", "label": "Hanging Man", "whyNot": "Der Hanging Man ist eine einzelne Kerze mit langem unterem Docht."}
+      ],
+      "correctId": "evening-star",
+      "rule": "Lange steigende Kerze, kleine Kerze, dann eine kräftige fallende, die unter der Mitte der ersten schliesst."
+    },
+    {
+      "id": "candle-q-doji",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-doji",
+      "prompt": "Was sagt die letzte Kerze aus?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 88}, {"index": 11, "price": 102}, {"index": 17, "price": 98}, {"index": 33, "price": 118}, {"index": 34, "price": 118.6}, {"index": 35, "price": 114.8}, {"index": 46, "price": 103}], "seed": 410, "noise": 1.2, "shapes": [{"index": 34, "open": 118.6, "high": 121.4, "low": 115.9, "close": 118.6}]},
+        "visible": 35,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 34, "price": 121.4}, "label": "Doji", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "undecided", "label": "Unentschlossenheit, die nächste Kerze entscheidet"},
+        {"id": "sell", "label": "Klares Verkaufssignal", "whyNot": "Ein Doji ist allein noch kein Signal. Erst ein Schluss unter seinem Tief spricht für fallende Kurse."},
+        {"id": "buy", "label": "Klares Kaufsignal", "whyNot": "Eröffnung und Schluss liegen gleich hoch. Die Käufer haben sich also nicht durchgesetzt."},
+        {"id": "nothing", "label": "Gar nichts, Doji sind immer bedeutungslos", "whyNot": "In einer Seitwärtsphase stimmt das oft. Nach einem klaren Anstieg verdient er aber Beachtung."}
+      ],
+      "correctId": "undecided",
+      "rule": "Bei einem Doji hat keine Seite gewonnen. Nach einem Anstieg ist er eine Warnung, die Richtung zeigt erst die nächste Kerze."
+    },
+    {
+      "id": "candle-q-unconfirmed",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-hammer",
+      "prompt": "Nach dem Rückgang kam ein Hammer. Was gilt nach der letzten Kerze?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 136}, {"index": 11, "price": 121}, {"index": 17, "price": 126}, {"index": 33, "price": 105}, {"index": 35, "price": 100.7}, {"index": 47, "price": 89}], "seed": 411, "noise": 1.2, "shapes": [{"index": 34, "open": 104.8, "high": 105.8, "low": 101.0, "close": 105.6}, {"index": 35, "open": 105.0, "high": 105.3, "low": 100.4, "close": 100.7}]},
+        "visible": 36,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 101},
+          {"type": "MARK", "id": "d2", "at": {"index": 34, "price": 101}, "label": "Hammer", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "not-confirmed", "label": "Der Hammer ist gescheitert, der Abwärtstrend geht eher weiter"},
+        {"id": "confirmed", "label": "Der Hammer ist bestätigt", "whyNot": "Zur Bestätigung müsste die nächste Kerze steigen und höher schliessen."},
+        {"id": "open", "label": "Die Lage ist unverändert offen", "whyNot": "Der Schluss unter dem Tief des Hammers ist eine klare Antwort."},
+        {"id": "double", "label": "Zwei Kerzen ergeben ein Bullish Engulfing", "whyNot": "Dafür müsste die zweite Kerze steigen. Sie fällt aber."}
+      ],
+      "correctId": "not-confirmed",
+      "rule": "Die nächste Kerze schliesst unter dem Tief des Hammers bei 101.00. Die Käufer konnten sich nicht durchsetzen."
+    },
+    {
+      "id": "candle-q-three-methods",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-context",
+      "prompt": "Welches Kerzenmuster steht am Ende des Charts?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 88}, {"index": 11, "price": 102}, {"index": 17, "price": 98}, {"index": 33, "price": 109.5}, {"index": 38, "price": 118.2}, {"index": 50, "price": 130}], "seed": 412, "noise": 1.2, "shapes": [{"index": 34, "open": 110.0, "high": 116.4, "low": 109.8, "close": 116.0}, {"index": 35, "open": 115.4, "high": 115.7, "low": 113.8, "close": 114.1}, {"index": 36, "open": 114.2, "high": 114.5, "low": 112.7, "close": 113.0}, {"index": 37, "open": 112.9, "high": 113.2, "low": 111.6, "close": 112.0}, {"index": 38, "open": 112.4, "high": 118.6, "low": 112.2, "close": 118.2}]},
+        "visible": 39,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 37, "price": 111.6}, "label": "Pause", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "rising-three", "label": "Rising Three, der Trend geht eher weiter"},
+        {"id": "evening-star", "label": "Evening Star, eine Wende nach unten", "whyNot": "Beim Evening Star schliesst eine fallende Kerze unter der Mitte der ersten. Hier schliesst die letzte auf einem neuen Hoch."},
+        {"id": "dark-cloud", "label": "Dark Cloud Cover, eine Wende nach unten", "whyNot": "Dafür müsste die letzte Kerze fallen."},
+        {"id": "morning-star", "label": "Morning Star, eine Wende nach oben", "whyNot": "Ein Morning Star braucht einen Rückgang davor. Hier läuft bereits ein Aufwärtstrend."}
+      ],
+      "correctId": "rising-three",
+      "rule": "Drei kleine Kerzen bleiben im Bereich der ersten langen. Der Schluss auf einem neuen Hoch bestätigt den Aufwärtstrend."
+    },
+    {
       "id": "trend-up",
       "type": "PATTERN",
       "topic": "TREND_VOLUME",
