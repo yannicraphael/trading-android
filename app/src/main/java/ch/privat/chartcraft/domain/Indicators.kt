@@ -12,6 +12,17 @@ enum class Indicator(val ownPane: Boolean) {
     MACD(true),
 }
 
+/**
+ * Schaltet [indicator] ein oder aus. Damit der Chart lesbar bleibt, gibt es höchstens ein eigenes Feld, und
+ * Bollinger-Bänder ersetzen die einzelnen Durchschnitte, weil ihre Mitte schon einer ist.
+ */
+fun List<Indicator>.toggled(indicator: Indicator): List<Indicator> {
+    if (indicator in this) return this - indicator
+    val averages = setOf(Indicator.SMA_10, Indicator.SMA_20)
+    val kept = filter { it.ownPane != indicator.ownPane || (it in averages && indicator in averages) }
+    return (kept + indicator).sorted()
+}
+
 /** [lines] mit der wichtigsten Linie zuerst. Ein fehlender Wert heisst: Es gibt noch zu wenige Kerzen. */
 data class IndicatorValues(val lines: List<List<Double?>>, val histogram: List<Double?> = emptyList())
 

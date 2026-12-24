@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.ui.components.LoadState
@@ -49,11 +50,16 @@ import ch.privat.chartcraft.ui.theme.Spacing
 private val SkeletonRow = 64.dp
 private const val SKELETON_ROWS = 6
 
+/** So viele Kerzen deckt der zweite Knopf auf. */
+internal const val CANDLES_AT_ONCE = 5
+
 /** Alles, was der Simulator auslösen kann. */
 class SimulatorActions(
     val onOpen: (scenarioId: String) -> Unit,
     val onRepeat: (scenarioId: String) -> Unit,
     val onReveal: () -> Unit,
+    val onRevealMany: () -> Unit,
+    val onToggleIndicator: (Indicator) -> Unit,
     val onCloseTrade: () -> Unit,
     val onOrder: (TradePlan, Set<String>) -> Unit,
     val onSelectTool: (DrawingTool?) -> Unit,
@@ -76,6 +82,8 @@ fun SimulatorRoot(onOpenCard: (String) -> Unit, viewModel: SimulatorViewModel) {
             onOpen = viewModel::open,
             onRepeat = viewModel::repeat,
             onReveal = { viewModel.reveal() },
+            onRevealMany = { viewModel.revealMany(CANDLES_AT_ONCE) },
+            onToggleIndicator = viewModel::toggleIndicator,
             onCloseTrade = { viewModel.reveal(close = true) },
             onOrder = viewModel::order,
             onSelectTool = viewModel::selectTool,

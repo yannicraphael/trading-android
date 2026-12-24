@@ -9,6 +9,7 @@ import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.suggestPlan
+import ch.privat.chartcraft.feature.progress.statsOf
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -144,5 +145,36 @@ class SimulatorStateTest {
         val done = overviewOf(listOf(scenario), runs)
         assertEquals(ExerciseStatus.Done(2.0, repeated = true), done.exercises.single().status)
         assertNull(done.next)
+    }
+
+    /** Fünf Kerzen auf einmal dürfen keinen Einstieg und keinen Ausstieg überspringen. */
+    @Test
+    fun mehrereKerzenHaltenBeiEinstiegUndAusstiegAn() {
+        val quiet = exercise(60)
+        assertFalse(quiet.stopsAfter(quiet.nextStep(close = false)))
+        assertTrue(exercise(candles.size - 1).let { it.stopsAfter(it.nextStep(close = false)) })
+
+        val waiting = exercise(60, order(TradePlan(Direction.LONG, stopLoss = 1.0, takeProfit = 999.0), 59))
+        assertTrue("Einstieg", waiting.stopsAfter(waiting.nextStep(close = false)))
+        val open = waiting.revealed()
+        assertFalse("Trade läuft weiter", open.stopsAfter(open.nextStep(close = false)))
+        assertTrue("Ausstieg", open.stopsAfter(open.nextStep(close = true)))
+    }
+
+    @Test
+    fun statistikZaehltNurErsteDurchgaengeUndTrenntNachPlan() {
+        val win = order(TradePlan(Direction.LONG, stopLoss = 95.0, takeProfit = 110.0), 59)
+            .copy(entry = 100.0, exit = 110.0, exitReason = ExitReason.TAKE_PROFIT)
+        val open = win.copy(id = "offen", exit = null, exitReason = null)
+        val runs = listOf(
+            SimRun(session(140, "a", finishedAt = 5), listOf(win, open)),
+            SimRun(session(140, "b", finishedAt = 9, isRepeat = true), listOf(win)),
+        )
+        val stats = checkNotNull(statsOf(runs, listOf(scenario)))
+        assertEquals(1, stats.count)
+        assertEquals(2.0, stats.sum, 1e-9)
+        assertNull(stats.clean)
+        assertEquals(1, stats.withGaps?.count)
+        assertNull(statsOf(emptyList(), listOf(scenario)))
     }
 }

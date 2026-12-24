@@ -52,7 +52,19 @@
     <string name="simulator_new">Neue Übung</string>
     <string name="simulator_resume">Übung weiterführen</string>
     <string name="simulator_leave">Übung verlassen, der Stand ist gespeichert</string>
-    <string name="simulator_stats_note">Es zählt nur der erste Durchgang jeder Übung. Das Ergebnis eines einzelnen Trades hängt stark vom Glück ab.</string>
+    <string name="simulator_stats_note">Es zählt nur der erste Durchgang jeder Übung. 1 R ist das geplante Risiko eines Trades. Als Gebühren sind 0.1 % pro Kauf und Verkauf angenommen.</string>
+    <string name="simulator_stats_few">Unter %1$d Trades überwiegt der Zufall. Nimm die Zahlen erst danach ernst.</string>
+    <string name="simulator_stats_error">Die Trade-Statistik konnte nicht geladen werden. Deine Trades wurden nicht gelöscht.</string>
+    <string name="simulator_stats_empty">Noch kein abgeschlossener Trade.</string>
+    <string name="after_fees">Nach Gebühren</string>
+    <string name="stats_hit_rate">Trefferquote</string>
+    <string name="stats_average">Schnitt pro Trade</string>
+    <string name="stats_profit_factor">Gewinne geteilt durch Verluste</string>
+    <string name="stats_drawdown">Grösster Rückgang</string>
+    <string name="stats_curve">Verlauf über %1$d Trades, vom Start bei 0 bis %2$s.</string>
+    <string name="stats_plan">Schnitt nach Qualität des Plans</string>
+    <string name="stats_clean">Sauberer Plan, %1$s</string>
+    <string name="stats_gaps">Plan mit Lücken, %1$s</string>
     <string name="simulator_bitcoin">Bitcoin, echte Kurse</string>
     <string name="simulator_bitcoin_note">Echte Tageskerzen. Jeder Chart beginnt bei 100, Zeitraum und Dollar-Kurse stehen in der Auswertung.</string>
     <string name="simulator_artificial">Künstliche Kurse</string>
@@ -67,6 +79,7 @@
     <string name="candle_position">Kerze %1$d / %2$d</string>
     <string name="candle_position_spoken">Kerze %1$d von %2$d</string>
     <string name="next_candle">Nächste Kerze</string>
+    <string name="next_candles">%1$d Kerzen</string>
     <string name="show_review">Auswertung ansehen</string>
     <string name="chart_reset">Ausschnitt zurücksetzen</string>
 
@@ -103,6 +116,15 @@
     <string name="check_counter_scenario">Gegenszenario: Ich weiss, wann ich falsch liege</string>
     <string name="check_met">Erfüllt</string>
     <string name="check_not_met">Nicht erfüllt</string>
+
+    <string name="indicators">Indikatoren</string>
+    <string name="indicators_note">Pro Chart gibt es ein eigenes Feld unter dem Kurs. Bollinger-Bänder ersetzen die Durchschnitte, weil ihre Mitte schon einer ist.</string>
+    <string name="indicator_sma_10">SMA 10: Durchschnitt der letzten 10 Schlusskurse</string>
+    <string name="indicator_sma_20">SMA 20: Durchschnitt der letzten 20 Schlusskurse</string>
+    <string name="indicator_bollinger">Bollinger-Bänder: übliche Schwankung um den SMA 20</string>
+    <string name="indicator_rsi">RSI: Stärke der letzten 14 Kerzen, eigenes Feld</string>
+    <string name="indicator_stochastic">Stochastik: Lage in der Spanne von 14 Kerzen, eigenes Feld</string>
+    <string name="indicator_macd">MACD: Abstand zweier Durchschnitte, eigenes Feld</string>
 
     <string name="draw">Zeichnen</string>
     <string name="draw_choose">Was möchtest du zeichnen?</string>

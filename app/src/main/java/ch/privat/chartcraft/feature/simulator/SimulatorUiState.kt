@@ -17,9 +17,11 @@ import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.ExitReason
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.advance
 import ch.privat.chartcraft.domain.checkExit
+import ch.privat.chartcraft.domain.feesInR
 import ch.privat.chartcraft.domain.isRiskRewardSufficient
 import ch.privat.chartcraft.domain.resultInR
 import ch.privat.chartcraft.domain.riskReward
@@ -39,6 +41,7 @@ sealed interface SimulatorUiState {
         val visible: List<Candle>,
         val total: Int,
         val drawings: List<Drawing>,
+        val indicators: List<Indicator>,
         val sketch: Sketch?,
         val trade: TradeState,
         val notice: Notice?,
@@ -114,6 +117,7 @@ data class TradeReview(
     val exitReason: ExitReason,
     val ambiguous: Boolean,
     val result: Double,
+    val fees: Double,
     /** Geschätzt mit dem letzten Schluss vor dem Entscheid. */
     val riskReward: Double?,
     /** Hinterlegter Trend zum Zeitpunkt des Entscheids. */
@@ -158,10 +162,14 @@ internal fun ActiveExercise.nextStep(close: Boolean): NextStep {
     return NextStep(trade.with(fill.entry, fill.exit), finished = isLast, notice = notice)
 }
 
+/** Hier hält das Aufdecken mehrerer Kerzen an, damit kein Einstieg und kein Ausstieg vorbeizieht. */
+internal fun ActiveExercise.stopsAfter(step: NextStep): Boolean =
+    step.finished || step.notice != null || (step.trade != null && current?.entry == null)
+
 internal fun SimRun.replacing(trade: SimTrade): SimRun =
     copy(trades = trades.filterNot { it.id == trade.id } + trade)
 
-internal fun ActiveExercise.toUiState(): SimulatorUiState.Running {
+internal fun ActiveExercise.toUiState(indicators: List<Indicator> = emptyList()): SimulatorUiState.Running {
     val shown = visible
     return SimulatorUiState.Running(
         sessionId = run.session.id,
@@ -169,6 +177,7 @@ internal fun ActiveExercise.toUiState(): SimulatorUiState.Running {
         visible = shown,
         total = candles.size,
         drawings = drawings,
+        indicators = indicators,
         sketch = sketch,
         trade = when (val trade = current) {
             null -> if (isFinished) TradeState.Finished else TradeState.None
@@ -215,7 +224,7 @@ internal fun reviewOf(
     sum = run.trades.sumOfResults(),
 )
 
-private fun SimTrade.review(scenario: Scenario, candles: List<Candle>): TradeReview? {
+internal fun SimTrade.review(scenario: Scenario, candles: List<Candle>): TradeReview? {
     val entry = entry ?: return null
     val exit = exit ?: return null
     val reason = exitReason ?: return null
@@ -228,6 +237,7 @@ private fun SimTrade.review(scenario: Scenario, candles: List<Candle>): TradeRev
         exitReason = reason,
         ambiguous = ambiguous,
         result = plan.resultInR(entry, exit),
+        fees = plan.feesInR(entry, exit),
         riskReward = plan.riskReward(candles[decisionIndex].close),
         trend = scenario.trendAt(decisionIndex),
         checked = checkedIds.toSet(),

@@ -75,3 +75,10 @@
 - **Echte Kurse, zuerst Bitcoin (2026-12-24):** Yannic möchte echte Kurse und vor allem Bitcoin. Der Simulator erhält zwölf Übungen aus der Bitcoin-Geschichte von 2017 bis 2025, sie stehen zuoberst in der Liste. Quelle und Lizenz stehen in `docs/quellen.md`.
 - **Echte Kurse umgerechnet:** Jeder Bitcoin-Chart beginnt bei 100, Zeitraum und Dollar-Kurse erscheinen erst in der Auswertung. Sonst verraten bekannte Hochs den weiteren Verlauf. Der erste Schlusskurs in Dollar ist gespeichert, darum lässt sich die Anzeige später auf Dollar umstellen.
 - **Bitcoin im Quiz:** Zwölf Fragen verwenden echte Kurse aus anderen Zeiträumen als die Simulator-Übungen, soweit möglich. Sie gehören zu den bestehenden Themen und kommen wie alle Fragen gemischt. Zeitraum und Verlauf erscheinen nach der Antwort.
+
+## 2026-12-25: Simulator nach dem Audit
+
+- **Fünf Kerzen auf einmal:** Der zweite Knopf hält an, sobald ein Trade beginnt oder endet. So zieht kein Einstieg und kein Ausstieg ungesehen vorbei. Jede Kerze wird einzeln gespeichert.
+- **Indikatoren im Simulator:** Höchstens ein eigenes Feld unter dem Kurs. Bollinger-Bänder ersetzen die Durchschnitte und umgekehrt, sonst wird der Chart unleserlich. Die Auswahl merkt sich das Gerät.
+- **Gebühren:** 0.1 % pro Kauf und Verkauf als fester Beispielwert, immer als eigene Zeile. Gespeicherte Trades bleiben unverändert, alle anderen Kennzahlen gelten ohne Gebühren.
+- **Statistik mit Vorbehalt:** Unter 20 Trades steht dabei, dass der Zufall überwiegt.

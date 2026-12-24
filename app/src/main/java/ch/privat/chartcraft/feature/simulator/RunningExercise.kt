@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -62,6 +63,9 @@ import ch.privat.chartcraft.ui.theme.Spacing
 /** So viele Kerzen zeigt der Chart zu Beginn und nach dem Zurücksetzen. */
 private const val START_CANDLES = 60f
 
+/** Der häufigste Knopf ist der grösste. */
+private const val NEXT_CANDLE_WEIGHT = 1.6f
+
 /** Ab dieser Breite steht der Chart im Querformat neben der Bedienung. */
 private val SideBySideWidth = 560.dp
 
@@ -73,6 +77,7 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, actions: Simula
     }
     var snap by rememberSaveable { mutableStateOf(true) }
     var showTools by rememberSaveable { mutableStateOf(false) }
+    var showIndicators by rememberSaveable { mutableStateOf(false) }
     var planning by rememberSaveable { mutableStateOf<Direction?>(null) }
     // Jede neue Kerze soll zu sehen sein, auch wenn man vorher zurückgeblättert hat.
     LaunchedEffect(total) { viewport = viewport.toLatest(total) }
@@ -95,7 +100,9 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, actions: Simula
         } else {
             ToolRow(
                 canUndo = exercise.drawings.isNotEmpty(),
+                hasIndicators = exercise.indicators.isNotEmpty(),
                 onDraw = { showTools = true },
+                onIndicators = { showIndicators = true },
                 onUndo = actions.onUndo,
                 onResetView = { viewport = ChartViewport.latest(total, START_CANDLES) },
             )
@@ -160,6 +167,13 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, actions: Simula
             onDismiss = { showTools = false },
         )
     }
+    if (showIndicators) {
+        IndicatorSheet(
+            selected = exercise.indicators,
+            onToggle = actions.onToggleIndicator,
+            onDismiss = { showIndicators = false },
+        )
+    }
     planning?.let { direction ->
         TradeSheet(
             direction = direction,
@@ -186,6 +200,7 @@ private fun SimulatorUiState.Running.chart(): ChartData {
     return ChartData(
         candles = visible,
         drawings = drawings + clusterZones(drawings, visible, "Cluster") + points,
+        indicators = indicators,
         lines = lines,
     )
 }
@@ -261,7 +276,14 @@ private fun TradeStatus(exercise: SimulatorUiState.Running) {
 }
 
 @Composable
-private fun ToolRow(canUndo: Boolean, onDraw: () -> Unit, onUndo: () -> Unit, onResetView: () -> Unit) {
+private fun ToolRow(
+    canUndo: Boolean,
+    hasIndicators: Boolean,
+    onDraw: () -> Unit,
+    onIndicators: () -> Unit,
+    onUndo: () -> Unit,
+    onResetView: () -> Unit,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(
             onClick = onDraw,
@@ -272,6 +294,14 @@ private fun ToolRow(canUndo: Boolean, onDraw: () -> Unit, onUndo: () -> Unit, on
             Icon(painterResource(R.drawable.ic_draw), contentDescription = null)
             Spacer(Modifier.width(Spacing.s))
             Text(stringResource(R.string.draw))
+        }
+        IconButton(onClick = onIndicators) {
+            Icon(
+                painter = painterResource(R.drawable.ic_indicator),
+                contentDescription = stringResource(R.string.indicators),
+                // Welche Indikatoren an sind, steht auch als Text über dem Chart.
+                tint = if (hasIndicators) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+            )
         }
         IconButton(onClick = onUndo, enabled = canUndo) {
             Icon(painterResource(R.drawable.ic_undo), contentDescription = stringResource(R.string.draw_undo))
@@ -346,9 +376,25 @@ private fun TradeButtons(trade: TradeState, onPlan: (Direction) -> Unit, actions
 @Composable
 private fun NextButton(trade: TradeState, actions: SimulatorActions) {
     val finished = trade == TradeState.Finished
-    PrimaryButton(
-        label = stringResource(if (finished) R.string.show_review else R.string.next_candle),
-        onClick = if (finished) actions.onShowReview else actions.onReveal,
-        modifier = Modifier.padding(bottom = Spacing.s),
-    )
+    if (finished) {
+        PrimaryButton(
+            label = stringResource(R.string.show_review),
+            onClick = actions.onShowReview,
+            modifier = Modifier.padding(bottom = Spacing.s),
+        )
+        return
+    }
+    Row(Modifier.padding(bottom = Spacing.s), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        OutlinedButton(
+            onClick = actions.onRevealMany,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = Sizes.primaryButton),
+        ) { Text(stringResource(R.string.next_candles, CANDLES_AT_ONCE)) }
+        PrimaryButton(
+            label = stringResource(R.string.next_candle),
+            onClick = actions.onReveal,
+            modifier = Modifier.weight(NEXT_CANDLE_WEIGHT),
+        )
+    }
 }

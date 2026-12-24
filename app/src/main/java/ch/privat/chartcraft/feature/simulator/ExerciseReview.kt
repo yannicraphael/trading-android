@@ -197,6 +197,9 @@ private fun TradeCard(trade: TradeReview, number: Int, isSelected: Boolean, onCl
             LabeledValue(stringResource(trade.exitReason.labelRes), Modifier.fillMaxWidth()) {
                 NumberText(NumberFormat.price(trade.exitAt.price))
             }
+            LabeledValue(stringResource(R.string.after_fees), Modifier.fillMaxWidth()) {
+                SignedValue(trade.result - trade.fees, NumberFormat::resultInR)
+            }
             if (trade.ambiguous) Note(stringResource(R.string.trade_ambiguous))
             CheckResult(
                 ok = trade.riskRewardOk,

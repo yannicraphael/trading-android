@@ -31,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.privat.chartcraft.BuildConfig
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.TheoryCard
+import ch.privat.chartcraft.domain.TradeStats
 import ch.privat.chartcraft.feature.theory.TheoryViewModel
 import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
@@ -85,7 +86,7 @@ fun ProgressScreen(
     section: ProgressSection,
     cards: LoadState<List<TheoryCard>>,
     mastery: LoadState<List<TopicMastery>>,
-    simulator: LoadState<SimulatorStats>,
+    simulator: LoadState<TradeStats?>,
     backup: BackupUiState,
     onSelectSection: (ProgressSection) -> Unit,
     onExport: () -> Unit,

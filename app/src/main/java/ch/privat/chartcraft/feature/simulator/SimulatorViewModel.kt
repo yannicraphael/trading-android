@@ -13,11 +13,14 @@ import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.content.Scenario
 import ch.privat.chartcraft.data.user.SimRepository
 import ch.privat.chartcraft.data.user.SimRun
+import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.isValidAt
 import ch.privat.chartcraft.domain.snapToExtreme
+import ch.privat.chartcraft.domain.toggled
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.UiMessage
 import java.io.IOException
@@ -31,6 +34,7 @@ import kotlinx.coroutines.launch
 class SimulatorViewModel(
     private val content: ContentRepository,
     private val repository: SimRepository,
+    private val settings: SimulatorSettings,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<LoadState<SimulatorUiState>>(LoadState.Loading)
@@ -110,13 +114,29 @@ class SimulatorViewModel(
     /** Deckt eine Kerze auf. [close] schliesst den offenen Trade zu ihrer Eröffnung. */
     fun reveal(close: Boolean = false) {
         val exercise = active ?: return
-        if (exercise.isFinished) return
+        if (!exercise.isFinished) save { reveal(exercise, close) }
+    }
+
+    /** Deckt bis zu [count] Kerzen auf und hält an, sobald ein Trade beginnt oder endet. */
+    fun revealMany(count: Int) {
+        if (active?.isFinished != false) return
         save {
-            val step = exercise.nextStep(close)
-            val session = repository.reveal(exercise.run.session, step.finished, step.trade)
-            val run = step.trade?.let(exercise.run::replacing) ?: exercise.run
-            active = exercise.copy(run = run.copy(session = session), notice = step.notice)
+            for (i in 1..count) if (reveal(active ?: break, close = false)) break
         }
+    }
+
+    /** Speichert jede Kerze einzeln, damit bei einem Fehler nichts verloren geht. true = anhalten. */
+    private suspend fun reveal(exercise: ActiveExercise, close: Boolean): Boolean {
+        val step = exercise.nextStep(close)
+        val session = repository.reveal(exercise.run.session, step.finished, step.trade)
+        val run = step.trade?.let(exercise.run::replacing) ?: exercise.run
+        active = exercise.copy(run = run.copy(session = session), notice = step.notice)
+        return exercise.stopsAfter(step)
+    }
+
+    fun toggleIndicator(indicator: Indicator) {
+        settings.indicators = settings.indicators.toggled(indicator)
+        showState()
     }
 
     fun order(plan: TradePlan, checked: Set<String>) {
@@ -204,7 +224,7 @@ class SimulatorViewModel(
     private fun showState() {
         // Sind die Übungen noch nicht geladen, bleibt der Ladezustand oder Fehler stehen.
         if (scenarios.isEmpty()) return
-        _state.value = LoadState.Ready(active?.toUiState() ?: review ?: overviewOf(scenarios, runs))
+        _state.value = LoadState.Ready(active?.toUiState(settings.indicators) ?: review ?: overviewOf(scenarios, runs))
     }
 
     private fun showLoadError(cause: Exception) {
@@ -215,7 +235,7 @@ class SimulatorViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
-                SimulatorViewModel(container.content, container.simulator)
+                SimulatorViewModel(container.content, container.simulator, container.simulatorSettings)
             }
         }
     }
