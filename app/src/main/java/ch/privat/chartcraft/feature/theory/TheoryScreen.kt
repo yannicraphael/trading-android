@@ -3,19 +3,23 @@ package ch.privat.chartcraft.feature.theory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -41,6 +45,7 @@ import ch.privat.chartcraft.ui.components.EmptyState
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private const val SKELETON_CARDS = 6
@@ -58,6 +63,7 @@ fun TheoryRoot(
         onClearFilter = viewModel::clearFilter,
         onOpenCard = onOpenCard,
         onRetry = viewModel::load,
+        onRetryProgress = viewModel::loadProgress,
     )
 }
 
@@ -68,10 +74,37 @@ fun TheoryScreen(
     onClearFilter: () -> Unit,
     onOpenCard: (String) -> Unit,
     onRetry: () -> Unit,
+    onRetryProgress: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        CardList(state, onToggleTopic, onClearFilter, onOpenCard, onRetry, onRetryProgress)
+        if (state.nextCardId != null) {
+            ExtendedFloatingActionButton(
+                onClick = { onOpenCard(state.nextCardId) },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(Spacing.l),
+            ) {
+                Icon(painterResource(R.drawable.ic_play), contentDescription = null)
+                Spacer(Modifier.width(Spacing.s))
+                Text(stringResource(R.string.continue_learning))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CardList(
+    state: TheoryUiState,
+    onToggleTopic: (Topic) -> Unit,
+    onClearFilter: () -> Unit,
+    onOpenCard: (String) -> Unit,
+    onRetry: () -> Unit,
+    onRetryProgress: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = Spacing.l),
+        contentPadding = PaddingValues(bottom = if (state.nextCardId != null) Sizes.fabListPadding else Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         item(key = "title") {
@@ -86,6 +119,11 @@ fun TheoryScreen(
         // Der Titel scrollt weg, der Filter bleibt oben stehen.
         stickyHeader(key = "filter") { TopicFilter(state.selected, onToggleTopic, onClearFilter) }
 
+        if (state.progressError != null) {
+            item(key = "progress-error") {
+                StateContainer(state = state.progressError, onRetry = onRetryProgress, skeleton = {}) {}
+            }
+        }
         when (val groups = state.groups) {
             is LoadState.Ready -> cardGroups(groups.data, onClearFilter, onOpenCard)
             else -> item(key = "state") {
@@ -165,7 +203,11 @@ private fun GroupHeader(group: TopicGroup) {
     ) {
         Text(text = stringResource(group.topic.labelRes), style = MaterialTheme.typography.titleMedium)
         Text(
-            text = pluralStringResource(R.plurals.card_count, group.cards.size, group.cards.size),
+            text = if (group.understood == null) {
+                pluralStringResource(R.plurals.card_count, group.cards.size, group.cards.size)
+            } else {
+                stringResource(R.string.understood_count, group.understood, group.cards.size)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -195,7 +237,19 @@ private fun CardRow(card: CardItem, onClick: () -> Unit) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                BiasLabel(card.bias)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BiasLabel(card.bias)
+                    if (card.understood) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_check),
+                            contentDescription = stringResource(R.string.understood),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
             }
             Text(
                 text = card.summary,

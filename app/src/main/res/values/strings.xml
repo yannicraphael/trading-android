@@ -15,6 +15,13 @@
     <string name="filter_reset">Filter zurücksetzen</string>
     <string name="theory_empty">Keine Karte passt zu diesem Filter.</string>
     <string name="theory_error">Die Lerninhalte konnten nicht geladen werden. Dein Fortschritt ist nicht betroffen.</string>
+    <string name="progress_error">Dein Fortschritt konnte nicht gelesen werden. Es wurde nichts gelöscht.</string>
+    <string name="save_error">Das Speichern hat nicht geklappt. Bitte versuche es nochmals.</string>
+    <string name="understood">Verstanden</string>
+    <string name="understood_mark">Als verstanden markieren</string>
+    <string name="understood_undo">Verstanden, zurücknehmen</string>
+    <string name="understood_count">%1$d von %2$d verstanden</string>
+    <string name="continue_learning">Weiterlernen</string>
     <string name="card_explanation">Worum geht es?</string>
     <string name="card_checklist">Checkliste</string>
     <string name="card_invalidation">Wann ungültig?</string>

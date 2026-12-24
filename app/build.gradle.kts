@@ -1,7 +1,11 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 // GitHub Actions übergibt die Nummer mit -PversionCode=…; ohne Angabe gilt 1.
@@ -57,6 +61,18 @@ android {
         buildConfig = true
         compose = true
     }
+
+    // Die volle Fehlermeldung steht so direkt im Protokoll von GitHub Actions.
+    testOptions {
+        unitTests.all {
+            it.testLogging { exceptionFormat = TestExceptionFormat.FULL }
+        }
+    }
+}
+
+// Die Schema-Dateien gehören ins Repo. Sie sind die Grundlage für spätere Migrationstests.
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
@@ -68,7 +84,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.sqlite.bundled)
     implementation(libs.kotlinx.serialization.json)
+    ksp(libs.androidx.room.compiler)
 
+    // Dieselbe Datenbank-Bibliothek für den Computer, auf dem die Tests laufen.
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.junit)
 }
