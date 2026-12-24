@@ -875,7 +875,114 @@
       ],
       "invalidation": "Der Kurs pendelt ständig um die Linie. Dann fehlt ein Trend, und die Signale sind wertlos.",
       "commonMistake": "Kreuzungen in einer Seitwärtsphase handeln. Dort folgt oft ein Fehlsignal auf das nächste.",
-      "reference": "Richtung der Linie und Lage des Kurses zeigen den Trend, immer mit Verzögerung"
+      "reference": "Richtung der Linie und Lage des Kurses zeigen den Trend, immer mit Verzögerung",
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein gleitender Durchschnitt rechnet aus, zu welchem Preis im Mittel der letzten Kerzen gehandelt wurde. Zufälliges Zittern verschwindet, und die Richtung wird sichtbar. Du kannst ihn dir als gebogene Trendlinie vorstellen."
+              },
+              {
+                "type": "TEXT",
+                "text": "Er hat eine Schwäche, die du nie vergessen darfst: Er blickt nur zurück. Er folgt dem Kurs und sagt nichts voraus. Jedes Signal kommt darum mit Verspätung."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Beim einfachen Durchschnitt über 5 Kerzen zählst du die letzten 5 Schlusskurse zusammen und teilst durch 5. Mit jeder neuen Kerze fällt die älteste weg."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Kerze", "Schlusskurs", "Durchschnitt"],
+                "rows": [["5", "104.00", "102.00"], ["6", "108.00", "103.60"], ["7", "106.00", "104.60"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Die ersten vier Schlusskurse waren hier 100.00, 101.00, 102.00 und 103.00. Achte auf Kerze 7: Der Kurs fällt, der Durchschnitt steigt trotzdem weiter. Das ist die Verspätung."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der exponentielle Durchschnitt, kurz EMA, gewichtet neue Kurse stärker. Er dreht früher, gibt aber auch öfter Fehlsignale."
+              }
+            ]
+          },
+          {
+            "title": "Welche Länge?",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Länge", "Vorteil", "Nachteil"],
+                "rows": [
+                  ["Kurz, etwa 10 bis 20", "früher dabei", "viele Fehlsignale"],
+                  ["Mittel, etwa 50", "guter Mittelweg", "merklich verspätet"],
+                  ["Lang, etwa 200", "ruhig, zeigt den grossen Trend", "gibt bei einer Wende viel Gewinn ab"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Lange Durchschnitte sind besser, solange ein Trend läuft. Kurze sind besser, wenn er gerade dreht. Eine perfekte Länge gibt es nicht."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Schau zuerst auf die Neigung. Steigt die Linie, zeigt der Trend nach oben.",
+                  "Schau dann auf die Lage. Liegt der Kurs darüber, unterstützt das den Aufwärtstrend.",
+                  "Ein Schlusskurs auf der anderen Seite ist ein erstes Signal. Stärker ist es, wenn auch die Linie selbst dreht.",
+                  "Mit zwei Durchschnitten wartest du auf die Kreuzung. Steigt der kurze über den langen, spricht das für einen Aufwärtstrend.",
+                  "Zwei Linien geben weniger Fehlsignale als eine, reagieren dafür später."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In einem Aufwärtstrend liegt die 50er-Linie bei 109.00 und steigt. Der Kurs fällt auf 109.40 und bildet eine Umkehrkerze. Einstieg bei 111.00, Stop-Loss bei 107.00 unter der Linie und unter dem letzten Tief. Das Risiko beträgt 4.00 Punkte. Mit einem Ziel bei 121.00 ergibt sich ein R:R von 1:2.5."
+              },
+              {"type": "TEXT", "text": "Du kannst den Durchschnitt auch zum Ausstieg nutzen: Du bleibst dabei, bis der Kurs darunter schliesst."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "In Seitwärtsphasen kreuzt der Kurs die Linie ständig. Dann entstehen viele kleine Verluste nacheinander.",
+                  "Darum gilt: Prüfe zuerst mit Hochs und Tiefs, ob es überhaupt einen Trend gibt.",
+                  "Der Kurs dreht nicht wegen der Linie. Sie wirkt vor allem dort, wo auch eine Zone oder eine Trendlinie liegt.",
+                  "Wer so lange an der Länge schraubt, bis sie zur Vergangenheit passt, hat für die Zukunft nichts gewonnen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Blende in einem Chart eine 20er- und eine 50er-Linie ein. Zähle in einer Trendphase und in einer Seitwärtsphase, wie oft sie sich kreuzen. Notiere, wie viele dieser Signale einen Gewinn gebracht hätten."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "201-214"}]
+      }
     },
     {
       "id": "rsi-divergence",
@@ -892,7 +999,117 @@
       ],
       "invalidation": "Der RSI zieht nach und macht ebenfalls ein neues Hoch oder Tief.",
       "commonMistake": "Nur wegen eines RSI über 70 auf fallende Kurse setzen. In starken Trends bleibt der RSI oft lange überkauft oder überverkauft.",
-      "reference": "Über 70 überkauft, unter 30 überverkauft. Divergenz: Kurs und RSI widersprechen sich"
+      "reference": "Über 70 überkauft, unter 30 überverkauft. Divergenz: Kurs und RSI widersprechen sich",
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der RSI vergleicht, wie stark der Kurs an steigenden und an fallenden Tagen war. Er liegt immer zwischen 0 und 100. Ein hoher Wert bedeutet, dass zuletzt fast nur Käufer am Zug waren."
+              },
+              {
+                "type": "TEXT",
+                "text": "Er misst also das Tempo und nicht die Richtung. Stell dir ein Auto vor, das bergauf fährt: Lange bevor es zurückrollt, wird es langsamer. Genau dieses Langsamerwerden soll der RSI zeigen."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Üblich sind 14 Kerzen. Man nimmt den durchschnittlichen Gewinn der steigenden und den durchschnittlichen Verlust der fallenden Kerzen."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Durchschnittlicher Gewinn: 0.90",
+                  "Durchschnittlicher Verlust: 0.30",
+                  "Verhältnis: 0.90 geteilt durch 0.30 ergibt 3.00",
+                  "RSI: 100 minus 100 geteilt durch 4.00 ergibt 75"
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Mit weniger Kerzen schlägt der RSI stärker aus, mit mehr Kerzen wird er ruhiger."}
+            ]
+          },
+          {
+            "title": "Die Bereiche",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Wert", "Bedeutung"],
+                "rows": [["über 70", "überkauft, der Anstieg war schnell"], ["um 50", "ausgeglichen"], ["unter 30", "überverkauft, der Rückgang war schnell"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "In starken Aufwärtstrends verschiebt sich die obere Grenze eher auf 80, in starken Abwärtstrends die untere auf 20. Überkauft heisst nicht, dass der Kurs fallen muss. In einem starken Trend kann der RSI wochenlang hoch bleiben."
+              }
+            ]
+          },
+          {
+            "title": "Divergenz erkennen",
+            "blocks": [
+              {"type": "TEXT", "text": "Eine Divergenz ist ein Widerspruch zwischen Kurs und RSI."},
+              {
+                "type": "TABLE",
+                "header": ["Art", "Kurs", "RSI"],
+                "rows": [["Bearish", "höheres Hoch", "tieferes Hoch"], ["Bullish", "tieferes Tief", "höheres Tief"]]
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Suche zwei auffällige Hochs im Kurs, das zweite höher.",
+                  "Lies den RSI an genau diesen beiden Stellen ab.",
+                  "Liegt er beim zweiten Hoch tiefer, fehlt dem Anstieg die Kraft.",
+                  "Am ernstesten ist das Zeichen, wenn der RSI beim ersten Hoch über 70 lag.",
+                  "Warte auf die Bestätigung: Der RSI fällt unter sein letztes Zwischentief, oder der Kurs bricht eine Unterstützung."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs steigt von 118.00 auf ein neues Hoch bei 121.00, der RSI fällt dabei von 78 auf 69. Dazwischen lag ein Tief bei 114.00. Wer schon gekauft hat, zieht den Stop-Loss nach oder nimmt einen Teil des Gewinns mit."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Short-Einstieg kommt erst infrage, wenn der Kurs unter 114.00 schliesst. Einstieg bei 113.50, Stop-Loss bei 118.50, Risiko 5.00 Punkte. Liegt die nächste Unterstützung bei 103.50, beträgt das R:R 1:2.0."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Trend hat Vorrang. Nutze den RSI im Aufwärtstrend vor allem, um Rücksetzer zu kaufen, und nicht, um gegen den Trend zu wetten.",
+                  "Eine Divergenz kann sich drei- oder viermal wiederholen, bevor der Kurs dreht.",
+                  "Am nützlichsten ist der RSI in Seitwärtsphasen. Am Anfang eines starken Trends führt er oft in die Irre.",
+                  "Steigen Kurs und RSI gemeinsam auf neue Hochs, ist der Trend bestätigt. Dann gibt es nichts zu tun."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche in einem Chart mit RSI alle Stellen über 70. Notiere, wie oft der Kurs danach wirklich gefallen ist. Suche dann alle Divergenzen und vergleiche, welche der beiden Regeln häufiger recht hatte."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "227-247"}]
+      }
     },
     {
       "id": "swing-selection",
