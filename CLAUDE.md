@@ -9,7 +9,7 @@ Diese Datei gilt für jede Sitzung in diesem Repository. Für ein neues Projekt 
 ## 1. Projekt-Steckbrief (pro App anpassen)
 
 - **App:** ChartCraft (`ch.privat.chartcraft`, Debug-Build mit eigener App-ID `ch.privat.chartcraft.debug`)
-- **Stack:** Android, Kotlin, Jetpack Compose (Material 3), Room, Coroutines/`StateFlow`
+- **Stack:** Android, Kotlin, Jetpack Compose (Material 3), Room, Coroutines/`StateFlow` (Room und `StateFlow` sind noch nicht eingebunden, sie folgen mit den ersten Funktionen)
 - **Zielgruppe:** Persönlicher Lern- und Simulationstrainer für Chartanalyse, Single-User, ruhige Typografie, hohe Informationsdichte, Dark und Light Mode
 - **Sprache:** Deutsch mit Schweizer Rechtschreibung («ss», nie «ß»); Kurs-, Risiko- und Prozentwerte mit `tnum`
 - **Daten:** Nur lokal auf dem Gerät, kein Cloud-Sync, kein Login; lokaler Export/Backup des Lernfortschritts
@@ -18,14 +18,15 @@ Diese Datei gilt für jede Sitzung in diesem Repository. Für ein neues Projekt 
   - Pattern- und Fibonacci-Quiz
   - Bar-by-Bar Chart-Simulator mit Zeichen-/Fib-Tools und Auswertung
   - Kurz-Referenz und Fortschritt
-- **Build:** Keine lokale IDE. GitHub Actions baut und signiert die APK (GitHub Releases)
+- **Build:** Keine lokale IDE. GitHub Actions baut und signiert die APK (GitHub Releases); `versionCode` = Anzahl Commits auf `main`
 
-### Befehle `[VERIFY IN CODE]`
-Diese Angaben sind Vorlagenwerte und stammen noch nicht aus dem echten Repo. Phase 0 (Bestandsaufnahme) ist erst abgeschlossen, wenn alle `[VERIFY IN CODE]`-Einträge in diesem Abschnitt mit dem echten Repo-Stand abgeglichen und korrigiert sind. Die Korrektur geht als eigener PR, in dem nur Abschnitt 1 geändert wird. Alle anderen Abschnitte änderst du nur auf meine ausdrückliche Anweisung. Entferne die Markierung `[VERIFY IN CODE]` erst, wenn ein Eintrag geprüft ist.
+### Befehle
+Geprüft am 2026-12-24 mit dem echten Repo: Alle Befehle liefen in GitHub Actions erfolgreich. Phase 0 (Bestandsaufnahme) ist erst abgeschlossen, wenn alle `[VERIFY IN CODE]`-Einträge in diesem Abschnitt mit dem echten Repo-Stand abgeglichen und korrigiert sind. Die Korrektur geht als eigener PR, in dem nur Abschnitt 1 geändert wird. Alle anderen Abschnitte änderst du nur auf meine ausdrückliche Anweisung. Entferne die Markierung `[VERIFY IN CODE]` erst, wenn ein Eintrag geprüft ist.
 - Debug-Build: `./gradlew assembleDebug`
 - Unit-Tests: `./gradlew testDebugUnitTest`
 - Lint: `./gradlew lintDebug`
-- Workflows: `.github/workflows/`
+- Signierte Release-APK: `./gradlew assembleRelease` (nur in GitHub Actions, braucht die Signier-Secrets)
+- Workflow: `.github/workflows/android.yml` (prüft jeden PR, erstellt nach dem Merge auf `main` das Release; reine Doku-Änderungen erzeugen kein Release)
 
 ### App-spezifische Regeln (pro App anpassen)
 Diese Regeln gelten nur für diese App. Bei einer neuen App ersetzt oder streicht du sie.
@@ -35,7 +36,7 @@ Diese Regeln gelten nur für diese App. Bei einer neuen App ersetzt oder streich
 - **UI:** Folgt `docs/ui-standards.md`: Touch-Targets mindestens `48.dp`, Thumb-Zone, definierte Lade-, Leer- und Fehlerzustände.
 - **Zahlen:** Kurs-, Risiko- und Prozentwerte immer mit `tnum`.
 - **Farbsemantik:** Semantische Farben immer kombiniert mit Vorzeichen, Icon oder Text.
-- **Launcher-Icon:** `docs/assets/chartcraft-icon.png` als Launcher-Icon einbinden `[VERIFY IN CODE]`.
+- **Launcher-Icon:** Aus `docs/assets/chartcraft-icon.png` erstellt und eingebunden (`app/src/main/res/mipmap-*`). Darstellung auf dem Handy noch prüfen `[VERIFY IN CODE]`.
 
 ---
 
