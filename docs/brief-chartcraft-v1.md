@@ -21,9 +21,9 @@ Stand: 2026-12-24. Grundlage: Auftrag von Yannic, `CLAUDE.md` Abschnitt 1, `docs
 | E3 | Neue Bausteine (Dependencies) | Navigation, ViewModel für Compose, JSON-Leser, Room samt Codegenerator, Testhilfen für Room | Keine Chart-Bibliothek: Der Chart wird selbst gezeichnet, weil Zeichenwerkzeuge und verdeckte Zukunft volle Kontrolle brauchen |
 | E4 | Datenmodell | Room speichert nur deine Nutzerdaten. Theorie, Fragen und Übungen liegen als JSON in der App | Alles in Room: jede Textkorrektur bräuchte eine Migration |
 | E5 | Sicherung | Unverschlüsselte JSON-Datei. Import ergänzt und löscht nie | Verschlüsselt mit Passwort: Passwort vergessen heisst Daten verloren |
-| E6 | Simulator-Kurse | Künstlich erzeugte Übungs-Charts `[ASSUMPTION]`, siehe offene Frage | Echte historische Kurse |
+| E6 | Simulator-Kurse | Künstlich erzeugte Übungs-Charts, echte Kurse später | Echte historische Kurse |
 
-**Offene Frage (nötig vor Schritt 10):** künstliche oder echte Kurse? Empfohlen sind künstliche. Echte Kursdaten haben meist Lizenzbedingungen, und das Repo ist öffentlich (Stand 2026-12-24). Nachteil: Künstliche Charts wirken sauberer als der echte Markt. Darum enthalten sie bewusst Fehlausbrüche und unklare Situationen.
+**Entschieden am 2026-12-24:** v1 verwendet künstliche Kurse, echte folgen später (Backlog). Echte Kursdaten haben meist Lizenzbedingungen, und das Repo ist öffentlich (Stand 2026-12-24). Nachteil: Künstliche Charts wirken sauberer als der echte Markt. Darum enthalten sie bewusst Fehlausbrüche und unklare Situationen.
 
 **Nicht in v1:** Live-Kurse, Broker-Anbindung, Positionsgrössen in CHF, Gebühren, eigene Karten, Erinnerungen, Tablet-Layout, automatische Mustererkennung.
 
@@ -729,7 +729,7 @@ Jeder Schritt ist ein PR und startet mit `[BAU: Schritt n]`. Nach jedem Merge gi
 | 7 | Datenbank und «Verstanden» | `data/user/*`, `feature/theory/*` | Fortschritt übersteht Neustart und Update; Schema-Datei im Repo | **Datenmodell Version 1**, neue Dependency: Room |
 | 8 | Export und Import | `data/user/backup/*`, `feature/progress/*` | Export → Neuinstallation → Import geprüft; defekte Datei ändert nichts | **Datenverlust**, deshalb vor Quiz und Simulator |
 | 9 | Kerzen-Chart | `ui/chart/*` | Hohle und gefüllte Kerzen, Zoom, Verschieben, Fadenkreuz; 200 Kerzen flüssig | Leistung auf dem Handy |
-| 10 | Quiz mit Formationen und Fakeouts | `feature/quiz/*`, `questions.json` | 20 Fragen (10 Formationen, 10 Trend), Auflösung mit Regel, Weiterführen nach App-Ende | Kursdaten-Frage muss geklärt sein; Inhalt der Fragen |
+| 10 | Quiz mit Formationen und Fakeouts | `feature/quiz/*`, `questions.json` | 20 Fragen (10 Formationen, 10 Trend), Auflösung mit Regel, Weiterführen nach App-Ende | Inhalt der Fragen |
 | 11 | Fibonacci- und Elliott-Fragen, Lernstand | `domain/Fibonacci.kt`, `domain/Mastery.kt`, `feature/quiz/*`, `feature/progress/*` | Werte aus 4.2 getestet; 40 Fragen; Stufen pro Thema | Fachliche Richtigkeit |
 | 12 | Handelslogik ohne Oberfläche | `domain/Trade.kt` | Alle Fälle aus 4.2 grün | Rechenfehler, darum separat |
 | 13 | Simulator: Kerze für Kerze | `feature/simulator/*`, `assets/content/scenarios/*` | Test belegt: Zustand enthält nie verdeckte Kerzen; Stand übersteht App-Ende | Verdeckte Zukunft |
