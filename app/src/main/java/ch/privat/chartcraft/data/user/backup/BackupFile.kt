@@ -1,6 +1,8 @@
 package ch.privat.chartcraft.data.user.backup
 
 import ch.privat.chartcraft.data.user.CardProgress
+import ch.privat.chartcraft.data.user.DemoAccount
+import ch.privat.chartcraft.data.user.DemoTrade
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
 import ch.privat.chartcraft.data.user.SimDrawing
@@ -17,7 +19,7 @@ import kotlinx.serialization.json.jsonPrimitive
 private const val APP_MARKER = "chartcraft"
 
 /** Erhöhen, sobald sich ein Feld in [UserData] ändert. Ältere Versionen müssen lesbar bleiben. */
-private const val FORMAT_VERSION = 1
+private const val FORMAT_VERSION = 2
 
 @Serializable
 private data class BackupFile(val app: String, val formatVersion: Int, val createdAt: Long, val data: UserData)
@@ -31,6 +33,9 @@ data class UserData(
     val simSessions: List<SimSession> = emptyList(),
     val simTrades: List<SimTrade> = emptyList(),
     val simDrawings: List<SimDrawing> = emptyList(),
+    /** Seit Version 2. */
+    val demoAccounts: List<DemoAccount> = emptyList(),
+    val demoTrades: List<DemoTrade> = emptyList(),
 )
 
 enum class BackupProblem { NOT_A_BACKUP, NEWER_APP_VERSION }
@@ -60,7 +65,7 @@ internal fun decodeBackup(text: String): UserData {
     return data
 }
 
-/** Eindeutige IDs, und jede Antwort, jeder Trade und jede Zeichnung gehört zu einem Durchgang in der Datei. */
+/** Eindeutige IDs, und jede Antwort, jeder Trade und jede Zeichnung gehört zu einem Eintrag in der Datei. */
 private fun UserData.isConsistent(): Boolean {
     val ids = listOf(
         cards.map { it.cardId },
@@ -70,11 +75,15 @@ private fun UserData.isConsistent(): Boolean {
         simSessions.map { it.id },
         simTrades.map { it.id },
         simDrawings.map { it.id },
+        demoAccounts.map { it.number },
+        demoTrades.map { it.id },
     )
     val quizIds = quizSessions.map { it.id }.toSet()
     val simIds = simSessions.map { it.id }.toSet()
+    val accounts = demoAccounts.map { it.number }.toSet()
     return ids.all { it.size == it.toSet().size } &&
         quizAnswers.all { it.sessionId in quizIds } &&
         simTrades.all { it.sessionId in simIds } &&
-        simDrawings.all { it.sessionId in simIds }
+        simDrawings.all { it.sessionId in simIds } &&
+        demoTrades.all { it.account in accounts }
 }

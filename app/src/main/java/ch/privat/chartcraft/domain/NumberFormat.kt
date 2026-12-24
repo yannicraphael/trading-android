@@ -38,6 +38,15 @@ object NumberFormat {
     /** Ergebnis in R: 1.8 wird zu `+1.8 R`. */
     fun resultInR(value: Double?): String = format(value, decimals = 1, signed = true, unit = "R")
 
+    /** Betrag in Franken: `1'234.50 CHF`. */
+    fun money(value: Double?): String = format(value, decimals = 2, unit = "CHF")
+
+    /** Gewinn oder Verlust in Franken: `+12.50 CHF`. */
+    fun signedMoney(value: Double?): String = format(value, decimals = 2, signed = true, unit = "CHF")
+
+    /** Anzahl Bitcoin: `0.05432 BTC`. */
+    fun bitcoin(value: Double?): String = format(value, decimals = 5, unit = "BTC")
+
     /** Liest eine Kurseingabe mit Punkt oder Komma. null, wenn es kein gültiger Kurs ist. */
     fun parsePrice(text: String): Double? {
         val cleaned = text.filterNot { it.isWhitespace() || it == THOUSANDS || it == '’' }

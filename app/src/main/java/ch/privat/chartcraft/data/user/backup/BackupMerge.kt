@@ -1,6 +1,8 @@
 package ch.privat.chartcraft.data.user.backup
 
 import ch.privat.chartcraft.data.user.CardProgress
+import ch.privat.chartcraft.data.user.DemoAccount
+import ch.privat.chartcraft.data.user.DemoTrade
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
 import ch.privat.chartcraft.data.user.SimDrawing
@@ -19,9 +21,20 @@ data class BackupChanges(
     val simSessions: Changes<SimSession>,
     val simTrades: Changes<SimTrade>,
     val simDrawings: Changes<SimDrawing>,
+    val demoAccounts: Changes<DemoAccount>,
+    val demoTrades: Changes<DemoTrade>,
 ) {
     val isEmpty: Boolean
-        get() = listOf(cards, quizSessions, quizAnswers, simSessions, simTrades, simDrawings).all { it.count == 0 }
+        get() = listOf(
+            cards,
+            quizSessions,
+            quizAnswers,
+            simSessions,
+            simTrades,
+            simDrawings,
+            demoAccounts,
+            demoTrades,
+        ).all { it.count == 0 }
 }
 
 /** Der Import ergänzt. Bei gleicher ID gewinnt der neuere Stand, bei gleichem Alter der vorhandene. */
@@ -32,6 +45,8 @@ internal fun changesFor(existing: UserData, incoming: UserData) = BackupChanges(
     simSessions = changes(existing.simSessions, incoming.simSessions, { it.id }, { it.updatedAt }),
     simTrades = changes(existing.simTrades, incoming.simTrades, { it.id }, { it.updatedAt }),
     simDrawings = changes(existing.simDrawings, incoming.simDrawings, { it.id }, { it.updatedAt }),
+    demoAccounts = changes(existing.demoAccounts, incoming.demoAccounts, { it.number.toString() }, { it.updatedAt }),
+    demoTrades = changes(existing.demoTrades, incoming.demoTrades, { it.id }, { it.updatedAt }),
 )
 
 private fun <T> changes(

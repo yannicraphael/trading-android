@@ -23,79 +23,56 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import ch.privat.chartcraft.domain.Topic
-import ch.privat.chartcraft.feature.progress.ProgressRoot
-import ch.privat.chartcraft.feature.quiz.QuizRoot
-import ch.privat.chartcraft.feature.quiz.QuizUiState
-import ch.privat.chartcraft.feature.quiz.QuizViewModel
+import ch.privat.chartcraft.feature.book.ChapterRoot
+import ch.privat.chartcraft.feature.book.ContentsRoot
+import ch.privat.chartcraft.feature.book.ReferenceRoot
+import ch.privat.chartcraft.feature.demo.DemoRoot
+import ch.privat.chartcraft.feature.settings.SettingsRoot
 import ch.privat.chartcraft.feature.simulator.SimulatorRoot
 import ch.privat.chartcraft.feature.simulator.SimulatorUiState
 import ch.privat.chartcraft.feature.simulator.SimulatorViewModel
-import ch.privat.chartcraft.feature.theory.TheoryDetailRoot
-import ch.privat.chartcraft.feature.theory.TheoryRoot
 import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
 
 @Composable
-fun ChartCraftApp(
-    quizViewModel: QuizViewModel = viewModel(factory = QuizViewModel.Factory),
-    simulatorViewModel: SimulatorViewModel = viewModel(factory = SimulatorViewModel.Factory),
-) {
+fun ChartCraftApp(simulatorViewModel: SimulatorViewModel = viewModel(factory = SimulatorViewModel.Factory)) {
     val navigator = rememberAppNavigator()
-    val quiz by quizViewModel.state.collectAsStateWithLifecycle()
-    val quizRunning = (quiz as? LoadState.Ready)?.data is QuizUiState.Question
     val simulator by simulatorViewModel.state.collectAsStateWithLifecycle()
     val simulatorRunning = (simulator as? LoadState.Ready)?.data is SimulatorUiState.Running
 
-    /** Eine leere Auswahl bedeutet gemischt. Läuft bereits ein Quiz, geht es dort weiter. */
-    fun openQuiz(topics: Set<Topic>) {
-        quizViewModel.start(topics)
-        navigator.openRoot(AppTab.QUIZ)
-    }
     val entryProvider = entryProvider<NavKey> {
-        entry<TheoryRoute> {
-            TheoryRoot(
-                onOpenCard = { navigator.open(TheoryCardRoute(it)) },
-                onStartQuiz = { openQuiz(emptySet()) },
+        entry<ContentsRoute> {
+            ContentsRoot(
+                onOpenChapter = { navigator.open(ChapterRoute(it)) },
+                onOpenReference = { navigator.open(ReferenceRoute) },
+                onOpenSettings = { navigator.open(SettingsRoute(AppTab.BOOK)) },
             )
         }
-        entry<TheoryCardRoute> {
-            TheoryDetailRoot(
-                cardId = it.cardId,
+        entry<ChapterRoute> { route ->
+            ChapterRoot(
+                chapterId = route.cardId,
                 onBack = navigator::goBack,
-                onPractice = { topic -> openQuiz(setOf(topic)) },
+                onOpenChapter = { navigator.replace(ChapterRoute(it, route.tab)) },
             )
         }
-        entry<QuizRoute> {
-            QuizRoot(
-                onOpenCard = { navigator.open(TheoryCardRoute(it, AppTab.QUIZ)) },
-                viewModel = quizViewModel,
-            )
+        entry<ReferenceRoute> {
+            ReferenceRoot(onBack = navigator::goBack, onOpenChapter = { navigator.open(ChapterRoute(it)) })
         }
         entry<SimulatorRoute> {
             SimulatorRoot(
-                onOpenCard = { navigator.open(TheoryCardRoute(it, AppTab.SIMULATOR)) },
+                onOpenCard = { navigator.open(ChapterRoute(it, AppTab.SIMULATOR)) },
                 viewModel = simulatorViewModel,
             )
         }
-        entry<ProgressRoute> {
-            ProgressRoot(
-                onOpenCard = { navigator.open(TheoryCardRoute(it, AppTab.PROGRESS)) },
-                onStartQuiz = { openQuiz(emptySet()) },
-            )
-        }
+        entry<DemoRoute> { DemoRoot(onOpenSettings = { navigator.open(SettingsRoute(AppTab.DEMO)) }) }
+        entry<SettingsRoute> { SettingsRoot(onBack = navigator::goBack) }
     }
 
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            // Im laufenden Quiz und Simulator stört die Leiste und kostet Platz.
-            val hidden = when (navigator.currentRoute) {
-                QuizRoute -> quizRunning
-                SimulatorRoute -> simulatorRunning
-                else -> false
-            }
-            if (!hidden) {
+            // In der laufenden Übung stört die Leiste und kostet Platz.
+            if (navigator.currentRoute != SimulatorRoute || !simulatorRunning) {
                 AppNavigationBar(navigator.currentTab, navigator::selectTab)
             }
         },

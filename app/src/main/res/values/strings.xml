@@ -2,10 +2,93 @@
 <resources>
     <string name="app_name">ChartCraft</string>
 
-    <string name="tab_theory">Theorie</string>
-    <string name="tab_quiz">Quiz</string>
     <string name="tab_simulator">Simulator</string>
-    <string name="tab_progress">Fortschritt</string>
+
+    <string name="tab_book">Buch</string>
+    <string name="tab_demo">Demokonto</string>
+    <string name="settings">Einstellungen</string>
+    <string name="dismiss">Meldung schliessen</string>
+    <string name="book_title">Chartanalyse</string>
+    <string name="book_error">Das Buch konnte nicht geladen werden. Deine Trades sind nicht betroffen.</string>
+    <string name="search_hint">Im Buch suchen</string>
+    <string name="search_clear">Suche löschen</string>
+    <string name="search_empty">Zu dieser Suche gibt es kein Kapitel.</string>
+    <string name="part_title">%1$d. %2$s</string>
+    <string name="chapter_title">%1$s %2$s</string>
+    <string name="chapter_missing">Dieses Kapitel gibt es nicht mehr.</string>
+    <string name="chapter_next">Weiter: %1$s %2$s</string>
+    <string name="chapter_previous">Zurück: %1$s %2$s</string>
+    <string name="key_points">Auf einen Blick</string>
+    <string name="appendix">Anhang</string>
+    <string name="appendix_letter">A</string>
+    <string name="reference_title">Kurz-Referenz</string>
+    <string name="reference_summary">Alle Regeln in einem Satz, dazu Fibonacci-Niveaus und nötige Trefferquoten.</string>
+    <string name="quiz_title">Teste dich</string>
+    <string name="quiz_next">Nächste Frage</string>
+    <string name="quiz_finish">Abschliessen</string>
+    <string name="quiz_finished">Das waren alle Fragen zu diesem Kapitel.</string>
+    <string name="quiz_again">Nochmals von vorn</string>
+    <string name="demo_title">Demokonto</string>
+    <string name="demo_error">Das Demokonto konnte nicht geladen werden. Es wurde nichts gelöscht.</string>
+    <string name="demo_total">Gewinn oder Verlust seit dem Start</string>
+    <string name="demo_available">Verfügbar</string>
+    <string name="demo_market">Bitcoin</string>
+    <string name="demo_price_time">Stand %1$s</string>
+    <string name="demo_positions">Offene Positionen</string>
+    <string name="demo_no_positions">Zurzeit keine.</string>
+    <string name="demo_close">Zum aktuellen Kurs schliessen</string>
+    <string name="demo_history">Abgeschlossene Trades</string>
+    <string name="demo_note">Du handelst mit Spielgeld, es wird nie ein echter Auftrag ausgelöst. Als Gebühren sind 0.1 % pro Kauf und Verkauf angenommen. Ob Stop-Loss oder Take-Profit erreicht wurde, prüft die App, sobald du das Demokonto öffnest, auch für die Zeit dazwischen.</string>
+    <string name="range_day">1 Tag</string>
+    <string name="range_week">1 Woche</string>
+    <string name="range_month">1 Monat</string>
+    <string name="range_year">1 Jahr</string>
+    <string name="source_live">Live</string>
+    <string name="source_coingecko">Powered by CoinGecko</string>
+    <string name="source_bitpanda">Kurse von Bitpanda Fusion</string>
+    <string name="market_offline">Keine Verbindung zum Kursanbieter. Prüfe dein Internet.</string>
+    <string name="market_too_many">Zu viele Abfragen in kurzer Zeit. In einer Minute geht es weiter.</string>
+    <string name="market_key_rejected">Bitpanda hat den Schlüssel abgelehnt. Vielleicht ist er abgelaufen oder unvollständig kopiert.</string>
+    <string name="market_right_missing">Dem Schlüssel fehlt das Recht «Read». Erstelle bei Bitpanda einen neuen und kreuze nur «Read» an.</string>
+    <string name="market_pair_missing">Der Kursanbieter liefert Bitcoin zurzeit nicht in Franken.</string>
+    <string name="market_unreadable">Der Kursanbieter hat eine unerwartete Antwort geschickt. Versuche es später nochmals.</string>
+    <string name="order_done">Die Position ist eröffnet.</string>
+    <string name="order_closed">Die Position ist geschlossen.</string>
+    <string name="order_already_closed">Die Position war schon geschlossen, weil Stop-Loss oder Take-Profit erreicht wurde.</string>
+    <string name="order_exit_reached">Eine Position wurde geschlossen: Stop-Loss oder Take-Profit wurde erreicht.</string>
+    <string name="order_no_price">Es ist kein aktueller Kurs da. Dein Konto ist unverändert.</string>
+    <string name="order_price_moved">Der Kurs hat sich bewegt und liegt jetzt jenseits von Stop-Loss oder Take-Profit. Es wurde nichts eröffnet.</string>
+    <string name="order_no_money">Dafür ist kein Geld mehr verfügbar. Schliesse zuerst eine Position.</string>
+    <string name="stake_title">Risiko pro Trade</string>
+    <string name="stake_amount">Einsatz</string>
+    <string name="stake_loss">Beim Stop-Loss</string>
+    <string name="stake_gain">Beim Take-Profit</string>
+    <string name="stake_note">Anteil am Kontostand. Daraus ergibt sich der Einsatz, höchstens so viel, wie verfügbar ist.</string>
+    <string name="current_price">Aktueller Kurs</string>
+    <string name="trade_execution_live">Ausgeführt wird sofort zum aktuellen Kurs. Stop-Loss und Take-Profit bleiben danach fest.</string>
+    <string name="trade_result_in_r">Im Verhältnis zum Risiko</string>
+    <string name="stats_title">Auswertung</string>
+    <string name="stats_count">Abgeschlossene Trades</string>
+    <string name="stats_few">Unter %1$d Trades überwiegt der Zufall. Nimm die Zahlen erst danach ernst.</string>
+    <string name="price_source_title">Live-Kurse</string>
+    <string name="key_intro">Ohne Schlüssel kommen die Kurse von CoinGecko. Mit einem Schlüssel von Bitpanda Fusion sind sie aktueller, die Kerzen feiner, und das Volumen kommt dazu.</string>
+    <string name="key_label">API-Schlüssel von Bitpanda Fusion</string>
+    <string name="key_save">Prüfen und speichern</string>
+    <string name="key_checking">Wird geprüft …</string>
+    <string name="key_note">Kreuze bei Bitpanda nur «Read» an. Der Schlüssel bleibt verschlüsselt auf diesem Gerät und kommt nicht in die Sicherung.</string>
+    <string name="key_active">Die Kurse kommen von Bitpanda Fusion. Der Schlüssel liegt verschlüsselt auf diesem Gerät.</string>
+    <string name="key_remove">Schlüssel entfernen</string>
+    <string name="key_saved">Der Schlüssel funktioniert und ist gespeichert.</string>
+    <string name="key_removed">Der Schlüssel ist entfernt. Die Kurse kommen wieder von CoinGecko.</string>
+    <string name="key_invalid">Das sieht nicht nach einem Schlüssel aus. Kopiere ihn nochmals vollständig.</string>
+    <string name="key_not_stored">Dieses Gerät konnte den Schlüssel nicht sicher speichern. Er wurde nicht übernommen.</string>
+    <string name="restart_account">Demokonto neu starten</string>
+    <string name="restart_title">Demokonto neu starten?</string>
+    <string name="restart_text">Du beginnst wieder mit 10\'000 Franken. Das bisherige Konto bleibt gespeichert, wird aber nicht mehr angezeigt. Offene Positionen laufen nicht weiter.</string>
+    <string name="restart_confirm">Neu starten</string>
+    <string name="restart_done">Das neue Demokonto ist bereit.</string>
+    <string name="about">Über die App</string>
+    <string name="live_price_source">Live-Kurse: CoinGecko (coingecko.com) oder, mit eigenem Schlüssel, Bitpanda Fusion. Sie werden nicht gespeichert.</string>
 
     <string name="topic_formations">Formationen</string>
     <string name="topic_candlesticks">Candlesticks</string>
@@ -14,30 +97,15 @@
     <string name="topic_fibonacci">Fibonacci</string>
     <string name="topic_elliott">Elliott-Wellen</string>
     <string name="topic_risk">Risiko</string>
-    <string name="filter_all">Alle</string>
-    <string name="filter_reset">Filter zurücksetzen</string>
-    <string name="theory_empty">Keine Karte passt zu diesem Filter.</string>
-    <string name="theory_error">Die Lerninhalte konnten nicht geladen werden. Dein Fortschritt ist nicht betroffen.</string>
-    <string name="progress_error">Dein Fortschritt konnte nicht gelesen werden. Es wurde nichts gelöscht.</string>
     <string name="save_error">Das Speichern hat nicht geklappt. Bitte versuche es nochmals.</string>
-    <string name="understood">Verstanden</string>
-    <string name="understood_mark">Als verstanden markieren</string>
-    <string name="understood_undo">Verstanden, zurücknehmen</string>
-    <string name="understood_count">%1$d von %2$d verstanden</string>
-    <string name="continue_learning">Weiterlernen</string>
-    <string name="card_explanation">Worum geht es?</string>
     <string name="card_checklist">Checkliste</string>
     <string name="card_invalidation">Wann ungültig?</string>
     <string name="card_common_mistake">Häufiger Fehler</string>
-    <string name="view_lesson">Lektion</string>
-    <string name="view_summary">Kurzfassung</string>
     <string name="lesson_sources">Zum Nachlesen</string>
     <string name="lesson_source">%1$s, S. %2$s</string>
     <string name="book_salomon">Salomon, Das grosse Lehrbuch der Chartanalyse</string>
     <string name="book_murphy">Murphy, Technische Analyse der Finanzmärkte</string>
     <string name="book_roller">Roller, Kursziele bestimmen mit Fibonacci</string>
-    <string name="card_missing">Diese Karte gibt es nicht mehr.</string>
-    <string name="card_missing_action">Zur Liste</string>
     <string name="checklist_count">%1$d / %2$d</string>
     <string name="checklist_count_spoken">%1$d von %2$d erfüllt</string>
     <string name="back">Zurück</string>
@@ -46,25 +114,17 @@
         <item quantity="other">%1$d Karten</item>
     </plurals>
 
-    <string name="simulator_intro">Decke einen Chart Kerze für Kerze auf, zeichne Linien und plane Trades mit Stop-Loss und Take-Profit. Danach siehst du, wie gut dein Entscheid war.</string>
+    <string name="simulator_intro">Decke einen Chart Kerze für Kerze auf, zeichne Linien und plane Trades mit Stop-Loss und Take-Profit. Der erste Durchgang jeder Übung zählt im Demokonto.</string>
     <string name="simulator_all_done">Du hast alle Übungen gemacht. Tippe eine an, um die Auswertung zu sehen oder sie zu wiederholen.</string>
     <string name="simulator_error">Die Übungen konnten nicht geladen werden. Deine Trades wurden nicht gelöscht.</string>
     <string name="simulator_new">Neue Übung</string>
     <string name="simulator_resume">Übung weiterführen</string>
     <string name="simulator_leave">Übung verlassen, der Stand ist gespeichert</string>
-    <string name="simulator_stats_note">Es zählt nur der erste Durchgang jeder Übung. 1 R ist das geplante Risiko eines Trades. Als Gebühren sind 0.1 % pro Kauf und Verkauf angenommen.</string>
-    <string name="simulator_stats_few">Unter %1$d Trades überwiegt der Zufall. Nimm die Zahlen erst danach ernst.</string>
-    <string name="simulator_stats_error">Die Trade-Statistik konnte nicht geladen werden. Deine Trades wurden nicht gelöscht.</string>
-    <string name="simulator_stats_empty">Noch kein abgeschlossener Trade.</string>
-    <string name="after_fees">Nach Gebühren</string>
     <string name="stats_hit_rate">Trefferquote</string>
     <string name="stats_average">Schnitt pro Trade</string>
     <string name="stats_profit_factor">Gewinne geteilt durch Verluste</string>
     <string name="stats_drawdown">Grösster Rückgang</string>
-    <string name="stats_curve">Verlauf über %1$d Trades, vom Start bei 0 bis %2$s.</string>
-    <string name="stats_plan">Schnitt nach Qualität des Plans</string>
-    <string name="stats_clean">Sauberer Plan, %1$s</string>
-    <string name="stats_gaps">Plan mit Lücken, %1$s</string>
+    <string name="stats_curve">Verlauf über %1$s, von %2$s bis %3$s.</string>
     <string name="simulator_bitcoin">Bitcoin, echte Kurse</string>
     <string name="simulator_bitcoin_note">Echte Tageskerzen. Jeder Chart beginnt bei 100, Zeitraum und Dollar-Kurse stehen in der Auswertung.</string>
     <string name="simulator_artificial">Künstliche Kurse</string>
@@ -152,7 +212,7 @@
     <string name="tool_fib_expansion_text">Kursziel ab dem Ende der Bewegung, zwei Punkte.</string>
 
     <string name="review_sum">Ergebnis</string>
-    <string name="review_repeat">Wiederholung: Dieses Ergebnis zählt nicht in deine Statistik.</string>
+    <string name="review_repeat">Wiederholung: Dieses Ergebnis zählt nicht im Demokonto.</string>
     <string name="review_repeat_action">Übung wiederholen</string>
     <string name="review_solution">Auflösung</string>
     <string name="review_own_drawings">Meine Zeichnungen</string>
@@ -164,7 +224,7 @@
     <string name="review_trend_against">Richtung gegen den Trend der Übung</string>
     <string name="review_trend_none">Kein klarer Trend, der Kurs lief seitwärts</string>
     <string name="review_history">Das war Bitcoin vom %1$s, eine Kerze pro Tag. Der erste Schlusskurs war %2$s Dollar, der letzte %3$s Dollar.</string>
-    <string name="review_card">Regelkarte: %1$s</string>
+    <string name="review_card">Kapitel: %1$s</string>
     <string name="verdict_clean_win">Sauberer Plan, und er ging auf.</string>
     <string name="verdict_clean_loss">Sauberer Plan, trotzdem Verlust. Das gehört dazu.</string>
     <string name="verdict_clean_even">Sauberer Plan ohne Gewinn und Verlust.</string>
@@ -176,37 +236,13 @@
         <item quantity="other">%1$d Aufträge sind verfallen, weil die Kerze schon jenseits von Stop-Loss oder Take-Profit eröffnete.</item>
     </plurals>
 
-    <string name="practice_topic">Dazu üben</string>
-    <string name="mixed_quiz">Gemischtes Quiz</string>
-    <string name="next">Weiter</string>
     <string name="done">Fertig</string>
-    <string name="open_card">Regelkarte öffnen</string>
-    <string name="quiz_intro">Erkenne Muster, Ausbrüche, Fibonacci-Niveaus und Elliott-Regeln im Chart. Nach jeder Antwort siehst du die Auflösung mit der passenden Regel.</string>
-    <string name="quiz_topics">Themen</string>
-    <string name="quiz_start">Quiz starten</string>
     <string name="quiz_position">Frage %1$d / %2$d</string>
     <string name="quiz_position_spoken">Frage %1$d von %2$d</string>
-    <string name="quiz_unknown">Weiss ich nicht</string>
     <string name="quiz_right">Richtig</string>
     <string name="quiz_wrong">Nicht richtig</string>
-    <string name="quiz_not_known">Nicht gewusst</string>
     <string name="quiz_correct_answer">Richtig: %1$s</string>
     <string name="quiz_why_not">Warum nicht «%1$s»?</string>
-    <string name="quiz_result">Ergebnis</string>
-    <string name="quiz_score">%1$d / %2$d</string>
-    <string name="quiz_score_spoken">%1$d von %2$d richtig</string>
-    <string name="quiz_unknown_count">Davon «Weiss ich nicht»: %1$d</string>
-    <string name="quiz_mistakes">Fehler</string>
-    <string name="quiz_repeat_mistakes">Fehler wiederholen</string>
-    <string name="quiz_abort_title">Quiz beenden?</string>
-    <string name="quiz_abort_text">Deine bisherigen Antworten bleiben gespeichert und zählen zum Lernstand.</string>
-    <string name="quiz_abort_confirm">Quiz beenden</string>
-    <string name="quiz_abort_dismiss">Weiterspielen</string>
-    <string name="quiz_error">Das Quiz konnte nicht geladen werden. Deine Antworten wurden nicht gelöscht.</string>
-    <plurals name="question_count">
-        <item quantity="one">%1$d Frage</item>
-        <item quantity="other">%1$d Fragen</item>
-    </plurals>
 
     <string name="chart_empty">Chart ohne Kerzen.</string>
     <string name="chart_description">Chart mit %1$d Kerzen. Der Kurs startet bei %2$s,&#160;</string>
@@ -214,16 +250,6 @@
     <string name="chart_indicator">\u0020%1$s zuletzt %2$s.</string>
     <string name="chart_falls">fällt auf %1$s</string>
 
-    <string name="mastery_empty">Noch kein Lernstand.</string>
-    <string name="mastery_first_quiz">Erstes Quiz starten</string>
-    <string name="mastery_new">Noch offen</string>
-    <string name="mastery_building">Im Aufbau</string>
-    <string name="mastery_solid">Solide</string>
-    <string name="mastery_secure">Sicher</string>
-    <string name="mastery_note">Es zählen die letzten 20 Antworten pro Thema. Ab 10 Antworten erscheint eine Quote.</string>
-
-    <string name="section_mastery">Lernstand</string>
-    <string name="section_reference">Kurz-Referenz</string>
     <string name="reference_retracement">Retracement</string>
     <string name="reference_extension">Extension (überschiessende Korrektur)</string>
     <string name="reference_projection">Projektion (ab Ende der Korrektur)</string>
@@ -232,7 +258,6 @@
     <string name="reference_hit_rate">R:R und nötige Trefferquote</string>
     <string name="reference_hit_rate_note">Ab dieser Trefferquote gleichen sich Gewinne und Verluste aus, ohne Gebühren gerechnet.</string>
 
-    <string name="more_options">Weitere Optionen</string>
     <string name="cancel">Abbrechen</string>
     <string name="backup_title">Sicherung</string>
     <string name="backup_last">Letzte Sicherung: %1$s</string>
@@ -240,7 +265,7 @@
     <string name="backup_export">Sicherung erstellen</string>
     <string name="backup_import">Sicherung einspielen</string>
     <string name="backup_busy">Bitte warten …</string>
-    <string name="backup_unencrypted">Die Datei enthält deinen Lernstand und ist nicht verschlüsselt. Lade sie nie auf GitHub hoch.</string>
+    <string name="backup_unencrypted">Die Datei enthält deine Übungen und dein Demokonto und ist nicht verschlüsselt. Lade sie nie auf GitHub hoch.</string>
     <string name="backup_saved">Gesichert. Die Datei wurde zur Kontrolle nochmals gelesen.</string>
     <string name="backup_imported">Die Sicherung ist eingespielt.</string>
     <string name="backup_nothing_new">Alles aus dieser Sicherung ist schon vorhanden. Es wurde nichts geändert.</string>
@@ -290,4 +315,12 @@
     <string name="retry">Nochmals versuchen</string>
     <string name="show_details">Technische Details anzeigen</string>
     <string name="hide_details">Technische Details ausblenden</string>
+    <plurals name="demo_account_count">
+        <item quantity="one">%1$d Demokonto</item>
+        <item quantity="other">%1$d Demokonten</item>
+    </plurals>
+    <plurals name="demo_trade_count">
+        <item quantity="one">%1$d Trade im Demokonto</item>
+        <item quantity="other">%1$d Trades im Demokonto</item>
+    </plurals>
 </resources>

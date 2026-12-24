@@ -2,13 +2,17 @@ package ch.privat.chartcraft.data.user.backup
 
 import androidx.room3.Room
 import ch.privat.chartcraft.data.user.CardProgress
+import ch.privat.chartcraft.data.user.DemoAccount
+import ch.privat.chartcraft.data.user.DemoTrade
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
 import ch.privat.chartcraft.data.user.SimDrawing
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeSource
 import ch.privat.chartcraft.data.user.UserDatabase
 import ch.privat.chartcraft.data.user.buildUserDatabase
+import ch.privat.chartcraft.data.user.closed
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Topic
@@ -17,6 +21,7 @@ import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -27,7 +32,7 @@ class BackupTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    /** Erfundene Daten in allen sechs Tabellen, mit und ohne leere Felder. */
+    /** Erfundene Daten in allen Tabellen, mit und ohne leere Felder. */
     private val data = UserData(
         cards = listOf(CardProgress("double-top", true, 10), CardProgress("fakeout", false, 20)),
         quizSessions = listOf(QuizSession("q1", """["a","b"]""", 1, 2, 2), QuizSession("q2", "[]", 3, null, 3)),
@@ -41,6 +46,16 @@ class BackupTest {
             SimTrade("t2", "s1", Direction.SHORT, 105.0, 90.0, 62, null, null, null, false, "[]", 5),
         ),
         simDrawings = listOf(SimDrawing("d1", "s1", "TREND_LINE", "[]", 5)),
+        demoAccounts = listOf(DemoAccount(1, 10_000.0, 0, 0)),
+        demoTrades = listOf(
+            demoTrade("t1", TradeSource.SIMULATOR).closed(95.0, ExitReason.STOP_LOSS, 9),
+            demoTrade("l1", TradeSource.LIVE),
+        ),
+    )
+
+    private fun demoTrade(id: String, source: TradeSource) = DemoTrade(
+        id, account = 1, source, "BTC", Direction.LONG, stopLoss = 95.0, takeProfit = 110.0, quantity = 0.5,
+        entry = 100.0, openedAt = 1, checkedUntil = 1, exit = null, exitReason = null, closedAt = null, updatedAt = 1,
     )
 
     @Test
@@ -120,8 +135,17 @@ class BackupTest {
             valid.replace("chartcraft", "andere-app"), valid.replace("\"understood\"", "\"x\""), orphan, duplicate,
         )
         notBackups.forEach { assertEquals(it, BackupProblem.NOT_A_BACKUP, problemOf(it)) }
-        val newer = valid.replace("\"formatVersion\":1", "\"formatVersion\":2,\"neu\":true")
+        val newer = valid.replace("\"formatVersion\":2", "\"formatVersion\":3,\"neu\":true")
         assertEquals(BackupProblem.NEWER_APP_VERSION, problemOf(newer))
+    }
+
+    /** Sicherungen aus der Zeit vor dem Demokonto enthalten dessen Tabellen nicht. */
+    @Test
+    fun sicherungAusVersionEinsBleibtLesbar() {
+        val old = data.copy(demoAccounts = emptyList(), demoTrades = emptyList())
+        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":2", "\"formatVersion\":1")
+        assertFalse("demo" in text)
+        assertEquals(old, decodeBackup(text))
     }
 
     @Test

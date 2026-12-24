@@ -1,0 +1,42 @@
+# Vorübergehend: einmaliger Start der App im Emulator. Wird vor dem Merge wieder entfernt.
+name: Emulator-Probe
+on: pull_request
+concurrency:
+  group: probe-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: Emulator-Probe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: |
+          H=$(git rev-parse HEAD); apk=app/build/outputs/apk/debug/app-debug.apk
+          ./gradlew assembleDebug -PversionCode=3 && cp $apk /tmp/v3.apk
+          for f in $(find app/schemas -name '2.json'); do echo "SCHEMA $f $(base64 -w0 $f)"; done
+          git stash -uq || true; git checkout -q origin/main; ./gradlew assembleDebug -PversionCode=1; cp $apk /tmp/v1.apk; git checkout -q $H
+      - name: Emulator starten und App bedienen
+        run: |
+          trap 'echo "--- emu.log"; tail -40 /tmp/emu.log' EXIT
+          export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1):$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          img="system-images;android-35;google_apis;x86_64"
+          (yes || true) | sdkmanager --install emulator "$img" > /dev/null
+          echo no | avdmanager create avd -n p -k "$img" -d pixel_6 > /dev/null
+          emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
+          sleep 20; kill -0 $!; emulator -list-avds
+          timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          pip install --quiet --break-system-packages pillow
+          python3 .github/probe.py

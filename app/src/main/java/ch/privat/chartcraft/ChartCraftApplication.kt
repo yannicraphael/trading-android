@@ -2,17 +2,33 @@ package ch.privat.chartcraft
 
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.room3.Room
 import ch.privat.chartcraft.data.content.ContentRepository
-import ch.privat.chartcraft.data.user.ProgressRepository
-import ch.privat.chartcraft.data.user.QuizRepository
-import ch.privat.chartcraft.data.user.QuizSettings
+import ch.privat.chartcraft.data.market.ApiKeyStore
+import ch.privat.chartcraft.data.market.MarketRepository
+import ch.privat.chartcraft.data.user.DemoRepository
+import ch.privat.chartcraft.data.user.DemoSettings
 import ch.privat.chartcraft.data.user.SimRepository
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.UserDatabase
 import ch.privat.chartcraft.data.user.backup.BackupRepository
 import ch.privat.chartcraft.data.user.backup.LastBackup
 import ch.privat.chartcraft.data.user.buildUserDatabase
+
+private const val STARTED_VERSION = "startedVersion"
+
+/** Erkennt den ersten Start nach einem Update. */
+class StartedVersion(private val preferences: SharedPreferences, current: Int) {
+    private var same = preferences.getInt(STARTED_VERSION, 0) == current
+
+    init {
+        preferences.edit().putInt(STARTED_VERSION, current).apply()
+    }
+
+    /** Nur beim ersten Aufruf nach einem Update false, damit eine Rotation danach nichts vergisst. */
+    fun isSameAsBefore(): Boolean = same.also { same = true }
+}
 
 class ChartCraftApplication : Application() {
     val container by lazy { AppContainer(this) }
@@ -25,12 +41,13 @@ class AppContainer(application: Application) {
     /** Einstellungen, die zum Gerät gehören und nicht in die Sicherung kommen. */
     private val devicePreferences = application.getSharedPreferences("device", Context.MODE_PRIVATE)
 
+    val startedVersion = StartedVersion(devicePreferences, BuildConfig.VERSION_CODE)
     val content = ContentRepository(application.assets::open)
-    val progress = ProgressRepository(database.cardProgress())
-    val quiz = QuizRepository(database.quiz())
-    val quizSettings = QuizSettings(devicePreferences)
     val simulator = SimRepository(database.simulator())
     val simulatorSettings = SimulatorSettings(devicePreferences)
+    val demo = DemoRepository(database.demo())
+    val demoSettings = DemoSettings(devicePreferences)
+    val market = MarketRepository(ApiKeyStore(devicePreferences))
     val backup = BackupRepository(database.backup())
     val lastBackup = LastBackup(devicePreferences)
 }

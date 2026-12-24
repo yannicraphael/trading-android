@@ -1,0 +1,87 @@
+package ch.privat.chartcraft.feature.demo
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.domain.MIN_TRADES_FOR_STATS
+import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.TradeStats
+import ch.privat.chartcraft.ui.components.LabeledValue
+import ch.privat.chartcraft.ui.components.Note
+import ch.privat.chartcraft.ui.components.NumberText
+import ch.privat.chartcraft.ui.components.SectionTitle
+import ch.privat.chartcraft.ui.components.SignedValue
+import ch.privat.chartcraft.ui.theme.Spacing
+
+private val CurveHeight = 96.dp
+
+/** Mit weniger Trades wäre der Verlauf nur ein einzelner Strich. */
+private const val MIN_CURVE_TRADES = 3
+
+/** Kennzahlen aller abgeschlossenen Trades, aus dem Simulator und vom Live-Markt. */
+@Composable
+internal fun AccountStats(stats: TradeStats, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        SectionTitle(stringResource(R.string.stats_title))
+        if (stats.count >= MIN_CURVE_TRADES) BalanceCurve(stats)
+        ValueRow(stringResource(R.string.stats_count)) { NumberText(stats.count.toString()) }
+        ValueRow(stringResource(R.string.stats_hit_rate)) { NumberText(NumberFormat.percent(stats.hitRate)) }
+        ValueRow(stringResource(R.string.stats_average)) { SignedValue(stats.average, NumberFormat::signedMoney) }
+        ValueRow(stringResource(R.string.stats_profit_factor)) { NumberText(NumberFormat.price(stats.profitFactor)) }
+        ValueRow(stringResource(R.string.stats_drawdown)) { SignedValue(-stats.maxDrawdown, NumberFormat::signedMoney) }
+        if (stats.count < MIN_TRADES_FOR_STATS) Note(stringResource(R.string.stats_few, MIN_TRADES_FOR_STATS))
+    }
+}
+
+@Composable
+private fun ValueRow(label: String, value: @Composable () -> Unit) =
+    LabeledValue(label, Modifier.fillMaxWidth(), value)
+
+/** Kontostand nach jedem Trade. Die waagrechte Linie ist der Startbetrag. */
+@Composable
+private fun BalanceCurve(stats: TradeStats) {
+    val line = MaterialTheme.colorScheme.primary
+    val startLine = MaterialTheme.colorScheme.outlineVariant
+    val description = stringResource(
+        R.string.stats_curve,
+        pluralStringResource(R.plurals.sim_trade_count, stats.count, stats.count),
+        NumberFormat.money(stats.curve.first()),
+        NumberFormat.money(stats.curve.last()),
+    )
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(CurveHeight)
+            .padding(vertical = Spacing.s)
+            .semantics { contentDescription = description },
+    ) {
+        val top = stats.curve.max()
+        val range = (top - stats.curve.min()).takeIf { it > 0 } ?: 1.0
+        fun y(value: Double) = ((top - value) / range * size.height).toFloat()
+        val start = y(stats.curve.first())
+        drawLine(startLine, Offset(0f, start), Offset(size.width, start), strokeWidth = 1.dp.toPx())
+        val path = Path()
+        stats.curve.forEachIndexed { index, value ->
+            val x = size.width * index / stats.count
+            if (index == 0) path.moveTo(x, y(value)) else path.lineTo(x, y(value))
+        }
+        drawPath(path, line, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}

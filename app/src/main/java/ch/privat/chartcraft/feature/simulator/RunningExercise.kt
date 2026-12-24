@@ -56,7 +56,6 @@ import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LabeledValue
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PrimaryButton
-import ch.privat.chartcraft.ui.components.SignedValue
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -70,7 +69,7 @@ private const val NEXT_CANDLE_WEIGHT = 1.6f
 private val SideBySideWidth = 560.dp
 
 @Composable
-internal fun RunningExercise(exercise: SimulatorUiState.Running, actions: SimulatorActions) {
+internal fun RunningExercise(exercise: SimulatorUiState.Running, stake: Stake?, actions: SimulatorActions) {
     val total = exercise.visible.size
     var viewport by rememberSaveable(exercise.sessionId, saver = ViewportSaver) {
         mutableStateOf(ChartViewport.latest(total, START_CANDLES))
@@ -178,6 +177,9 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, actions: Simula
         TradeSheet(
             direction = direction,
             visible = exercise.visible,
+            stake = stake?.takeUnless { exercise.isRepeat }?.let {
+                TradeStake(it.balance, it.balance, it.riskShare, actions.onSelectRisk, isLive = false)
+            },
             onOrder = { plan, checked ->
                 planning = null
                 actions.onOrder(plan, checked)
@@ -249,7 +251,7 @@ private fun TradeStatus(exercise: SimulatorUiState.Running) {
             DirectionLabel(trade.plan.direction)
             LabeledValue(stringResource(R.string.trade_entry)) { NumberText(NumberFormat.price(trade.entry)) }
             LabeledValue(stringResource(R.string.trade_current)) {
-                SignedValue(trade.currentR, NumberFormat::resultInR)
+                TradeResult(trade.currentR, trade.money)
             }
         }
         is TradeState.Pending -> Row(modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -259,7 +261,7 @@ private fun TradeStatus(exercise: SimulatorUiState.Running) {
         TradeState.None, TradeState.Finished -> when (val notice = exercise.notice) {
             is Notice.Closed -> Column(modifier) {
                 LabeledValue(stringResource(notice.reason.labelRes)) {
-                    SignedValue(notice.result, NumberFormat::resultInR)
+                    TradeResult(notice.result, notice.money)
                 }
                 if (notice.ambiguous) {
                     Text(stringResource(R.string.trade_ambiguous), style = MaterialTheme.typography.bodyMedium)

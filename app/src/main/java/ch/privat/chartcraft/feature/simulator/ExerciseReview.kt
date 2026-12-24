@@ -43,6 +43,7 @@ import ch.privat.chartcraft.ui.chart.chartDescription
 import ch.privat.chartcraft.ui.chart.rememberChartViewport
 import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LabeledValue
+import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.ScreenWithButtons
@@ -72,7 +73,8 @@ internal fun ExerciseReview(review: SimulatorUiState.Review, actions: SimulatorA
         title = exerciseName(review.name),
         content = {
             LabeledValue(stringResource(R.string.review_sum), Modifier.fillMaxWidth()) {
-                SignedValue(review.sum, NumberFormat::resultInR, style = ChartCraftTheme.numbers.large)
+                if (review.sum == null) NumberText(NumberFormat.MISSING)
+                TradeResult(review.sum, review.money, style = ChartCraftTheme.numbers.large)
             }
             if (review.isRepeat) Note(stringResource(R.string.review_repeat))
             ReviewChart(review, review.trades.getOrNull(selected), showSolution)
@@ -135,15 +137,6 @@ private fun HistoryNote(history: PriceHistory) {
     )
 }
 
-@Composable
-private fun Note(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
 /** Ein- und Ausstieg aller Trades, dazu SL und TP des gewählten. */
 @Composable
 private fun ReviewChart(review: SimulatorUiState.Review, selected: TradeReview?, showSolution: Boolean) {
@@ -188,7 +181,7 @@ private fun TradeCard(trade: TradeReview, number: Int, isSelected: Boolean, onCl
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 Text(stringResource(R.string.trade_number, number), style = MaterialTheme.typography.titleMedium)
                 DirectionLabel(trade.direction)
-                SignedValue(trade.result, NumberFormat::resultInR)
+                TradeResult(trade.result, trade.money)
             }
             Text(stringResource(trade.verdictRes), style = MaterialTheme.typography.titleMedium)
             LabeledValue(stringResource(R.string.trade_entry), Modifier.fillMaxWidth()) {
@@ -197,8 +190,8 @@ private fun TradeCard(trade: TradeReview, number: Int, isSelected: Boolean, onCl
             LabeledValue(stringResource(trade.exitReason.labelRes), Modifier.fillMaxWidth()) {
                 NumberText(NumberFormat.price(trade.exitAt.price))
             }
-            LabeledValue(stringResource(R.string.after_fees), Modifier.fillMaxWidth()) {
-                SignedValue(trade.result - trade.fees, NumberFormat::resultInR)
+            LabeledValue(stringResource(R.string.trade_result_in_r), Modifier.fillMaxWidth()) {
+                SignedValue(trade.result, NumberFormat::resultInR)
             }
             if (trade.ambiguous) Note(stringResource(R.string.trade_ambiguous))
             CheckResult(

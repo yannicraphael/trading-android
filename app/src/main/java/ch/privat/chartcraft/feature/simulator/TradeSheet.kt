@@ -10,7 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,17 +23,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.RISK_SHARES
 import ch.privat.chartcraft.domain.TradePlan
+import ch.privat.chartcraft.domain.fee
+import ch.privat.chartcraft.domain.positionSize
+import ch.privat.chartcraft.domain.profit
 import ch.privat.chartcraft.domain.suggestPlan
 import ch.privat.chartcraft.ui.components.ChecklistItem
 import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LabeledValue
+import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PriceField
 import ch.privat.chartcraft.ui.components.PrimaryButton
@@ -52,19 +59,31 @@ internal val CheckItem.textRes: Int
         CheckItem.COUNTER_SCENARIO -> R.string.check_counter_scenario
     }
 
+/** Geld hinter einem Trade im Demokonto. [isLive] wird sofort ausgeführt statt zur nächsten Eröffnung. */
+class TradeStake(
+    val balance: Double,
+    val available: Double,
+    val riskShare: Double,
+    val onSelectRisk: (Double) -> Unit,
+    val isLive: Boolean,
+)
+
 /** Vorgeschlagen sind SL und TP, darum genügt im einfachsten Fall ein Tipp. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TradeSheet(
     direction: Direction,
     visible: List<Candle>,
+    stake: TradeStake?,
     onOrder: (TradePlan, Set<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val suggestion = remember(direction, visible) { suggestPlan(direction, visible) }
+    // Kommt inzwischen ein neuer Kurs, bleibt der Vorschlag stehen.
+    val suggestion = remember(direction) { suggestPlan(direction, visible) }
     var stopText by rememberSaveable { mutableStateOf(NumberFormat.price(suggestion.stopLoss)) }
     var targetText by rememberSaveable { mutableStateOf(NumberFormat.price(suggestion.takeProfit)) }
     var checked by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val isLive = stake?.isLive == true
     val draft = TradeDraft(direction, visible.last().close, stopText, targetText)
 
     ModalBottomSheet(
@@ -82,7 +101,7 @@ internal fun TradeSheet(
                 SectionTitle(stringResource(R.string.trade_plan))
                 DirectionLabel(direction)
             }
-            LabeledValue(stringResource(R.string.last_close), Modifier.fillMaxWidth()) {
+            LabeledValue(stringResource(if (isLive) R.string.current_price else R.string.last_close), Modifier.fillMaxWidth()) {
                 NumberText(NumberFormat.price(draft.close))
             }
             PriceField(
@@ -111,25 +130,11 @@ internal fun TradeSheet(
                     NumberText(NumberFormat.riskReward(draft.riskReward))
                 }
             }
-            LabeledValue(stringResource(R.string.card_checklist), Modifier.fillMaxWidth()) {
-                NumberText(
-                    text = stringResource(R.string.checklist_count, checked.size, CheckItem.entries.size),
-                    contentDescription = stringResource(
-                        R.string.checklist_count_spoken,
-                        checked.size,
-                        CheckItem.entries.size,
-                    ),
-                )
+            stake?.let { Stake(it, draft) }
+            if (!isLive) {
+                Checklist(checked, onToggle = { checked = if (it in checked) checked - it else checked + it })
             }
-            RuleChecklist(
-                items = CheckItem.entries.map { ChecklistItem(it.id, stringResource(it.textRes), it.id in checked) },
-                onToggle = { checked = if (it in checked) checked - it else checked + it },
-            )
-            Text(
-                text = stringResource(R.string.trade_execution),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Note(stringResource(if (isLive) R.string.trade_execution_live else R.string.trade_execution))
         }
         Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) {
             PrimaryButton(
@@ -147,4 +152,52 @@ internal fun TradeSheet(
             ) { Text(stringResource(R.string.cancel)) }
         }
     }
+}
+
+/** Risiko wählen und sehen, was der Trade in Franken bedeutet. */
+@Composable
+private fun Stake(stake: TradeStake, draft: TradeDraft) {
+    SectionTitle(stringResource(R.string.stake_title))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        RISK_SHARES.forEach { share ->
+            FilterChip(
+                selected = share == stake.riskShare,
+                onClick = { stake.onSelectRisk(share) },
+                label = { Text(NumberFormat.percent(share)) },
+                leadingIcon = if (share == stake.riskShare) {
+                    { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
+                } else {
+                    null
+                },
+            )
+        }
+    }
+    val plan = draft.plan ?: return
+    val quantity = positionSize(plan, draft.close, stake.balance, stake.riskShare, stake.available)
+    fun resultAt(price: Double) =
+        profit(plan.direction, quantity, draft.close, price) - fee(quantity, draft.close) - fee(quantity, price)
+    LabeledValue(stringResource(R.string.stake_amount), Modifier.fillMaxWidth()) {
+        NumberText(NumberFormat.money(quantity * draft.close))
+    }
+    LabeledValue(stringResource(R.string.stake_loss), Modifier.fillMaxWidth()) {
+        SignedValue(resultAt(plan.stopLoss), NumberFormat::signedMoney)
+    }
+    LabeledValue(stringResource(R.string.stake_gain), Modifier.fillMaxWidth()) {
+        SignedValue(resultAt(plan.takeProfit), NumberFormat::signedMoney)
+    }
+    Note(stringResource(R.string.stake_note))
+}
+
+@Composable
+private fun Checklist(checked: List<String>, onToggle: (String) -> Unit) {
+    LabeledValue(stringResource(R.string.card_checklist), Modifier.fillMaxWidth()) {
+        NumberText(
+            text = stringResource(R.string.checklist_count, checked.size, CheckItem.entries.size),
+            contentDescription = stringResource(R.string.checklist_count_spoken, checked.size, CheckItem.entries.size),
+        )
+    }
+    RuleChecklist(
+        items = CheckItem.entries.map { ChecklistItem(it.id, stringResource(it.textRes), it.id in checked) },
+        onToggle = onToggle,
+    )
 }

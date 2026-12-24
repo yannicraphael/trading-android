@@ -4,11 +4,13 @@ import ch.privat.chartcraft.data.content.PriceHistory
 import ch.privat.chartcraft.data.content.Scenario
 import ch.privat.chartcraft.data.content.ScenarioSolution
 import ch.privat.chartcraft.data.content.trendAt
+import ch.privat.chartcraft.data.user.DemoTrade
 import ch.privat.chartcraft.data.user.SimRun
 import ch.privat.chartcraft.data.user.SimTrade
 import ch.privat.chartcraft.data.user.checkedIds
 import ch.privat.chartcraft.data.user.plan
 import ch.privat.chartcraft.data.user.result
+import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.data.user.sumOfResults
 import ch.privat.chartcraft.data.user.with
 import ch.privat.chartcraft.domain.Anchor
@@ -21,7 +23,6 @@ import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.advance
 import ch.privat.chartcraft.domain.checkExit
-import ch.privat.chartcraft.domain.feesInR
 import ch.privat.chartcraft.domain.isRiskRewardSufficient
 import ch.privat.chartcraft.domain.resultInR
 import ch.privat.chartcraft.domain.riskReward
@@ -38,6 +39,8 @@ sealed interface SimulatorUiState {
     data class Running(
         val sessionId: String,
         val name: ExerciseName,
+        /** Der Verlauf ist schon bekannt, darum zählt das Ergebnis nicht fürs Demokonto. */
+        val isRepeat: Boolean,
         val visible: List<Candle>,
         val total: Int,
         val drawings: List<Drawing>,
@@ -61,6 +64,8 @@ sealed interface SimulatorUiState {
         /** Aufträge, die nie ausgeführt wurden. */
         val expired: Int,
         val sum: Double?,
+        /** Ergebnis im Demokonto, null ohne gebuchten Trade. */
+        val money: Double?,
     ) : SimulatorUiState
 }
 
@@ -78,21 +83,26 @@ sealed interface ExerciseStatus {
     data object New : ExerciseStatus
     data class InProgress(val visible: Int, val total: Int) : ExerciseStatus
 
-    /** Ergebnis des ersten Durchgangs. [sum] ist null, wenn es keinen Trade gab. */
-    data class Done(val sum: Double?, val repeated: Boolean) : ExerciseStatus
+    /** Ergebnis des ersten Durchgangs. [sum] ist null, wenn es keinen Trade gab, [money] ohne Buchung. */
+    data class Done(val sum: Double?, val money: Double?, val repeated: Boolean) : ExerciseStatus
 }
 
 sealed interface TradeState {
     data object None : TradeState
     data class Pending(val plan: TradePlan) : TradeState
-    data class Open(val plan: TradePlan, val entry: Double, val currentR: Double) : TradeState
+    data class Open(val plan: TradePlan, val entry: Double, val currentR: Double, val money: Double?) : TradeState
     data object Finished : TradeState
 }
 
 /** Was mit der letzten Kerze passiert ist. */
 sealed interface Notice {
     data object Expired : Notice
-    data class Closed(val reason: ExitReason, val result: Double, val ambiguous: Boolean) : Notice
+    data class Closed(
+        val reason: ExitReason,
+        val result: Double,
+        val ambiguous: Boolean,
+        val money: Double? = null,
+    ) : Notice
 }
 
 /** Angefangene Zeichnung. */
@@ -117,7 +127,8 @@ data class TradeReview(
     val exitReason: ExitReason,
     val ambiguous: Boolean,
     val result: Double,
-    val fees: Double,
+    /** Gebuchtes Ergebnis im Demokonto. */
+    val money: Double?,
     /** Geschätzt mit dem letzten Schluss vor dem Entscheid. */
     val riskReward: Double?,
     /** Hinterlegter Trend zum Zeitpunkt des Entscheids. */
@@ -169,11 +180,16 @@ internal fun ActiveExercise.stopsAfter(step: NextStep): Boolean =
 internal fun SimRun.replacing(trade: SimTrade): SimRun =
     copy(trades = trades.filterNot { it.id == trade.id } + trade)
 
-internal fun ActiveExercise.toUiState(indicators: List<Indicator> = emptyList()): SimulatorUiState.Running {
+/** [booked] sind die Buchungen im Demokonto, nach der ID des Trades. */
+internal fun ActiveExercise.toUiState(
+    indicators: List<Indicator> = emptyList(),
+    booked: Map<String, DemoTrade> = emptyMap(),
+): SimulatorUiState.Running {
     val shown = visible
     return SimulatorUiState.Running(
         sessionId = run.session.id,
         name = scenario.name,
+        isRepeat = run.session.isRepeat,
         visible = shown,
         total = candles.size,
         drawings = drawings,
@@ -182,7 +198,8 @@ internal fun ActiveExercise.toUiState(indicators: List<Indicator> = emptyList())
         trade = when (val trade = current) {
             null -> if (isFinished) TradeState.Finished else TradeState.None
             else -> trade.entry?.let {
-                TradeState.Open(trade.plan, it, currentR = trade.plan.resultInR(it, shown.last().close))
+                val close = shown.last().close
+                TradeState.Open(trade.plan, it, trade.plan.resultInR(it, close), booked[trade.id]?.resultAt(close))
             } ?: TradeState.Pending(trade.plan)
         },
         notice = notice,
@@ -190,14 +207,22 @@ internal fun ActiveExercise.toUiState(indicators: List<Indicator> = emptyList())
 }
 
 /** Für das Ergebnis zählt der erste beendete Durchgang, weitergeführt wird der neueste offene. */
-internal fun overviewOf(scenarios: List<Scenario>, runs: List<SimRun>) = SimulatorUiState.Overview(
+internal fun overviewOf(
+    scenarios: List<Scenario>,
+    runs: List<SimRun>,
+    booked: Map<String, DemoTrade> = emptyMap(),
+) = SimulatorUiState.Overview(
     scenarios.map { scenario ->
         val own = runs.filter { it.session.scenarioId == scenario.id }
         val open = own.lastOrNull { it.session.finishedAt == null }
         val first = own.firstOrNull { it.session.finishedAt != null }
         val status = when {
             open != null -> ExerciseStatus.InProgress(open.session.visibleCount, scenario.candles().size)
-            first != null -> ExerciseStatus.Done(first.trades.sumOfResults(), own.size > 1)
+            first != null -> ExerciseStatus.Done(
+                first.trades.sumOfResults(),
+                first.trades.moneyIn(booked),
+                own.size > 1,
+            )
             else -> ExerciseStatus.New
         }
         ExerciseItem(scenario.id, scenario.name, status)
@@ -210,6 +235,7 @@ internal fun reviewOf(
     run: SimRun,
     drawings: List<Drawing>,
     cards: List<CardLink>,
+    booked: Map<String, DemoTrade> = emptyMap(),
 ) = SimulatorUiState.Review(
     scenarioId = scenario.id,
     name = scenario.name,
@@ -219,12 +245,17 @@ internal fun reviewOf(
     solution = scenario.solution,
     history = scenario.history,
     cards = scenario.solution.cardIds.mapNotNull { id -> cards.find { it.id == id } },
-    trades = run.trades.mapNotNull { it.review(scenario, candles) },
+    trades = run.trades.mapNotNull { it.review(scenario, candles, booked[it.id]?.result) },
     expired = run.trades.count { it.entry == null },
     sum = run.trades.sumOfResults(),
+    money = run.trades.moneyIn(booked),
 )
 
-internal fun SimTrade.review(scenario: Scenario, candles: List<Candle>): TradeReview? {
+/** Summe der gebuchten Ergebnisse oder null, wenn keines gebucht ist. */
+private fun List<SimTrade>.moneyIn(booked: Map<String, DemoTrade>): Double? =
+    mapNotNull { booked[it.id]?.result }.takeIf { it.isNotEmpty() }?.sum()
+
+internal fun SimTrade.review(scenario: Scenario, candles: List<Candle>, money: Double?): TradeReview? {
     val entry = entry ?: return null
     val exit = exit ?: return null
     val reason = exitReason ?: return null
@@ -237,7 +268,7 @@ internal fun SimTrade.review(scenario: Scenario, candles: List<Candle>): TradeRe
         exitReason = reason,
         ambiguous = ambiguous,
         result = plan.resultInR(entry, exit),
-        fees = plan.feesInR(entry, exit),
+        money = money,
         riskReward = plan.riskReward(candles[decisionIndex].close),
         trend = scenario.trendAt(decisionIndex),
         checked = checkedIds.toSet(),

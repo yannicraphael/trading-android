@@ -2,14 +2,15 @@ package ch.privat.chartcraft.feature.simulator
 
 import ch.privat.chartcraft.data.content.parseScenario
 import ch.privat.chartcraft.data.content.scenarioPath
+import ch.privat.chartcraft.data.user.DemoTrade
 import ch.privat.chartcraft.data.user.SimRun
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeSource
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.suggestPlan
-import ch.privat.chartcraft.feature.progress.statsOf
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -143,7 +144,7 @@ class SimulatorStateTest {
             SimRun(session(140, "b", finishedAt = 9, isRepeat = true)),
         )
         val done = overviewOf(listOf(scenario), runs)
-        assertEquals(ExerciseStatus.Done(2.0, repeated = true), done.exercises.single().status)
+        assertEquals(ExerciseStatus.Done(2.0, money = null, repeated = true), done.exercises.single().status)
         assertNull(done.next)
     }
 
@@ -162,19 +163,21 @@ class SimulatorStateTest {
     }
 
     @Test
-    fun statistikZaehltNurErsteDurchgaengeUndTrenntNachPlan() {
+    fun gebuchteTradesErscheinenInFranken() {
         val win = order(TradePlan(Direction.LONG, stopLoss = 95.0, takeProfit = 110.0), 59)
             .copy(entry = 100.0, exit = 110.0, exitReason = ExitReason.TAKE_PROFIT)
-        val open = win.copy(id = "offen", exit = null, exitReason = null)
-        val runs = listOf(
-            SimRun(session(140, "a", finishedAt = 5), listOf(win, open)),
-            SimRun(session(140, "b", finishedAt = 9, isRepeat = true), listOf(win)),
+        val booking = DemoTrade(
+            win.id, account = 1, TradeSource.SIMULATOR, scenario.id, win.direction, win.stopLoss, win.takeProfit,
+            quantity = 10.0, entry = 100.0, openedAt = 1, checkedUntil = 1, exit = 110.0,
+            exitReason = ExitReason.TAKE_PROFIT, closedAt = 2, updatedAt = 2,
         )
-        val stats = checkNotNull(statsOf(runs, listOf(scenario)))
-        assertEquals(1, stats.count)
-        assertEquals(2.0, stats.sum, 1e-9)
-        assertNull(stats.clean)
-        assertEquals(1, stats.withGaps?.count)
-        assertNull(statsOf(emptyList(), listOf(scenario)))
+        val run = SimRun(session(140, finishedAt = 5), listOf(win))
+        val booked = mapOf(win.id to booking)
+        val status = overviewOf(listOf(scenario), listOf(run), booked).exercises.single().status as ExerciseStatus.Done
+        assertEquals(97.9, checkNotNull(status.money), 1e-9)
+        val review = reviewOf(scenario, candles, run, emptyList(), emptyList(), booked)
+        assertEquals(97.9, checkNotNull(review.money), 1e-9)
+        assertEquals(97.9, checkNotNull(review.trades.single().money), 1e-9)
+        assertNull(reviewOf(scenario, candles, run, emptyList(), emptyList()).money)
     }
 }

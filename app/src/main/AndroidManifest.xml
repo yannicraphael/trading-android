@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Nur für die Live-Kurse im Demokonto. Nutzerdaten verlassen das Gerät nie. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Daten bleiben auf dem Gerät: kein automatisches Backup in die Google-Cloud. -->
     <application
         android:name=".ChartCraftApplication"
