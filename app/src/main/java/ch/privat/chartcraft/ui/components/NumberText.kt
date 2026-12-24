@@ -1,0 +1,96 @@
+package ch.privat.chartcraft.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.ui.theme.ChartCraftTheme
+import ch.privat.chartcraft.ui.theme.Spacing
+
+private val SmallestNumberSize = 12.dp
+
+/**
+ * Jeder Kurs-, Risiko- und Prozentwert läuft hier durch: gleich breite Ziffern, immer eine Zeile.
+ * Reicht der Platz nicht, schrumpft die Schrift bis 12 dp, auch bei stark vergrösserter Systemschrift.
+ * Passt der Wert selbst dann nicht, zeigen Punkte an, dass etwas fehlt.
+ */
+@Composable
+fun NumberText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = ChartCraftTheme.numbers.medium,
+    color: Color = LocalContentColor.current,
+    contentDescription: String? = null,
+) {
+    val spoken = contentDescription ?: spokenNumber(text)
+    val smallest = with(LocalDensity.current) { SmallestNumberSize.toSp() }
+    BasicText(
+        text = text,
+        modifier = modifier.semantics { this.contentDescription = spoken },
+        style = style.copy(color = color),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = if (style.fontSize.value > smallest.value) {
+            TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 1.sp)
+        } else {
+            null
+        },
+    )
+}
+
+/** Farbe und Vorzeichen gehören immer zusammen. Ein auf null gerundeter Wert bleibt neutral. */
+@Composable
+fun SignedValue(
+    value: Double?,
+    format: (Double?) -> String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = ChartCraftTheme.numbers.medium,
+) {
+    val text = format(value)
+    val color = when (text.first()) {
+        NumberFormat.PLUS -> ChartCraftTheme.trading.bullish
+        NumberFormat.MINUS -> ChartCraftTheme.trading.bearish
+        else -> LocalContentColor.current
+    }
+    NumberText(text = text, modifier = modifier, style = style, color = color)
+}
+
+/** Beschriftung links, Wert rechts. Fehlt der Platz, rückt der Wert auf eine eigene Zeile. */
+@Composable
+fun LabeledValue(label: String, modifier: Modifier = Modifier, value: @Composable () -> Unit) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        value()
+    }
+}
+
+/** Die Vorlesefunktion übergeht «−» und «–» oft, darum stehen sie hier als Wort. */
+@Composable
+private fun spokenNumber(text: String): String = when {
+    text == NumberFormat.MISSING -> stringResource(R.string.number_missing)
+    text.startsWith(NumberFormat.MINUS) -> stringResource(R.string.number_minus, text.drop(1))
+    text.startsWith(NumberFormat.PLUS) -> stringResource(R.string.number_plus, text.drop(1))
+    else -> text
+}

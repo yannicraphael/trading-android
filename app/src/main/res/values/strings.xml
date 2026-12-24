@@ -14,4 +14,15 @@
 
     <string name="version_label">Version %1$s</string>
     <string name="disclaimer">Lern-App, keine Anlageberatung.</string>
+
+    <string name="direction_long">Long</string>
+    <string name="direction_short">Short</string>
+    <string name="number_missing">kein Wert</string>
+    <string name="number_minus">minus %1$s</string>
+    <string name="number_plus">plus %1$s</string>
+    <string name="price_step_down">%1$s verringern</string>
+    <string name="price_step_up">%1$s erhöhen</string>
+    <string name="retry">Nochmals versuchen</string>
+    <string name="show_details">Technische Details anzeigen</string>
+    <string name="hide_details">Technische Details ausblenden</string>
 </resources>

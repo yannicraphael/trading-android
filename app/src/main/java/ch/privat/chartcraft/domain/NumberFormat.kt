@@ -1,0 +1,64 @@
+package ch.privat.chartcraft.domain
+
+import java.math.BigDecimal
+import java.math.RoundingMode
+
+/**
+ * Einheitliche Schreibweise aller Werte, unabhängig von der Sprache des Geräts.
+ * Gerundet wird nur hier in der Anzeige, nie in der Rechnung.
+ */
+object NumberFormat {
+    const val MISSING = "–"
+    const val PLUS = '+'
+    const val MINUS = '−'
+
+    private const val THOUSANDS = '\''
+    private const val FIXED_SPACE = '\u00A0'
+    private val PRICE_INPUT = Regex("""\d+([.,]\d*)?|[.,]\d+""")
+
+    /** `1'234.50` */
+    fun price(value: Double?): String = format(value, decimals = 2)
+
+    /** Anteil als Prozent mit Vorzeichen: 0.024 wird zu `+2.4 %`. */
+    fun signedPercent(fraction: Double?): String =
+        format(fraction, decimals = 1, shift = 2, signed = true, unit = "%")
+
+    /** Fibonacci-Verhältnis ohne Vorzeichen: 0.618 wird zu `61.8 %`. */
+    fun fibLevel(ratio: Double?): String = format(ratio, decimals = 1, shift = 2, unit = "%")
+
+    /** Chance im Verhältnis zum Risiko: 2.5 wird zu `1:2.5`. */
+    fun riskReward(value: Double?): String {
+        val text = format(value, decimals = 1)
+        return if (text == MISSING) MISSING else "1:$text"
+    }
+
+    /** Ergebnis in R: 1.8 wird zu `+1.8 R`. */
+    fun resultInR(value: Double?): String = format(value, decimals = 1, signed = true, unit = "R")
+
+    /** Liest eine Kurseingabe mit Punkt oder Komma. null, wenn es kein gültiger Kurs ist. */
+    fun parsePrice(text: String): Double? {
+        val cleaned = text.filterNot { it.isWhitespace() || it == THOUSANDS || it == '’' }
+        if (!PRICE_INPUT.matches(cleaned)) return null
+        return cleaned.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+    }
+
+    private fun format(
+        value: Double?,
+        decimals: Int,
+        shift: Int = 0,
+        signed: Boolean = false,
+        unit: String? = null,
+    ): String {
+        if (value == null || !value.isFinite()) return MISSING
+        val rounded = BigDecimal.valueOf(value).movePointRight(shift).setScale(decimals, RoundingMode.HALF_UP)
+        val digits = rounded.abs().toPlainString()
+        val whole = digits.substringBefore('.').reversed().chunked(3).joinToString(THOUSANDS.toString()).reversed()
+        return buildString {
+            // signum() ist nach dem Runden 0, darum entsteht nie «−0.0».
+            if (rounded.signum() < 0) append(MINUS)
+            if (rounded.signum() > 0 && signed) append(PLUS)
+            append(whole).append('.').append(digits.substringAfter('.'))
+            if (unit != null) append(FIXED_SPACE).append(unit)
+        }
+    }
+}
