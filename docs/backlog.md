@@ -7,3 +7,4 @@
 5. Bekannt: Jeder Debug-Build aus GitHub Actions hat eine andere Signatur. Vor einer neuen Debug-Version muss die alte Debug-App deinstalliert werden. Die echte App ist davon nicht betroffen.
 6. `CLAUDE.md`, Abschnitt 1: Der Hinweis «Room und `StateFlow` sind noch nicht eingebunden» ist seit Schritt 7 überholt. In einem eigenen PR anpassen.
 7. Zeichnen im Simulator geht nur mit dem Finger. Für die Vorlesefunktion fehlt eine Eingabe der Punkte über Felder.
+8. Feinschliff: Liegen Fibonacci-Niveaus im Chart eng beieinander (zum Beispiel im Querformat oder in der Auswertung), überdecken sich ihre Beschriftungen.
