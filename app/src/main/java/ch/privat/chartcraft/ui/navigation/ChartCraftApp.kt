@@ -34,13 +34,14 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import ch.privat.chartcraft.BuildConfig
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.feature.theory.TheoryRoot
 import ch.privat.chartcraft.ui.theme.Spacing
 
 @Composable
 fun ChartCraftApp() {
     val navigator = rememberAppNavigator()
     val entryProvider = entryProvider<NavKey> {
-        entry<TheoryRoute> { TabPlaceholder(R.string.tab_theory, R.string.theory_placeholder) }
+        entry<TheoryRoute> { TheoryRoot() }
         entry<QuizRoute> { TabPlaceholder(R.string.tab_quiz, R.string.quiz_placeholder) }
         entry<SimulatorRoute> { TabPlaceholder(R.string.tab_simulator, R.string.simulator_placeholder) }
         entry<ProgressRoute> {

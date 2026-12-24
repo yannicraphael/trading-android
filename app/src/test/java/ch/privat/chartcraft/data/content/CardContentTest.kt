@@ -1,0 +1,54 @@
+package ch.privat.chartcraft.data.content
+
+import java.io.File
+import java.io.FileNotFoundException
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Prüft die mitgelieferten Regelkarten bei jedem PR. */
+class CardContentTest {
+    private val assets = File("src/main/assets")
+    private val cards = runBlocking { ContentRepository { File(assets, it).inputStream() }.loadCards() }
+
+    @Test
+    fun jedeKarteHatEineEindeutigeId() {
+        assertTrue(cards.isNotEmpty())
+        assertEquals(cards.size, cards.map { it.id }.distinct().size)
+        cards.forEach { card ->
+            assertTrue(card.id, card.id.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")))
+            assertEquals(card.id, card.checklist.size, card.checklist.map { it.id }.distinct().size)
+        }
+    }
+
+    @Test
+    fun jedeKarteIstVollstaendig() {
+        cards.forEach { card ->
+            assertTrue(card.id, card.checklist.size in 3..6)
+            val texts = with(card) { listOf(title, summary, explanation, invalidation, commonMistake, reference) } +
+                card.checklist.map { it.text }
+            texts.forEach { assertTrue("${card.id}: «$it»", it.isNotBlank() && it == it.trim()) }
+        }
+    }
+
+    @Test
+    fun texteFolgenDerSchweizerRechtschreibung() {
+        assertFalse(File(assets, "content/cards.json").readText().contains('ß'))
+    }
+
+    @Test
+    fun defekteDateienWerdenAbgelehnt() {
+        listOf("", "{", """{"formatVersion":1}""", """{"formatVersion":2,"cards":[]}""").forEach { json ->
+            assertThrows(json, IllegalArgumentException::class.java) { parseCards(json) }
+        }
+    }
+
+    @Test
+    fun fehlendeDateiWirdGemeldet() {
+        val repository = ContentRepository { throw FileNotFoundException(it) }
+        assertThrows(FileNotFoundException::class.java) { runBlocking { repository.loadCards() } }
+    }
+}

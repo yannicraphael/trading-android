@@ -23,3 +23,9 @@
 ## 2026-12-24: Kursdaten (E6)
 
 - **Zuerst künstlich, später echte:** Quiz und Simulator starten in v1 mit künstlich erzeugten Charts samt Fehlausbrüchen. Echte Kurse folgen später, sobald eine Quelle mit passender Lizenz gefunden ist.
+
+## 2026-12-24: Schritt 4, Lerninhalte
+
+- **Neue Bausteine:** ViewModel und Lifecycle für Compose sowie der JSON-Leser `kotlinx-serialization-json`, wie in E3 freigegeben.
+- **Strenges Format:** Unbekannte oder fehlende Felder in `cards.json` gelten als Fehler. So fällt ein Tippfehler schon beim Test im PR auf und nicht erst auf dem Handy.
+- **Regelkarten:** Alle Texte sind selbst formuliert und enthalten keine Trefferquoten.

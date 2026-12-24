@@ -7,7 +7,19 @@
     <string name="tab_simulator">Simulator</string>
     <string name="tab_progress">Fortschritt</string>
 
-    <string name="theory_placeholder">Hier entstehen die Regelkarten zu Formationen, Trend, Fibonacci und Elliott-Wellen.</string>
+    <string name="topic_formations">Formationen</string>
+    <string name="topic_trend_volume">Trend und Volumen</string>
+    <string name="topic_fibonacci">Fibonacci</string>
+    <string name="topic_elliott">Elliott-Wellen</string>
+    <string name="filter_all">Alle</string>
+    <string name="filter_reset">Filter zurücksetzen</string>
+    <string name="theory_empty">Keine Karte passt zu diesem Filter.</string>
+    <string name="theory_error">Die Lerninhalte konnten nicht geladen werden. Dein Fortschritt ist nicht betroffen.</string>
+    <plurals name="card_count">
+        <item quantity="one">%1$d Karte</item>
+        <item quantity="other">%1$d Karten</item>
+    </plurals>
+
     <string name="quiz_placeholder">Hier übst du bald, Muster und Fibonacci-Niveaus im Chart zu erkennen.</string>
     <string name="simulator_placeholder">Hier deckst du bald einen Chart Kerze für Kerze auf und planst Trades.</string>
     <string name="progress_placeholder">Hier siehst du bald deinen Lernstand und die Kurz-Referenz.</string>
@@ -17,6 +29,7 @@
 
     <string name="direction_long">Long</string>
     <string name="direction_short">Short</string>
+    <string name="direction_both">Beide Richtungen</string>
     <string name="number_missing">kein Wert</string>
     <string name="number_minus">minus %1$s</string>
     <string name="number_plus">plus %1$s</string>
