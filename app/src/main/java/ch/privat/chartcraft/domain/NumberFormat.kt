@@ -23,8 +23,11 @@ object NumberFormat {
     fun signedPercent(fraction: Double?): String =
         format(fraction, decimals = 1, shift = 2, signed = true, unit = "%")
 
+    /** Anteil als Prozent ohne Vorzeichen: 0.333 wird zu `33.3 %`. */
+    fun percent(fraction: Double?): String = format(fraction, decimals = 1, shift = 2, unit = "%")
+
     /** Fibonacci-Verhältnis ohne Vorzeichen: 0.618 wird zu `61.8 %`. */
-    fun fibLevel(ratio: Double?): String = format(ratio, decimals = 1, shift = 2, unit = "%")
+    fun fibLevel(ratio: Double?): String = percent(ratio)
 
     /** Chance im Verhältnis zum Risiko: 2.5 wird zu `1:2.5`. */
     fun riskReward(value: Double?): String {

@@ -36,6 +36,7 @@ import ch.privat.chartcraft.ui.components.EmptyState
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.RuleChecklist
+import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
 import ch.privat.chartcraft.ui.components.map
@@ -155,15 +156,6 @@ private fun TextSection(title: String, text: String) {
         SectionTitle(title)
         Text(text = text, style = MaterialTheme.typography.bodyLarge)
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.semantics { heading() },
-    )
 }
 
 @Composable

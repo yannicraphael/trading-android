@@ -32,8 +32,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import ch.privat.chartcraft.BuildConfig
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.feature.progress.ProgressRoot
 import ch.privat.chartcraft.feature.theory.TheoryDetailRoot
 import ch.privat.chartcraft.feature.theory.TheoryRoot
 import ch.privat.chartcraft.ui.theme.Spacing
@@ -47,7 +47,7 @@ fun ChartCraftApp() {
         entry<QuizRoute> { TabPlaceholder(R.string.tab_quiz, R.string.quiz_placeholder) }
         entry<SimulatorRoute> { TabPlaceholder(R.string.tab_simulator, R.string.simulator_placeholder) }
         entry<ProgressRoute> {
-            TabPlaceholder(R.string.tab_progress, R.string.progress_placeholder) { AppInfo() }
+            ProgressRoot(onOpenCard = { navigator.open(TheoryCardRoute(it, AppTab.PROGRESS)) })
         }
     }
 
@@ -104,11 +104,7 @@ private fun TabLabel(text: String) {
 
 /** Platzhalter, bis der jeweilige Schritt aus dem Brief den Tab füllt. */
 @Composable
-private fun TabPlaceholder(
-    @StringRes titleRes: Int,
-    @StringRes textRes: Int,
-    footer: @Composable () -> Unit = {},
-) {
+private fun TabPlaceholder(@StringRes titleRes: Int, @StringRes textRes: Int) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -122,22 +118,5 @@ private fun TabPlaceholder(
             modifier = Modifier.semantics { heading() },
         )
         Text(text = stringResource(textRes), style = MaterialTheme.typography.bodyLarge)
-        footer()
-    }
-}
-
-@Composable
-private fun AppInfo() {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        listOf(
-            stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
-            stringResource(R.string.disclaimer),
-        ).forEach {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }

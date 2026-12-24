@@ -9,8 +9,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object TheoryRoute : NavKey
 
+/** [tab] unterscheidet dieselbe Karte, wenn sie in zwei Tabs gleichzeitig offen ist. */
 @Serializable
-data class TheoryCardRoute(val cardId: String) : NavKey
+data class TheoryCardRoute(val cardId: String, val tab: AppTab = AppTab.THEORY) : NavKey
 
 @Serializable
 data object QuizRoute : NavKey
