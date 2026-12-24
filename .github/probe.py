@@ -8,8 +8,8 @@ def dump():
         time.sleep(2)
     return x
 def texts(): return [t for t in re.findall(r' text="([^"]+)"', dump())]
-def tap(label):
-    x = dump(); m = [n for n in re.findall(r'<node[^>]*>', x) if f'text="{label}"' in n][-1]
+def tap(label, i=-1):
+    x = dump(); m = [n for n in re.findall(r'<node[^>]*>', x) if f'text="{label}"' in n][i]
     a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', m).groups())
     sh('input', 'tap', str((a + c) // 2), str((b + d) // 2)); time.sleep(2)
 def shot(name):
@@ -29,10 +29,10 @@ start(); check('Liste mit 8 Karten', has('8 Karten') and has('Doppeltop')); shot
 swipe(); swipe(); check('letzte Karte erreichbar', has('Gap-Arten')); check('Filter bleibt sichtbar', has('Alle')); shot('unten')
 swipe(False); swipe(False); swipe(False)
 tap('Trend und Volumen'); check('Leerer Filter', has('Keine Karte passt')); shot('leer')
-tap('Formationen'); check('Mehrfachauswahl', has('Doppeltop'))
+tap('Formationen', 0); check('Mehrfachauswahl', has('Doppeltop'))
 sh('settings','put','system','accelerometer_rotation','0'); sh('settings','put','system','user_rotation','1'); time.sleep(4); shot('quer')
 sh('settings','put','system','user_rotation','0'); time.sleep(4)
-tap('Formationen'); check('nach Rotation Filter noch aktiv', has('Keine Karte passt'))
+tap('Formationen', 0); check('nach Rotation Filter noch aktiv', has('Keine Karte passt'))
 tap('Quiz'); tap('Theorie'); check('Filter bleibt beim Tabwechsel', has('Keine Karte passt'))
 sh('input','keyevent','HOME'); time.sleep(5); sh('run-as',P,'kill','-9',sh('pidof',P).strip()); time.sleep(3)
 check('Prozess beendet', not sh('pidof',P).strip()); start(); check('Filter bleibt nach Prozessende', has('Keine Karte passt'))
