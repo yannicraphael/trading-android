@@ -2,9 +2,10 @@ package ch.privat.chartcraft.data.user
 
 import androidx.room3.Dao
 import androidx.room3.Database
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.RoomDatabase
-import androidx.room3.Upsert
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -33,7 +34,7 @@ interface CardProgressDao {
     @Query("SELECT cardId FROM card_progress WHERE understood = 1")
     fun observeUnderstoodIds(): Flow<List<String>>
 
-    @Upsert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(progress: CardProgress)
 }
 
