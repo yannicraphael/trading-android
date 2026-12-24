@@ -1,0 +1,54 @@
+package ch.privat.chartcraft.ui.chart
+
+import ch.privat.chartcraft.domain.Anchor
+import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.ChartPath
+import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.candles
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ChartLogicTest {
+    @Test
+    fun ausschnittBleibtInDenDaten() {
+        val start = ChartViewport.latest(140)
+        assertEquals(ChartViewport(0f, 140f), start)
+        assertEquals(ChartViewport(100f, 200f), ChartViewport.latest(300))
+
+        val zoomed = start.zoomBy(2f, focus = 1f, total = 140)
+        assertEquals(ChartViewport(70f, 70f), zoomed)
+        assertEquals(zoomed, zoomed.panBy(500f, 140))
+        assertEquals(0f, zoomed.panBy(-500f, 140).firstIndex)
+        assertEquals(30f, start.zoomBy(100f, 0.5f, 140).visibleCount)
+        assertEquals(start, zoomed.zoomBy(0.01f, 0.5f, 140))
+        assertEquals(ChartViewport(0f, 12f), ChartViewport.latest(12).zoomBy(3f, 0.5f, 12))
+    }
+
+    @Test
+    fun preisbereichUmfasstKerzenUndZeichnungen() {
+        val candles = listOf(Candle(100.0, 110.0, 95.0, 105.0, 1))
+        val range = priceRange(candles, listOf(Drawing.HorizontalLine("a", 120.0)))
+        assertTrue(range.low < 95.0 && range.high > 120.0)
+        // Ein sehr weites Fibonacci-Ziel darf den Kurs nicht zusammendrücken.
+        val far = Drawing.FibExtension("b", Anchor(0, 95.0), Anchor(1, 110.0), Anchor(2, 105.0))
+        assertTrue(priceRange(candles, listOf(far)).high < 120.0)
+        val flat = priceRange(listOf(Candle(5.0, 5.0, 5.0, 5.0, 0)), emptyList())
+        assertTrue(flat.size > 0)
+    }
+
+    @Test
+    fun achseHatRundeWerte() {
+        assertEquals(listOf(100.0, 110.0, 120.0, 130.0), axisSteps(PriceRange(98.0, 133.0), 5))
+        assertEquals(listOf(0.5, 1.0), axisSteps(PriceRange(0.3, 1.2), 2))
+    }
+
+    @Test
+    fun beschreibungNenntDieWendepunkte() {
+        val path = ChartPath(listOf(Anchor(0, 100.0), Anchor(20, 130.0), Anchor(35, 110.0), Anchor(50, 120.0)), 3, 1.0)
+        val points = turningPoints(path.candles())
+        assertEquals(4, points.size)
+        listOf(100.0, 130.0, 110.0, 120.0).zip(points).forEach { (e, a) -> assertEquals(e, a, 1.0) }
+        assertEquals(emptyList<Double>(), turningPoints(emptyList()))
+    }
+}

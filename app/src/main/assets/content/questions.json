@@ -1,0 +1,1049 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "id": "pattern-double-top",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "double-top",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 18, "price": 130}, {"index": 26, "price": 119}, {"index": 36, "price": 129.5}, {"index": 46, "price": 116}, {"index": 60, "price": 106}], "seed": 11, "noise": 1.8, "volumes": [{"from": 43, "to": 48, "factor": 2}]},
+        "visible": 47,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 119},
+          {"type": "MARK", "id": "d2", "at": {"index": 18, "price": 130}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 36, "price": 129.5}, "label": "2", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "double-top", "label": "Doppeltop"},
+        {"id": "rectangle", "label": "Rechteck", "whyNot": "Ein Rechteck hat keinen klaren Bruch einer Seite und pendelt länger zwischen beiden Grenzen."},
+        {"id": "triangle", "label": "Dreieck", "whyNot": "Bei einem Dreieck laufen zwei Linien zusammen. Hier liegen die beiden Hochs auf gleicher Höhe, und es gibt nur ein Tief dazwischen."},
+        {"id": "flag", "label": "Flagge", "whyNot": "Eine Flagge ist eine kurze, kleine Pause nach einem steilen Mast. Hier ist der Rücksetzer dafür zu gross."}
+      ],
+      "correctId": "double-top",
+      "rule": "Zwei Hochs auf ähnlicher Höhe nach einem Anstieg. Der Schluss unter der Nackenlinie bestätigt die Formation."
+    },
+    {
+      "id": "pattern-double-bottom",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "double-bottom",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 135}, {"index": 17, "price": 104}, {"index": 26, "price": 115}, {"index": 36, "price": 104.6}, {"index": 47, "price": 118}, {"index": 60, "price": 127}], "seed": 12, "noise": 1.8, "volumes": [{"from": 44, "to": 49, "factor": 2.2}]},
+        "visible": 48,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 115},
+          {"type": "MARK", "id": "d2", "at": {"index": 17, "price": 104}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 36, "price": 104.6}, "label": "2", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "double-bottom", "label": "Doppelboden"},
+        {"id": "inverse-hs", "label": "Umgekehrte Schulter-Kopf-Schulter", "whyNot": "Dafür braucht es drei Tiefs, das mittlere klar am tiefsten. Hier sind es nur zwei auf ähnlicher Höhe."},
+        {"id": "falling-triangle", "label": "Fallendes Dreieck", "whyNot": "Beim fallenden Dreieck sinken die Hochs, und der Kurs bricht eher nach unten aus."},
+        {"id": "flag", "label": "Flagge", "whyNot": "Eine Flagge folgt auf einen steilen Mast und bleibt klein. Hier dreht der Kurs nach einem Abwärtstrend."}
+      ],
+      "correctId": "double-bottom",
+      "rule": "Zwei Tiefs auf ähnlicher Höhe nach einem Rückgang. Der Schluss über der Nackenlinie bestätigt die Formation."
+    },
+    {
+      "id": "pattern-head-shoulders",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "head-and-shoulders",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 95}, {"index": 14, "price": 120}, {"index": 21, "price": 112}, {"index": 31, "price": 132}, {"index": 41, "price": 112.5}, {"index": 49, "price": 121}, {"index": 58, "price": 109}, {"index": 70, "price": 99}], "seed": 13, "noise": 1.8, "volumes": [{"from": 55, "to": 60, "factor": 2}]},
+        "visible": 59,
+        "solution": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 21, "price": 112}, "b": {"index": 58, "price": 113}},
+          {"type": "MARK", "id": "d2", "at": {"index": 14, "price": 120}, "label": "S", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 31, "price": 132}, "label": "K", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 49, "price": 121}, "label": "S", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "head-shoulders", "label": "Schulter-Kopf-Schulter"},
+        {"id": "double-top", "label": "Doppeltop", "whyNot": "Ein Doppeltop hat zwei ähnlich hohe Hochs. Hier sind es drei, und das mittlere ragt klar heraus."},
+        {"id": "symmetric-triangle", "label": "Symmetrisches Dreieck", "whyNot": "Die Schwankungen werden hier nicht gleichmässig enger, sondern in der Mitte am grössten."},
+        {"id": "rectangle", "label": "Rechteck", "whyNot": "Die Hochs liegen nicht auf einer waagrechten Linie."}
+      ],
+      "correctId": "head-shoulders",
+      "rule": "Der Kopf überragt beide Schultern. Der Schluss unter der Nackenlinie bestätigt die Formation."
+    },
+    {
+      "id": "pattern-inverse-head-shoulders",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "head-and-shoulders",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 140}, {"index": 14, "price": 114}, {"index": 22, "price": 123}, {"index": 32, "price": 101}, {"index": 42, "price": 122.5}, {"index": 50, "price": 113}, {"index": 59, "price": 126}, {"index": 70, "price": 136}], "seed": 14, "noise": 1.8, "volumes": [{"from": 56, "to": 61, "factor": 2.2}]},
+        "visible": 60,
+        "solution": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 22, "price": 123}, "b": {"index": 59, "price": 122}},
+          {"type": "MARK", "id": "d2", "at": {"index": 14, "price": 114}, "label": "S", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 32, "price": 101}, "label": "K", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 50, "price": 113}, "label": "S", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "inverse-hs", "label": "Umgekehrte Schulter-Kopf-Schulter"},
+        {"id": "double-bottom", "label": "Doppelboden", "whyNot": "Beim Doppelboden liegen zwei Tiefs auf ähnlicher Höhe. Hier ist das mittlere von drei Tiefs klar das tiefste."},
+        {"id": "rising-triangle", "label": "Steigendes Dreieck", "whyNot": "Beim steigenden Dreieck steigen alle Tiefs nacheinander. Hier fällt das zweite tiefer als das erste."},
+        {"id": "rectangle", "label": "Rechteck", "whyNot": "Die Tiefs liegen nicht auf einer waagrechten Linie."}
+      ],
+      "correctId": "inverse-hs",
+      "rule": "Drei Tiefs nach einem Abwärtstrend, das mittlere ist das tiefste. Der Schluss über der Nackenlinie bestätigt die Formation."
+    },
+    {
+      "id": "pattern-rising-triangle",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "triangles",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 92}, {"index": 14, "price": 120}, {"index": 22, "price": 106}, {"index": 30, "price": 120.2}, {"index": 37, "price": 111}, {"index": 44, "price": 119.9}, {"index": 50, "price": 115}, {"index": 57, "price": 124}, {"index": 68, "price": 134}], "seed": 15, "noise": 1.5, "volumes": [{"from": 20, "to": 53, "factor": 0.7}, {"from": 54, "to": 58, "factor": 2}]},
+        "visible": 53,
+        "solution": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 14, "price": 120}, "b": {"index": 53, "price": 120}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 22, "price": 106}, "b": {"index": 53, "price": 116.5}}
+        ]
+      },
+      "choices": [
+        {"id": "rising-triangle", "label": "Steigendes Dreieck"},
+        {"id": "falling-triangle", "label": "Fallendes Dreieck", "whyNot": "Beim fallenden Dreieck ist die untere Linie waagrecht und die Hochs sinken. Hier ist es umgekehrt."},
+        {"id": "rectangle", "label": "Rechteck", "whyNot": "Beim Rechteck wären auch die Tiefs auf gleicher Höhe. Hier steigen sie."},
+        {"id": "double-top", "label": "Doppeltop", "whyNot": "Der Kurs berührt den Widerstand dreimal, und die Tiefs dazwischen steigen. Ein Bruch nach unten fehlt."}
+      ],
+      "correctId": "rising-triangle",
+      "rule": "Waagrechter Widerstand und steigende Tiefs. Das Signal kommt erst mit einem Schluss ausserhalb."
+    },
+    {
+      "id": "pattern-symmetric-triangle",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "triangles",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 12, "price": 130}, {"index": 21, "price": 108}, {"index": 30, "price": 125}, {"index": 38, "price": 112}, {"index": 45, "price": 121}, {"index": 51, "price": 115}, {"index": 57, "price": 124}, {"index": 68, "price": 135}], "seed": 16, "noise": 1.5, "volumes": [{"from": 20, "to": 52, "factor": 0.7}, {"from": 54, "to": 58, "factor": 2}]},
+        "visible": 53,
+        "solution": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 12, "price": 130}, "b": {"index": 53, "price": 118}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 21, "price": 108}, "b": {"index": 53, "price": 115.8}}
+        ]
+      },
+      "choices": [
+        {"id": "symmetric-triangle", "label": "Symmetrisches Dreieck"},
+        {"id": "head-shoulders", "label": "Schulter-Kopf-Schulter", "whyNot": "Dafür müsste das mittlere Hoch das höchste sein. Hier sinken die Hochs nacheinander."},
+        {"id": "rising-triangle", "label": "Steigendes Dreieck", "whyNot": "Beim steigenden Dreieck ist die obere Linie waagrecht. Hier fällt sie."},
+        {"id": "rectangle", "label": "Rechteck", "whyNot": "Die Schwankungen werden hier immer enger, beim Rechteck bleiben sie etwa gleich."}
+      ],
+      "correctId": "symmetric-triangle",
+      "rule": "Sinkende Hochs und steigende Tiefs laufen zusammen. Die Richtung steht erst mit dem Ausbruch fest."
+    },
+    {
+      "id": "pattern-bull-flag",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "flag-pennant",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 102}, {"index": 19, "price": 130}, {"index": 24, "price": 125}, {"index": 27, "price": 127.5}, {"index": 32, "price": 122.5}, {"index": 35, "price": 125}, {"index": 39, "price": 120.5}, {"index": 46, "price": 132}, {"index": 56, "price": 146}], "seed": 17, "noise": 1.5, "volumes": [{"from": 11, "to": 19, "factor": 2}, {"from": 20, "to": 39, "factor": 0.6}, {"from": 41, "to": 46, "factor": 1.8}]},
+        "visible": 40,
+        "solution": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 19, "price": 130}, "b": {"index": 39, "price": 122.8}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 24, "price": 125}, "b": {"index": 39, "price": 120.5}}
+        ]
+      },
+      "choices": [
+        {"id": "flag", "label": "Flagge"},
+        {"id": "falling-triangle", "label": "Fallendes Dreieck", "whyNot": "Beim Dreieck laufen die Linien zusammen. Hier verlaufen sie etwa parallel, und der Abstand bleibt gleich."},
+        {"id": "double-top", "label": "Doppeltop", "whyNot": "Es gibt kein zweites Hoch auf der Höhe des ersten."},
+        {"id": "rectangle", "label": "Rechteck", "whyNot": "Die Pause ist leicht nach unten geneigt und kurz. Ein Rechteck verläuft waagrecht."}
+      ],
+      "correctId": "flag",
+      "rule": "Steiler Mast, danach eine kurze, leicht gegen die Bewegung geneigte Pause. Erwartet wird ein Ausbruch in Richtung des Mastes."
+    },
+    {
+      "id": "pattern-rectangle",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "rectangle",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 90}, {"index": 12, "price": 115}, {"index": 20, "price": 105}, {"index": 28, "price": 115.2}, {"index": 36, "price": 104.8}, {"index": 44, "price": 114.9}, {"index": 52, "price": 105.1}, {"index": 59, "price": 118}, {"index": 70, "price": 128}], "seed": 18, "noise": 1.5, "volumes": [{"from": 56, "to": 61, "factor": 2}]},
+        "visible": 55,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 115},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 105}
+        ]
+      },
+      "choices": [
+        {"id": "rectangle", "label": "Rechteck"},
+        {"id": "symmetric-triangle", "label": "Symmetrisches Dreieck", "whyNot": "Die Schwankungen werden nicht enger, Hochs und Tiefs bleiben auf gleicher Höhe."},
+        {"id": "double-top", "label": "Doppeltop", "whyNot": "Der Kurs hat beide Grenzen mehr als zweimal berührt und die untere nicht gebrochen."},
+        {"id": "flag", "label": "Flagge", "whyNot": "Die Phase dauert länger als der Anstieg davor. Eine Flagge ist kurz und klein."}
+      ],
+      "correctId": "rectangle",
+      "rule": "Der Kurs pendelt zwischen zwei waagrechten Grenzen. Das Signal kommt erst mit einem Schluss ausserhalb."
+    },
+    {
+      "id": "pattern-breakout-gap",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "gap-types",
+      "prompt": "Welche Art von Gap ist am rechten Rand zu sehen?",
+      "spoken": "Am rechten Rand eröffnet der Kurs mit einer Lücke nach oben, bei deutlich höherem Volumen.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 106}, {"index": 6, "price": 111}, {"index": 13, "price": 104}, {"index": 20, "price": 111.2}, {"index": 27, "price": 104.2}, {"index": 34, "price": 110.8}, {"index": 40, "price": 107}, {"index": 41, "price": 115}, {"index": 46, "price": 120}, {"index": 60, "price": 133}], "seed": 19, "noise": 1.35, "gaps": [41], "volumes": [{"from": 41, "to": 43, "factor": 2.6}]},
+        "visible": 43,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 111.2}
+        ]
+      },
+      "choices": [
+        {"id": "breakout-gap", "label": "Ausbruchs-Gap"},
+        {"id": "common-gap", "label": "Gewöhnliches Gap", "whyNot": "Ein gewöhnliches Gap bleibt innerhalb der Seitwärtsphase. Hier verlässt der Kurs sie mit hohem Volumen."},
+        {"id": "runaway-gap", "label": "Fortsetzungs-Gap", "whyNot": "Ein Fortsetzungs-Gap liegt mitten in einem laufenden Trend. Hier ging eine Seitwärtsphase voraus."},
+        {"id": "exhaustion-gap", "label": "Erschöpfungs-Gap", "whyNot": "Ein Erschöpfungs-Gap tritt gegen Ende eines langen Trends auf. Hier beginnt die Bewegung erst."}
+      ],
+      "correctId": "breakout-gap",
+      "rule": "Das Gap verlässt eine Seitwärtsphase und steht am Anfang einer Bewegung."
+    },
+    {
+      "id": "breakout-double-bottom-real",
+      "type": "BREAKOUT",
+      "topic": "FORMATIONS",
+      "cardId": "double-bottom",
+      "prompt": "Der Kurs verlässt den Doppelboden nach oben. Eher ein echter Ausbruch oder eher ein Fakeout? Achte auf Volumen und Schlusskurse.",
+      "spoken": "Mehrere Kerzen schliessen über der Linie. Das Volumen ist dabei deutlich höher als zuvor.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 132}, {"index": 16, "price": 103}, {"index": 24, "price": 113}, {"index": 33, "price": 103.4}, {"index": 43, "price": 116}, {"index": 46, "price": 118}, {"index": 52, "price": 114}, {"index": 66, "price": 130}], "seed": 20, "noise": 1.5, "volumes": [{"from": 41, "to": 46, "factor": 2.6}]},
+        "visible": 47,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 113}
+        ]
+      },
+      "choices": [
+        {"id": "real", "label": "Eher echter Ausbruch"},
+        {"id": "fake", "label": "Eher Fakeout", "whyNot": "Mehrere Kerzen schliessen über der Nackenlinie, und das Volumen ist deutlich erhöht. Das spricht gegen einen Fakeout, schliesst ihn aber nicht aus."}
+      ],
+      "correctId": "real",
+      "rule": "Schlusskurse jenseits der Marke und hohes Volumen sprechen für einen echten Ausbruch. Eine Garantie gibt es nie."
+    },
+    {
+      "id": "trend-up",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-structure",
+      "prompt": "Welche Trendstruktur zeigt der Chart?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 112}, {"index": 16, "price": 106}, {"index": 27, "price": 121}, {"index": 34, "price": 114}, {"index": 46, "price": 131}, {"index": 52, "price": 125}, {"index": 62, "price": 139}], "seed": 21, "noise": 1.8},
+        "visible": 53,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 10, "price": 112}, "label": "H1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 27, "price": 121}, "label": "H2", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 46, "price": 131}, "label": "H3", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 16, "price": 106}, "label": "T1", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 34, "price": 114}, "label": "T2", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "up", "label": "Aufwärtstrend"},
+        {"id": "down", "label": "Abwärtstrend", "whyNot": "Hochs und Tiefs steigen hier. Im Abwärtstrend würden beide fallen."},
+        {"id": "side", "label": "Seitwärtsphase", "whyNot": "Jedes Hoch liegt klar über dem vorherigen. Seitwärts wären sie auf ähnlicher Höhe."},
+        {"id": "broken", "label": "Aufwärtstrend mit gebrochener Struktur", "whyNot": "Der Kurs ist nie unter das letzte wichtige Tief gefallen."}
+      ],
+      "correctId": "up",
+      "rule": "Steigende Hochs und steigende Tiefs ergeben einen Aufwärtstrend."
+    },
+    {
+      "id": "trend-down",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-structure",
+      "prompt": "Welche Trendstruktur zeigt der Chart?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 140}, {"index": 11, "price": 124}, {"index": 17, "price": 131}, {"index": 28, "price": 115}, {"index": 35, "price": 122}, {"index": 47, "price": 106}, {"index": 53, "price": 112}, {"index": 63, "price": 98}], "seed": 22, "noise": 1.8},
+        "visible": 54,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 17, "price": 131}, "label": "H1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 35, "price": 122}, "label": "H2", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 11, "price": 124}, "label": "T1", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 28, "price": 115}, "label": "T2", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 47, "price": 106}, "label": "T3", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "down", "label": "Abwärtstrend"},
+        {"id": "up", "label": "Aufwärtstrend", "whyNot": "Hochs und Tiefs fallen hier. Im Aufwärtstrend würden beide steigen."},
+        {"id": "side", "label": "Seitwärtsphase", "whyNot": "Jedes Tief liegt klar unter dem vorherigen. Seitwärts wären sie auf ähnlicher Höhe."},
+        {"id": "broken", "label": "Aufwärtstrend mit gebrochener Struktur", "whyNot": "Es gab vorher keinen Aufwärtstrend, dessen Struktur brechen könnte."}
+      ],
+      "correctId": "down",
+      "rule": "Fallende Hochs und fallende Tiefs ergeben einen Abwärtstrend."
+    },
+    {
+      "id": "trend-sideways",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-structure",
+      "prompt": "Welche Trendstruktur zeigt der Chart?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 110}, {"index": 8, "price": 117}, {"index": 17, "price": 105}, {"index": 26, "price": 116.5}, {"index": 35, "price": 105.4}, {"index": 44, "price": 117.2}, {"index": 53, "price": 104.8}, {"index": 63, "price": 115}], "seed": 23, "noise": 1.8},
+        "visible": 54,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 117},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 105}
+        ]
+      },
+      "choices": [
+        {"id": "side", "label": "Seitwärtsphase"},
+        {"id": "up", "label": "Aufwärtstrend", "whyNot": "Die Hochs und Tiefs liegen immer wieder auf ähnlicher Höhe, sie steigen nicht."},
+        {"id": "down", "label": "Abwärtstrend", "whyNot": "Die Hochs und Tiefs liegen immer wieder auf ähnlicher Höhe, sie fallen nicht."},
+        {"id": "broken", "label": "Aufwärtstrend mit gebrochener Struktur", "whyNot": "Ein Aufwärtstrend mit steigenden Hochs und Tiefs ist nirgends zu sehen."}
+      ],
+      "correctId": "side",
+      "rule": "Fehlen steigende oder fallende Hochs und Tiefs, bewegt sich der Kurs seitwärts."
+    },
+    {
+      "id": "trend-broken",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-structure",
+      "prompt": "Welche Trendstruktur zeigt der Chart?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 11, "price": 112}, {"index": 17, "price": 106}, {"index": 28, "price": 124}, {"index": 35, "price": 116}, {"index": 44, "price": 122.5}, {"index": 52, "price": 111}, {"index": 57, "price": 115}, {"index": 67, "price": 103}], "seed": 24, "noise": 1.8},
+        "visible": 54,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 116},
+          {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 124}, "label": "H", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 35, "price": 116}, "label": "T", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "broken", "label": "Aufwärtstrend mit gebrochener Struktur"},
+        {"id": "up", "label": "Aufwärtstrend", "whyNot": "Der letzte Rückgang hat das vorherige wichtige Tief unterschritten. Die Struktur ist nicht mehr intakt."},
+        {"id": "down", "label": "Abwärtstrend", "whyNot": "Eine Serie fallender Hochs und Tiefs fehlt noch. Bisher ist nur der Aufwärtstrend gebrochen."},
+        {"id": "side", "label": "Seitwärtsphase", "whyNot": "Hochs und Tiefs liegen nicht auf ähnlicher Höhe."}
+      ],
+      "correctId": "broken",
+      "rule": "Fällt der Kurs im Aufwärtstrend unter das letzte wichtige Tief, ist die Struktur gebrochen. Das ist eine Warnung, noch kein fertiger Abwärtstrend."
+    },
+    {
+      "id": "trend-role-reversal",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "role-reversal",
+      "prompt": "Was zeigt der Kurs an der eingezeichneten Linie?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 98}, {"index": 10, "price": 114.8}, {"index": 18, "price": 105}, {"index": 27, "price": 115.1}, {"index": 34, "price": 107}, {"index": 43, "price": 123}, {"index": 50, "price": 115.2}, {"index": 56, "price": 120}, {"index": 66, "price": 132}], "seed": 25, "noise": 1.5, "volumes": [{"from": 38, "to": 43, "factor": 2}]},
+        "visible": 54,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 115}
+        ],
+        "solution": [
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 114.8}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 27, "price": 115.1}, "label": "2", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 50, "price": 115.2}, "label": "3", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "role-reversal", "label": "Widerstand wird zur Unterstützung"},
+        {"id": "fakeout", "label": "Fakeout nach oben", "whyNot": "Der Kurs ist nach dem Ausbruch nicht unter die Linie zurückgefallen, sondern hat dort gedreht."},
+        {"id": "support-resistance", "label": "Unterstützung wird zum Widerstand", "whyNot": "Die Linie hat den Kurs zuerst von oben gebremst. Sie war also vorher Widerstand."},
+        {"id": "nothing", "label": "Keine Reaktion", "whyNot": "Der Kurs hat mehrmals genau im Bereich dieser Linie gedreht."}
+      ],
+      "correctId": "role-reversal",
+      "rule": "Nach einem klaren Ausbruch wird ein Widerstand oft zur Unterstützung. Der Rücklauf, der hält, bestätigt das."
+    },
+    {
+      "id": "breakout-resistance-real",
+      "type": "BREAKOUT",
+      "topic": "TREND_VOLUME",
+      "cardId": "volume-confirmation",
+      "prompt": "Der Kurs hat die Linie überschritten. Eher ein echter Ausbruch oder eher ein Fakeout? Achte auf Volumen und Schlusskurse.",
+      "spoken": "Mehrere Kerzen schliessen über der Linie. Das Volumen ist dabei deutlich höher als zuvor.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 117.8}, {"index": 20, "price": 108}, {"index": 29, "price": 118}, {"index": 37, "price": 110}, {"index": 45, "price": 122}, {"index": 49, "price": 124}, {"index": 55, "price": 119}, {"index": 68, "price": 136}], "seed": 26, "noise": 1.5, "volumes": [{"from": 42, "to": 49, "factor": 2.7}]},
+        "visible": 50,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 118}
+        ]
+      },
+      "choices": [
+        {"id": "real", "label": "Eher echter Ausbruch"},
+        {"id": "fake", "label": "Eher Fakeout", "whyNot": "Mehrere Kerzen schliessen über der Linie, begleitet von deutlich höherem Volumen. Beides spricht gegen einen Fakeout."}
+      ],
+      "correctId": "real",
+      "rule": "Ein Ausbruch mit Schlusskursen jenseits der Marke und deutlich erhöhtem Volumen wirkt glaubwürdig."
+    },
+    {
+      "id": "breakout-resistance-fake",
+      "type": "BREAKOUT",
+      "topic": "TREND_VOLUME",
+      "cardId": "fakeout",
+      "prompt": "Der Kurs hat die Linie überschritten. Eher ein echter Ausbruch oder eher ein Fakeout? Achte auf Volumen und Schlusskurse.",
+      "spoken": "Eine Kerze reicht nur mit dem Docht deutlich über die Linie, danach schliesst der Kurs wieder darunter. Das Volumen ist tiefer als zuvor.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 99}, {"index": 11, "price": 117.8}, {"index": 20, "price": 109}, {"index": 29, "price": 118}, {"index": 37, "price": 111}, {"index": 43, "price": 117.4}, {"index": 44, "price": 120.6}, {"index": 45, "price": 116.8}, {"index": 46, "price": 116.2}, {"index": 60, "price": 104}], "seed": 27, "noise": 1.5, "longWicks": [44], "volumes": [{"from": 40, "to": 46, "factor": 0.55}]},
+        "visible": 47,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 118}
+        ]
+      },
+      "choices": [
+        {"id": "fake", "label": "Eher Fakeout"},
+        {"id": "real", "label": "Eher echter Ausbruch", "whyNot": "Nur ein Docht reicht klar über die Linie, das Volumen ist schwach, und der Kurs ist sofort zurückgekehrt."}
+      ],
+      "correctId": "fake",
+      "rule": "Ein Docht jenseits der Marke, schwaches Volumen und eine rasche Rückkehr sprechen für einen Fakeout."
+    },
+    {
+      "id": "breakout-support-fake",
+      "type": "BREAKOUT",
+      "topic": "TREND_VOLUME",
+      "cardId": "fakeout",
+      "prompt": "Der Kurs hat die Linie unterschritten. Eher ein echter Ausbruch oder eher ein Fakeout? Achte auf Volumen und Schlusskurse.",
+      "spoken": "Eine Kerze reicht nur mit dem Docht deutlich unter die Linie, danach steigt der Kurs wieder darüber. Das Volumen ist tiefer als zuvor.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 126}, {"index": 10, "price": 108.2}, {"index": 19, "price": 117}, {"index": 28, "price": 108}, {"index": 36, "price": 115}, {"index": 42, "price": 108.6}, {"index": 43, "price": 105.2}, {"index": 44, "price": 108.8}, {"index": 45, "price": 110.2}, {"index": 60, "price": 124}], "seed": 28, "noise": 1.5, "longWicks": [43], "volumes": [{"from": 39, "to": 45, "factor": 0.55}]},
+        "visible": 46,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 108}
+        ]
+      },
+      "choices": [
+        {"id": "fake", "label": "Eher Fakeout"},
+        {"id": "real", "label": "Eher echter Ausbruch", "whyNot": "Der Kurs hat nicht klar unter der Linie geschlossen, das Volumen ist schwach, und er steht bereits wieder darüber."}
+      ],
+      "correctId": "fake",
+      "rule": "Auch nach unten gilt: Ohne Schlusskurs jenseits der Marke und ohne Volumen ist Vorsicht angebracht."
+    },
+    {
+      "id": "volume-fading",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "volume-confirmation",
+      "prompt": "Der Kurs macht neue Hochs. Was sagt das Volumen dazu?",
+      "spoken": "Das Volumen ist beim ersten Anstieg hoch, beim zweiten kleiner und beim dritten am kleinsten.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 115}, {"index": 18, "price": 110}, {"index": 30, "price": 122}, {"index": 36, "price": 117}, {"index": 48, "price": 127}, {"index": 55, "price": 120}, {"index": 66, "price": 111}], "seed": 29, "noise": 1.5, "volumes": [{"from": 0, "to": 12, "factor": 2.2}, {"from": 13, "to": 18, "factor": 1.0}, {"from": 19, "to": 30, "factor": 1.4}, {"from": 31, "to": 36, "factor": 0.8}, {"from": 37, "to": 48, "factor": 0.7}]},
+        "visible": 49,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 12, "price": 115}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 30, "price": 122}, "label": "2", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 48, "price": 127}, "label": "3", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "fading", "label": "Der Schwung lässt möglicherweise nach"},
+        {"id": "confirmed", "label": "Das Volumen bestätigt den Trend", "whyNot": "Dafür müsste das Volumen bei den Anstiegen zunehmen. Hier wird es bei jedem neuen Hoch kleiner."},
+        {"id": "reversal", "label": "Der Trend hat sicher gedreht", "whyNot": "Das Volumen warnt nur. Der Kurs macht noch steigende Hochs und Tiefs, eine Wende ist nicht bestätigt."},
+        {"id": "nothing", "label": "Das Volumen verändert sich nicht", "whyNot": "Die Volumenbalken der drei Anstiege werden deutlich kleiner."}
+      ],
+      "correctId": "fading",
+      "rule": "Neue Hochs bei sinkendem Volumen sind eine Warnung. Der Kurs hat trotzdem immer Vorrang."
+    },
+    {
+      "id": "trendline-touch",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trendline",
+      "prompt": "Was ist an der Trendlinie passiert?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 113}, {"index": 16, "price": 106.4}, {"index": 27, "price": 122}, {"index": 36, "price": 114.4}, {"index": 46, "price": 130}, {"index": 56, "price": 122.4}, {"index": 61, "price": 128}, {"index": 71, "price": 140}], "seed": 30, "noise": 1.5},
+        "visible": 60,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 59, "price": 123.6}}
+        ],
+        "solution": [
+          {"type": "MARK", "id": "d2", "at": {"index": 16, "price": 106.4}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 36, "price": 114.4}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 56, "price": 122.4}, "label": "3", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "third-touch", "label": "Weitere Berührung, die Linie hält"},
+        {"id": "broken", "label": "Die Linie ist gebrochen", "whyNot": "Der Kurs hat nicht klar unter der Linie geschlossen, sondern dort wieder nach oben gedreht."},
+        {"id": "resistance", "label": "Die Linie wirkt als Widerstand", "whyNot": "Die Linie liegt unter dem Kurs. Sie stützt ihn von unten."},
+        {"id": "invalid", "label": "Die Linie ist falsch gezeichnet", "whyNot": "Sie verbindet die steigenden Tiefs und schneidet keine Kerzenkörper. So wird sie im Aufwärtstrend gezeichnet."}
+      ],
+      "correctId": "third-touch",
+      "rule": "Im Aufwärtstrend verbindet die Linie steigende Tiefs. Jede weitere Berührung mit Reaktion bestätigt, dass der Markt sie beachtet."
+    },
+    {
+      "id": "fib-ret-382-up",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-retracement",
+      "prompt": "Die Bewegung lief von 100.00 auf 150.00. Die Korrektur drehte bei 130.90. Welches Retracement wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 122.5}, {"index": 14, "price": 115.0}, {"index": 28, "price": 150}, {"index": 33, "price": 141.41}, {"index": 37, "price": 145.22}, {"index": 46, "price": 130.9}, {"index": 51, "price": 137.59}, {"index": 66, "price": 156.0}], "seed": 41, "noise": 1.65},
+        "visible": 52,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 150}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 46, "price": 130.9}, "label": "C", "above": false}
+        ],
+        "solution": [
+          {"type": "FIB_RETRACEMENT", "id": "d4", "start": {"index": 0, "price": 100}, "end": {"index": 28, "price": 150}}
+        ]
+      },
+      "choices": [
+        {"id": "r382", "label": "38.2\u00a0%"},
+        {"id": "r236", "label": "23.6\u00a0%", "whyNot": "23.6\u00a0% läge bei 138.20. Der Kurs drehte bei 130.90."},
+        {"id": "r500", "label": "50.0\u00a0%", "whyNot": "50.0\u00a0% läge bei 125.00. Der Kurs drehte bei 130.90."},
+        {"id": "r618", "label": "61.8\u00a0%", "whyNot": "61.8\u00a0% läge bei 119.10. Der Kurs drehte bei 130.90."}
+      ],
+      "correctId": "r382",
+      "rule": "Die Bewegung ist 50.00 Punkte lang, die Korrektur 19.10. Das sind 38.2\u00a0%."
+    },
+    {
+      "id": "fib-ret-618-up",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-retracement",
+      "prompt": "Die Bewegung lief von 80.00 auf 120.00. Die Korrektur drehte bei 95.28. Welches Retracement wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 80}, {"index": 9, "price": 98.0}, {"index": 14, "price": 92.0}, {"index": 28, "price": 120}, {"index": 33, "price": 108.88}, {"index": 37, "price": 113.82}, {"index": 46, "price": 95.28}, {"index": 51, "price": 103.93}, {"index": 66, "price": 124.8}], "seed": 42, "noise": 1.32},
+        "visible": 52,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 80}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 120}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 46, "price": 95.28}, "label": "C", "above": false}
+        ],
+        "solution": [
+          {"type": "FIB_RETRACEMENT", "id": "d4", "start": {"index": 0, "price": 80}, "end": {"index": 28, "price": 120}}
+        ]
+      },
+      "choices": [
+        {"id": "r618", "label": "61.8\u00a0%"},
+        {"id": "r382", "label": "38.2\u00a0%", "whyNot": "38.2\u00a0% läge bei 104.72. Der Kurs drehte bei 95.28."},
+        {"id": "r500", "label": "50.0\u00a0%", "whyNot": "50.0\u00a0% läge bei 100.00. Der Kurs drehte bei 95.28."},
+        {"id": "r786", "label": "78.6\u00a0%", "whyNot": "78.6\u00a0% läge bei 88.56. Der Kurs drehte bei 95.28."}
+      ],
+      "correctId": "r618",
+      "rule": "Die Bewegung ist 40.00 Punkte lang, die Korrektur 24.72. Das sind 61.8\u00a0%."
+    },
+    {
+      "id": "fib-ret-500-down",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-retracement",
+      "prompt": "Die Bewegung lief von 160.00 auf 120.00. Die Korrektur drehte bei 140.00. Welches Retracement wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 160}, {"index": 9, "price": 142.0}, {"index": 14, "price": 148.0}, {"index": 28, "price": 120}, {"index": 33, "price": 129.0}, {"index": 37, "price": 125.0}, {"index": 46, "price": 140.0}, {"index": 51, "price": 133.0}, {"index": 66, "price": 115.2}], "seed": 43, "noise": 1.32},
+        "visible": 52,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 160}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 120}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 46, "price": 140.0}, "label": "C", "above": true}
+        ],
+        "solution": [
+          {"type": "FIB_RETRACEMENT", "id": "d4", "start": {"index": 0, "price": 160}, "end": {"index": 28, "price": 120}}
+        ]
+      },
+      "choices": [
+        {"id": "r500", "label": "50.0\u00a0%"},
+        {"id": "r382", "label": "38.2\u00a0%", "whyNot": "38.2\u00a0% läge bei 135.28. Der Kurs drehte bei 140.00."},
+        {"id": "r618", "label": "61.8\u00a0%", "whyNot": "61.8\u00a0% läge bei 144.72. Der Kurs drehte bei 140.00."},
+        {"id": "r786", "label": "78.6\u00a0%", "whyNot": "78.6\u00a0% läge bei 151.44. Der Kurs drehte bei 140.00."}
+      ],
+      "correctId": "r500",
+      "rule": "Die Bewegung ist 40.00 Punkte lang, die Korrektur 20.00. Das sind 50.0\u00a0%."
+    },
+    {
+      "id": "fib-ret-786-down",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-retracement",
+      "prompt": "Die Bewegung lief von 150.00 auf 100.00. Die Korrektur drehte bei 139.30. Welches Retracement wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 150}, {"index": 9, "price": 127.5}, {"index": 14, "price": 135.0}, {"index": 28, "price": 100}, {"index": 33, "price": 117.69}, {"index": 37, "price": 109.83}, {"index": 46, "price": 139.3}, {"index": 51, "price": 125.55}, {"index": 66, "price": 94.0}], "seed": 44, "noise": 1.65},
+        "visible": 52,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 150}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 100}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 46, "price": 139.3}, "label": "C", "above": true}
+        ],
+        "solution": [
+          {"type": "FIB_RETRACEMENT", "id": "d4", "start": {"index": 0, "price": 150}, "end": {"index": 28, "price": 100}}
+        ]
+      },
+      "choices": [
+        {"id": "r786", "label": "78.6\u00a0%"},
+        {"id": "r500", "label": "50.0\u00a0%", "whyNot": "50.0\u00a0% läge bei 125.00. Der Kurs drehte bei 139.30."},
+        {"id": "r618", "label": "61.8\u00a0%", "whyNot": "61.8\u00a0% läge bei 130.90. Der Kurs drehte bei 139.30."},
+        {"id": "r382", "label": "38.2\u00a0%", "whyNot": "38.2\u00a0% läge bei 119.10. Der Kurs drehte bei 139.30."}
+      ],
+      "correctId": "r786",
+      "rule": "Die Bewegung ist 50.00 Punkte lang, die Korrektur 39.30. Das sind 78.6\u00a0%."
+    },
+    {
+      "id": "fib-ret-236-up",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-retracement",
+      "prompt": "Die Bewegung lief von 200.00 auf 300.00. Die Korrektur drehte bei 276.40. Welches Retracement wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 200}, {"index": 9, "price": 245.0}, {"index": 14, "price": 230.0}, {"index": 28, "price": 300}, {"index": 33, "price": 289.38}, {"index": 37, "price": 294.1}, {"index": 46, "price": 276.4}, {"index": 51, "price": 284.66}, {"index": 66, "price": 312.0}], "seed": 45, "noise": 3.3},
+        "visible": 52,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 200}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 300}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 46, "price": 276.4}, "label": "C", "above": false}
+        ],
+        "solution": [
+          {"type": "FIB_RETRACEMENT", "id": "d4", "start": {"index": 0, "price": 200}, "end": {"index": 28, "price": 300}}
+        ]
+      },
+      "choices": [
+        {"id": "r236", "label": "23.6\u00a0%"},
+        {"id": "r382", "label": "38.2\u00a0%", "whyNot": "38.2\u00a0% läge bei 261.80. Der Kurs drehte bei 276.40."},
+        {"id": "r500", "label": "50.0\u00a0%", "whyNot": "50.0\u00a0% läge bei 250.00. Der Kurs drehte bei 276.40."},
+        {"id": "r618", "label": "61.8\u00a0%", "whyNot": "61.8\u00a0% läge bei 238.20. Der Kurs drehte bei 276.40."}
+      ],
+      "correctId": "r236",
+      "rule": "Die Bewegung ist 100.00 Punkte lang, die Korrektur 23.60. Das sind 23.6\u00a0%."
+    },
+    {
+      "id": "fib-ext-1000-up",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-extension",
+      "prompt": "Bewegung von 100.00 auf 150.00, Korrektur bis 130.00, danach lief der Kurs bis 180.00. Welche Extension wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 15, "price": 150}, {"index": 24, "price": 130}, {"index": 30, "price": 152.5}, {"index": 34, "price": 145.0}, {"index": 47, "price": 180.0}, {"index": 53, "price": 167.5}, {"index": 62, "price": 160.0}], "seed": 46, "noise": 1.92},
+        "visible": 50,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 15, "price": 150}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 24, "price": 130}, "label": "C", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 180.0}, "label": "D", "above": true}
+        ],
+        "solution": [
+          {"type": "FIB_EXTENSION", "id": "d5", "a": {"index": 0, "price": 100}, "b": {"index": 15, "price": 150}, "c": {"index": 24, "price": 130}}
+        ]
+      },
+      "choices": [
+        {"id": "e1000", "label": "100.0\u00a0%"},
+        {"id": "e618", "label": "61.8\u00a0%", "whyNot": "61.8\u00a0% läge bei 160.90. Der Kurs erreichte 180.00."},
+        {"id": "e1272", "label": "127.2\u00a0%", "whyNot": "127.2\u00a0% läge bei 193.60. Der Kurs erreichte 180.00."},
+        {"id": "e1618", "label": "161.8\u00a0%", "whyNot": "161.8\u00a0% läge bei 210.90. Der Kurs erreichte 180.00."}
+      ],
+      "correctId": "e1000",
+      "rule": "Die erste Bewegung ist 50.00 Punkte lang. Vom Ende der Korrektur aus lief der Kurs 50.00 Punkte, also 100.0\u00a0% davon."
+    },
+    {
+      "id": "fib-ext-1618-up",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-extension",
+      "prompt": "Bewegung von 100.00 auf 120.00, Korrektur bis 110.00, danach lief der Kurs bis 142.36. Welche Extension wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 15, "price": 120}, {"index": 24, "price": 110}, {"index": 30, "price": 124.56}, {"index": 34, "price": 119.71}, {"index": 47, "price": 142.36}, {"index": 53, "price": 134.27}, {"index": 62, "price": 129.42}], "seed": 47, "noise": 1.02},
+        "visible": 50,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 15, "price": 120}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 24, "price": 110}, "label": "C", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 142.36}, "label": "D", "above": true}
+        ],
+        "solution": [
+          {"type": "FIB_EXTENSION", "id": "d5", "a": {"index": 0, "price": 100}, "b": {"index": 15, "price": 120}, "c": {"index": 24, "price": 110}}
+        ]
+      },
+      "choices": [
+        {"id": "e1618", "label": "161.8\u00a0%"},
+        {"id": "e1000", "label": "100.0\u00a0%", "whyNot": "100.0\u00a0% läge bei 130.00. Der Kurs erreichte 142.36."},
+        {"id": "e1272", "label": "127.2\u00a0%", "whyNot": "127.2\u00a0% läge bei 135.44. Der Kurs erreichte 142.36."},
+        {"id": "e2618", "label": "261.8\u00a0%", "whyNot": "261.8\u00a0% läge bei 162.36. Der Kurs erreichte 142.36."}
+      ],
+      "correctId": "e1618",
+      "rule": "Die erste Bewegung ist 20.00 Punkte lang. Vom Ende der Korrektur aus lief der Kurs 32.36 Punkte, also 161.8\u00a0% davon."
+    },
+    {
+      "id": "fib-ext-1272-down",
+      "type": "FIB_LEVEL",
+      "topic": "FIBONACCI",
+      "cardId": "fib-extension",
+      "prompt": "Bewegung von 180.00 auf 130.00, Korrektur bis 160.00, danach lief der Kurs bis 96.40. Welche Extension wurde erreicht?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 180}, {"index": 15, "price": 130}, {"index": 24, "price": 160}, {"index": 30, "price": 131.38}, {"index": 34, "price": 140.92}, {"index": 47, "price": 96.4}, {"index": 53, "price": 112.3}, {"index": 62, "price": 121.84}], "seed": 48, "noise": 2.01},
+        "visible": 50,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 180}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 15, "price": 130}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 24, "price": 160}, "label": "C", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 96.4}, "label": "D", "above": false}
+        ],
+        "solution": [
+          {"type": "FIB_EXTENSION", "id": "d5", "a": {"index": 0, "price": 180}, "b": {"index": 15, "price": 130}, "c": {"index": 24, "price": 160}}
+        ]
+      },
+      "choices": [
+        {"id": "e1272", "label": "127.2\u00a0%"},
+        {"id": "e618", "label": "61.8\u00a0%", "whyNot": "61.8\u00a0% läge bei 129.10. Der Kurs erreichte 96.40."},
+        {"id": "e1000", "label": "100.0\u00a0%", "whyNot": "100.0\u00a0% läge bei 110.00. Der Kurs erreichte 96.40."},
+        {"id": "e1618", "label": "161.8\u00a0%", "whyNot": "161.8\u00a0% läge bei 79.10. Der Kurs erreichte 96.40."}
+      ],
+      "correctId": "e1272",
+      "rule": "Die erste Bewegung ist 50.00 Punkte lang. Vom Ende der Korrektur aus lief der Kurs 63.60 Punkte, also 127.2\u00a0% davon."
+    },
+    {
+      "id": "fib-cluster-up",
+      "type": "FIB_CLUSTER",
+      "topic": "FIBONACCI",
+      "cardId": "fib-cluster",
+      "prompt": "Gemessen werden zwei Bewegungen: von 100.00 auf 150.00 und von 110.00 auf 150.00. In welcher Zone liegen Niveaus aus beiden Messungen?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 121.0}, {"index": 15, "price": 110}, {"index": 30, "price": 150}, {"index": 44, "price": 125.14}, {"index": 50, "price": 135.08}, {"index": 62, "price": 150}], "seed": 49, "noise": 1.5},
+        "visible": 37,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 15, "price": 110}, "label": "2", "above": false},
+          {"type": "ZONE", "id": "d3", "low": 140.27, "high": 140.85, "label": "A"},
+          {"type": "ZONE", "id": "d4", "low": 124.85, "high": 125.43, "label": "B"},
+          {"type": "ZONE", "id": "d5", "low": 110.41, "high": 110.99, "label": "C"}
+        ],
+        "solution": [
+          {"type": "FIB_RETRACEMENT", "id": "d6", "start": {"index": 0, "price": 100}, "end": {"index": 30, "price": 150}},
+          {"type": "FIB_RETRACEMENT", "id": "d7", "start": {"index": 15, "price": 110}, "end": {"index": 30, "price": 150}}
+        ]
+      },
+      "choices": [
+        {"id": "zone-b", "label": "Zone B"},
+        {"id": "zone-c", "label": "Zone C", "whyNot": "Hier liegt nur 78.6\u00a0% aus einer der beiden Messungen. Ein Cluster braucht Niveaus aus mindestens zwei."},
+        {"id": "zone-a", "label": "Zone A", "whyNot": "Hier liegt nur 23.6\u00a0% aus einer der beiden Messungen. Ein Cluster braucht Niveaus aus mindestens zwei."}
+      ],
+      "correctId": "zone-b",
+      "rule": "50.0\u00a0% der grossen Bewegung liegt bei 125.00, 61.8\u00a0% der kleinen bei 125.28. Zusammen bilden sie einen Cluster."
+    },
+    {
+      "id": "fib-cluster-down",
+      "type": "FIB_CLUSTER",
+      "topic": "FIBONACCI",
+      "cardId": "fib-cluster",
+      "prompt": "Gemessen werden zwei Bewegungen: von 160.00 auf 100.00 und von 146.00 auf 100.00. In welcher Zone liegen Niveaus aus beiden Messungen?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 160}, {"index": 9, "price": 134.8}, {"index": 15, "price": 146}, {"index": 30, "price": 100}, {"index": 44, "price": 122.96}, {"index": 50, "price": 113.78}, {"index": 62, "price": 100}], "seed": 50, "noise": 1.8},
+        "visible": 37,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 160}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 15, "price": 146}, "label": "2", "above": true},
+          {"type": "ZONE", "id": "d3", "low": 146.97, "high": 147.35, "label": "A"},
+          {"type": "ZONE", "id": "d4", "low": 128.24, "high": 128.62, "label": "B"},
+          {"type": "ZONE", "id": "d5", "low": 122.77, "high": 123.15, "label": "C"}
+        ],
+        "solution": [
+          {"type": "FIB_RETRACEMENT", "id": "d6", "start": {"index": 0, "price": 160}, "end": {"index": 30, "price": 100}},
+          {"type": "FIB_RETRACEMENT", "id": "d7", "start": {"index": 15, "price": 146}, "end": {"index": 30, "price": 100}}
+        ]
+      },
+      "choices": [
+        {"id": "zone-c", "label": "Zone C"},
+        {"id": "zone-a", "label": "Zone A", "whyNot": "Hier liegt nur 78.6\u00a0% aus einer der beiden Messungen. Ein Cluster braucht Niveaus aus mindestens zwei."},
+        {"id": "zone-b", "label": "Zone B", "whyNot": "Hier liegt nur 61.8\u00a0% aus einer der beiden Messungen. Ein Cluster braucht Niveaus aus mindestens zwei."}
+      ],
+      "correctId": "zone-c",
+      "rule": "38.2\u00a0% der grossen Bewegung liegt bei 122.92, 50.0\u00a0% der kleinen bei 123.00. Zusammen bilden sie einen Cluster."
+    },
+    {
+      "id": "elliott-valid-up",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "impulse",
+      "prompt": "Fünf Wellen aufwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 100.00, 115.00, 107.00, 137.00, 125.00 und 140.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 115}, {"index": 17, "price": 107}, {"index": 33, "price": 137}, {"index": 41, "price": 125}, {"index": 54, "price": 140}, {"index": 62, "price": 132.5}], "seed": 61, "noise": 0.84},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 115}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 107}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 137}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 125}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 140}, "label": "5", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "valid", "label": "Keine, die Zählung ist gültig"},
+        {"id": "rule-1", "label": "Regel 1: Welle 2", "whyNot": "Welle 2 endet bei 107.00 und bleibt über dem Start bei 100.00. Regel 1 ist erfüllt."},
+        {"id": "rule-2", "label": "Regel 2: Welle 3", "whyNot": "Welle 1 misst 15.00, Welle 3 30.00 und Welle 5 15.00 Punkte. Welle 3 ist nicht die kürzeste, Regel 2 ist erfüllt."},
+        {"id": "rule-3", "label": "Regel 3: Welle 4", "whyNot": "Welle 4 endet bei 125.00 und bleibt über dem Hoch von Welle 1 bei 115.00. Regel 3 ist erfüllt."}
+      ],
+      "correctId": "valid",
+      "rule": "Alle drei Regeln sind erfüllt. Welle 1 misst 15.00, Welle 3 30.00 und Welle 5 15.00 Punkte. Welle 3 muss nicht die längste sein, nur nicht die kürzeste."
+    },
+    {
+      "id": "elliott-valid-wave-1-longest",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "impulse",
+      "prompt": "Fünf Wellen aufwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 100.00, 130.00, 115.00, 140.00, 132.00 und 139.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 130}, {"index": 17, "price": 115}, {"index": 33, "price": 140}, {"index": 41, "price": 132}, {"index": 54, "price": 139}, {"index": 62, "price": 135.5}], "seed": 62, "noise": 0.82},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 130}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 115}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 140}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 132}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 139}, "label": "5", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "valid", "label": "Keine, die Zählung ist gültig"},
+        {"id": "rule-1", "label": "Regel 1: Welle 2", "whyNot": "Welle 2 endet bei 115.00 und bleibt über dem Start bei 100.00. Regel 1 ist erfüllt."},
+        {"id": "rule-2", "label": "Regel 2: Welle 3", "whyNot": "Welle 1 misst 30.00, Welle 3 25.00 und Welle 5 7.00 Punkte. Welle 3 ist nicht die kürzeste, Regel 2 ist erfüllt."},
+        {"id": "rule-3", "label": "Regel 3: Welle 4", "whyNot": "Welle 4 endet bei 132.00 und bleibt über dem Hoch von Welle 1 bei 130.00. Regel 3 ist erfüllt."}
+      ],
+      "correctId": "valid",
+      "rule": "Alle drei Regeln sind erfüllt. Welle 1 misst 30.00, Welle 3 25.00 und Welle 5 7.00 Punkte. Welle 3 muss nicht die längste sein, nur nicht die kürzeste."
+    },
+    {
+      "id": "elliott-valid-down",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "impulse",
+      "prompt": "Fünf Wellen abwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 180.00, 165.00, 174.00, 146.00, 157.00 und 140.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 180}, {"index": 10, "price": 165}, {"index": 17, "price": 174}, {"index": 33, "price": 146}, {"index": 41, "price": 157}, {"index": 54, "price": 140}, {"index": 62, "price": 148.5}], "seed": 63, "noise": 0.84},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 180}, "label": "0", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 165}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 174}, "label": "2", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 146}, "label": "3", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 157}, "label": "4", "above": true},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 140}, "label": "5", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "valid", "label": "Keine, die Zählung ist gültig"},
+        {"id": "rule-1", "label": "Regel 1: Welle 2", "whyNot": "Welle 2 endet bei 174.00 und bleibt unter dem Start bei 180.00. Regel 1 ist erfüllt."},
+        {"id": "rule-2", "label": "Regel 2: Welle 3", "whyNot": "Welle 1 misst 15.00, Welle 3 28.00 und Welle 5 17.00 Punkte. Welle 3 ist nicht die kürzeste, Regel 2 ist erfüllt."},
+        {"id": "rule-3", "label": "Regel 3: Welle 4", "whyNot": "Welle 4 endet bei 157.00 und bleibt unter dem Tief von Welle 1 bei 165.00. Regel 3 ist erfüllt."}
+      ],
+      "correctId": "valid",
+      "rule": "Alle drei Regeln sind erfüllt. Welle 1 misst 15.00, Welle 3 28.00 und Welle 5 17.00 Punkte. Welle 3 muss nicht die längste sein, nur nicht die kürzeste."
+    },
+    {
+      "id": "elliott-rule-1-up",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "rule-wave-2",
+      "prompt": "Fünf Wellen aufwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 100.00, 114.00, 97.50, 128.00, 118.00 und 135.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 114}, {"index": 17, "price": 97.5}, {"index": 33, "price": 128}, {"index": 41, "price": 118}, {"index": 54, "price": 135}, {"index": 62, "price": 126.5}], "seed": 64, "noise": 0.73},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 114}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 97.5}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 128}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 118}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 135}, "label": "5", "above": true}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d7", "price": 100}
+        ]
+      },
+      "choices": [
+        {"id": "rule-1", "label": "Regel 1: Welle 2"},
+        {"id": "valid", "label": "Keine, die Zählung ist gültig", "whyNot": "Welle 2 endet bei 97.50 und damit unter dem Start von Welle 1 bei 100.00."},
+        {"id": "rule-2", "label": "Regel 2: Welle 3", "whyNot": "Welle 1 misst 14.00, Welle 3 30.50 und Welle 5 17.00 Punkte. Welle 3 ist nicht die kürzeste, Regel 2 ist erfüllt."},
+        {"id": "rule-3", "label": "Regel 3: Welle 4", "whyNot": "Welle 4 endet bei 118.00 und bleibt über dem Hoch von Welle 1 bei 114.00. Regel 3 ist erfüllt."}
+      ],
+      "correctId": "rule-1",
+      "rule": "Welle 2 endet bei 97.50 und damit unter dem Start von Welle 1 bei 100.00."
+    },
+    {
+      "id": "elliott-rule-1-down",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "rule-wave-2",
+      "prompt": "Fünf Wellen abwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 160.00, 147.00, 163.00, 130.00, 141.00 und 122.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 160}, {"index": 10, "price": 147}, {"index": 17, "price": 163}, {"index": 33, "price": 130}, {"index": 41, "price": 141}, {"index": 54, "price": 122}, {"index": 62, "price": 131.5}], "seed": 65, "noise": 0.8},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 160}, "label": "0", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 147}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 163}, "label": "2", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 130}, "label": "3", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 141}, "label": "4", "above": true},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 122}, "label": "5", "above": false}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d7", "price": 160}
+        ]
+      },
+      "choices": [
+        {"id": "rule-1", "label": "Regel 1: Welle 2"},
+        {"id": "valid", "label": "Keine, die Zählung ist gültig", "whyNot": "Welle 2 endet bei 163.00 und damit über dem Start von Welle 1 bei 160.00."},
+        {"id": "rule-2", "label": "Regel 2: Welle 3", "whyNot": "Welle 1 misst 13.00, Welle 3 33.00 und Welle 5 19.00 Punkte. Welle 3 ist nicht die kürzeste, Regel 2 ist erfüllt."},
+        {"id": "rule-3", "label": "Regel 3: Welle 4", "whyNot": "Welle 4 endet bei 141.00 und bleibt unter dem Tief von Welle 1 bei 147.00. Regel 3 ist erfüllt."}
+      ],
+      "correctId": "rule-1",
+      "rule": "Welle 2 endet bei 163.00 und damit über dem Start von Welle 1 bei 160.00."
+    },
+    {
+      "id": "elliott-rule-2-up",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "rule-wave-3",
+      "prompt": "Fünf Wellen aufwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 100.00, 122.00, 113.00, 128.00, 123.00 und 146.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 122}, {"index": 17, "price": 113}, {"index": 33, "price": 128}, {"index": 41, "price": 123}, {"index": 54, "price": 146}, {"index": 62, "price": 134.5}], "seed": 66, "noise": 0.97},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 122}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 113}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 128}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 123}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 146}, "label": "5", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "rule-2", "label": "Regel 2: Welle 3"},
+        {"id": "valid", "label": "Keine, die Zählung ist gültig", "whyNot": "Welle 1 misst 22.00, Welle 3 15.00 und Welle 5 23.00 Punkte. Welle 3 ist damit die kürzeste der drei."},
+        {"id": "rule-1", "label": "Regel 1: Welle 2", "whyNot": "Welle 2 endet bei 113.00 und bleibt über dem Start bei 100.00. Regel 1 ist erfüllt."},
+        {"id": "rule-3", "label": "Regel 3: Welle 4", "whyNot": "Welle 4 endet bei 123.00 und bleibt über dem Hoch von Welle 1 bei 122.00. Regel 3 ist erfüllt."}
+      ],
+      "correctId": "rule-2",
+      "rule": "Welle 1 misst 22.00, Welle 3 15.00 und Welle 5 23.00 Punkte. Welle 3 ist damit die kürzeste der drei."
+    },
+    {
+      "id": "elliott-rule-2-down",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "rule-wave-3",
+      "prompt": "Fünf Wellen abwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 190.00, 166.00, 176.00, 158.00, 164.00 und 140.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 190}, {"index": 10, "price": 166}, {"index": 17, "price": 176}, {"index": 33, "price": 158}, {"index": 41, "price": 164}, {"index": 54, "price": 140}, {"index": 62, "price": 152.0}], "seed": 67, "noise": 1.05},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 190}, "label": "0", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 166}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 176}, "label": "2", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 158}, "label": "3", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 164}, "label": "4", "above": true},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 140}, "label": "5", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "rule-2", "label": "Regel 2: Welle 3"},
+        {"id": "valid", "label": "Keine, die Zählung ist gültig", "whyNot": "Welle 1 misst 24.00, Welle 3 18.00 und Welle 5 24.00 Punkte. Welle 3 ist damit die kürzeste der drei."},
+        {"id": "rule-1", "label": "Regel 1: Welle 2", "whyNot": "Welle 2 endet bei 176.00 und bleibt unter dem Start bei 190.00. Regel 1 ist erfüllt."},
+        {"id": "rule-3", "label": "Regel 3: Welle 4", "whyNot": "Welle 4 endet bei 164.00 und bleibt unter dem Tief von Welle 1 bei 166.00. Regel 3 ist erfüllt."}
+      ],
+      "correctId": "rule-2",
+      "rule": "Welle 1 misst 24.00, Welle 3 18.00 und Welle 5 24.00 Punkte. Welle 3 ist damit die kürzeste der drei."
+    },
+    {
+      "id": "elliott-rule-2-close",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "rule-wave-3",
+      "prompt": "Fünf Wellen aufwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 100.00, 120.00, 110.00, 128.00, 121.00 und 140.50.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 120}, {"index": 17, "price": 110}, {"index": 33, "price": 128}, {"index": 41, "price": 121}, {"index": 54, "price": 140.5}, {"index": 62, "price": 130.75}], "seed": 68, "noise": 0.85},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 120}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 110}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 128}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 121}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 140.5}, "label": "5", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "rule-2", "label": "Regel 2: Welle 3"},
+        {"id": "valid", "label": "Keine, die Zählung ist gültig", "whyNot": "Welle 1 misst 20.00, Welle 3 18.00 und Welle 5 19.50 Punkte. Welle 3 ist damit die kürzeste der drei."},
+        {"id": "rule-1", "label": "Regel 1: Welle 2", "whyNot": "Welle 2 endet bei 110.00 und bleibt über dem Start bei 100.00. Regel 1 ist erfüllt."},
+        {"id": "rule-3", "label": "Regel 3: Welle 4", "whyNot": "Welle 4 endet bei 121.00 und bleibt über dem Hoch von Welle 1 bei 120.00. Regel 3 ist erfüllt."}
+      ],
+      "correctId": "rule-2",
+      "rule": "Welle 1 misst 20.00, Welle 3 18.00 und Welle 5 19.50 Punkte. Welle 3 ist damit die kürzeste der drei."
+    },
+    {
+      "id": "elliott-rule-3-up",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "rule-wave-4",
+      "prompt": "Fünf Wellen aufwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 100.00, 120.00, 109.00, 141.00, 116.00 und 150.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 120}, {"index": 17, "price": 109}, {"index": 33, "price": 141}, {"index": 41, "price": 116}, {"index": 54, "price": 150}, {"index": 62, "price": 133.0}], "seed": 69, "noise": 1.05},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 120}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 109}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 141}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 116}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 150}, "label": "5", "above": true}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d7", "price": 120}
+        ]
+      },
+      "choices": [
+        {"id": "rule-3", "label": "Regel 3: Welle 4"},
+        {"id": "valid", "label": "Keine, die Zählung ist gültig", "whyNot": "Welle 4 endet bei 116.00 und dringt in den Bereich von Welle 1 ein, die bei 120.00 endete."},
+        {"id": "rule-1", "label": "Regel 1: Welle 2", "whyNot": "Welle 2 endet bei 109.00 und bleibt über dem Start bei 100.00. Regel 1 ist erfüllt."},
+        {"id": "rule-2", "label": "Regel 2: Welle 3", "whyNot": "Welle 1 misst 20.00, Welle 3 32.00 und Welle 5 34.00 Punkte. Welle 3 ist nicht die kürzeste, Regel 2 ist erfüllt."}
+      ],
+      "correctId": "rule-3",
+      "rule": "Welle 4 endet bei 116.00 und dringt in den Bereich von Welle 1 ein, die bei 120.00 endete."
+    },
+    {
+      "id": "elliott-rule-3-down",
+      "type": "ELLIOTT_RULE",
+      "topic": "ELLIOTT",
+      "cardId": "rule-wave-4",
+      "prompt": "Fünf Wellen abwärts. Welche Regel verletzt diese Zählung?",
+      "spoken": "Die Wellenenden liegen bei 170.00, 150.00, 161.00, 126.00, 153.00 und 120.00.",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 170}, {"index": 10, "price": 150}, {"index": 17, "price": 161}, {"index": 33, "price": 126}, {"index": 41, "price": 153}, {"index": 54, "price": 120}, {"index": 62, "price": 136.5}], "seed": 70, "noise": 1.05},
+        "visible": 56,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 170}, "label": "0", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 150}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 161}, "label": "2", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 126}, "label": "3", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 153}, "label": "4", "above": true},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 120}, "label": "5", "above": false}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d7", "price": 150}
+        ]
+      },
+      "choices": [
+        {"id": "rule-3", "label": "Regel 3: Welle 4"},
+        {"id": "valid", "label": "Keine, die Zählung ist gültig", "whyNot": "Welle 4 endet bei 153.00 und dringt in den Bereich von Welle 1 ein, die bei 150.00 endete."},
+        {"id": "rule-1", "label": "Regel 1: Welle 2", "whyNot": "Welle 2 endet bei 161.00 und bleibt unter dem Start bei 170.00. Regel 1 ist erfüllt."},
+        {"id": "rule-2", "label": "Regel 2: Welle 3", "whyNot": "Welle 1 misst 20.00, Welle 3 35.00 und Welle 5 33.00 Punkte. Welle 3 ist nicht die kürzeste, Regel 2 ist erfüllt."}
+      ],
+      "correctId": "rule-3",
+      "rule": "Welle 4 endet bei 153.00 und dringt in den Bereich von Welle 1 ein, die bei 150.00 endete."
+    }
+  ]
+}

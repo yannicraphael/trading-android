@@ -17,7 +17,15 @@
       ],
       "invalidation": "Der Kurs schliesst klar über den beiden Hochs.",
       "commonMistake": "Einstieg schon beim zweiten Hoch, bevor die Nackenlinie gebrochen ist. Bis dahin kann es auch eine Seitwärtsphase im Aufwärtstrend sein.",
-      "reference": "Zwei ähnliche Hochs, Bestätigung erst beim Schluss unter der Nackenlinie"
+      "reference": "Zwei ähnliche Hochs, Bestätigung erst beim Schluss unter der Nackenlinie",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 128}, {"index": 24, "price": 117}, {"index": 33, "price": 127.6}, {"index": 43, "price": 114}, {"index": 48, "price": 117}, {"index": 58, "price": 102}], "seed": 101, "noise": 1.8, "volumes": [{"from": 40, "to": 45, "factor": 2}]},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 117},
+          {"type": "MARK", "id": "d2", "at": {"index": 16, "price": 128}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 33, "price": 127.6}, "label": "2", "above": true}
+        ]
+      }
     },
     {
       "id": "double-bottom",
@@ -35,7 +43,15 @@
       ],
       "invalidation": "Der Kurs schliesst klar unter den beiden Tiefs.",
       "commonMistake": "Ein schwaches Volumen beim Ausbruch übersehen. Bei Ausbrüchen nach oben gilt steigendes Volumen als besonders wichtige Bestätigung.",
-      "reference": "Zwei ähnliche Tiefs, Bestätigung erst beim Schluss über der Nackenlinie"
+      "reference": "Zwei ähnliche Tiefs, Bestätigung erst beim Schluss über der Nackenlinie",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 130}, {"index": 16, "price": 102}, {"index": 24, "price": 113}, {"index": 33, "price": 102.4}, {"index": 43, "price": 116}, {"index": 48, "price": 113.2}, {"index": 58, "price": 128}], "seed": 102, "noise": 1.8, "volumes": [{"from": 40, "to": 45, "factor": 2.2}]},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 113},
+          {"type": "MARK", "id": "d2", "at": {"index": 16, "price": 102}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 33, "price": 102.4}, "label": "2", "above": false}
+        ]
+      }
     },
     {
       "id": "head-and-shoulders",
@@ -53,7 +69,16 @@
       ],
       "invalidation": "Der Kurs steigt nach dem Bruch wieder über die rechte Schulter.",
       "commonMistake": "Die Formation in jede Folge von drei Hochs hineinlesen. Ohne vorherigen Aufwärtstrend gibt es nichts umzukehren.",
-      "reference": "Kopf höher als beide Schultern, Bestätigung beim Schluss unter der Nackenlinie"
+      "reference": "Kopf höher als beide Schultern, Bestätigung beim Schluss unter der Nackenlinie",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 13, "price": 118}, {"index": 20, "price": 111}, {"index": 30, "price": 130}, {"index": 40, "price": 111.4}, {"index": 48, "price": 119}, {"index": 57, "price": 107}, {"index": 66, "price": 98}], "seed": 103, "noise": 1.8, "volumes": [{"from": 54, "to": 59, "factor": 2}]},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 20, "price": 111}, "b": {"index": 57, "price": 112}},
+          {"type": "MARK", "id": "d2", "at": {"index": 13, "price": 118}, "label": "S", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 30, "price": 130}, "label": "K", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 48, "price": 119}, "label": "S", "above": true}
+        ]
+      }
     },
     {
       "id": "triangles",
@@ -71,7 +96,14 @@
       ],
       "invalidation": "Der Kurs fällt nach dem Ausbruch zurück und verlässt das Dreieck auf der Gegenseite.",
       "commonMistake": "Die Richtung schon im Dreieck festlegen, statt den Ausbruch abzuwarten.",
-      "reference": "Zusammenlaufende Linien, Signal erst beim Schluss ausserhalb"
+      "reference": "Zusammenlaufende Linien, Signal erst beim Schluss ausserhalb",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 94}, {"index": 13, "price": 126}, {"index": 22, "price": 106}, {"index": 31, "price": 121.5}, {"index": 39, "price": 110}, {"index": 46, "price": 118}, {"index": 52, "price": 113}, {"index": 58, "price": 122}, {"index": 68, "price": 133}], "seed": 104, "noise": 1.5, "volumes": [{"from": 20, "to": 52, "factor": 0.7}, {"from": 54, "to": 59, "factor": 2}]},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 13, "price": 126}, "b": {"index": 54, "price": 115.6}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 22, "price": 106}, "b": {"index": 54, "price": 113.3}}
+        ]
+      }
     },
     {
       "id": "flag-pennant",
@@ -89,7 +121,14 @@
       ],
       "invalidation": "Der Kurs bricht gegen die Richtung des Mastes aus oder gibt einen grossen Teil der Bewegung wieder ab.",
       "commonMistake": "Eine lange Seitwärtsphase als Flagge deuten. Je länger die Pause dauert, desto weniger passt das Muster.",
-      "reference": "Steiler Mast, kurze Pause, Ausbruch in Richtung des Mastes"
+      "reference": "Steiler Mast, kurze Pause, Ausbruch in Richtung des Mastes",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 101.5}, {"index": 18, "price": 128}, {"index": 23, "price": 123.5}, {"index": 26, "price": 126}, {"index": 31, "price": 121}, {"index": 34, "price": 123.6}, {"index": 38, "price": 119}, {"index": 45, "price": 130}, {"index": 55, "price": 144}], "seed": 105, "noise": 1.5, "volumes": [{"from": 10, "to": 18, "factor": 2}, {"from": 19, "to": 38, "factor": 0.6}, {"from": 40, "to": 45, "factor": 1.8}]},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 18, "price": 128}, "b": {"index": 38, "price": 121.4}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 23, "price": 123.5}, "b": {"index": 38, "price": 118.7}}
+        ]
+      }
     },
     {
       "id": "rectangle",
@@ -106,7 +145,14 @@
       ],
       "invalidation": "Der Kurs schliesst nach dem Ausbruch wieder innerhalb des Rechtecks.",
       "commonMistake": "In der Mitte des Rechtecks einsteigen. Dort sind beide Grenzen gleich weit entfernt, und das Verhältnis von Chance zu Risiko ist schlecht.",
-      "reference": "Waagrechte Grenzen, Signal erst beim Schluss ausserhalb"
+      "reference": "Waagrechte Grenzen, Signal erst beim Schluss ausserhalb",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 92}, {"index": 12, "price": 116}, {"index": 20, "price": 106}, {"index": 28, "price": 116.2}, {"index": 36, "price": 105.8}, {"index": 44, "price": 115.9}, {"index": 51, "price": 106.2}, {"index": 58, "price": 119}, {"index": 68, "price": 128}], "seed": 106, "noise": 1.5, "volumes": [{"from": 55, "to": 60, "factor": 2}]},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 116},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 106}
+        ]
+      }
     },
     {
       "id": "fakeout",
@@ -123,7 +169,14 @@
       ],
       "invalidation": "Der Kurs schliesst mehrmals jenseits der Marke. Dann ist der Ausbruch wahrscheinlich echt.",
       "commonMistake": "Einen normalen Rücklauf an die Marke mit einem Fakeout verwechseln. Beim Rücklauf hält die Marke von der anderen Seite.",
-      "reference": "Durchbruch ohne Schlusskurs jenseits der Marke, schwaches Volumen, rasche Rückkehr"
+      "reference": "Durchbruch ohne Schlusskurs jenseits der Marke, schwaches Volumen, rasche Rückkehr",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 116.8}, {"index": 19, "price": 108}, {"index": 28, "price": 117}, {"index": 36, "price": 110}, {"index": 42, "price": 116.4}, {"index": 43, "price": 119.8}, {"index": 44, "price": 115.9}, {"index": 45, "price": 115}, {"index": 60, "price": 103}], "seed": 107, "noise": 1.5, "longWicks": [43], "volumes": [{"from": 39, "to": 45, "factor": 0.55}]},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 117},
+          {"type": "MARK", "id": "d2", "at": {"index": 43, "price": 119.8}, "label": "Fakeout", "above": true}
+        ]
+      }
     },
     {
       "id": "gap-types",
@@ -140,7 +193,15 @@
       ],
       "invalidation": "Wird ein vermutetes Ausbruchs-Gap rasch wieder geschlossen, war die Einordnung wahrscheinlich falsch.",
       "commonMistake": "Sich darauf verlassen, dass jedes Gap bald geschlossen wird. Ausbruchs- und Fortsetzungs-Gaps können lange offen bleiben.",
-      "reference": "Gewöhnlich, Ausbruch, Fortsetzung, Erschöpfung: Die Lage im Trend entscheidet"
+      "reference": "Gewöhnlich, Ausbruch, Fortsetzung, Erschöpfung: Die Lage im Trend entscheidet",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 7, "price": 107}, {"index": 14, "price": 101}, {"index": 21, "price": 107.2}, {"index": 28, "price": 103}, {"index": 29, "price": 112}, {"index": 38, "price": 121}, {"index": 39, "price": 128}, {"index": 50, "price": 141}, {"index": 51, "price": 147}, {"index": 54, "price": 149}, {"index": 63, "price": 136}], "seed": 108, "noise": 1.35, "gaps": [29, 39, 51], "volumes": [{"from": 29, "to": 31, "factor": 2.6}, {"from": 39, "to": 40, "factor": 1.6}, {"from": 51, "to": 54, "factor": 2.2}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 29, "price": 109.5}, "label": "Ausbruch", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 39, "price": 125.5}, "label": "Fortsetzung", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 54, "price": 149}, "label": "Erschöpfung", "above": true}
+        ]
+      }
     },
     {
       "id": "trend-structure",
@@ -157,7 +218,18 @@
       ],
       "invalidation": "Der Kurs schliesst im Aufwärtstrend unter dem letzten wichtigen Tief oder im Abwärtstrend über dem letzten wichtigen Hoch.",
       "commonMistake": "Jede kleine Gegenbewegung als Trendwechsel deuten. Rücksetzer gehören zu jedem Trend.",
-      "reference": "Aufwärts: steigende Hochs und Tiefs. Abwärts: fallende Hochs und Tiefs"
+      "reference": "Aufwärts: steigende Hochs und Tiefs. Abwärts: fallende Hochs und Tiefs",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 113}, {"index": 16, "price": 107}, {"index": 27, "price": 122}, {"index": 34, "price": 115}, {"index": 45, "price": 131}, {"index": 52, "price": 124}, {"index": 62, "price": 138}], "seed": 109, "noise": 1.8},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 10, "price": 113}, "label": "H1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 27, "price": 122}, "label": "H2", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 45, "price": 131}, "label": "H3", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 16, "price": 107}, "label": "T1", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 34, "price": 115}, "label": "T2", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 52, "price": 124}, "label": "T3", "above": false}
+        ]
+      }
     },
     {
       "id": "trendline",
@@ -174,7 +246,16 @@
       ],
       "invalidation": "Der Kurs schliesst klar jenseits der Linie und kehrt nicht rasch zurück.",
       "commonMistake": "Die Linie so lange verschieben, bis sie zur eigenen Meinung passt.",
-      "reference": "Aufwärts unter den Tiefs, abwärts über den Hochs, bestätigt ab der dritten Berührung"
+      "reference": "Aufwärts unter den Tiefs, abwärts über den Hochs, bestätigt ab der dritten Berührung",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 113}, {"index": 18, "price": 107.2}, {"index": 28, "price": 122}, {"index": 38, "price": 115.2}, {"index": 48, "price": 131}, {"index": 58, "price": 123.2}, {"index": 68, "price": 136}], "seed": 110, "noise": 1.5},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 68, "price": 127.2}},
+          {"type": "MARK", "id": "d2", "at": {"index": 18, "price": 107.2}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 38, "price": 115.2}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 58, "price": 123.2}, "label": "3", "above": false}
+        ]
+      }
     },
     {
       "id": "support-resistance",
@@ -191,7 +272,14 @@
       ],
       "invalidation": "Der Kurs schliesst klar jenseits der Zone, am besten mit erhöhtem Volumen.",
       "commonMistake": "Den Stop-Loss genau auf die Marke setzen. Kurze Ausschläge über eine Zone hinaus sind häufig.",
-      "reference": "Unterstützung unter dem Kurs, Widerstand darüber, beides als Zone"
+      "reference": "Unterstützung unter dem Kurs, Widerstand darüber, beides als Zone",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 110}, {"index": 8, "price": 119.7}, {"index": 17, "price": 104.3}, {"index": 26, "price": 120.2}, {"index": 35, "price": 103.9}, {"index": 44, "price": 119.9}, {"index": 53, "price": 104.2}, {"index": 62, "price": 114}], "seed": 111, "noise": 1.5},
+        "drawings": [
+          {"type": "ZONE", "id": "d1", "low": 119.2, "high": 120.6, "label": "Widerstand"},
+          {"type": "ZONE", "id": "d2", "low": 103.5, "high": 104.9, "label": "Unterstützung"}
+        ]
+      }
     },
     {
       "id": "role-reversal",
@@ -208,7 +296,15 @@
       ],
       "invalidation": "Der Kurs schliesst wieder auf der alten Seite der Marke.",
       "commonMistake": "Beim Rücklauf einsteigen, bevor eine Reaktion sichtbar ist. Der Rücklauf kann auch der Anfang eines Fakeouts sein.",
-      "reference": "Nach dem Bruch wechselt die Marke ihre Rolle, Bestätigung durch einen Rücklauf, der hält"
+      "reference": "Nach dem Bruch wechselt die Marke ihre Rolle, Bestätigung durch einen Rücklauf, der hält",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 99}, {"index": 10, "price": 115.8}, {"index": 18, "price": 106}, {"index": 27, "price": 116.1}, {"index": 34, "price": 108}, {"index": 43, "price": 124}, {"index": 50, "price": 116.2}, {"index": 57, "price": 122}, {"index": 66, "price": 133}], "seed": 112, "noise": 1.5, "volumes": [{"from": 38, "to": 43, "factor": 2}]},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 116},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 115.8}, "label": "Widerstand", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 50, "price": 116.2}, "label": "Unterstützung", "above": false}
+        ]
+      }
     },
     {
       "id": "volume-confirmation",
@@ -225,7 +321,11 @@
       ],
       "invalidation": "Die Bewegung läuft weiter, obwohl das Volumen dagegen sprach. Der Kurs hat immer Vorrang.",
       "commonMistake": "Das Volumen allein als Signal verwenden. Es bestätigt eine Bewegung, sagt aber keine Richtung voraus.",
-      "reference": "Mehr Volumen in Trendrichtung und beim Ausbruch, weniger bei Gegenbewegungen"
+      "reference": "Mehr Volumen in Trendrichtung und beim Ausbruch, weniger bei Gegenbewegungen",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 113}, {"index": 18, "price": 108}, {"index": 30, "price": 122}, {"index": 37, "price": 116.5}, {"index": 50, "price": 132}, {"index": 60, "price": 127}], "seed": 113, "noise": 1.5, "volumes": [{"from": 0, "to": 11, "factor": 1.8}, {"from": 12, "to": 18, "factor": 0.7}, {"from": 19, "to": 30, "factor": 2}, {"from": 31, "to": 37, "factor": 0.7}, {"from": 38, "to": 50, "factor": 2.3}, {"from": 51, "to": 60, "factor": 0.7}]},
+        "drawings": []
+      }
     },
     {
       "id": "moving-averages",
@@ -276,7 +376,15 @@
       ],
       "invalidation": "Der Kurs überschreitet das Ende der gemessenen Bewegung. Dann ist die Messung neu zu ziehen.",
       "commonMistake": "Den Swing nachträglich so wählen, dass ein Niveau genau passt.",
-      "reference": "Vom Anfang zum Ende der klar sichtbaren Bewegung, immer mit derselben Methode"
+      "reference": "Vom Anfang zum Ende der klar sichtbaren Bewegung, immer mit derselben Methode",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 112}, {"index": 8, "price": 100}, {"index": 17, "price": 118}, {"index": 22, "price": 112}, {"index": 36, "price": 138}, {"index": 44, "price": 128}, {"index": 50, "price": 131}], "seed": 114, "noise": 1.8},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 8, "price": 100}, "label": "Start", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 36, "price": 138}, "label": "Ende", "above": true},
+          {"type": "TREND_LINE", "id": "d3", "a": {"index": 8, "price": 100}, "b": {"index": 36, "price": 138}}
+        ]
+      }
     },
     {
       "id": "fib-retracement",
@@ -293,7 +401,15 @@
       ],
       "invalidation": "Der Kurs läuft über den Startpunkt der Bewegung hinaus. Dann ist es keine Korrektur dieser Bewegung mehr.",
       "commonMistake": "Blind am Niveau einsteigen, ohne eine Reaktion des Kurses abzuwarten.",
-      "reference": "23.6, 38.2, 50.0, 61.8 und 78.6\u00a0% der Bewegung, gemessen vom Ende zurück"
+      "reference": "23.6, 38.2, 50.0, 61.8 und 78.6\u00a0% der Bewegung, gemessen vom Ende zurück",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 120}, {"index": 14, "price": 114}, {"index": 28, "price": 150}, {"index": 34, "price": 137}, {"index": 38, "price": 142}, {"index": 47, "price": 119.1}, {"index": 62, "price": 148}], "seed": 115, "noise": 1.8},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 150}, "label": "B", "above": true},
+          {"type": "FIB_RETRACEMENT", "id": "d3", "start": {"index": 0, "price": 100}, "end": {"index": 28, "price": 150}}
+        ]
+      }
     },
     {
       "id": "fib-extension",
@@ -310,7 +426,16 @@
       ],
       "invalidation": "Der Kurs läuft über das Ende der Korrektur hinaus zurück. Dann stimmt der dritte Punkt nicht mehr.",
       "commonMistake": "Das weiteste Ziel als wahrscheinlich ansehen. Je weiter ein Ziel entfernt ist, desto seltener wird es erreicht.",
-      "reference": "61.8, 100.0, 127.2, 161.8 und 261.8\u00a0% der ersten Bewegung, angesetzt am Ende der Korrektur"
+      "reference": "61.8, 100.0, 127.2, 161.8 und 261.8\u00a0% der ersten Bewegung, angesetzt am Ende der Korrektur",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 150}, {"index": 26, "price": 130}, {"index": 33, "price": 152}, {"index": 38, "price": 146}, {"index": 52, "price": 180}, {"index": 60, "price": 172}], "seed": 116, "noise": 1.8},
+        "drawings": [
+          {"type": "FIB_EXTENSION", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 150}, "c": {"index": 26, "price": 130}},
+          {"type": "MARK", "id": "d2", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 16, "price": 150}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 26, "price": 130}, "label": "C", "above": false}
+        ]
+      }
     },
     {
       "id": "fib-cluster",
@@ -327,7 +452,15 @@
       ],
       "invalidation": "Der Kurs schliesst klar jenseits der ganzen Zone.",
       "commonMistake": "So viele Messungen einzeichnen, bis überall ein Cluster entsteht. Wenige klare Swings sagen mehr aus.",
-      "reference": "Schmale Zone mit Niveaus aus mindestens zwei Messungen"
+      "reference": "Schmale Zone mit Niveaus aus mindestens zwei Messungen",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 121}, {"index": 15, "price": 110}, {"index": 30, "price": 150}, {"index": 45, "price": 125}, {"index": 60, "price": 146}], "seed": 117, "noise": 1.8},
+        "drawings": [
+          {"type": "FIB_RETRACEMENT", "id": "d1", "start": {"index": 0, "price": 100}, "end": {"index": 30, "price": 150}},
+          {"type": "FIB_RETRACEMENT", "id": "d2", "start": {"index": 15, "price": 110}, "end": {"index": 30, "price": 150}},
+          {"type": "ZONE", "id": "d3", "low": 124.7, "high": 125.6, "label": "Cluster"}
+        ]
+      }
     },
     {
       "id": "impulse",
@@ -345,7 +478,18 @@
       ],
       "invalidation": "Eine der drei Regeln ist verletzt. Dann ist die Zählung falsch, nicht der Markt.",
       "commonMistake": "Sich auf eine einzige Zählung festlegen. Oft sind mehrere Zählungen gleichzeitig möglich.",
-      "reference": "1, 3 und 5 mit dem Trend, 2 und 4 dagegen, alle drei Regeln erfüllt"
+      "reference": "1, 3 und 5 mit dem Trend, 2 und 4 dagegen, alle drei Regeln erfüllt",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 114}, {"index": 17, "price": 106}, {"index": 33, "price": 136}, {"index": 41, "price": 124}, {"index": 54, "price": 142}, {"index": 62, "price": 132}], "seed": 118, "noise": 1.8},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 114}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 17, "price": 106}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 33, "price": 136}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 41, "price": 124}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 142}, "label": "5", "above": true}
+        ]
+      }
     },
     {
       "id": "abc-correction",
@@ -362,7 +506,15 @@
       ],
       "invalidation": "Die Gegenbewegung läuft über den Anfang des ganzen Impulses hinaus. Dann ist es keine Korrektur dieses Impulses mehr.",
       "commonMistake": "Welle B für den Beginn des neuen Trends halten und zu früh einsteigen.",
-      "reference": "A gegen den Trend, B zurück, C nochmals gegen den Trend"
+      "reference": "A gegen den Trend, B zurück, C nochmals gegen den Trend",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 22, "price": 140}, {"index": 33, "price": 120}, {"index": 43, "price": 131}, {"index": 56, "price": 108}, {"index": 66, "price": 122}], "seed": 119, "noise": 1.8},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 33, "price": 120}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 43, "price": 131}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 56, "price": 108}, "label": "C", "above": false}
+        ]
+      }
     },
     {
       "id": "rule-wave-2",
@@ -378,7 +530,19 @@
       ],
       "invalidation": "Der Kurs überschreitet in Welle 2 den Startpunkt von Welle 1.",
       "commonMistake": "Eine verletzte Regel als Ausnahme gelten lassen, weil die Zählung sonst gut aussieht.",
-      "reference": "Welle 2 nimmt nie mehr als 100\u00a0% von Welle 1 zurück"
+      "reference": "Welle 2 nimmt nie mehr als 100\u00a0% von Welle 1 zurück",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 118}, {"index": 20, "price": 103}, {"index": 38, "price": 136}, {"index": 46, "price": 125}, {"index": 58, "price": 143}], "seed": 120, "noise": 1.8},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 11, "price": 118}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 20, "price": 103}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 38, "price": 136}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 46, "price": 125}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 58, "price": 143}, "label": "5", "above": true},
+          {"type": "HORIZONTAL_LINE", "id": "d7", "price": 100}
+        ]
+      }
     },
     {
       "id": "rule-wave-3",
@@ -394,7 +558,18 @@
       ],
       "invalidation": "Welle 3 ist kürzer als Welle 1 und auch kürzer als Welle 5.",
       "commonMistake": "Aus «nie die kürzeste» ein «immer die längste» machen.",
-      "reference": "Welle 3 darf kürzer sein als eine der beiden anderen, aber nie kürzer als beide"
+      "reference": "Welle 3 darf kürzer sein als eine der beiden anderen, aber nie kürzer als beide",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 116}, {"index": 18, "price": 107}, {"index": 36, "price": 139}, {"index": 44, "price": 127}, {"index": 56, "price": 144}], "seed": 121, "noise": 1.8},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 11, "price": 116}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 18, "price": 107}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 36, "price": 139}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 44, "price": 127}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 56, "price": 144}, "label": "5", "above": true}
+        ]
+      }
     },
     {
       "id": "rule-wave-4",
@@ -410,7 +585,19 @@
       ],
       "invalidation": "Welle 4 überschneidet sich mit Welle 1, und es liegt keine Diagonale vor.",
       "commonMistake": "Jede Überschneidung als Diagonale erklären. Eine Diagonale braucht eine erkennbare Keilform und die passende Lage.",
-      "reference": "Keine Überschneidung von Welle 4 und Welle 1, ausser bei Diagonalen"
+      "reference": "Keine Überschneidung von Welle 4 und Welle 1, ausser bei Diagonalen",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 117}, {"index": 18, "price": 107}, {"index": 36, "price": 139}, {"index": 45, "price": 121}, {"index": 57, "price": 144}], "seed": 122, "noise": 1.8},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "0", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 11, "price": 117}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 18, "price": 107}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 36, "price": 139}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 45, "price": 121}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 57, "price": 144}, "label": "5", "above": true},
+          {"type": "HORIZONTAL_LINE", "id": "d7", "price": 117}
+        ]
+      }
     }
   ]
 }

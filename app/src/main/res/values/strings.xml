@@ -36,9 +36,52 @@
         <item quantity="other">%1$d Karten</item>
     </plurals>
 
-    <string name="quiz_placeholder">Hier übst du bald, Muster und Fibonacci-Niveaus im Chart zu erkennen.</string>
     <string name="simulator_placeholder">Hier deckst du bald einen Chart Kerze für Kerze auf und planst Trades.</string>
-    <string name="progress_placeholder">Hier siehst du deinen Lernstand, sobald es das Quiz gibt. Die Kurz-Referenz kannst du schon nutzen.</string>
+
+    <string name="practice_topic">Dazu üben</string>
+    <string name="mixed_quiz">Gemischtes Quiz</string>
+    <string name="next">Weiter</string>
+    <string name="done">Fertig</string>
+    <string name="open_card">Regelkarte öffnen</string>
+    <string name="quiz_intro">Erkenne Muster, Ausbrüche, Fibonacci-Niveaus und Elliott-Regeln im Chart. Nach jeder Antwort siehst du die Auflösung mit der passenden Regel.</string>
+    <string name="quiz_topics">Themen</string>
+    <string name="quiz_start">Quiz starten</string>
+    <string name="quiz_position">Frage %1$d / %2$d</string>
+    <string name="quiz_position_spoken">Frage %1$d von %2$d</string>
+    <string name="quiz_unknown">Weiss ich nicht</string>
+    <string name="quiz_right">Richtig</string>
+    <string name="quiz_wrong">Nicht richtig</string>
+    <string name="quiz_not_known">Nicht gewusst</string>
+    <string name="quiz_correct_answer">Richtig: %1$s</string>
+    <string name="quiz_why_not">Warum nicht «%1$s»?</string>
+    <string name="quiz_result">Ergebnis</string>
+    <string name="quiz_score">%1$d / %2$d</string>
+    <string name="quiz_score_spoken">%1$d von %2$d richtig</string>
+    <string name="quiz_unknown_count">Davon «Weiss ich nicht»: %1$d</string>
+    <string name="quiz_mistakes">Fehler</string>
+    <string name="quiz_repeat_mistakes">Fehler wiederholen</string>
+    <string name="quiz_abort_title">Quiz beenden?</string>
+    <string name="quiz_abort_text">Deine bisherigen Antworten bleiben gespeichert und zählen zum Lernstand.</string>
+    <string name="quiz_abort_confirm">Quiz beenden</string>
+    <string name="quiz_abort_dismiss">Weiterspielen</string>
+    <string name="quiz_error">Das Quiz konnte nicht geladen werden. Deine Antworten wurden nicht gelöscht.</string>
+    <plurals name="question_count">
+        <item quantity="one">%1$d Frage</item>
+        <item quantity="other">%1$d Fragen</item>
+    </plurals>
+
+    <string name="chart_empty">Chart ohne Kerzen.</string>
+    <string name="chart_description">Chart mit %1$d Kerzen. Der Kurs startet bei %2$s,&#160;</string>
+    <string name="chart_rises">steigt auf %1$s</string>
+    <string name="chart_falls">fällt auf %1$s</string>
+
+    <string name="mastery_empty">Noch kein Lernstand.</string>
+    <string name="mastery_first_quiz">Erstes Quiz starten</string>
+    <string name="mastery_new">Noch offen</string>
+    <string name="mastery_building">Im Aufbau</string>
+    <string name="mastery_solid">Solide</string>
+    <string name="mastery_secure">Sicher</string>
+    <string name="mastery_note">Es zählen die letzten 20 Antworten pro Thema. Ab 10 Antworten erscheint eine Quote.</string>
 
     <string name="section_mastery">Lernstand</string>
     <string name="section_reference">Kurz-Referenz</string>

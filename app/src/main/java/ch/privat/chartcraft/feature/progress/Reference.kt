@@ -30,12 +30,12 @@ import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.RETRACEMENT_RATIOS
 import ch.privat.chartcraft.domain.Topic
 import ch.privat.chartcraft.domain.breakEvenHitRate
-import ch.privat.chartcraft.feature.theory.labelRes
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.components.labelRes
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing

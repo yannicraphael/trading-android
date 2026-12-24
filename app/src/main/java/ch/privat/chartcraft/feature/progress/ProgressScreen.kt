@@ -45,16 +45,20 @@ enum class ProgressSection(@StringRes val labelRes: Int) {
 @Composable
 fun ProgressRoot(
     onOpenCard: (String) -> Unit,
+    onStartQuiz: () -> Unit,
     viewModel: TheoryViewModel = viewModel(factory = TheoryViewModel.Factory),
+    masteryViewModel: MasteryViewModel = viewModel(factory = MasteryViewModel.Factory),
     backupViewModel: BackupViewModel = viewModel(factory = BackupViewModel.Factory),
 ) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
+    val mastery by masteryViewModel.state.collectAsStateWithLifecycle()
     val backup by backupViewModel.state.collectAsStateWithLifecycle()
     val backupActions = rememberBackupActions(backupViewModel)
     var section by rememberSaveable { mutableStateOf(ProgressSection.MASTERY) }
     ProgressScreen(
         section = section,
         cards = cards,
+        mastery = mastery,
         backup = backup,
         onSelectSection = { section = it },
         onExport = backupActions.onExport,
@@ -65,6 +69,8 @@ fun ProgressRoot(
         },
         onOpenCard = onOpenCard,
         onRetry = viewModel::load,
+        onRetryMastery = masteryViewModel::load,
+        onStartQuiz = onStartQuiz,
     )
     backup.pending?.let {
         ImportDialog(it.changes, onConfirm = backupViewModel::confirmImport, onDismiss = backupViewModel::cancelImport)
@@ -75,12 +81,15 @@ fun ProgressRoot(
 fun ProgressScreen(
     section: ProgressSection,
     cards: LoadState<List<TheoryCard>>,
+    mastery: LoadState<List<TopicMastery>>,
     backup: BackupUiState,
     onSelectSection: (ProgressSection) -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onOpenCard: (String) -> Unit,
     onRetry: () -> Unit,
+    onRetryMastery: () -> Unit,
+    onStartQuiz: () -> Unit,
 ) {
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.l)) {
         item(key = "title") {
@@ -101,7 +110,13 @@ fun ProgressScreen(
         stickyHeader(key = "sections") { SectionSwitch(section, onSelectSection) }
 
         when (section) {
-            ProgressSection.MASTERY -> item(key = "mastery") { MasteryPlaceholder(backup, onExport) }
+            ProgressSection.MASTERY -> {
+                item(key = "mastery") { MasterySection(mastery, onRetryMastery, onStartQuiz) }
+                item(key = "backup") {
+                    BackupSection(backup, onExport, Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m))
+                }
+                item(key = "about") { AboutApp() }
+            }
             ProgressSection.REFERENCE -> reference(cards, onOpenCard, onRetry)
         }
     }
@@ -127,26 +142,21 @@ private fun SectionSwitch(selected: ProgressSection, onSelect: (ProgressSection)
     }
 }
 
-/** Der Lernstand folgt mit dem Quiz, bis dahin steht hier ein Hinweis. */
 @Composable
-private fun MasteryPlaceholder(backup: BackupUiState, onExport: () -> Unit) {
+private fun AboutApp() {
     Column(
         modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
-        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        Text(stringResource(R.string.progress_placeholder), style = MaterialTheme.typography.bodyLarge)
-        BackupSection(backup, onExport, Modifier.padding(vertical = Spacing.m))
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            listOf(
-                stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
-                stringResource(R.string.disclaimer),
-            ).forEach {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        listOf(
+            stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
+            stringResource(R.string.disclaimer),
+        ).forEach {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

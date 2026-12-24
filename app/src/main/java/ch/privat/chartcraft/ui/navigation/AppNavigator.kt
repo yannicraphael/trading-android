@@ -26,11 +26,20 @@ class AppNavigator(currentTab: MutableState<AppTab>, val stacks: Map<AppTab, Mut
     /** Wechselt den Tab. Ein Tipp auf den aktiven Tab führt zu dessen erstem Screen. */
     fun selectTab(tab: AppTab) {
         if (tab == currentTab) {
-            val stack = stacks.getValue(tab)
-            while (stack.size > 1) stack.removeAt(stack.lastIndex)
+            openRoot(tab)
         } else {
             currentTab = tab
         }
+    }
+
+    /** Der gerade sichtbare Screen. */
+    val currentRoute: NavKey get() = stacks.getValue(currentTab).last()
+
+    /** Wechselt zum ersten Screen eines Tabs, auch wenn dort noch etwas anderes offen ist. */
+    fun openRoot(tab: AppTab) {
+        val stack = stacks.getValue(tab)
+        while (stack.size > 1) stack.removeAt(stack.lastIndex)
+        currentTab = tab
     }
 
     /** Öffnet einen Screen im aktiven Tab. Ein Doppeltipp öffnet ihn nur einmal. */

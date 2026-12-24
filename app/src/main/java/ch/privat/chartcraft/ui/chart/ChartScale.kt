@@ -1,0 +1,51 @@
+package ch.privat.chartcraft.ui.chart
+
+import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.fibLevels
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.log10
+import kotlin.math.pow
+
+private const val PADDING = 0.06
+
+/** Fibonacci-Niveaus dürfen den Ausschnitt höchstens um diesen Anteil vergrössern, sonst wird der Kurs zu klein. */
+private const val MAX_FIB_STRETCH = 0.35
+
+data class PriceRange(val low: Double, val high: Double) {
+    val size: Double get() = high - low
+}
+
+/** Preisbereich der sichtbaren Kerzen und Zeichnungen mit etwas Rand. */
+internal fun priceRange(visible: List<Candle>, drawings: List<Drawing>): PriceRange {
+    val anchors = drawings.flatMap { it.anchorPrices() }
+    val low = (visible.map { it.low } + anchors).minOrNull() ?: 0.0
+    val high = (visible.map { it.high } + anchors).maxOrNull() ?: 1.0
+    val stretch = (high - low) * MAX_FIB_STRETCH
+    val levels = drawings.flatMap { it.fibLevels() }.map { it.price }.filter { it in low - stretch..high + stretch }
+    val bottom = minOf(low, levels.minOrNull() ?: low)
+    val top = maxOf(high, levels.maxOrNull() ?: high)
+    // Bewegt sich der Kurs gar nicht, braucht der Chart trotzdem eine Höhe.
+    val padding = if (top > bottom) (top - bottom) * PADDING else 1.0
+    return PriceRange(bottom - padding, top + padding)
+}
+
+private fun Drawing.anchorPrices(): List<Double> = when (this) {
+    is Drawing.TrendLine -> listOf(a.price, b.price)
+    is Drawing.HorizontalLine -> listOf(price)
+    is Drawing.FibRetracement -> listOf(start.price, end.price)
+    is Drawing.FibExtension -> listOf(a.price, b.price, c.price)
+    is Drawing.Zone -> listOf(low, high)
+    is Drawing.Mark -> listOf(at.price)
+}
+
+/** Runde Werte für die Preisachse, höchstens etwa [count]. */
+internal fun axisSteps(range: PriceRange, count: Int): List<Double> {
+    val raw = range.size / count
+    val magnitude = 10.0.pow(floor(log10(raw)))
+    val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).first { it * magnitude >= raw } * magnitude
+    val first = ceil(range.low / step).toLong()
+    val last = floor(range.high / step).toLong()
+    return (first..last).map { it * step }
+}
