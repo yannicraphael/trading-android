@@ -11,13 +11,21 @@ import ch.privat.chartcraft.ChartCraftApplication
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.content.Scenario
+import ch.privat.chartcraft.data.user.DemoLedger
+import ch.privat.chartcraft.data.user.DemoRepository
+import ch.privat.chartcraft.data.user.DemoSettings
+import ch.privat.chartcraft.data.user.DemoTrade
 import ch.privat.chartcraft.data.user.SimRepository
 import ch.privat.chartcraft.data.user.SimRun
+import ch.privat.chartcraft.data.user.SimulatorSettings
+import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.isValidAt
 import ch.privat.chartcraft.domain.snapToExtreme
+import ch.privat.chartcraft.domain.toggled
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.UiMessage
 import java.io.IOException
@@ -25,12 +33,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+
+/** Kontostand und gewähltes Risiko pro Trade. */
+data class Stake(val balance: Double, val riskShare: Double)
 
 /** Gehört zur Activity, damit die untere Leiste weiss, ob eine Übung läuft. */
 class SimulatorViewModel(
     private val content: ContentRepository,
     private val repository: SimRepository,
+    private val settings: SimulatorSettings,
+    private val demo: DemoRepository,
+    private val demoSettings: DemoSettings,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<LoadState<SimulatorUiState>>(LoadState.Loading)
@@ -39,9 +54,16 @@ class SimulatorViewModel(
     private val _saveFailed = MutableStateFlow(false)
     val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
 
+    private val _stake = MutableStateFlow<Stake?>(null)
+
+    /** Null, solange das Demokonto noch lädt. */
+    val stake: StateFlow<Stake?> = _stake.asStateFlow()
+
     private var scenarios = emptyList<Scenario>()
     private var cards = emptyList<CardLink>()
     private var runs = emptyList<SimRun>()
+    private var booked = emptyMap<String, DemoTrade>()
+    private var ledger: DemoLedger? = null
     private var active: ActiveExercise? = null
     private var review: SimulatorUiState.Review? = null
 
@@ -60,8 +82,10 @@ class SimulatorViewModel(
             try {
                 cards = content.loadCards().map { CardLink(it.id, it.title) }
                 scenarios = content.loadScenarios()
-                repository.runs.collect {
-                    runs = it
+                combine(repository.runs, demo.simulatorTrades, demo.ledger, ::Triple).collect { (all, trades, account) ->
+                    runs = all
+                    booked = trades
+                    ledger = account
                     showState()
                 }
             } catch (e: IOException) {
@@ -104,19 +128,45 @@ class SimulatorViewModel(
 
     private suspend fun showReview(scenario: Scenario, run: SimRun) {
         val drawings = repository.drawings(run.session.id)
-        review = reviewOf(scenario, scenario.candles(), run, drawings, cards)
+        review = reviewOf(scenario, scenario.candles(), run, drawings, cards, booked)
     }
 
     /** Deckt eine Kerze auf. [close] schliesst den offenen Trade zu ihrer Eröffnung. */
     fun reveal(close: Boolean = false) {
         val exercise = active ?: return
-        if (exercise.isFinished) return
+        if (!exercise.isFinished) save { reveal(exercise, close) }
+    }
+
+    /** Deckt bis zu [count] Kerzen auf und hält an, sobald ein Trade beginnt oder endet. */
+    fun revealMany(count: Int) {
+        if (active?.isFinished != false) return
         save {
-            val step = exercise.nextStep(close)
-            val session = repository.reveal(exercise.run.session, step.finished, step.trade)
-            val run = step.trade?.let(exercise.run::replacing) ?: exercise.run
-            active = exercise.copy(run = run.copy(session = session), notice = step.notice)
+            for (i in 1..count) if (reveal(active ?: break, close = false)) break
         }
+    }
+
+    /** Speichert jede Kerze einzeln, damit bei einem Fehler nichts verloren geht. true = anhalten. */
+    private suspend fun reveal(exercise: ActiveExercise, close: Boolean): Boolean {
+        val step = exercise.nextStep(close)
+        // Bei einer Wiederholung ist der Verlauf schon bekannt, darum kommt sie nicht ins Demokonto.
+        val booking = step.trade?.takeUnless { exercise.run.session.isRepeat }
+            ?.let { demo.bookingFor(it, exercise.scenario.id, demoSettings.riskShare) }
+        val session = repository.reveal(exercise.run.session, step.finished, step.trade, booking)
+        val run = step.trade?.let(exercise.run::replacing) ?: exercise.run
+        active = exercise.copy(run = run.copy(session = session), notice = step.notice?.withMoney(booking?.result))
+        return exercise.stopsAfter(step)
+    }
+
+    private fun Notice.withMoney(money: Double?): Notice = if (this is Notice.Closed) copy(money = money) else this
+
+    fun selectRisk(share: Double) {
+        demoSettings.riskShare = share
+        showState()
+    }
+
+    fun toggleIndicator(indicator: Indicator) {
+        settings.indicators = settings.indicators.toggled(indicator)
+        showState()
     }
 
     fun order(plan: TradePlan, checked: Set<String>) {
@@ -164,7 +214,7 @@ class SimulatorViewModel(
     fun showReview() {
         val exercise = active ?: return
         if (!exercise.isFinished) return
-        review = reviewOf(exercise.scenario, exercise.candles, exercise.run, exercise.drawings, cards)
+        review = reviewOf(exercise.scenario, exercise.candles, exercise.run, exercise.drawings, cards, booked)
         active = null
         showState()
     }
@@ -204,7 +254,9 @@ class SimulatorViewModel(
     private fun showState() {
         // Sind die Übungen noch nicht geladen, bleibt der Ladezustand oder Fehler stehen.
         if (scenarios.isEmpty()) return
-        _state.value = LoadState.Ready(active?.toUiState() ?: review ?: overviewOf(scenarios, runs))
+        val running = active?.toUiState(settings.indicators, booked)
+        _state.value = LoadState.Ready(running ?: review ?: overviewOf(scenarios, runs, booked))
+        _stake.value = ledger?.let { Stake(it.balance, demoSettings.riskShare) }
     }
 
     private fun showLoadError(cause: Exception) {
@@ -215,7 +267,13 @@ class SimulatorViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
-                SimulatorViewModel(container.content, container.simulator)
+                SimulatorViewModel(
+                    container.content,
+                    container.simulator,
+                    container.simulatorSettings,
+                    container.demo,
+                    container.demoSettings,
+                )
             }
         }
     }

@@ -14,48 +14,57 @@ class AppNavigatorTest {
     )
 
     @Test
-    fun appStartetMitTheorie() {
-        assertEquals(AppTab.THEORY, navigator.currentTab)
-        assertEquals(listOf(AppTab.THEORY), navigator.visibleTabs)
+    fun appStartetMitDemBuch() {
+        assertEquals(AppTab.BOOK, navigator.currentTab)
+        assertEquals(listOf(AppTab.BOOK), navigator.visibleTabs)
     }
 
     @Test
-    fun zurueckFuehrtVonJedemTabZuTheorie() {
-        AppTab.entries.filter { it != AppTab.THEORY }.forEach { tab ->
+    fun zurueckFuehrtVonJedemTabZumBuch() {
+        AppTab.entries.filter { it != AppTab.BOOK }.forEach { tab ->
             navigator.selectTab(tab)
-            assertEquals(listOf(AppTab.THEORY, tab), navigator.visibleTabs)
+            assertEquals(listOf(AppTab.BOOK, tab), navigator.visibleTabs)
             navigator.goBack()
-            assertEquals(AppTab.THEORY, navigator.currentTab)
+            assertEquals(AppTab.BOOK, navigator.currentTab)
         }
     }
 
     @Test
     fun verlaufBleibtBeimTabWechselErhalten() {
-        navigator.stacks.getValue(AppTab.THEORY).add(Detail)
-        navigator.selectTab(AppTab.QUIZ)
-        navigator.selectTab(AppTab.THEORY)
-        assertEquals(listOf(TheoryRoute, Detail), navigator.stacks.getValue(AppTab.THEORY))
+        navigator.stacks.getValue(AppTab.BOOK).add(Detail)
+        navigator.selectTab(AppTab.DEMO)
+        navigator.selectTab(AppTab.BOOK)
+        assertEquals(listOf(ContentsRoute, Detail), navigator.stacks.getValue(AppTab.BOOK))
         navigator.goBack()
-        assertEquals(listOf<NavKey>(TheoryRoute), navigator.stacks.getValue(AppTab.THEORY))
-        assertEquals(AppTab.THEORY, navigator.currentTab)
+        assertEquals(listOf<NavKey>(ContentsRoute), navigator.stacks.getValue(AppTab.BOOK))
+        assertEquals(AppTab.BOOK, navigator.currentTab)
     }
 
     @Test
     fun doppeltippOeffnetEineKarteNurEinmal() {
-        val card = TheoryCardRoute("double-top")
+        val card = ChapterRoute("double-top")
         navigator.open(card)
         navigator.open(card)
-        assertEquals(listOf(TheoryRoute, card), navigator.stacks.getValue(AppTab.THEORY))
+        assertEquals(listOf(ContentsRoute, card), navigator.stacks.getValue(AppTab.BOOK))
         navigator.goBack()
-        assertEquals(listOf<NavKey>(TheoryRoute), navigator.stacks.getValue(AppTab.THEORY))
+        assertEquals(listOf<NavKey>(ContentsRoute), navigator.stacks.getValue(AppTab.BOOK))
     }
 
     @Test
     fun tippAufAktivenTabFuehrtZumErstenScreen() {
-        navigator.selectTab(AppTab.QUIZ)
-        navigator.stacks.getValue(AppTab.QUIZ).add(Detail)
-        navigator.selectTab(AppTab.QUIZ)
-        assertEquals(listOf<NavKey>(QuizRoute), navigator.stacks.getValue(AppTab.QUIZ))
-        assertEquals(AppTab.QUIZ, navigator.currentTab)
+        navigator.selectTab(AppTab.DEMO)
+        navigator.stacks.getValue(AppTab.DEMO).add(Detail)
+        navigator.selectTab(AppTab.DEMO)
+        assertEquals(listOf<NavKey>(DemoRoute), navigator.stacks.getValue(AppTab.DEMO))
+        assertEquals(AppTab.DEMO, navigator.currentTab)
+    }
+
+    @Test
+    fun weiterblaetternFuehrtZurueckZumInhaltsverzeichnis() {
+        navigator.open(ChapterRoute("double-top"))
+        navigator.replace(ChapterRoute("double-bottom"))
+        assertEquals(listOf(ContentsRoute, ChapterRoute("double-bottom")), navigator.stacks.getValue(AppTab.BOOK))
+        navigator.goBack()
+        assertEquals(listOf<NavKey>(ContentsRoute), navigator.stacks.getValue(AppTab.BOOK))
     }
 }

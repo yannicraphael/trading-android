@@ -7,5 +7,7 @@
 5. Bekannt: Jeder Debug-Build aus GitHub Actions hat eine andere Signatur. Vor einer neuen Debug-Version muss die alte Debug-App deinstalliert werden. Die echte App ist davon nicht betroffen.
 6. `CLAUDE.md`, Abschnitt 1: Der Hinweis «Room und `StateFlow` sind noch nicht eingebunden» ist seit Schritt 7 überholt. In einem eigenen PR anpassen.
 7. Zeichnen im Simulator geht nur mit dem Finger. Für die Vorlesefunktion fehlt eine Eingabe der Punkte über Felder.
-8. Audit vom Dezember 2026 (`docs/audit-2026-12.md`): vier Schritte in dieser Reihenfolge: Simulator, Wiederholung nach Plan, Startseite «Heute», neue Fragen. Der Entscheid zu Navigation, Umfang und Gebühren steht noch aus.
-9. Aus dem Audit, später: Stop-Loss und Take-Profit im Chart ziehen, Notiz pro Trade (ändert die Datenbank), Übungen mit 4-Stunden-Kerzen, Erinnerung an die Sicherung.
+8. Neuaufbau, nächster Schritt: fehlende Kapitel aus den drei Büchern mit eigenen Grafiken. Dow-Theorie und Grundannahmen, Chartarten, Phasen des Markts, Trendkanal, Trendfächer, Keil, Untertasse, V-Formation, Dreifachformationen, Umkehrtage, Umsatz und Wendepunkte, weitere Indikatoren (ADX, ROC, CCI, SAR), Gegenmeinung, Point & Figure, Gartley und Butterfly, Fibonacci-Fächer, -Kanäle und -Zeitziele, Elliott-Kanal und Alternation, Zyklen, Intermarket, Marktbreite, Chartanalyse Schritt für Schritt.
+9. Später: Stop-Loss und Take-Profit im Chart ziehen, Notiz pro Trade (ändert die Datenbank), Übungen mit 4-Stunden-Kerzen, Zeichnen im Live-Chart, weitere Kryptowährungen im Demokonto.
+10. `CLAUDE.md`, Abschnitt 1: Kernfunktionen und «Daten nur lokal» passen nicht mehr ganz, weil die App für Live-Kurse das Internet braucht. In einem eigenen PR anpassen.
+11. Bitpanda Fusion ist nur mit Antworten aus der Anleitung getestet. Ob es Bitcoin dort in Franken gibt, zeigt erst Yannics Schlüssel. `[VERIFY IN CODE]`

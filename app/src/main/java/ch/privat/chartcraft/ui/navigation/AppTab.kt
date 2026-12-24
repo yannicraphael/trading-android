@@ -7,31 +7,33 @@ import ch.privat.chartcraft.R
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object TheoryRoute : NavKey
+data object ContentsRoute : NavKey
 
-/** [tab] unterscheidet dieselbe Karte, wenn sie in zwei Tabs gleichzeitig offen ist. */
+/** [tab] unterscheidet dasselbe Kapitel, wenn es in zwei Tabs gleichzeitig offen ist. */
 @Serializable
-data class TheoryCardRoute(val cardId: String, val tab: AppTab = AppTab.THEORY) : NavKey
+data class ChapterRoute(val cardId: String, val tab: AppTab = AppTab.BOOK) : NavKey
 
 @Serializable
-data object QuizRoute : NavKey
+data object ReferenceRoute : NavKey
 
 @Serializable
 data object SimulatorRoute : NavKey
 
 @Serializable
-data object ProgressRoute : NavKey
+data object DemoRoute : NavKey
 
-/** Die vier Tabs in der Reihenfolge der unteren Leiste. */
+@Serializable
+data class SettingsRoute(val tab: AppTab) : NavKey
+
+/** Die drei Tabs in der Reihenfolge der unteren Leiste. */
 enum class AppTab(val root: NavKey, @StringRes val labelRes: Int, @DrawableRes val iconRes: Int) {
-    THEORY(TheoryRoute, R.string.tab_theory, R.drawable.ic_tab_theory),
-    QUIZ(QuizRoute, R.string.tab_quiz, R.drawable.ic_tab_quiz),
+    BOOK(ContentsRoute, R.string.tab_book, R.drawable.ic_tab_book),
     SIMULATOR(SimulatorRoute, R.string.tab_simulator, R.drawable.ic_tab_simulator),
-    PROGRESS(ProgressRoute, R.string.tab_progress, R.drawable.ic_tab_progress),
+    DEMO(DemoRoute, R.string.tab_demo, R.drawable.ic_tab_demo),
     ;
 
     companion object {
         /** Über diesen Tab verlässt die Zurück-Taste die App. */
-        val START = THEORY
+        val START = BOOK
     }
 }

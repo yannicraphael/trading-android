@@ -48,6 +48,12 @@ class AppNavigator(currentTab: MutableState<AppTab>, val stacks: Map<AppTab, Mut
         if (stack.last() != route) stack.add(route)
     }
 
+    /** Blättert im aktiven Tab weiter. «Zurück» führt danach nicht durch alle gelesenen Kapitel. */
+    fun replace(route: NavKey) {
+        val stack = stacks.getValue(currentTab)
+        stack[stack.lastIndex] = route
+    }
+
     fun goBack() {
         val stack = stacks.getValue(currentTab)
         if (stack.size > 1) {

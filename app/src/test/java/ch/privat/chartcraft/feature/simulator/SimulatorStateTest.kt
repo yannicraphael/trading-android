@@ -2,9 +2,11 @@ package ch.privat.chartcraft.feature.simulator
 
 import ch.privat.chartcraft.data.content.parseScenario
 import ch.privat.chartcraft.data.content.scenarioPath
+import ch.privat.chartcraft.data.user.DemoTrade
 import ch.privat.chartcraft.data.user.SimRun
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeSource
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.TradePlan
@@ -142,7 +144,40 @@ class SimulatorStateTest {
             SimRun(session(140, "b", finishedAt = 9, isRepeat = true)),
         )
         val done = overviewOf(listOf(scenario), runs)
-        assertEquals(ExerciseStatus.Done(2.0, repeated = true), done.exercises.single().status)
+        assertEquals(ExerciseStatus.Done(2.0, money = null, repeated = true), done.exercises.single().status)
         assertNull(done.next)
+    }
+
+    /** Fünf Kerzen auf einmal dürfen keinen Einstieg und keinen Ausstieg überspringen. */
+    @Test
+    fun mehrereKerzenHaltenBeiEinstiegUndAusstiegAn() {
+        val quiet = exercise(60)
+        assertFalse(quiet.stopsAfter(quiet.nextStep(close = false)))
+        assertTrue(exercise(candles.size - 1).let { it.stopsAfter(it.nextStep(close = false)) })
+
+        val waiting = exercise(60, order(TradePlan(Direction.LONG, stopLoss = 1.0, takeProfit = 999.0), 59))
+        assertTrue("Einstieg", waiting.stopsAfter(waiting.nextStep(close = false)))
+        val open = waiting.revealed()
+        assertFalse("Trade läuft weiter", open.stopsAfter(open.nextStep(close = false)))
+        assertTrue("Ausstieg", open.stopsAfter(open.nextStep(close = true)))
+    }
+
+    @Test
+    fun gebuchteTradesErscheinenInFranken() {
+        val win = order(TradePlan(Direction.LONG, stopLoss = 95.0, takeProfit = 110.0), 59)
+            .copy(entry = 100.0, exit = 110.0, exitReason = ExitReason.TAKE_PROFIT)
+        val booking = DemoTrade(
+            win.id, account = 1, TradeSource.SIMULATOR, scenario.id, win.direction, win.stopLoss, win.takeProfit,
+            quantity = 10.0, entry = 100.0, openedAt = 1, checkedUntil = 1, exit = 110.0,
+            exitReason = ExitReason.TAKE_PROFIT, closedAt = 2, updatedAt = 2,
+        )
+        val run = SimRun(session(140, finishedAt = 5), listOf(win))
+        val booked = mapOf(win.id to booking)
+        val status = overviewOf(listOf(scenario), listOf(run), booked).exercises.single().status as ExerciseStatus.Done
+        assertEquals(97.9, checkNotNull(status.money), 1e-9)
+        val review = reviewOf(scenario, candles, run, emptyList(), emptyList(), booked)
+        assertEquals(97.9, checkNotNull(review.money), 1e-9)
+        assertEquals(97.9, checkNotNull(review.trades.single().money), 1e-9)
+        assertNull(reviewOf(scenario, candles, run, emptyList(), emptyList()).money)
     }
 }

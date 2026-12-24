@@ -67,4 +67,13 @@ class IndicatorsTest {
         assertTrue(indicator.name, series.flatten().all { it == null })
         indicator.valuesFor(emptyList())
     }
+
+    @Test
+    fun auswahlBleibtLesbar() {
+        val averages = listOf(Indicator.SMA_10).toggled(Indicator.SMA_20).toggled(Indicator.RSI)
+        assertEquals(listOf(Indicator.SMA_10, Indicator.SMA_20, Indicator.RSI), averages)
+        assertEquals(listOf(Indicator.SMA_10, Indicator.SMA_20, Indicator.MACD), averages.toggled(Indicator.MACD))
+        assertEquals(listOf(Indicator.BOLLINGER, Indicator.RSI), averages.toggled(Indicator.BOLLINGER))
+        assertEquals(listOf(Indicator.SMA_10, Indicator.SMA_20), averages.toggled(Indicator.RSI))
+    }
 }

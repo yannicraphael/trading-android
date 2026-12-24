@@ -9,7 +9,7 @@ import kotlinx.serialization.json.Json
 private const val FORMAT_VERSION = 1
 internal const val SCENARIO_COUNT = 12
 internal const val BITCOIN_COUNT = 12
-internal val QUESTION_PATHS = listOf("content/questions.json", "content/bitcoin-questions.json")
+internal val QUESTION_PATHS = listOf("content/questions.json", "content/bitcoin-questions.json", "content/practice-questions.json")
 
 @Serializable
 private data class CardFile(val formatVersion: Int, val cards: List<TheoryCard>)

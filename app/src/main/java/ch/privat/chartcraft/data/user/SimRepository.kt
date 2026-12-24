@@ -1,9 +1,11 @@
 package ch.privat.chartcraft.data.user
 
+import android.content.SharedPreferences
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Exit
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.resultInR
 import java.util.UUID
@@ -73,15 +75,20 @@ class SimRepository(
         return trade
     }
 
-    /** Speichert eine neu aufgedeckte Kerze, zusammen mit dem Trade, falls er sich dabei verändert hat. */
-    suspend fun reveal(session: SimSession, finished: Boolean, trade: SimTrade?): SimSession {
+    /** Speichert eine neu aufgedeckte Kerze, zusammen mit dem Trade und seiner Buchung, falls er sich verändert hat. */
+    suspend fun reveal(
+        session: SimSession,
+        finished: Boolean,
+        trade: SimTrade?,
+        booking: DemoTrade? = null,
+    ): SimSession {
         val at = now()
         val next = session.copy(
             visibleCount = session.visibleCount + 1,
             finishedAt = if (finished) at else null,
             updatedAt = at,
         )
-        dao.saveStep(next, trade?.copy(updatedAt = at))
+        dao.saveStep(next, trade?.copy(updatedAt = at), booking)
         return next
     }
 
@@ -106,3 +113,15 @@ class SimRepository(
 
 fun SimTrade.with(entry: Double, exit: Exit?): SimTrade =
     copy(entry = entry, exit = exit?.price, exitReason = exit?.reason, ambiguous = exit?.ambiguous == true)
+
+private const val INDICATORS = "simulatorIndicators"
+
+/** Merkt sich die zuletzt eingeblendeten Indikatoren auf diesem Gerät. */
+class SimulatorSettings(private val preferences: SharedPreferences) {
+    var indicators: List<Indicator>
+        get() {
+            val names = preferences.getStringSet(INDICATORS, null).orEmpty()
+            return Indicator.entries.filter { it.name in names }
+        }
+        set(value) = preferences.edit().putStringSet(INDICATORS, value.map { it.name }.toSet()).apply()
+}

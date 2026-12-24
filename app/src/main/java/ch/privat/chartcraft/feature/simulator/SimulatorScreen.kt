@@ -30,11 +30,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.ui.components.LoadState
@@ -43,19 +45,26 @@ import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SignedValue
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private val SkeletonRow = 64.dp
 private const val SKELETON_ROWS = 6
 
+/** So viele Kerzen deckt der zweite Knopf auf. */
+internal const val CANDLES_AT_ONCE = 5
+
 /** Alles, was der Simulator auslösen kann. */
 class SimulatorActions(
     val onOpen: (scenarioId: String) -> Unit,
     val onRepeat: (scenarioId: String) -> Unit,
     val onReveal: () -> Unit,
+    val onRevealMany: () -> Unit,
+    val onToggleIndicator: (Indicator) -> Unit,
     val onCloseTrade: () -> Unit,
     val onOrder: (TradePlan, Set<String>) -> Unit,
+    val onSelectRisk: (Double) -> Unit,
     val onSelectTool: (DrawingTool?) -> Unit,
     val onTapChart: (Anchor, snap: Boolean) -> Unit,
     val onUndo: () -> Unit,
@@ -68,16 +77,21 @@ class SimulatorActions(
 @Composable
 fun SimulatorRoot(onOpenCard: (String) -> Unit, viewModel: SimulatorViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val stake by viewModel.stake.collectAsStateWithLifecycle()
     val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
     SimulatorScreen(
         state = state,
+        stake = stake,
         saveFailed = saveFailed,
         actions = SimulatorActions(
             onOpen = viewModel::open,
             onRepeat = viewModel::repeat,
             onReveal = { viewModel.reveal() },
+            onRevealMany = { viewModel.revealMany(CANDLES_AT_ONCE) },
+            onToggleIndicator = viewModel::toggleIndicator,
             onCloseTrade = { viewModel.reveal(close = true) },
             onOrder = viewModel::order,
+            onSelectRisk = viewModel::selectRisk,
             onSelectTool = viewModel::selectTool,
             onTapChart = viewModel::tapChart,
             onUndo = viewModel::undo,
@@ -90,7 +104,12 @@ fun SimulatorRoot(onOpenCard: (String) -> Unit, viewModel: SimulatorViewModel) {
 }
 
 @Composable
-fun SimulatorScreen(state: LoadState<SimulatorUiState>, saveFailed: Boolean, actions: SimulatorActions) {
+fun SimulatorScreen(
+    state: LoadState<SimulatorUiState>,
+    stake: Stake?,
+    saveFailed: Boolean,
+    actions: SimulatorActions,
+) {
     StateContainer(
         state = state,
         onRetry = actions.onRetry,
@@ -103,7 +122,7 @@ fun SimulatorScreen(state: LoadState<SimulatorUiState>, saveFailed: Boolean, act
                 is SimulatorUiState.Overview -> ExerciseList(simulator, actions)
                 is SimulatorUiState.Running -> {
                     BackHandler(onBack = actions.onLeave)
-                    RunningExercise(simulator, actions)
+                    RunningExercise(simulator, stake, actions)
                 }
                 is SimulatorUiState.Review -> {
                     BackHandler(onBack = actions.onLeave)
@@ -208,8 +227,7 @@ private fun ExerciseRow(exercise: ExerciseItem, onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            val sum = (exercise.status as? ExerciseStatus.Done)?.sum
-            if (sum != null) SignedValue(sum, NumberFormat::resultInR)
+            (exercise.status as? ExerciseStatus.Done)?.let { TradeResult(it.sum, it.money) }
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
         }
     }
@@ -222,6 +240,15 @@ private fun statusText(status: ExerciseStatus): String = when (status) {
     is ExerciseStatus.Done -> {
         val done = stringResource(if (status.sum == null) R.string.exercise_done_no_trade else R.string.exercise_done)
         if (status.repeated) "$done. ${stringResource(R.string.exercise_repeated)}" else done
+    }
+}
+
+/** Franken, wenn der Trade im Demokonto steht, sonst R. Ohne Trade bleibt der Platz leer. */
+@Composable
+internal fun TradeResult(inR: Double?, money: Double?, style: TextStyle = ChartCraftTheme.numbers.medium) {
+    when {
+        money != null -> SignedValue(money, NumberFormat::signedMoney, style = style)
+        inR != null -> SignedValue(inR, NumberFormat::resultInR, style = style)
     }
 }
 

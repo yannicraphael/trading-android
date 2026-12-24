@@ -9,9 +9,13 @@ import ch.privat.chartcraft.domain.isTargetValidAt
 import ch.privat.chartcraft.domain.isValidAt
 import ch.privat.chartcraft.domain.riskReward
 import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.log10
+import kotlin.math.pow
 
-/** Ein Tipp auf + oder − verändert den Kurs um so viel. */
+/** Ein Tipp auf + oder − verändert den Kurs um so viel. Ab 1000 wächst der Schritt mit der Grösse des Kurses. */
 private const val PRICE_STEP = 0.1
+private const val LARGE_PRICE = 1000.0
 
 /** Eingabe zu einem Trade, geprüft gegen den letzten Schluss [close]. Kurse sind null, wenn sie nicht lesbar sind. */
 internal data class TradeDraft(
@@ -55,8 +59,11 @@ internal data class TradeDraft(
     val riskReward: Double? get() = plan?.riskReward(close)
 }
 
+private fun stepAt(price: Double): Double =
+    if (price < LARGE_PRICE) PRICE_STEP else 10.0.pow(floor(log10(price)) - 3)
+
 /** Ist der Text kein Kurs, bleibt er stehen. */
 internal fun stepPrice(text: String, steps: Int): String {
     val price = NumberFormat.parsePrice(text) ?: return text
-    return NumberFormat.price((price + steps * PRICE_STEP).coerceAtLeast(0.0))
+    return NumberFormat.price((price + steps * stepAt(price)).coerceAtLeast(0.0))
 }

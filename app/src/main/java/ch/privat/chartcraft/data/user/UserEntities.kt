@@ -14,6 +14,9 @@ import kotlinx.serialization.Serializable
  * Enums stehen mit ihrem Namen in der Datenbank, darum darf ein Name nie ändern.
  * Jede Änderung hier braucht eine neue Version, eine Migration und einen Test dafür. Dieselben Felder
  * stehen in der Sicherungsdatei, darum ist auch deren `FORMAT_VERSION` zu prüfen.
+ *
+ * `card_progress`, `quiz_session` und `quiz_answer` stammen aus der Zeit vor dem Neuaufbau. Die App zeigt sie
+ * nicht mehr an, sie bleiben aber erhalten und kommen weiterhin in die Sicherung.
  */
 
 @Serializable
@@ -99,5 +102,47 @@ data class SimDrawing(
     val sessionId: String,
     val kind: String,
     val anchorsJson: String,
+    val updatedAt: Long,
+)
+
+/** Ein Neustart des Demokontos eröffnet eines mit der nächsten [number]. Es gilt jeweils das höchste. */
+@Serializable
+@Entity(tableName = "demo_account")
+data class DemoAccount(
+    @PrimaryKey val number: Int,
+    val startBalance: Double,
+    val openedAt: Long,
+    val updatedAt: Long,
+)
+
+enum class TradeSource { SIMULATOR, LIVE }
+
+/**
+ * Trade im Demokonto, in Franken. [exit] und [closedAt] sind null, solange er offen ist.
+ * Ein Trade aus dem Simulator hat dieselbe [id] wie sein [SimTrade].
+ */
+@Serializable
+@Entity(
+    tableName = "demo_trade",
+    foreignKeys = [ForeignKey(entity = DemoAccount::class, parentColumns = ["number"], childColumns = ["account"])],
+    indices = [Index("account")],
+)
+data class DemoTrade(
+    @PrimaryKey val id: String,
+    val account: Int,
+    val source: TradeSource,
+    /** Übung bei [TradeSource.SIMULATOR], sonst `BTC`. */
+    val market: String,
+    val direction: Direction,
+    val stopLoss: Double,
+    val takeProfit: Double,
+    val quantity: Double,
+    val entry: Double,
+    val openedAt: Long,
+    /** Bis zu diesem Zeitpunkt ist bekannt, dass weder SL noch TP erreicht wurde. */
+    val checkedUntil: Long,
+    val exit: Double?,
+    val exitReason: ExitReason?,
+    val closedAt: Long?,
     val updatedAt: Long,
 )

@@ -1,0 +1,191 @@
+package ch.privat.chartcraft.feature.book
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.ui.components.EmptyState
+import ch.privat.chartcraft.ui.components.LoadState
+import ch.privat.chartcraft.ui.components.Note
+import ch.privat.chartcraft.ui.components.NumberText
+import ch.privat.chartcraft.ui.components.ScreenHeader
+import ch.privat.chartcraft.ui.components.SectionTitle
+import ch.privat.chartcraft.ui.components.SettingsButton
+import ch.privat.chartcraft.ui.components.SkeletonBlock
+import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.theme.Sizes
+import ch.privat.chartcraft.ui.theme.Spacing
+
+private const val SKELETON_ROWS = 8
+private val NumberWidth = 40.dp
+
+@Composable
+fun ContentsRoot(
+    onOpenChapter: (String) -> Unit,
+    onOpenReference: () -> Unit,
+    onOpenSettings: () -> Unit,
+    viewModel: BookViewModel = viewModel(factory = BookViewModel.Factory),
+) {
+    val book by viewModel.book.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    ContentsScreen(
+        book = book,
+        query = query,
+        onSearch = viewModel::search,
+        onOpenChapter = onOpenChapter,
+        onOpenReference = onOpenReference,
+        onOpenSettings = onOpenSettings,
+        onRetry = viewModel::load,
+    )
+}
+
+/** Inhaltsverzeichnis des Buchs mit Suche über alle Texte. */
+@Composable
+fun ContentsScreen(
+    book: LoadState<Book>,
+    query: String,
+    onSearch: (String) -> Unit,
+    onOpenChapter: (String) -> Unit,
+    onOpenReference: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.l)) {
+        item(key = "title") {
+            ScreenHeader(stringResource(R.string.book_title)) { SettingsButton(onOpenSettings) }
+        }
+        item(key = "search") { SearchField(query, onSearch) }
+        if (book is LoadState.Ready) {
+            chapters(book.data.search(query), query.isBlank(), onSearch, onOpenChapter, onOpenReference)
+        } else {
+            item(key = "state") {
+                StateContainer(state = book, onRetry = onRetry, skeleton = { ContentsSkeleton() }) {}
+            }
+        }
+    }
+}
+
+private fun LazyListScope.chapters(
+    parts: List<BookPart>,
+    isComplete: Boolean,
+    onSearch: (String) -> Unit,
+    onOpenChapter: (String) -> Unit,
+    onOpenReference: () -> Unit,
+) {
+    if (parts.isEmpty()) {
+        item(key = "empty") {
+            EmptyState(
+                text = stringResource(R.string.search_empty),
+                actionLabel = stringResource(R.string.search_clear),
+                onAction = { onSearch("") },
+            )
+        }
+    }
+    parts.forEach { part ->
+        item(key = part.topic.name) {
+            PartTitle(stringResource(R.string.part_title, part.number, stringResource(part.topic.labelRes)))
+        }
+        items(part.chapters, key = { it.id }) { chapter ->
+            EntryRow(chapter.number, chapter.card.title, chapter.card.summary) { onOpenChapter(chapter.id) }
+        }
+    }
+    if (isComplete) {
+        item(key = "appendix") { PartTitle(stringResource(R.string.appendix)) }
+        item(key = "reference") {
+            EntryRow(
+                number = stringResource(R.string.appendix_letter),
+                title = stringResource(R.string.reference_title),
+                text = stringResource(R.string.reference_summary),
+                onClick = onOpenReference,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchField(query: String, onSearch: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onSearch,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.l, vertical = Spacing.xs),
+        label = { Text(stringResource(R.string.search_hint)) },
+        trailingIcon = if (query.isEmpty()) {
+            null
+        } else {
+            {
+                IconButton(onClick = { onSearch("") }) {
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear))
+                }
+            }
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        singleLine = true,
+    )
+}
+
+@Composable
+private fun PartTitle(text: String) {
+    SectionTitle(text, Modifier.padding(start = Spacing.l, top = Spacing.xl, end = Spacing.l, bottom = Spacing.xs))
+}
+
+@Composable
+private fun EntryRow(number: String, title: String, text: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = Sizes.touchTarget)
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalAlignment = Alignment.Top,
+    ) {
+        NumberText(number, Modifier.widthIn(min = NumberWidth), color = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Note(text)
+        }
+    }
+}
+
+@Composable
+private fun ContentsSkeleton() {
+    Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        repeat(SKELETON_ROWS) {
+            SkeletonBlock(
+                Modifier
+                    .fillMaxWidth()
+                    .height(Sizes.primaryButton),
+            )
+        }
+    }
+}

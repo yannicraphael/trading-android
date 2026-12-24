@@ -75,3 +75,21 @@
 - **Echte Kurse, zuerst Bitcoin (2026-12-24):** Yannic möchte echte Kurse und vor allem Bitcoin. Der Simulator erhält zwölf Übungen aus der Bitcoin-Geschichte von 2017 bis 2025, sie stehen zuoberst in der Liste. Quelle und Lizenz stehen in `docs/quellen.md`.
 - **Echte Kurse umgerechnet:** Jeder Bitcoin-Chart beginnt bei 100, Zeitraum und Dollar-Kurse erscheinen erst in der Auswertung. Sonst verraten bekannte Hochs den weiteren Verlauf. Der erste Schlusskurs in Dollar ist gespeichert, darum lässt sich die Anzeige später auf Dollar umstellen.
 - **Bitcoin im Quiz:** Zwölf Fragen verwenden echte Kurse aus anderen Zeiträumen als die Simulator-Übungen, soweit möglich. Sie gehören zu den bestehenden Themen und kommen wie alle Fragen gemischt. Zeitraum und Verlauf erscheinen nach der Antwort.
+
+## 2026-12-25: Simulator nach dem Audit
+
+- **Fünf Kerzen auf einmal:** Der zweite Knopf hält an, sobald ein Trade beginnt oder endet. So zieht kein Einstieg und kein Ausstieg ungesehen vorbei. Jede Kerze wird einzeln gespeichert.
+- **Indikatoren im Simulator:** Höchstens ein eigenes Feld unter dem Kurs. Bollinger-Bänder ersetzen die Durchschnitte und umgekehrt, sonst wird der Chart unleserlich. Die Auswahl merkt sich das Gerät.
+
+## 2026-12-25: Neuaufbau als Buch, Simulator und Demokonto
+
+- **Neue Richtung von Yannic:** Die App soll nicht wie eine Sprachlern-App wirken. «Verstanden», Lernstand, Quiz-Seite und Bereich «Fortschritt» fallen weg, ebenso die Vorschläge «Heute» und «Wiederholung nach Plan» aus dem Audit.
+- **Drei Bereiche:** «Buch» (Theorie aus den drei Büchern mit Inhaltsverzeichnis, Suche und Fragen am Kapitelende), «Simulator» und «Demokonto». Einstellungen und Sicherung liegen hinter dem Zahnrad-Knopf.
+- **Alte Nutzerdaten bleiben:** Lernstand und Quiz-Antworten zeigt die App nicht mehr an. Die Tabellen bleiben trotzdem in der Datenbank und in der Sicherung.
+- **Demokonto:** Start mit 10'000 Franken Spielgeld, kein Kredit. Die Stückzahl ergibt sich aus dem gewählten Risiko (0.5, 1 oder 2 % vom Kontostand). Gebühren von 0.1 % pro Kauf und Verkauf sind überall abgezogen.
+- **Simulator im Demokonto:** Der erste Durchgang jeder Übung wird gebucht, Wiederholungen nicht, weil der Verlauf dann bekannt ist. Trades von vor dem Update bleiben ohne Buchung.
+- **Live-Kurse:** Ohne Schlüssel von CoinGecko. Auf Wunsch von Yannic mit eigenem Schlüssel von Bitpanda Fusion, weil diese Kurse aktueller sind und Volumen enthalten. Die App enthält keine Funktion für echte Aufträge.
+- **Schlüssel:** Er wird in der App eingegeben und liegt verschlüsselt auf dem Gerät. Er kommt weder ins Repo noch in die Sicherung.
+- **Stop-Loss und Take-Profit live:** Die App läuft nicht im Hintergrund. Beim Öffnen des Demokontos prüft sie den Kursverlauf seit der letzten Prüfung und schliesst Positionen nachträglich.
+- **Datenbank Version 2, Sicherung Version 2:** Zwei neue Tabellen für das Demokonto, die bisherigen sind unverändert. Alte Sicherungen bleiben lesbar.
+- **Statistik mit Vorbehalt:** Unter 20 Trades steht dabei, dass der Zufall überwiegt.

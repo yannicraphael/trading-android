@@ -6,6 +6,8 @@ import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Update
 import ch.privat.chartcraft.data.user.CardProgress
+import ch.privat.chartcraft.data.user.DemoAccount
+import ch.privat.chartcraft.data.user.DemoTrade
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
 import ch.privat.chartcraft.data.user.SimDrawing
@@ -33,6 +35,12 @@ interface BackupDao {
     @Query("SELECT * FROM sim_drawing")
     suspend fun simDrawings(): List<SimDrawing>
 
+    @Query("SELECT * FROM demo_account")
+    suspend fun demoAccounts(): List<DemoAccount>
+
+    @Query("SELECT * FROM demo_trade")
+    suspend fun demoTrades(): List<DemoTrade>
+
     @Insert
     suspend fun addCards(rows: List<CardProgress>)
 
@@ -51,6 +59,12 @@ interface BackupDao {
     @Insert
     suspend fun addSimDrawings(rows: List<SimDrawing>)
 
+    @Insert
+    suspend fun addDemoAccounts(rows: List<DemoAccount>)
+
+    @Insert
+    suspend fun addDemoTrades(rows: List<DemoTrade>)
+
     @Update
     suspend fun updateCards(rows: List<CardProgress>)
 
@@ -66,6 +80,12 @@ interface BackupDao {
     @Update
     suspend fun updateSimDrawings(rows: List<SimDrawing>)
 
+    @Update
+    suspend fun updateDemoAccounts(rows: List<DemoAccount>)
+
+    @Update
+    suspend fun updateDemoTrades(rows: List<DemoTrade>)
+
     /** Alle Tabellen vom selben Zeitpunkt. */
     @Transaction
     suspend fun readAll() = UserData(
@@ -75,6 +95,8 @@ interface BackupDao {
         simSessions = simSessions(),
         simTrades = simTrades(),
         simDrawings = simDrawings(),
+        demoAccounts = demoAccounts(),
+        demoTrades = demoTrades(),
     )
 
     /** Ganz oder gar nicht: Scheitert ein Schritt, bleibt alles wie vorher. */
@@ -93,5 +115,9 @@ interface BackupDao {
         updateSimTrades(changes.simTrades.updated)
         addSimDrawings(changes.simDrawings.added)
         updateSimDrawings(changes.simDrawings.updated)
+        addDemoAccounts(changes.demoAccounts.added)
+        updateDemoAccounts(changes.demoAccounts.updated)
+        addDemoTrades(changes.demoTrades.added)
+        updateDemoTrades(changes.demoTrades.updated)
     }
 }

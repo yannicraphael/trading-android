@@ -10,7 +10,9 @@ import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
+        val sameVersion = (application as ChartCraftApplication).container.startedVersion.isSameAsBefore()
+        // Der gemerkte Stand einer älteren Version kann Bereiche nennen, die es nicht mehr gibt.
+        super.onCreate(savedInstanceState.takeIf { sameVersion })
         setContent {
             ChartCraftTheme {
                 ChartCraftApp()
