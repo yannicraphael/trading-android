@@ -24,6 +24,13 @@ class QuestionContentTest {
         assertTrue(texts.none { "ß" in it })
     }
 
+    /** Wer immer dasselbe Bild sieht, lernt das Bild und nicht die Regel. */
+    @Test
+    fun mindestensDreiFragenProKarte() {
+        val counts = questions.groupingBy { it.cardId }.eachCount()
+        cards.forEach { assertTrue(it.id, (counts[it.id] ?: 0) >= 3) }
+    }
+
     @Test
     fun jedeFrageHatGenauEineRichtigeAntwortUndBegruendungen() = questions.forEach { question ->
         val id = question.id
