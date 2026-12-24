@@ -7,6 +7,7 @@ import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import ch.privat.chartcraft.data.user.backup.BackupDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.Flow
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun cardProgress(): CardProgressDao
+    abstract fun backup(): BackupDao
 }
 
 @Dao
