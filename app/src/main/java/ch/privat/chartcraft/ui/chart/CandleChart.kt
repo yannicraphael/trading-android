@@ -30,14 +30,24 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorValues
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.valuesFor
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private val AxisPadding = 8.dp
 private const val LAST_CANDLE = 0.999f
 
-data class ChartData(val candles: List<Candle>, val drawings: List<Drawing> = emptyList())
+data class ChartData(
+    val candles: List<Candle>,
+    val drawings: List<Drawing> = emptyList(),
+    val indicators: List<Indicator> = emptyList(),
+) {
+    /** Einmal berechnet, damit Verschieben und Zoomen flüssig bleiben. */
+    val indicatorValues: Map<Indicator, IndicatorValues> by lazy { indicators.associateWith { it.valuesFor(candles) } }
+}
 
 /**
  * Kerzen-Chart mit Volumen. Ziehen verschiebt, zwei Finger zoomen, langes Drücken zeigt ein Fadenkreuz.
@@ -71,6 +81,7 @@ fun CandleChart(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         val selected = crosshair?.let { data.candles.getOrNull(viewport.indexAt(it.x)) }
         CandleValues(selected ?: data.candles.lastOrNull())
+        if (data.indicators.isNotEmpty()) IndicatorNames(data.indicators)
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -121,6 +132,15 @@ private suspend fun PointerInputScope.detectPinch(onPinch: (zoom: Float, x: Floa
             event.changes.forEach { it.consume() }
         }
     } while (event.changes.any { it.pressed })
+}
+
+@Composable
+private fun IndicatorNames(indicators: List<Indicator>) {
+    Text(
+        text = indicators.joinToString("  ·  ") { it.label },
+        style = ChartCraftTheme.numbers.small,
+        color = MaterialTheme.colorScheme.primary,
+    )
 }
 
 /** Werte der gewählten oder letzten Kerze. Oben, damit der Finger sie nicht verdeckt. */

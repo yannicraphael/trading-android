@@ -3,6 +3,7 @@ package ch.privat.chartcraft.data.content
 import ch.privat.chartcraft.domain.ChartPath
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.Topic
 import kotlinx.serialization.Serializable
 
@@ -27,7 +28,11 @@ data class TheoryCard(
 )
 
 @Serializable
-data class CardChart(val path: ChartPath, val drawings: List<Drawing> = emptyList())
+data class CardChart(
+    val path: ChartPath,
+    val drawings: List<Drawing> = emptyList(),
+    val indicators: List<Indicator> = emptyList(),
+)
 
 @Serializable
 data class CheckRule(val id: String, val text: String)

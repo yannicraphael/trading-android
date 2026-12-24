@@ -2,6 +2,7 @@ package ch.privat.chartcraft.data.content
 
 import ch.privat.chartcraft.domain.ChartPath
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.Topic
 import kotlinx.serialization.Serializable
 
@@ -32,6 +33,7 @@ data class QuestionChart(
     val visible: Int,
     val drawings: List<Drawing> = emptyList(),
     val solution: List<Drawing> = emptyList(),
+    val indicators: List<Indicator> = emptyList(),
 )
 
 /** [whyNot] fehlt nur bei der richtigen Antwort. */
