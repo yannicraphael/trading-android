@@ -19,9 +19,9 @@ jobs:
           java-version: '21'
           cache: gradle
       - run: |
-          c=app/src/main/assets/content/cards.json
-          cp $c /tmp/c.json; sed -i 's/"id": "gap-types"/"id": "gap-neu"/' $c; ./gradlew assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk /tmp/umbenannt.apk
-          cp /tmp/c.json $c; ./gradlew assembleDebug
+          f=app/src/main/java/ch/privat/chartcraft/ui/navigation/ChartCraftApp.kt
+          cp $f /tmp/f.kt; sed -i 's/TheoryCardRoute(it)/TheoryCardRoute("alt-" + it)/' $f; ! cmp -s $f /tmp/f.kt; ./gradlew assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk /tmp/fehlt.apk
+          cp /tmp/f.kt $f; ./gradlew assembleDebug
       - name: Emulator starten und App bedienen
         run: |
           trap 'echo "--- emu.log"; tail -40 /tmp/emu.log' EXIT
