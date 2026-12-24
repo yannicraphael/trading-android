@@ -141,6 +141,276 @@
       "invalidation": "Wird ein vermutetes Ausbruchs-Gap rasch wieder geschlossen, war die Einordnung wahrscheinlich falsch.",
       "commonMistake": "Sich darauf verlassen, dass jedes Gap bald geschlossen wird. Ausbruchs- und Fortsetzungs-Gaps können lange offen bleiben.",
       "reference": "Gewöhnlich, Ausbruch, Fortsetzung, Erschöpfung: Die Lage im Trend entscheidet"
+    },
+    {
+      "id": "trend-structure",
+      "topic": "TREND_VOLUME",
+      "title": "Trendstruktur",
+      "summary": "Hochs und Tiefs zeigen, wer die Oberhand hat",
+      "bias": null,
+      "explanation": "Ein Aufwärtstrend besteht aus steigenden Hochs und steigenden Tiefs, ein Abwärtstrend aus fallenden Hochs und fallenden Tiefs. Fehlt beides, bewegt sich der Kurs seitwärts. Ein Trend gilt so lange als intakt, bis die Struktur bricht. Im Aufwärtstrend ist das der Fall, wenn der Kurs unter das letzte wichtige Tief fällt.",
+      "checklist": [
+        { "id": "two-highs", "text": "Mindestens zwei Hochs zeigen in dieselbe Richtung" },
+        { "id": "two-lows", "text": "Mindestens zwei Tiefs zeigen in dieselbe Richtung" },
+        { "id": "higher-timeframe", "text": "Die nächsthöhere Zeiteinheit ist geprüft" },
+        { "id": "last-swing", "text": "Das letzte wichtige Hoch oder Tief ist markiert" }
+      ],
+      "invalidation": "Der Kurs schliesst im Aufwärtstrend unter dem letzten wichtigen Tief oder im Abwärtstrend über dem letzten wichtigen Hoch.",
+      "commonMistake": "Jede kleine Gegenbewegung als Trendwechsel deuten. Rücksetzer gehören zu jedem Trend.",
+      "reference": "Aufwärts: steigende Hochs und Tiefs. Abwärts: fallende Hochs und Tiefs"
+    },
+    {
+      "id": "trendline",
+      "topic": "TREND_VOLUME",
+      "title": "Trendlinie",
+      "summary": "Eine Linie entlang der Tiefs oder Hochs eines Trends",
+      "bias": null,
+      "explanation": "Im Aufwärtstrend verbindet die Trendlinie steigende Tiefs, im Abwärtstrend fallende Hochs. Zwei Punkte genügen, um sie zu zeichnen. Erst eine dritte Berührung mit Reaktion zeigt, dass der Markt sie beachtet. Eine sehr steile Linie hält selten lange. Ein Bruch warnt vor einem schwächeren Trend, beweist aber noch keine Umkehr.",
+      "checklist": [
+        { "id": "correct-side", "text": "Die Linie liegt unter den Tiefs oder über den Hochs" },
+        { "id": "third-touch", "text": "Es gibt mindestens eine dritte Berührung" },
+        { "id": "no-cutting", "text": "Die Linie schneidet keine Kerzenkörper" },
+        { "id": "slope", "text": "Die Steigung ist nicht extrem steil" }
+      ],
+      "invalidation": "Der Kurs schliesst klar jenseits der Linie und kehrt nicht rasch zurück.",
+      "commonMistake": "Die Linie so lange verschieben, bis sie zur eigenen Meinung passt.",
+      "reference": "Aufwärts unter den Tiefs, abwärts über den Hochs, bestätigt ab der dritten Berührung"
+    },
+    {
+      "id": "support-resistance",
+      "topic": "TREND_VOLUME",
+      "title": "Unterstützung und Widerstand",
+      "summary": "Bereiche, in denen der Kurs schon früher gedreht hat",
+      "bias": null,
+      "explanation": "Eine Unterstützung liegt unter dem Kurs. Dort waren Käufer bisher stark genug, um einen Rückgang zu stoppen. Ein Widerstand liegt über dem Kurs. Dort haben Verkäufer den Anstieg gebremst. Beides sind eher Zonen als exakte Linien. Je öfter und je deutlicher der Kurs dort gedreht hat, desto mehr Marktteilnehmer achten darauf.",
+      "checklist": [
+        { "id": "two-reactions", "text": "Der Kurs hat dort mindestens zweimal gedreht" },
+        { "id": "zone", "text": "Die Marke ist als Zone eingezeichnet, nicht als exakter Strich" },
+        { "id": "recent", "text": "Die Reaktionen sind auf dieser Zeiteinheit gut sichtbar" },
+        { "id": "distance", "text": "Der Abstand bis zur nächsten Marke ist bekannt" }
+      ],
+      "invalidation": "Der Kurs schliesst klar jenseits der Zone, am besten mit erhöhtem Volumen.",
+      "commonMistake": "Den Stop-Loss genau auf die Marke setzen. Kurze Ausschläge über eine Zone hinaus sind häufig.",
+      "reference": "Unterstützung unter dem Kurs, Widerstand darüber, beides als Zone"
+    },
+    {
+      "id": "role-reversal",
+      "topic": "TREND_VOLUME",
+      "title": "Rollentausch",
+      "summary": "Aus Widerstand wird Unterstützung und umgekehrt",
+      "bias": null,
+      "explanation": "Durchbricht der Kurs einen Widerstand, wird dieser Bereich oft zur Unterstützung. Fällt er unter eine Unterstützung, wird sie oft zum Widerstand. Häufig kehrt der Kurs nach dem Bruch nochmals an die Marke zurück. Hält sie von der anderen Seite, spricht das für einen echten Ausbruch. Dieser Rücklauf kommt oft vor, aber nicht immer.",
+      "checklist": [
+        { "id": "clear-break", "text": "Der Kurs hat klar jenseits der Marke geschlossen" },
+        { "id": "pullback", "text": "Der Kurs ist an die Marke zurückgekehrt" },
+        { "id": "holds", "text": "Die Marke hält von der anderen Seite" },
+        { "id": "reaction", "text": "Eine Kerze zeigt die Reaktion in Richtung des Ausbruchs" }
+      ],
+      "invalidation": "Der Kurs schliesst wieder auf der alten Seite der Marke.",
+      "commonMistake": "Beim Rücklauf einsteigen, bevor eine Reaktion sichtbar ist. Der Rücklauf kann auch der Anfang eines Fakeouts sein.",
+      "reference": "Nach dem Bruch wechselt die Marke ihre Rolle, Bestätigung durch einen Rücklauf, der hält"
+    },
+    {
+      "id": "volume-confirmation",
+      "topic": "TREND_VOLUME",
+      "title": "Volumen-Bestätigung",
+      "summary": "Das Volumen zeigt, wie viel Handel hinter einer Bewegung steht",
+      "bias": null,
+      "explanation": "Das Volumen misst, wie viel in einer Kerze gehandelt wurde. In einem gesunden Trend steigt es eher bei Bewegungen in Trendrichtung und geht bei Gegenbewegungen zurück. Ein Ausbruch mit deutlich erhöhtem Volumen wirkt glaubwürdiger als einer ohne. Macht der Kurs neue Hochs bei immer kleinerem Volumen, lässt der Schwung möglicherweise nach.",
+      "checklist": [
+        { "id": "compare", "text": "Das Volumen ist mit dem Durchschnitt der letzten Kerzen verglichen" },
+        { "id": "with-trend", "text": "Das Volumen steigt in Trendrichtung" },
+        { "id": "against-trend", "text": "Das Volumen fällt bei Gegenbewegungen" },
+        { "id": "breakout", "text": "Beim Ausbruch ist das Volumen erhöht" }
+      ],
+      "invalidation": "Die Bewegung läuft weiter, obwohl das Volumen dagegen sprach. Der Kurs hat immer Vorrang.",
+      "commonMistake": "Das Volumen allein als Signal verwenden. Es bestätigt eine Bewegung, sagt aber keine Richtung voraus.",
+      "reference": "Mehr Volumen in Trendrichtung und beim Ausbruch, weniger bei Gegenbewegungen"
+    },
+    {
+      "id": "moving-averages",
+      "topic": "TREND_VOLUME",
+      "title": "Gleitende Durchschnitte",
+      "summary": "Glätten den Kurs und zeigen die Richtung des Trends",
+      "bias": null,
+      "explanation": "Ein gleitender Durchschnitt berechnet laufend den Mittelwert der letzten Schlusskurse, zum Beispiel aus 50 oder 200 Kerzen. Steigt die Linie und liegt der Kurs darüber, spricht das für einen Aufwärtstrend. Kurze Durchschnitte reagieren schneller, liefern aber mehr Fehlsignale. Alle laufen dem Kurs hinterher, weil sie nur aus vergangenen Werten bestehen.",
+      "checklist": [
+        { "id": "slope", "text": "Die Linie steigt oder fällt erkennbar" },
+        { "id": "price-side", "text": "Der Kurs liegt auf der passenden Seite der Linie" },
+        { "id": "trending", "text": "Der Markt läuft nicht seitwärts" },
+        { "id": "period", "text": "Die gewählte Länge passt zur eigenen Haltedauer" }
+      ],
+      "invalidation": "Der Kurs pendelt ständig um die Linie. Dann fehlt ein Trend, und die Signale sind wertlos.",
+      "commonMistake": "Kreuzungen in einer Seitwärtsphase handeln. Dort folgt oft ein Fehlsignal auf das nächste.",
+      "reference": "Richtung der Linie und Lage des Kurses zeigen den Trend, immer mit Verzögerung"
+    },
+    {
+      "id": "rsi-divergence",
+      "topic": "TREND_VOLUME",
+      "title": "RSI und Divergenz",
+      "summary": "Misst den Schwung und warnt, wenn er nachlässt",
+      "bias": null,
+      "explanation": "Der RSI vergleicht die Stärke der letzten Anstiege und Rückgänge, üblicherweise über 14 Kerzen. Er schwankt zwischen 0 und 100. Werte über 70 gelten als überkauft, Werte unter 30 als überverkauft. Eine Divergenz entsteht, wenn Kurs und RSI sich widersprechen. Bärisch ist sie, wenn der Kurs ein höheres Hoch macht, der RSI aber ein tieferes. Bullisch ist sie, wenn der Kurs ein tieferes Tief macht, der RSI aber ein höheres.",
+      "checklist": [
+        { "id": "two-swings", "text": "Zwei klare Hochs oder zwei klare Tiefs sind verglichen" },
+        { "id": "contradiction", "text": "Kurs und RSI laufen in verschiedene Richtungen" },
+        { "id": "trend-context", "text": "Die Stärke des laufenden Trends ist berücksichtigt" },
+        { "id": "price-confirmation", "text": "Der Kurs selbst bestätigt die Wende" }
+      ],
+      "invalidation": "Der RSI zieht nach und macht ebenfalls ein neues Hoch oder Tief.",
+      "commonMistake": "Nur wegen eines RSI über 70 auf fallende Kurse setzen. In starken Trends bleibt der RSI oft lange überkauft oder überverkauft.",
+      "reference": "Über 70 überkauft, unter 30 überverkauft. Divergenz: Kurs und RSI widersprechen sich"
+    },
+    {
+      "id": "swing-selection",
+      "topic": "FIBONACCI",
+      "title": "Swing richtig wählen",
+      "summary": "Die passende Bewegung ist die Grundlage jeder Messung",
+      "bias": null,
+      "explanation": "Ein Swing ist eine klare Bewegung von einem wichtigen Tief zu einem wichtigen Hoch oder umgekehrt. Alle Fibonacci-Niveaus hängen davon ab, wo du ihn beginnen und enden lässt. Wähle eine Bewegung, die auf einen Blick erkennbar ist, und bleib bei einer Methode: entweder immer von Docht zu Docht oder immer von Schlusskurs zu Schlusskurs.",
+      "checklist": [
+        { "id": "obvious", "text": "Die Bewegung ist auf einen Blick erkennbar" },
+        { "id": "extremes", "text": "Start und Ende sind das tatsächliche Tief und Hoch der Bewegung" },
+        { "id": "direction", "text": "Die Messung folgt der Richtung der Bewegung" },
+        { "id": "completed", "text": "Die Bewegung ist abgeschlossen, eine Korrektur hat begonnen" }
+      ],
+      "invalidation": "Der Kurs überschreitet das Ende der gemessenen Bewegung. Dann ist die Messung neu zu ziehen.",
+      "commonMistake": "Den Swing nachträglich so wählen, dass ein Niveau genau passt.",
+      "reference": "Vom Anfang zum Ende der klar sichtbaren Bewegung, immer mit derselben Methode"
+    },
+    {
+      "id": "fib-retracement",
+      "topic": "FIBONACCI",
+      "title": "Retracement",
+      "summary": "Wie weit eine Korrektur die Bewegung zurücknimmt",
+      "bias": null,
+      "explanation": "Das Retracement misst, welchen Anteil einer Bewegung der Kurs wieder abgibt. Üblich sind 23.6\u00a0%, 38.2\u00a0%, 50.0\u00a0%, 61.8\u00a0% und 78.6\u00a0%. Steigt der Kurs von 100 auf 150, liegt das Niveau von 61.8\u00a0% bei 119.10. 50\u00a0% ist kein Fibonacci-Verhältnis, wird aber üblicherweise mitverwendet. Ein Niveau ist ein Bereich, in dem du auf eine Reaktion achtest, und kein automatischer Wendepunkt.",
+      "checklist": [
+        { "id": "swing", "text": "Der Swing ist klar gewählt" },
+        { "id": "trend", "text": "Der übergeordnete Trend ist bekannt" },
+        { "id": "confluence", "text": "Am Niveau liegt noch etwas anderes, zum Beispiel eine Unterstützung" },
+        { "id": "reaction", "text": "Der Kurs zeigt dort eine sichtbare Reaktion" }
+      ],
+      "invalidation": "Der Kurs läuft über den Startpunkt der Bewegung hinaus. Dann ist es keine Korrektur dieser Bewegung mehr.",
+      "commonMistake": "Blind am Niveau einsteigen, ohne eine Reaktion des Kurses abzuwarten.",
+      "reference": "23.6, 38.2, 50.0, 61.8 und 78.6\u00a0% der Bewegung, gemessen vom Ende zurück"
+    },
+    {
+      "id": "fib-extension",
+      "topic": "FIBONACCI",
+      "title": "Extension",
+      "summary": "Mögliche Ziele nach dem Ende einer Korrektur",
+      "bias": null,
+      "explanation": "Die Extension braucht drei Punkte: Start der Bewegung, Ende der Bewegung und Ende der Korrektur. Die Länge der ersten Bewegung wird mit einem Verhältnis multipliziert und am Ende der Korrektur angesetzt. Üblich sind 61.8\u00a0%, 100.0\u00a0%, 127.2\u00a0%, 161.8\u00a0% und 261.8\u00a0%. Steigt der Kurs von 100 auf 150 und korrigiert bis 130, liegt das Ziel bei 100.0\u00a0% auf 180.00.",
+      "checklist": [
+        { "id": "three-points", "text": "Alle drei Punkte sind klar erkennbar" },
+        { "id": "correction-done", "text": "Die Korrektur ist wahrscheinlich beendet" },
+        { "id": "obstacles", "text": "Widerstände oder Unterstützungen auf dem Weg sind geprüft" },
+        { "id": "risk-reward", "text": "Das Verhältnis von Chance zu Risiko passt zum Ziel" }
+      ],
+      "invalidation": "Der Kurs läuft über das Ende der Korrektur hinaus zurück. Dann stimmt der dritte Punkt nicht mehr.",
+      "commonMistake": "Das weiteste Ziel als wahrscheinlich ansehen. Je weiter ein Ziel entfernt ist, desto seltener wird es erreicht.",
+      "reference": "61.8, 100.0, 127.2, 161.8 und 261.8\u00a0% der ersten Bewegung, angesetzt am Ende der Korrektur"
+    },
+    {
+      "id": "fib-cluster",
+      "topic": "FIBONACCI",
+      "title": "Cluster",
+      "summary": "Mehrere Niveaus aus verschiedenen Messungen liegen nahe beieinander",
+      "bias": null,
+      "explanation": "Misst du mehrere Bewegungen, fallen manchmal Niveaus aus verschiedenen Messungen fast zusammen. So eine Zone heisst Cluster. Sie wird stärker beachtet als ein einzelnes Niveau, weil verschiedene Messungen auf denselben Bereich zeigen. Niveaus aus einer einzigen Messung bilden nie einen Cluster.",
+      "checklist": [
+        { "id": "two-measurements", "text": "Die Niveaus stammen aus mindestens zwei verschiedenen Messungen" },
+        { "id": "narrow", "text": "Die Zone ist im Vergleich zu den Kerzen schmal" },
+        { "id": "meaningful-swings", "text": "Jede Messung beruht auf einem klaren Swing" },
+        { "id": "reaction", "text": "Der Kurs zeigt in der Zone eine Reaktion" }
+      ],
+      "invalidation": "Der Kurs schliesst klar jenseits der ganzen Zone.",
+      "commonMistake": "So viele Messungen einzeichnen, bis überall ein Cluster entsteht. Wenige klare Swings sagen mehr aus.",
+      "reference": "Schmale Zone mit Niveaus aus mindestens zwei Messungen"
+    },
+    {
+      "id": "impulse",
+      "topic": "ELLIOTT",
+      "title": "5-Wellen-Impuls",
+      "summary": "Fünf Wellen in Richtung des übergeordneten Trends",
+      "bias": null,
+      "explanation": "Ein Impuls besteht aus fünf Wellen. Die Wellen 1, 3 und 5 laufen in Trendrichtung, die Wellen 2 und 4 korrigieren dagegen. Welle 3 ist oft die längste und kräftigste, das ist aber keine Pflicht. Pflicht sind nur die drei Regeln, die auf eigenen Karten stehen. Häufig unterscheiden sich die Wellen 2 und 4 in ihrer Form: Ist die eine steil, verläuft die andere eher seitwärts.",
+      "checklist": [
+        { "id": "five-waves", "text": "Fünf Wellen sind klar abgrenzbar" },
+        { "id": "rule-1", "text": "Regel 1 zu Welle 2 ist erfüllt" },
+        { "id": "rule-2", "text": "Regel 2 zu Welle 3 ist erfüllt" },
+        { "id": "rule-3", "text": "Regel 3 zu Welle 4 ist erfüllt" },
+        { "id": "alternative", "text": "Eine zweite mögliche Zählung ist geprüft" }
+      ],
+      "invalidation": "Eine der drei Regeln ist verletzt. Dann ist die Zählung falsch, nicht der Markt.",
+      "commonMistake": "Sich auf eine einzige Zählung festlegen. Oft sind mehrere Zählungen gleichzeitig möglich.",
+      "reference": "1, 3 und 5 mit dem Trend, 2 und 4 dagegen, alle drei Regeln erfüllt"
+    },
+    {
+      "id": "abc-correction",
+      "topic": "ELLIOTT",
+      "title": "A-B-C-Korrektur",
+      "summary": "Drei Wellen gegen den übergeordneten Trend",
+      "bias": null,
+      "explanation": "Nach einem Impuls folgt eine Korrektur, in der einfachen Form mit drei Wellen. A läuft gegen den Trend, B erholt sich, C läuft nochmals gegen den Trend. Beim Zickzack ist die Korrektur steil, und C geht meist deutlich über das Ende von A hinaus. Bei der flachen Korrektur nimmt B fast die ganze Welle A zurück. Daneben gibt es Dreiecke mit fünf Wellen und zusammengesetzte Formen.",
+      "checklist": [
+        { "id": "prior-impulse", "text": "Vorher ist ein Impuls mit fünf Wellen erkennbar" },
+        { "id": "three-waves", "text": "Die Gegenbewegung hat drei Teile" },
+        { "id": "form", "text": "Die Form ist bestimmt: steil oder flach" },
+        { "id": "c-target", "text": "Mögliche Ziele für Welle C sind gemessen" }
+      ],
+      "invalidation": "Die Gegenbewegung läuft über den Anfang des ganzen Impulses hinaus. Dann ist es keine Korrektur dieses Impulses mehr.",
+      "commonMistake": "Welle B für den Beginn des neuen Trends halten und zu früh einsteigen.",
+      "reference": "A gegen den Trend, B zurück, C nochmals gegen den Trend"
+    },
+    {
+      "id": "rule-wave-2",
+      "topic": "ELLIOTT",
+      "title": "Regel 1: Welle 2",
+      "summary": "Welle 2 läuft nie über den Start von Welle 1 hinaus",
+      "bias": null,
+      "explanation": "Welle 2 korrigiert Welle 1 und darf dabei viel zurücknehmen, aber nie mehr als die ganze Welle 1. Im Aufwärtstrend heisst das: Das Tief von Welle 2 liegt über dem Startpunkt von Welle 1. Der Startpunkt ist darum eine klare Marke, an der die Zählung endet.",
+      "checklist": [
+        { "id": "start-marked", "text": "Der Startpunkt von Welle 1 ist markiert" },
+        { "id": "wave-2-inside", "text": "Das Ende von Welle 2 liegt auf der richtigen Seite des Startpunkts" },
+        { "id": "wicks-checked", "text": "Auch die Dochte sind geprüft, nicht nur die Schlusskurse" }
+      ],
+      "invalidation": "Der Kurs überschreitet in Welle 2 den Startpunkt von Welle 1.",
+      "commonMistake": "Eine verletzte Regel als Ausnahme gelten lassen, weil die Zählung sonst gut aussieht.",
+      "reference": "Welle 2 nimmt nie mehr als 100\u00a0% von Welle 1 zurück"
+    },
+    {
+      "id": "rule-wave-3",
+      "topic": "ELLIOTT",
+      "title": "Regel 2: Welle 3",
+      "summary": "Welle 3 ist nie die kürzeste der Wellen 1, 3 und 5",
+      "bias": null,
+      "explanation": "Vergleiche die Länge der drei Wellen in Trendrichtung. Welle 3 darf kürzer sein als eine der beiden anderen, aber nicht kürzer als beide. Sie muss also nicht die längste sein. Aus der Regel folgt auch: Ist Welle 3 kürzer als Welle 1, muss Welle 5 kürzer als Welle 3 bleiben.",
+      "checklist": [
+        { "id": "wave-1-measured", "text": "Welle 1 ist gemessen" },
+        { "id": "wave-3-measured", "text": "Welle 3 ist gemessen" },
+        { "id": "wave-5-compared", "text": "Welle 5 ist mit beiden verglichen" }
+      ],
+      "invalidation": "Welle 3 ist kürzer als Welle 1 und auch kürzer als Welle 5.",
+      "commonMistake": "Aus «nie die kürzeste» ein «immer die längste» machen.",
+      "reference": "Welle 3 darf kürzer sein als eine der beiden anderen, aber nie kürzer als beide"
+    },
+    {
+      "id": "rule-wave-4",
+      "topic": "ELLIOTT",
+      "title": "Regel 3: Welle 4",
+      "summary": "Welle 4 dringt nicht in den Preisbereich von Welle 1 ein",
+      "bias": null,
+      "explanation": "Im Aufwärtstrend bleibt das Tief von Welle 4 über dem Hoch von Welle 1, im Abwärtstrend gilt es umgekehrt. Eine Ausnahme sind Diagonalen. Das sind keilförmige Muster aus fünf Wellen, die am Anfang oder am Ende einer grösseren Bewegung vorkommen. Dort überschneiden sich die Wellen 1 und 4 üblicherweise.",
+      "checklist": [
+        { "id": "wave-1-end", "text": "Das Ende von Welle 1 ist markiert" },
+        { "id": "no-overlap", "text": "Welle 4 bleibt ausserhalb des Bereichs von Welle 1" },
+        { "id": "diagonal-checked", "text": "Bei einer Überschneidung ist geprüft, ob eine Diagonale vorliegt" }
+      ],
+      "invalidation": "Welle 4 überschneidet sich mit Welle 1, und es liegt keine Diagonale vor.",
+      "commonMistake": "Jede Überschneidung als Diagonale erklären. Eine Diagonale braucht eine erkennbare Keilform und die passende Lage.",
+      "reference": "Keine Überschneidung von Welle 4 und Welle 1, ausser bei Diagonalen"
     }
   ]
 }

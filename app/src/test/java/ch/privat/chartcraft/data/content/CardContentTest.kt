@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.data.content
 
+import ch.privat.chartcraft.domain.Topic
 import java.io.File
 import java.io.FileNotFoundException
 import kotlinx.coroutines.runBlocking
@@ -22,6 +23,17 @@ class CardContentTest {
             assertTrue(card.id, card.id.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")))
             assertEquals(card.id, card.checklist.size, card.checklist.map { it.id }.distinct().size)
         }
+    }
+
+    @Test
+    fun jedesThemaHatDenVorgesehenenUmfang() {
+        val expected = mapOf(
+            Topic.FORMATIONS to 8,
+            Topic.TREND_VOLUME to 7,
+            Topic.FIBONACCI to 4,
+            Topic.ELLIOTT to 5,
+        )
+        assertEquals(expected, cards.groupingBy { it.topic }.eachCount())
     }
 
     @Test

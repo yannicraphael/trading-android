@@ -17,25 +17,23 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import ch.privat.chartcraft.BuildConfig
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.feature.progress.ProgressRoot
 import ch.privat.chartcraft.feature.theory.TheoryDetailRoot
 import ch.privat.chartcraft.feature.theory.TheoryRoot
+import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.theme.Spacing
 
 @Composable
@@ -47,7 +45,7 @@ fun ChartCraftApp() {
         entry<QuizRoute> { TabPlaceholder(R.string.tab_quiz, R.string.quiz_placeholder) }
         entry<SimulatorRoute> { TabPlaceholder(R.string.tab_simulator, R.string.simulator_placeholder) }
         entry<ProgressRoute> {
-            TabPlaceholder(R.string.tab_progress, R.string.progress_placeholder) { AppInfo() }
+            ProgressRoot(onOpenCard = { navigator.open(TheoryCardRoute(it, AppTab.PROGRESS)) })
         }
     }
 
@@ -86,29 +84,19 @@ private fun AppNavigationBar(currentTab: AppTab, onSelect: (AppTab) -> Unit) {
                 selected = tab == currentTab,
                 onClick = { onSelect(tab) },
                 icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
-                label = { TabLabel(stringResource(tab.labelRes)) },
+                label = {
+                    LimitedFontScale {
+                        Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
             )
         }
     }
 }
 
-/** Wächst nur bis zur 1.5-fachen Schriftgrösse mit, sonst wären «Simulator» und «Fortschritt» abgeschnitten. */
-@Composable
-private fun TabLabel(text: String) {
-    val density = LocalDensity.current
-    val limited = Density(density.density, fontScale = density.fontScale.coerceAtMost(1.5f))
-    CompositionLocalProvider(LocalDensity provides limited) {
-        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
 /** Platzhalter, bis der jeweilige Schritt aus dem Brief den Tab füllt. */
 @Composable
-private fun TabPlaceholder(
-    @StringRes titleRes: Int,
-    @StringRes textRes: Int,
-    footer: @Composable () -> Unit = {},
-) {
+private fun TabPlaceholder(@StringRes titleRes: Int, @StringRes textRes: Int) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -122,22 +110,5 @@ private fun TabPlaceholder(
             modifier = Modifier.semantics { heading() },
         )
         Text(text = stringResource(textRes), style = MaterialTheme.typography.bodyLarge)
-        footer()
-    }
-}
-
-@Composable
-private fun AppInfo() {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        listOf(
-            stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
-            stringResource(R.string.disclaimer),
-        ).forEach {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
