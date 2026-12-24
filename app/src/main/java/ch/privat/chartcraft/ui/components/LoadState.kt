@@ -13,6 +13,13 @@ sealed interface LoadState<out T> {
     data class Ready<T>(val data: T) : LoadState<T>
 }
 
+/** Wandelt nur geladene Daten um, Laden und Fehler bleiben unverändert. */
+inline fun <T, R> LoadState<T>.map(transform: (T) -> R): LoadState<R> = when (this) {
+    LoadState.Loading -> LoadState.Loading
+    is LoadState.Error -> this
+    is LoadState.Ready -> LoadState.Ready(transform(data))
+}
+
 /** Text aus `strings.xml`, damit ViewModels keine festen Texte enthalten. */
 data class UiMessage(@StringRes val textRes: Int, val args: List<Any> = emptyList())
 

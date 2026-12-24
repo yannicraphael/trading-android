@@ -1,6 +1,5 @@
 package ch.privat.chartcraft.feature.theory
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -37,9 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.privat.chartcraft.R
-import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.Topic
-import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.EmptyState
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.SkeletonBlock
@@ -50,12 +47,16 @@ private const val SKELETON_CARDS = 6
 private val SkeletonCardHeight = 80.dp
 
 @Composable
-fun TheoryRoot(viewModel: TheoryViewModel = viewModel(factory = TheoryViewModel.Factory)) {
+fun TheoryRoot(
+    onOpenCard: (String) -> Unit,
+    viewModel: TheoryViewModel = viewModel(factory = TheoryViewModel.Factory),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     TheoryScreen(
         state = state,
         onToggleTopic = viewModel::toggleTopic,
         onClearFilter = viewModel::clearFilter,
+        onOpenCard = onOpenCard,
         onRetry = viewModel::load,
     )
 }
@@ -65,6 +66,7 @@ fun TheoryScreen(
     state: TheoryUiState,
     onToggleTopic: (Topic) -> Unit,
     onClearFilter: () -> Unit,
+    onOpenCard: (String) -> Unit,
     onRetry: () -> Unit,
 ) {
     LazyColumn(
@@ -85,7 +87,7 @@ fun TheoryScreen(
         stickyHeader(key = "filter") { TopicFilter(state.selected, onToggleTopic, onClearFilter) }
 
         when (val groups = state.groups) {
-            is LoadState.Ready -> cardGroups(groups.data, onClearFilter)
+            is LoadState.Ready -> cardGroups(groups.data, onClearFilter, onOpenCard)
             else -> item(key = "state") {
                 StateContainer(state = groups, onRetry = onRetry, skeleton = { CardSkeletons() }) {}
             }
@@ -93,7 +95,11 @@ fun TheoryScreen(
     }
 }
 
-private fun LazyListScope.cardGroups(groups: List<TopicGroup>, onClearFilter: () -> Unit) {
+private fun LazyListScope.cardGroups(
+    groups: List<TopicGroup>,
+    onClearFilter: () -> Unit,
+    onOpenCard: (String) -> Unit,
+) {
     if (groups.isEmpty()) {
         item(key = "empty") {
             EmptyState(
@@ -105,7 +111,7 @@ private fun LazyListScope.cardGroups(groups: List<TopicGroup>, onClearFilter: ()
     }
     groups.forEach { group ->
         item(key = group.topic.name) { GroupHeader(group) }
-        items(group.cards, key = { it.id }) { CardRow(it) }
+        items(group.cards, key = { it.id }) { card -> CardRow(card, onClick = { onOpenCard(card.id) }) }
     }
 }
 
@@ -167,12 +173,12 @@ private fun GroupHeader(group: TopicGroup) {
 }
 
 @Composable
-private fun CardRow(card: CardItem) {
+private fun CardRow(card: CardItem, onClick: () -> Unit) {
     Surface(
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.l)
-            .semantics(mergeDescendants = true) {},
+            .padding(horizontal = Spacing.l),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
@@ -201,22 +207,6 @@ private fun CardRow(card: CardItem) {
 }
 
 @Composable
-private fun BiasLabel(bias: Direction?) {
-    if (bias != null) {
-        DirectionLabel(bias)
-        return
-    }
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(R.drawable.ic_arrow_both), contentDescription = null, tint = color)
-        Text(stringResource(R.string.direction_both), style = MaterialTheme.typography.labelLarge, color = color)
-    }
-}
-
-@Composable
 private fun CardSkeletons() {
     Column(
         modifier = Modifier.padding(horizontal = Spacing.l),
@@ -231,12 +221,3 @@ private fun CardSkeletons() {
         }
     }
 }
-
-@get:StringRes
-private val Topic.labelRes: Int
-    get() = when (this) {
-        Topic.FORMATIONS -> R.string.topic_formations
-        Topic.TREND_VOLUME -> R.string.topic_trend_volume
-        Topic.FIBONACCI -> R.string.topic_fibonacci
-        Topic.ELLIOTT -> R.string.topic_elliott
-    }

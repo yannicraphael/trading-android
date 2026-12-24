@@ -14,36 +14,33 @@ import ch.privat.chartcraft.data.content.TheoryCard
 import ch.privat.chartcraft.domain.Topic
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.UiMessage
+import ch.privat.chartcraft.ui.components.map
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 private const val SELECTED_TOPICS = "selectedTopics"
 
+/** Gehört zur Activity. Liste und Kartenansicht teilen sich darum dieselben geladenen Karten. */
 class TheoryViewModel(
     private val content: ContentRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
-    private val cards = MutableStateFlow<LoadState<List<TheoryCard>>>(LoadState.Loading)
+    private val _cards = MutableStateFlow<LoadState<List<TheoryCard>>>(LoadState.Loading)
+    val cards: StateFlow<LoadState<List<TheoryCard>>> = _cards.asStateFlow()
 
     /** Namen statt Enums, weil Android nur einfache Werte über das App-Ende hinweg aufbewahrt. */
     private val selectedNames = savedState.getStateFlow(SELECTED_TOPICS, ArrayList<String>())
 
     val state: StateFlow<TheoryUiState> = combine(cards, selectedNames) { cards, names ->
         val selected = names.toTopics()
-        TheoryUiState(
-            selected = selected,
-            groups = when (cards) {
-                LoadState.Loading -> LoadState.Loading
-                is LoadState.Error -> cards
-                is LoadState.Ready -> LoadState.Ready(groupCards(cards.data, selected))
-            },
-        )
+        TheoryUiState(selected = selected, groups = cards.map { groupCards(it, selected) })
     }.stateIn(viewModelScope, SharingStarted.Eagerly, TheoryUiState())
 
     init {
@@ -51,9 +48,9 @@ class TheoryViewModel(
     }
 
     fun load() {
-        cards.value = LoadState.Loading
+        _cards.value = LoadState.Loading
         viewModelScope.launch {
-            cards.value = try {
+            _cards.value = try {
                 LoadState.Ready(content.loadCards())
             } catch (e: IOException) {
                 loadError(e)
