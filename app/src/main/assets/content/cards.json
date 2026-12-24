@@ -1057,6 +1057,951 @@
       }
     },
     {
+      "id": "candle-anatomy",
+      "topic": "CANDLESTICKS",
+      "title": "Kerzen lesen",
+      "summary": "Vier Kurse in einer Form: Eröffnung, Hoch, Tief und Schluss",
+      "bias": null,
+      "explanation": "Der Körper reicht von der Eröffnung bis zum Schluss. Die Dochte zeigen, wie weit der Kurs darüber und darunter kam. Ein langer Körper steht für eine klare Mehrheit, ein kurzer für eine Pause. Lange Dochte zeigen, dass ein Kursbereich zurückgewiesen wurde.",
+      "checklist": [
+        {"id": "body", "text": "Der Körper ist mit den Kerzen davor verglichen"},
+        {"id": "wicks", "text": "Lange Dochte sind beachtet"},
+        {"id": "close", "text": "Die Lage des Schlusskurses in der Kerze ist geprüft"},
+        {"id": "context", "text": "Der Trend davor ist bekannt"}
+      ],
+      "invalidation": "Nach einer langen steigenden Kerze schliesst der Kurs unter ihrem Tief. Die Käufer haben den Vorteil verloren.",
+      "commonMistake": "Aus einer einzelnen Kerze einen ganzen Plan ableiten.",
+      "reference": "Körper zeigt den Gewinner, Dochte zeigen gescheiterte Versuche",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 8, "price": 106}, {"index": 18, "price": 104}, {"index": 19, "price": 112}, {"index": 25, "price": 108.5}, {"index": 33, "price": 120}], "seed": 310, "noise": 1.2, "shapes": [{"index": 19, "open": 104.0, "high": 113.0, "low": 103.0, "close": 112.0}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 19, "price": 113}, "label": "Lange Kerze", "above": true},
+          {"type": "ZONE", "id": "d2", "low": 103, "high": 108, "label": "Stütze"}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eine Kerze erzählt die Geschichte eines Zeitabschnitts in vier Zahlen: wo der Handel begann, wie hoch und wie tief er kam und wo er endete. Auf dem Tageschart steht jede Kerze für einen Tag, auf dem Wochenchart für eine Woche."
+              },
+              {"type": "TEXT", "text": "Der Schlusskurs ist die wichtigste der vier Zahlen. Er zeigt, wer sich am Ende durchgesetzt hat."}
+            ]
+          },
+          {
+            "title": "Aufbau",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Teil", "Zeigt"],
+                "rows": [
+                  ["Körper", "Strecke zwischen Eröffnung und Schluss"],
+                  ["Farbe", "gestiegen oder gefallen"],
+                  ["Oberer Docht", "wie hoch der Kurs kam, bevor er zurückfiel"],
+                  ["Unterer Docht", "wie tief der Kurs kam, bevor er sich erholte"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Salomon nennt den unteren Docht Lunte und spricht von weissen und schwarzen Kerzen. In dieser App sind steigende Kerzen grün und fallende rot. Gemeint ist dasselbe."
+              }
+            ]
+          },
+          {
+            "title": "Grosse und kleine Körper",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein langer Körper zeigt, dass eine Seite klar dominiert. Als Richtwert ist er mindestens dreimal so lang wie die Körper davor.",
+                  "Ein kurzer Körper zeigt eine Pause oder Unsicherheit. Allein ist er kein Umkehrsignal.",
+                  "Viele kurze Körper mit hohem Volumen nach einem langen Trend sind verdächtig. Dann wechseln viele Aktien den Besitzer, ohne dass der Kurs vorankommt."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Was Dochte verraten",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Docht ist ein gescheiterter Versuch. Lange obere Dochte nach einem Anstieg bedeuten, dass hohe Kurse sofort zum Verkaufen genutzt wurden. Lange untere Dochte nach einem Rückgang bedeuten, dass Käufer bereitstehen."
+              },
+              {"type": "TEXT", "text": "Die Enden langer Dochte sind oft gute Hinweise auf Widerstände und Unterstützungen."}
+            ]
+          },
+          {
+            "title": "Beispiel",
+            "blocks": [
+              {"type": "TEXT", "text": "Eine Tageskerze: Eröffnung 104.00, Hoch 113.00, Tief 103.00, Schluss 112.00."},
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Rechnung", "Wert"],
+                "rows": [
+                  ["Körper", "112.00 - 104.00", "8.00"],
+                  ["Oberer Docht", "113.00 - 112.00", "1.00"],
+                  ["Unterer Docht", "104.00 - 103.00", "1.00"],
+                  ["Mitte des Körpers", "104.00 + 4.00", "108.00"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Das ist eine kräftige steigende Kerze. Der Bereich vom Tief bis zur Mitte, also 103.00 bis 108.00, wirkt danach oft als Unterstützung. Schliesst der Kurs später unter 103.00, ist diese Stütze gebrochen."
+              }
+            ]
+          },
+          {
+            "title": "Kerzen zusammenfassen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Mehrere Kerzen lassen sich zu einer verbinden. Du nimmst die erste Eröffnung, das höchste Hoch, das tiefste Tief und den letzten Schluss. So wird aus fünf Tageskerzen eine Wochenkerze. Das hilft dir auch bei unklaren Mustern: Fasse zwei oder drei Kerzen zusammen und schau, welche Form entsteht."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Die Kerze zeigt nicht, in welcher Reihenfolge Hoch und Tief erreicht wurden.",
+                  "Bei wenig gehandelten Titeln entstehen Dochte zufällig.",
+                  "Eine einzelne Kerze ist nie ein vollständiger Plan. Sie braucht Trend, Zone und Bestätigung."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Beschreibe zehn Kerzen in je einem Satz: Wer hat angefangen, wer hat gewonnen, was ist gescheitert? Fasse danach je fünf Tageskerzen von Hand zu einer zusammen und vergleiche mit dem Wochenchart."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "275-283"}, {"book": "MURPHY", "pages": "293-297"}]
+      }
+    },
+    {
+      "id": "candle-doji",
+      "topic": "CANDLESTICKS",
+      "title": "Doji",
+      "summary": "Eröffnung und Schluss fast gleich, keine Seite gewinnt",
+      "bias": null,
+      "explanation": "Der Kurs schwankte, kam aber dorthin zurück, wo er begonnen hat. Ein Doji zeigt Unentschlossenheit. Nach einem langen Trend oder an einer wichtigen Zone kann er eine Wende ankündigen. Die Richtung zeigt erst die nächste Kerze.",
+      "checklist": [
+        {"id": "tiny-body", "text": "Der Körper ist im Vergleich zu den anderen winzig"},
+        {"id": "trend", "text": "Vorher läuft ein deutlicher Trend"},
+        {"id": "level", "text": "Der Doji steht an einer wichtigen Zone"},
+        {"id": "next-candle", "text": "Die nächste Kerze schliesst ausserhalb des Doji"}
+      ],
+      "invalidation": "Die nächste Kerze schliesst in Richtung des alten Trends jenseits des Doji.",
+      "commonMistake": "Den Doji selbst als Kaufsignal oder Verkaufssignal behandeln.",
+      "reference": "Kaum Körper, Pattsituation, die nächste Kerze entscheidet",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 98}, {"index": 7, "price": 108}, {"index": 10, "price": 105}, {"index": 18, "price": 118}, {"index": 20, "price": 114.8}, {"index": 29, "price": 104}], "seed": 311, "noise": 1.2, "shapes": [{"index": 19, "open": 118.6, "high": 121.4, "low": 115.9, "close": 118.6}, {"index": 20, "open": 118.3, "high": 118.6, "low": 114.4, "close": 114.8}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 19, "price": 121.4}, "label": "Doji", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bei einem Doji liegen Eröffnung und Schluss praktisch auf gleicher Höhe. Der Kurs ging vielleicht weit nach oben und nach unten, aber am Ende hat keine Seite gewonnen. Die Kerze hat darum fast keinen Körper."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Doji ist wie eine angehaltene Waage. Er sagt dir, dass sich etwas ändern könnte. In welche Richtung, sagt er nicht."
+              }
+            ]
+          },
+          {
+            "title": "Die Formen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Form", "Dochte", "Hinweis"],
+                "rows": [
+                  ["Einfacher Doji", "beide kurz", "ruhige Pause"],
+                  ["Langbeiniger Doji", "beide lang", "grosse Unsicherheit"],
+                  ["Grabstein-Doji", "nur oben lang", "Verkäufer drücken den Kurs zurück"],
+                  ["Libellen-Doji", "nur unten lang", "Käufer holen den Kurs zurück"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Verwandter ist der Kreisel, auf Englisch Spinning Top. Er hat einen kleinen Körper und zwei Dochte, die länger sind als der Körper. Auch er steht für Unentschlossenheit."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Eröffnung und Schluss sind gleich oder fast gleich.",
+                  "Vergleiche mit den Kerzen davor. In einem ruhigen Markt mit kleinen Körpern bedeutet ein Doji wenig.",
+                  "Schau, wo er steht. Nach einem langen, steilen Trend oder an einer wichtigen Zone zählt er viel mehr.",
+                  "Warte die nächste Kerze ab. Sie zeigt, welche Seite sich durchsetzt."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach einem Anstieg erscheint an einem Widerstand ein Doji mit Hoch 121.40, Tief 115.90 und Schluss 118.60. Die nächste Kerze schliesst bei 114.80, also unter dem Tief des Doji. Damit haben sich die Verkäufer durchgesetzt."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Wert"],
+                "rows": [
+                  ["Einstieg short", "114.80"],
+                  ["Stop-Loss über dem Hoch", "121.80"],
+                  ["Risiko", "7.00"],
+                  ["Nächste Unterstützung", "104.00"],
+                  ["Chance", "10.80"],
+                  ["R:R", "1:1.5"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Das Verhältnis ist nur mässig, weil der Stop-Loss weit weg liegt. Wer schon gekauft hat, kann den Doji besser nutzen: als Anlass, den Stop-Loss unter 115.90 nachzuziehen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein Doji allein ist weder ein Kaufsignal noch ein Verkaufssignal.",
+                  "In einer Seitwärtsphase kommen Doji ständig vor und haben kaum Bedeutung.",
+                  "Schliesst die nächste Kerze über dem Hoch des Doji, geht der Trend wahrscheinlich weiter.",
+                  "Eröffnung und Schluss müssen nicht auf den Rappen gleich sein. Es zählt, dass der Körper im Vergleich zu den anderen winzig ist."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche zehn Doji. Notiere, wie viele davon nach einem klaren Trend kamen und wie viele in einer Seitwärtsphase. Vergleiche, was in den drei Kerzen danach passierte."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "278, 281-282"}, {"book": "MURPHY", "pages": "296-297"}]
+      }
+    },
+    {
+      "id": "candle-hammer",
+      "topic": "CANDLESTICKS",
+      "title": "Hammer und Hanging Man",
+      "summary": "Kleiner Körper oben, langer Docht nach unten",
+      "bias": null,
+      "explanation": "Nach einem Rückgang heisst die Form Hammer: Käufer haben tiefe Kurse zurückgewiesen, eine Wende nach oben ist möglich. Nach einem Anstieg heisst dieselbe Form Hanging Man und ist eine Warnung. In beiden Fällen braucht es die nächste Kerze als Bestätigung.",
+      "checklist": [
+        {"id": "trend", "text": "Der Trend davor ist klar"},
+        {"id": "small-body", "text": "Der Körper ist klein und liegt oben"},
+        {"id": "long-wick", "text": "Der untere Docht ist mindestens doppelt so lang wie der Körper"},
+        {"id": "short-upper", "text": "Der obere Docht fehlt oder ist kürzer als der Körper"},
+        {"id": "confirmation", "text": "Die nächste Kerze bestätigt die Richtung"}
+      ],
+      "invalidation": "Der Kurs schliesst unter dem Tief des Hammers, beim Hanging Man über seinem Hoch.",
+      "commonMistake": "Beim Hammer sofort einsteigen, ohne die nächste Kerze abzuwarten.",
+      "reference": "Docht mindestens zweimal der Körper, nach Rückgang bullish, nach Anstieg Warnung",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 126}, {"index": 7, "price": 117}, {"index": 10, "price": 120}, {"index": 18, "price": 105}, {"index": 20, "price": 108.8}, {"index": 29, "price": 118}], "seed": 312, "noise": 1.2, "shapes": [{"index": 19, "open": 104.8, "high": 105.8, "low": 101.0, "close": 105.6}, {"index": 20, "open": 105.7, "high": 109.2, "low": 105.4, "close": 108.8}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 19, "price": 101}, "label": "Hammer", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Hammer erscheint nach einem Rückgang. Zuerst drücken die Verkäufer den Kurs nochmals kräftig nach unten. Dann greifen Käufer ein und holen fast alles zurück. Übrig bleibt ein kleiner Körper oben mit einem langen Docht nach unten."
+              },
+              {
+                "type": "TEXT",
+                "text": "Das Besondere daran: Diese Käufer handelten gegen die Angst der anderen. Für Stefan Salomon gehört der Hammer zu den aussagekräftigsten Kerzen überhaupt."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vorher läuft ein deutlicher Abwärtstrend.",
+                  "Der Körper ist klein. Seine Farbe spielt keine grosse Rolle.",
+                  "Der untere Docht ist mindestens doppelt so lang wie der Körper.",
+                  "Der obere Docht fehlt oder ist kürzer als der Körper.",
+                  "Die nächste Kerze steigt und schliesst höher. Erst sie bestätigt den Hammer."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Gleiche Form, andere Bedeutung",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Steht dieselbe Kerze nach einem Anstieg, heisst sie Hanging Man. Dann zeigt der lange Docht, dass erstmals kräftig verkauft wurde. Die Käufer konnten den Kurs nochmals heben, aber das Vertrauen hat gelitten."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Merkmal", "Hammer", "Hanging Man"],
+                "rows": [
+                  ["Trend davor", "abwärts", "aufwärts"],
+                  ["Hinweis", "Umkehr nach oben", "Umkehr nach unten"],
+                  ["Bestätigung", "steigende Kerze", "fallende Kerze"],
+                  ["Stärke", "stark", "eher schwach"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 98}, {"index": 7, "price": 108}, {"index": 10, "price": 105}, {"index": 18, "price": 119}, {"index": 20, "price": 115.3}, {"index": 29, "price": 106}], "seed": 301, "noise": 1.2, "shapes": [{"index": 19, "open": 119.6, "high": 120.0, "low": 115.0, "close": 119.0}, {"index": 20, "open": 118.7, "high": 118.9, "low": 114.9, "close": 115.3}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 19, "price": 120}, "label": "Hanging Man", "above": true}
+                  ]
+                },
+                "caption": "Hanging Man: gleiche Form, aber nach einem Anstieg. Die fallende Kerze bestätigt ihn."
+              }
+            ]
+          },
+          {
+            "title": "Rechnen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eröffnung 104.80, Schluss 105.60, Tief 101.00, Hoch 105.80. Der Körper misst 0.80, der untere Docht 104.80 minus 101.00, also 3.80 Punkte. Das ist fast das Fünffache des Körpers. Der obere Docht misst nur 0.20. Alle Bedingungen sind erfüllt."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {"type": "TEXT", "text": "Die nächste Kerze steigt und schliesst bei 108.80."},
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Beim Schluss", "Beim Rücksetzer"],
+                "rows": [
+                  ["Einstieg", "108.80", "106.00"],
+                  ["Stop-Loss", "100.50", "100.50"],
+                  ["Risiko", "8.30", "5.50"],
+                  ["Chance bis 118.00", "9.20", "12.00"],
+                  ["R:R", "1:1.1", "1:2.2"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Nach der Bestätigung ist der Kurs oft schon weit gelaufen. Ein Rücksetzer in den Bereich des Dochts bringt ein besseres Verhältnis, kommt aber nicht immer."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Schliesst der Kurs unter dem Tief des Hammers, geht der Abwärtstrend weiter. Der Hammer wird dann sogar zu einem Zeichen für weitere Schwäche.",
+                  "Nach einem starken Rückgang braucht es oft einen zweiten Hammer oder einen zweiten Test des Tiefs.",
+                  "Ein Hammer mitten in einer Seitwärtsphase bedeutet wenig."
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 126}, {"index": 7, "price": 117}, {"index": 10, "price": 120}, {"index": 18, "price": 105}, {"index": 20, "price": 100.7}, {"index": 29, "price": 92}], "seed": 302, "noise": 1.2, "shapes": [{"index": 19, "open": 104.8, "high": 105.8, "low": 101.0, "close": 105.6}, {"index": 20, "open": 105.0, "high": 105.3, "low": 100.4, "close": 100.7}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 19, "price": 101}, "label": "Hammer", "above": false}
+                  ]
+                },
+                "caption": "Nicht bestätigt: Die nächste Kerze fällt unter das Tief des Hammers."
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche fünf Hammer nach einem Rückgang. Miss bei jedem Körper und Docht. Decke dann nur die nächste Kerze auf und entscheide, ob er bestätigt ist."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "284-294"}]
+      }
+    },
+    {
+      "id": "candle-shooting-star",
+      "topic": "CANDLESTICKS",
+      "title": "Shooting Star und Inverted Hammer",
+      "summary": "Kleiner Körper unten, langer Docht nach oben",
+      "bias": null,
+      "explanation": "Nach einem Anstieg heisst die Form Shooting Star: Hohe Kurse wurden sofort zum Verkaufen genutzt, eine Wende nach unten ist möglich. Nach einem Rückgang heisst sie Inverted Hammer und zeigt erste Käufer. Dieses Signal ist schwächer und braucht mehr Bestätigung.",
+      "checklist": [
+        {"id": "trend", "text": "Der Trend davor ist klar"},
+        {"id": "small-body", "text": "Der Körper ist klein und liegt unten"},
+        {"id": "long-wick", "text": "Der obere Docht ist mindestens doppelt so lang wie der Körper"},
+        {"id": "short-lower", "text": "Der untere Docht fehlt oder ist sehr kurz"},
+        {"id": "confirmation", "text": "Die nächste Kerze bestätigt die Richtung"}
+      ],
+      "invalidation": "Der Kurs schliesst über dem Ende des Dochts, beim Inverted Hammer unter dem Tief.",
+      "commonMistake": "Den Inverted Hammer für gleich stark halten wie den Hammer.",
+      "reference": "Docht mindestens zweimal der Körper, nach Anstieg bearish, nach Rückgang möglicher Boden",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 98}, {"index": 7, "price": 108}, {"index": 10, "price": 105}, {"index": 18, "price": 119}, {"index": 20, "price": 116.2}, {"index": 29, "price": 106}], "seed": 313, "noise": 1.2, "shapes": [{"index": 19, "open": 119.4, "high": 124.5, "low": 119.0, "close": 119.8}, {"index": 20, "open": 119.6, "high": 119.9, "low": 115.8, "close": 116.2}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 19, "price": 124.5}, "label": "Shooting Star", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Shooting Star ist das Gegenstück zum Hammer. Nach einem Anstieg springt der Kurs nochmals kräftig nach oben, aber die Gewinne halten nicht. Am Schluss steht der Kurs fast dort, wo er begonnen hat. Zurück bleibt ein langer Docht nach oben."
+              },
+              {
+                "type": "TEXT",
+                "text": "Wer oben gekauft hat, ist nun im Minus. Viele werden bei der nächsten Erholung verkaufen, und das Ende des Dochts wird zum Widerstand."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vorher läuft ein deutlicher Aufwärtstrend.",
+                  "Der Körper ist klein und liegt am unteren Ende der Kerze. Die Farbe ist nebensächlich.",
+                  "Der obere Docht ist mindestens doppelt so lang wie der Körper.",
+                  "Der untere Docht fehlt oder ist sehr kurz.",
+                  "Die nächste Kerze fällt und schliesst tiefer."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Der umgekehrte Hammer",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach einem Abwärtstrend heisst dieselbe Form Inverted Hammer. Käufer haben sich gemeldet, konnten den Kurs aber noch nicht halten. Das Signal ist schwächer als beim normalen Hammer. Verlange darum mehr Bestätigung: Die nächste Kerze sollte über dem Körper schliessen, am besten sogar über dem Ende des Dochts."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 126}, {"index": 7, "price": 117}, {"index": 10, "price": 120}, {"index": 18, "price": 105}, {"index": 20, "price": 110.2}, {"index": 29, "price": 118}], "seed": 303, "noise": 1.2, "shapes": [{"index": 19, "open": 104.6, "high": 109.6, "low": 104.3, "close": 105.2}, {"index": 20, "open": 105.6, "high": 110.6, "low": 105.3, "close": 110.2}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 19, "price": 104.3}, "label": "Inverted Hammer", "above": false}
+                  ]
+                },
+                "caption": "Inverted Hammer: Die nächste Kerze schliesst über dem Docht und bestätigt ihn."
+              }
+            ]
+          },
+          {
+            "title": "Vier Kerzen, zwei Formen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Langer Docht", "Nach Abwärtstrend", "Nach Aufwärtstrend"],
+                "rows": [["unten", "Hammer", "Hanging Man"], ["oben", "Inverted Hammer", "Shooting Star"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Hammer und Shooting Star sind die stärkeren Signale. Beide zeigen eine klare Zurückweisung gegen den bisherigen Trend."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Shooting Star mit Hoch 124.50 und Schluss 119.80. Die nächste Kerze schliesst bei 116.20 und bestätigt ihn. Danach erholt sich der Kurs auf 119.00."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Beim Schluss", "In der Erholung"],
+                "rows": [
+                  ["Einstieg short", "116.20", "119.00"],
+                  ["Stop-Loss", "125.00", "125.00"],
+                  ["Risiko", "8.80", "6.00"],
+                  ["Chance bis 106.00", "10.20", "13.00"],
+                  ["R:R", "1:1.2", "1:2.2"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ohne Bestätigung ist der Shooting Star nur eine Warnung. Zieh den Stop-Loss nach, statt sofort gegen den Trend zu handeln.",
+                  "Schliesst der Kurs über dem Ende des Dochts, ist das Muster ungültig.",
+                  "Auf dem Tageschart reicht die Aussage nur für einige Tage. Eine grosse Wende kannst du daraus nicht ableiten."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche je drei Beispiele für alle vier Kerzen aus der Tabelle. Schreibe bei jedem den Trend davor und die Bestätigung danach auf. Zähle, welche der vier am zuverlässigsten war."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "294-298"}]
+      }
+    },
+    {
+      "id": "candle-engulfing",
+      "topic": "CANDLESTICKS",
+      "title": "Engulfing",
+      "summary": "Der zweite Körper umschliesst den ersten",
+      "bias": null,
+      "explanation": "Eine Kerze holt die Bewegung der vorherigen vollständig zurück und geht darüber hinaus. Nach einem Rückgang ist das bullish, nach einem Anstieg bearish. Reicht der zweite Körper nur über die Mitte des ersten, heisst das Muster Piercing Line oder Dark Cloud Cover und ist schwächer.",
+      "checklist": [
+        {"id": "trend", "text": "Vorher läuft ein klarer Trend"},
+        {"id": "colors", "text": "Die beiden Kerzen haben verschiedene Farben"},
+        {"id": "bodies", "text": "Der zweite Körper umschliesst den ersten ganz"},
+        {"id": "size", "text": "Die erste Kerze ist nicht winzig"},
+        {"id": "confirmation", "text": "Die dritte Kerze läuft in die neue Richtung"}
+      ],
+      "invalidation": "Der Kurs schliesst auf der falschen Seite des ganzen Musters.",
+      "commonMistake": "Dochte statt Körper vergleichen.",
+      "reference": "Zweiter Körper umschliesst den ersten, über die Mitte ist die schwächere Form",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 126}, {"index": 7, "price": 117}, {"index": 10, "price": 120}, {"index": 18, "price": 107}, {"index": 20, "price": 110}, {"index": 30, "price": 119}], "seed": 314, "noise": 1.2, "shapes": [{"index": 19, "open": 107.4, "high": 107.9, "low": 105.6, "close": 105.9}, {"index": 20, "open": 105.4, "high": 110.6, "low": 105.0, "close": 110.0}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 20, "price": 105}, "label": "Engulfing", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bei diesen Mustern antwortet eine Kerze direkt auf die vorherige. Umschliesst ihr Körper den ganzen Körper davor, spricht man von einem Engulfing. In einem einzigen Zeitabschnitt hat die Gegenseite alles zurückgeholt und noch mehr."
+              },
+              {"type": "TEXT", "text": "Je grösser die zweite Kerze im Vergleich zur ersten ist, desto deutlicher ist der Stimmungswechsel."}
+            ]
+          },
+          {
+            "title": "Zwei Stärken",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Muster", "Die zweite Kerze", "Stärke"],
+                "rows": [
+                  ["Engulfing", "umschliesst den ganzen Körper", "stark"],
+                  ["Piercing Line, Dark Cloud Cover", "reicht über die Mitte des Körpers", "mittel"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Piercing Line kommt nach einem Rückgang und deutet nach oben. Das Dark Cloud Cover, also die dunkle Wolke, kommt nach einem Anstieg und deutet nach unten."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 98}, {"index": 7, "price": 108}, {"index": 10, "price": 105}, {"index": 18, "price": 114.5}, {"index": 20, "price": 116.6}, {"index": 29, "price": 106}], "seed": 304, "noise": 1.2, "shapes": [{"index": 19, "open": 115.0, "high": 120.3, "low": 114.7, "close": 120.0}, {"index": 20, "open": 121.0, "high": 121.5, "low": 116.2, "close": 116.6}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 20, "price": 121.5}, "label": "Dark Cloud", "above": true}
+                  ]
+                },
+                "caption": "Dark Cloud Cover: Die rote Kerze startet höher und schliesst unter der Mitte der grünen."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vorher läuft ein klarer Trend. Ein Umkehrmuster braucht etwas, das es umkehren kann.",
+                  "Die erste Kerze läuft noch in Trendrichtung.",
+                  "Die zweite hat die andere Farbe.",
+                  "Vergleiche die Körper und lass die Dochte weg: Umschliesst der zweite den ersten, ist es ein Engulfing. Reicht er nur über die Mitte, ist es die schwächere Form.",
+                  "Die dritte Kerze läuft in die neue Richtung weiter."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Rechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "Erste Kerze: Eröffnung 111.00, Schluss 106.00. Die Mitte des Körpers liegt bei 108.50."},
+              {
+                "type": "TABLE",
+                "header": ["Zweite Kerze", "Muster"],
+                "rows": [
+                  ["104.80 bis 109.50", "Piercing Line"],
+                  ["105.40 bis 111.60", "Bullish Engulfing"],
+                  ["105.00 bis 107.80", "keines, die Mitte wurde nicht erreicht"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bullish Engulfing an einer Unterstützung: Die zweite Kerze reicht von 105.00 bis 110.60 und schliesst bei 110.00. Der Kurs setzt danach bis 108.00 zurück, etwa zur Mitte der grossen Kerze. Einstieg bei 108.00, Stop-Loss bei 104.50, Ziel 117.00 am nächsten Widerstand. Das Risiko beträgt 3.50, die Chance 9.00 Punkte, das R:R 1:2.6."
+              },
+              {"type": "TEXT", "text": "Die Mitte der grossen Kerze ist ein guter Prüfpunkt. Fällt der Kurs weit darunter, war der Schwung nicht echt."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Schliesst der Kurs jenseits des Musters, also unter dem Tief beim bullishen, ist es ungültig.",
+                  "Nach einer winzigen ersten Kerze ist ein Engulfing leicht zu erreichen und wenig wert.",
+                  "In einem Aufwärtstrend gibt es kein bullishes Umkehrmuster. Dort ist die gleiche Form höchstens eine Fortsetzung.",
+                  "Bei Märkten ohne Kurslücken eröffnet die zweite Kerze meist genau beim Schluss der ersten. Piercing Line und Dark Cloud Cover sind dort selten perfekt."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche fünf Engulfing-Muster. Zeichne die Mitte der grossen Kerze ein und beobachte, ob der Kurs dorthin zurückkam und ob sie hielt."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "298-299, 307-308"}, {"book": "MURPHY", "pages": "298"}]
+      }
+    },
+    {
+      "id": "candle-star",
+      "topic": "CANDLESTICKS",
+      "title": "Morning Star und Evening Star",
+      "summary": "Wende in drei Kerzen: Kraft, Zweifel, Gegenkraft",
+      "bias": null,
+      "explanation": "Auf eine lange Kerze in Trendrichtung folgt eine kleine und danach eine kräftige in die Gegenrichtung. Der Morning Star steht nach einem Rückgang und ist bullish, der Evening Star nach einem Anstieg und ist bearish. Wichtig ist, dass die dritte Kerze jenseits der Mitte der ersten schliesst.",
+      "checklist": [
+        {"id": "trend", "text": "Vorher läuft ein klarer Trend"},
+        {"id": "first-long", "text": "Die erste Kerze ist lang und läuft in Trendrichtung"},
+        {"id": "second-small", "text": "Die zweite Kerze hat einen kleinen Körper"},
+        {"id": "third-middle", "text": "Die dritte schliesst jenseits der Mitte der ersten"}
+      ],
+      "invalidation": "Der Kurs schliesst jenseits der mittleren Kerze in Richtung des alten Trends.",
+      "commonMistake": "Das Muster schon nach der zweiten Kerze handeln.",
+      "reference": "Lang, klein, lang in die Gegenrichtung, Schluss jenseits der Mitte der ersten",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 126}, {"index": 7, "price": 117}, {"index": 10, "price": 120}, {"index": 18, "price": 111.5}, {"index": 21, "price": 110.2}, {"index": 31, "price": 121}], "seed": 315, "noise": 1.2, "shapes": [{"index": 19, "open": 111.0, "high": 111.4, "low": 105.6, "close": 106.0}, {"index": 20, "open": 105.0, "high": 105.7, "low": 104.0, "close": 105.3}, {"index": 21, "open": 105.9, "high": 110.6, "low": 105.7, "close": 110.2}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 20, "price": 104}, "label": "Morning Star", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Morning Star und Evening Star zeigen eine Wende in drei Schritten. Zuerst dominiert der alte Trend mit einer langen Kerze. Dann folgt eine kleine Kerze, in der niemand gewinnt. Schliesslich übernimmt die Gegenseite mit einer kräftigen Kerze."
+              },
+              {"type": "TEXT", "text": "Der Umschwung dauert länger als bei einem Engulfing. Dafür kannst du ihm zusehen: Kraft, Zweifel, Gegenkraft."}
+            ]
+          },
+          {
+            "title": "Die drei Kerzen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Kerze", "Morning Star", "Evening Star"],
+                "rows": [
+                  ["Trend davor", "abwärts", "aufwärts"],
+                  ["Erste", "lang und fallend", "lang und steigend"],
+                  ["Zweite", "klein, unter dem ersten Körper", "klein, über dem ersten Körper"],
+                  ["Dritte", "lang und steigend, über die Mitte der ersten", "lang und fallend, unter die Mitte der ersten"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 98}, {"index": 7, "price": 108}, {"index": 10, "price": 105}, {"index": 18, "price": 114.5}, {"index": 21, "price": 115.9}, {"index": 30, "price": 105}], "seed": 305, "noise": 1.2, "shapes": [{"index": 19, "open": 115.0, "high": 120.4, "low": 114.7, "close": 120.0}, {"index": 20, "open": 121.0, "high": 122.0, "low": 120.4, "close": 120.8}, {"index": 21, "open": 120.1, "high": 120.3, "low": 115.4, "close": 115.9}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 20, "price": 122}, "label": "Evening Star", "above": true}
+                  ]
+                },
+                "caption": "Evening Star: Nach der kleinen Kerze fällt die dritte weit in die erste zurück."
+              }
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vorher läuft ein klarer Trend.",
+                  "Der kleine Körper in der Mitte ist im Idealfall durch eine Lücke vom ersten getrennt. In Märkten ohne Lücken genügt ein kleiner Körper am Ende der Bewegung.",
+                  "Miss die Mitte des ersten Körpers.",
+                  "Die dritte Kerze schliesst jenseits dieser Mitte. Je weiter, desto besser.",
+                  "Steigendes Volumen in der dritten Kerze verstärkt das Signal."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Der Trick mit dem Zusammenfassen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Verbinde die drei Kerzen eines Morning Star: erste Eröffnung 111.00, tiefstes Tief 104.00, höchstes Hoch 111.40, letzter Schluss 110.20. Übrig bleibt ein Körper von 0.80 Punkten mit einem unteren Docht von 6.20 Punkten. Das ist ein Hammer."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Evening Star ergibt auf die gleiche Weise einen Shooting Star. Beide Muster erzählen also dieselbe Geschichte in einer anderen Zeitebene."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die erste Kerze fällt von 111.00 auf 106.00, die Mitte liegt bei 108.50. Die dritte schliesst bei 110.20 und erfüllt die Bedingung. Der Kurs setzt danach auf 108.50 zurück."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Angabe", "Wert"],
+                "rows": [
+                  ["Einstieg", "108.50"],
+                  ["Stop-Loss unter dem Tief", "103.50"],
+                  ["Risiko", "5.00"],
+                  ["Ziel am Widerstand", "120.00"],
+                  ["Chance", "11.50"],
+                  ["R:R", "1:2.3"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Perfekte Beispiele sind selten. Entscheidend ist die Geschichte der drei Kerzen, nicht jedes Detail.",
+                  "Reicht die dritte Kerze nicht bis zur Mitte, fehlt die Gegenkraft. Warte dann auf eine weitere Bestätigung.",
+                  "Schliesst der Kurs unter dem Tief des Morning Star, ist das Muster ungültig. Beim Evening Star gilt es über dem Hoch."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche drei Morning Stars und drei Evening Stars. Fasse die drei Kerzen jeweils zu einer zusammen und zeichne sie auf. Entsteht wirklich ein Hammer oder ein Shooting Star?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "287, 298-299"}, {"book": "MURPHY", "pages": "298-299"}]
+      }
+    },
+    {
+      "id": "candle-context",
+      "topic": "CANDLESTICKS",
+      "title": "Kerzen im Zusammenhang",
+      "summary": "Trend und Zone zuerst, die Kerze zuletzt",
+      "bias": null,
+      "explanation": "Ein Kerzenmuster ist nur so gut wie seine Umgebung. Es zählt mehr, wenn vorher ein klarer Trend lief, wenn es an einer wichtigen Zone steht und wenn die höhere Zeitebene passt. Die Aussage einer Tageskerze reicht nur für einige Tage.",
+      "checklist": [
+        {"id": "higher-trend", "text": "Der Trend der höheren Zeitebene ist bestimmt"},
+        {"id": "zone", "text": "Das Muster steht an einer wichtigen Zone"},
+        {"id": "confirmation", "text": "Die nächste Kerze bestätigt es"},
+        {"id": "horizon", "text": "Das Ziel passt zur Zeitebene der Kerze"}
+      ],
+      "invalidation": "Die Zone hinter dem Muster bricht mit einem klaren Schlusskurs.",
+      "commonMistake": "Zuerst Muster suchen und danach eine passende Begründung finden.",
+      "reference": "Trend, Zone, Kerze, Bestätigung, in dieser Reihenfolge",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 10, "price": 112}, {"index": 17, "price": 104.2}, {"index": 25, "price": 117}, {"index": 33, "price": 105.5}, {"index": 35, "price": 108.1}, {"index": 44, "price": 118}], "seed": 316, "noise": 1.2, "shapes": [{"index": 34, "open": 104.9, "high": 105.9, "low": 102.8, "close": 105.6}, {"index": 35, "open": 105.8, "high": 108.4, "low": 105.5, "close": 108.1}]},
+        "drawings": [
+          {"type": "ZONE", "id": "d1", "low": 102.8, "high": 104.8, "label": "Zone"},
+          {"type": "MARK", "id": "d2", "at": {"index": 34, "price": 102.8}, "label": "Hammer", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Dasselbe Kerzenmuster kann ein starkes Signal oder bedeutungslos sein. Den Unterschied macht die Umgebung. Stefan Salomon rät deshalb, zuerst Trend und Formationen anzuschauen und die Kerzen erst am Schluss."
+              },
+              {
+                "type": "TEXT",
+                "text": "Stell dir die Kerze als letzten Hinweis vor. Trend und Zone sagen dir, wo du warten sollst. Die Kerze sagt dir, wann es so weit ist."
+              }
+            ]
+          },
+          {
+            "title": "Die Prüfliste",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Frage", "Dafür", "Dagegen"],
+                "rows": [
+                  ["Gibt es einen Trend davor?", "klar und lang", "seitwärts"],
+                  ["Steht das Muster an einer Zone?", "ja", "mitten im Nichts"],
+                  ["Was zeigt die höhere Zeitebene?", "gleiche Richtung", "Gegenrichtung"],
+                  ["Ist der Kurs übertrieben gelaufen?", "weit weg vom Durchschnitt", "nahe daran"],
+                  ["Kommt die Bestätigung?", "nächste Kerze passt", "sie fehlt"],
+                  ["Wie ist das Volumen?", "erhöht", "gering"]
+                ]
+              },
+              {"type": "TEXT", "text": "Sprechen mindestens vier Punkte dafür, lohnt sich ein genauer Plan. Diese Zahl ist eine Faustregel dieser App."}
+            ]
+          },
+          {
+            "title": "Wie weit reicht die Aussage?",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Kerzen", "Ungefährer Zeitraum"],
+                "rows": [["Tag", "1 bis 6 Tage"], ["Woche", "1 bis 6 Wochen"], ["Monat", "1 bis 3 Monate"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Erwarte von einer Tageskerze also keine Wende für das ganze Jahr. Widersprechen sich die Ebenen, hat die höhere mehr Gewicht."
+              }
+            ]
+          },
+          {
+            "title": "Zeitebenen verbinden",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Bestimme im Wochenchart den Trend und die wichtigen Zonen.",
+                  "Warte, bis der Kurs eine dieser Zonen erreicht.",
+                  "Suche im Tageschart nach einem Umkehrmuster in Richtung des Wochentrends.",
+                  "Warte die Bestätigung ab.",
+                  "Setze den Stop-Loss hinter das Muster und das Ziel an die nächste Zone."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "So bekommst du die Richtung von der grossen Ebene und den genauen Einstieg von der kleinen."}
+            ]
+          },
+          {
+            "title": "Kerzen, die den Trend bestätigen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die meisten bekannten Muster zeigen eine Umkehr. Einige bestätigen aber den Trend. Bei der Rising-Three-Formation folgen auf eine lange steigende Kerze etwa drei kleine, die in deren Bereich bleiben. Eine weitere lange Kerze schliesst dann auf einem neuen Hoch. Du kennst das Prinzip von der Flagge."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 98}, {"index": 7, "price": 108}, {"index": 10, "price": 105}, {"index": 18, "price": 109.5}, {"index": 23, "price": 118.2}, {"index": 31, "price": 127}], "seed": 306, "noise": 1.2, "shapes": [{"index": 19, "open": 110.0, "high": 116.4, "low": 109.8, "close": 116.0}, {"index": 20, "open": 115.4, "high": 115.7, "low": 113.8, "close": 114.1}, {"index": 21, "open": 114.2, "high": 114.5, "low": 112.7, "close": 113.0}, {"index": 22, "open": 112.9, "high": 113.2, "low": 111.6, "close": 112.0}, {"index": 23, "open": 112.4, "high": 118.6, "low": 112.2, "close": 118.2}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 21, "price": 111.6}, "label": "Pause", "above": false}
+                  ]
+                },
+                "caption": "Rising Three: Drei kleine Kerzen bleiben im Bereich der ersten, dann geht der Trend weiter."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Wochentrend steigt. Im Tageschart fällt der Kurs auf eine Unterstützung bei 104.00, die schon einmal gehalten hat. Ein Hammer mit Tief 102.80 erscheint, die nächste Kerze schliesst höher. Einstieg bei 106.50, Stop-Loss bei 102.50, Ziel 116.00. Das Risiko beträgt 4.00, die Chance 9.50 Punkte, das R:R 1:2.4."
+              },
+              {"type": "TEXT", "text": "Derselbe Hammer mitten zwischen zwei Zonen wäre kein Grund zum Handeln."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Statistiken zu einzelnen Kerzenmustern sagen wenig aus, wenn sie die Umgebung nicht berücksichtigen.",
+                  "Wer lange genug sucht, findet in jedem Chart ein passendes Muster. Lege zuerst die Zone fest.",
+                  "Bei wenig gehandelten Titeln sind Wochenkerzen verlässlicher als Tageskerzen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm zehn Kerzenmuster und gib für jede Frage der Prüfliste einen Punkt. Vergleiche die Muster mit vier oder mehr Punkten mit den übrigen. Wie gross ist der Unterschied?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "SALOMON", "pages": "287-292, 299-300, 309-311"}, {"book": "MURPHY", "pages": "297-298, 300-301"}]
+      }
+    },
+    {
       "id": "trend-structure",
       "topic": "TREND_VOLUME",
       "title": "Trendstruktur",

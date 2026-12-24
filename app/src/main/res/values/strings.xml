@@ -8,6 +8,7 @@
     <string name="tab_progress">Fortschritt</string>
 
     <string name="topic_formations">Formationen</string>
+    <string name="topic_candlesticks">Candlesticks</string>
     <string name="topic_trend_volume">Trend und Volumen</string>
     <string name="topic_fibonacci">Fibonacci</string>
     <string name="topic_elliott">Elliott-Wellen</string>
