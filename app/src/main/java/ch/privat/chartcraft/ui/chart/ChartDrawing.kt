@@ -17,9 +17,11 @@ import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.FibLevel
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.fibLevels
 import ch.privat.chartcraft.ui.theme.TradingColors
+import kotlin.math.abs
 import kotlin.math.ceil
 
 private const val VOLUME_SHARE = 0.18f
@@ -29,6 +31,9 @@ private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
 private const val ZONE_ALPHA = 0.18f
 private const val VOLUME_ALPHA = 0.55f
+/** Reihenfolge, in der die Niveaus ihre Beschriftung bekommen. */
+private val IMPORTANT_RATIOS = listOf(0.618, 0.382, 0.5, 1.0, 1.618)
+
 /** Rechts von den Fibonacci-Beschriftungen am linken Rand. */
 private const val LINE_LABEL_AT = 0.25f
 
@@ -96,6 +101,7 @@ internal fun DrawScope.drawChart(
             drawOverlay(indicator, data.indicatorValues.getValue(indicator), shown, plot::x, plot::y, style)
         }
         data.drawings.forEach { drawDrawing(it, plot, style, measurer) }
+        drawFibLevels(data.drawings, plot, style, measurer)
         data.lines.forEach { drawPriceLine(it, plot, style, measurer) }
     }
     drawAxisLabels(plot, style, measurer)
@@ -178,22 +184,10 @@ private fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyl
             val y = plot.y(drawing.price)
             drawLine(color, Offset(0f, y), Offset(size.width, y), line)
         }
-        is Drawing.FibRetracement -> {
-            drawSwing(listOf(drawing.start, drawing.end), plot, style)
-            drawFibLevels(drawing, plot, style, measurer)
-        }
-        is Drawing.FibExtension -> {
-            drawSwing(listOf(drawing.start, drawing.end), plot, style)
-            drawFibLevels(drawing, plot, style, measurer)
-        }
-        is Drawing.FibExpansion -> {
-            drawSwing(listOf(drawing.start, drawing.end), plot, style)
-            drawFibLevels(drawing, plot, style, measurer)
-        }
-        is Drawing.FibProjection -> {
-            drawSwing(listOf(drawing.a, drawing.b, drawing.c), plot, style)
-            drawFibLevels(drawing, plot, style, measurer)
-        }
+        is Drawing.FibRetracement -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
+        is Drawing.FibExtension -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
+        is Drawing.FibExpansion -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
+        is Drawing.FibProjection -> drawSwing(listOf(drawing.a, drawing.b, drawing.c), plot, style)
         is Drawing.Zone -> {
             val middle = (plot.y(drawing.low) + plot.y(drawing.high)) / 2
             drawLabel(drawing.label, 0f, middle, style.trading.fibonacci, style, measurer, 0f)
@@ -229,12 +223,26 @@ private fun DrawScope.drawSwing(points: List<Anchor>, plot: Plot, style: ChartSt
     }
 }
 
-private fun DrawScope.drawFibLevels(drawing: Drawing, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
-    drawing.fibLevels().filter { it.price in plot.range.low..plot.range.high }.forEach { level ->
+/** Alle Linien, aber nur so viele Beschriftungen, wie ohne Überdecken Platz haben. */
+private fun DrawScope.drawFibLevels(drawings: List<Drawing>, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val levels = drawings.flatMap { it.fibLevels() }.filter { it.price in plot.range.low..plot.range.high }
+    levels.forEach { level ->
         val y = plot.y(level.price)
         drawLine(style.trading.fibonacci, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-        drawLabel(NumberFormat.fibLevel(level.ratio), 0f, y, style.trading.fibonacci, style, measurer, 0f)
     }
+    val height = measurer.measure(NumberFormat.fibLevel(0.0), style.label).size.height.toFloat()
+    readableLevels(levels, height) { plot.y(it.price) }.forEach { level ->
+        val color = style.trading.fibonacci
+        drawLabel(NumberFormat.fibLevel(level.ratio), 0f, plot.y(level.price), color, style, measurer, 0f)
+    }
+}
+
+/** Bei wenig Platz haben die meistbeachteten Niveaus Vorrang. */
+internal fun readableLevels(levels: List<FibLevel>, minDistance: Float, y: (FibLevel) -> Float): List<FibLevel> {
+    val result = mutableListOf<FibLevel>()
+    levels.sortedBy { level -> IMPORTANT_RATIOS.indexOf(level.ratio).let { if (it < 0) IMPORTANT_RATIOS.size else it } }
+        .forEach { level -> if (result.none { abs(y(it) - y(level)) < minDistance }) result += level }
+    return result
 }
 
 private fun DrawScope.drawCrosshair(at: Offset, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {

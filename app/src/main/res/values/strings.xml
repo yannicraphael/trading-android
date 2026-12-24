@@ -103,7 +103,7 @@
     <string name="draw_choose">Was möchtest du zeichnen?</string>
     <string name="draw_undo">Letzte Zeichnung entfernen</string>
     <string name="draw_undo_point">Letzten Punkt entfernen</string>
-    <string name="draw_snap">Auf Hoch oder Tief einrasten</string>
+    <string name="draw_snap">Einrasten</string>
     <string name="draw_next_point">%1$s: Tippe %2$s an.</string>
     <string name="point_first">den ersten Punkt</string>
     <string name="point_second">den zweiten Punkt</string>
