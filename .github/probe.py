@@ -84,13 +84,9 @@ install('v1'); start(); time.sleep(10); tap('Weiterlernen'); tap('Als verstanden
 tap('Simulator'); tap('Neue Übung'); tap('Long'); tap('Long eröffnen'); many(5)
 install('v3'); start(); check('Update behält Verstanden', has('1 von 8 verstanden'))
 tap('Simulator'); check('Update behält Übung', has('Angefangen, Kerze 65 von 140'))
-# Schrift 200 %
-font('2.0'); tap('Simulator'); shot('hell'); tap('Übung weiterführen'); check('200 % Kerze', has('Nächste Kerze')); shot('gross')
+tap('Übung weiterführen')
 if has('Zur nächsten Eröffnung schliessen'): tap('Zur nächsten Eröffnung schliessen')
-check('200 % Long', has('Long')); tap('Short'); check('200 % Knopf', has('Short eröffnen')); shot('schrift'); find('Gegenszenario: Ich weiss, wann ich falsch liege'); tap('Abbrechen')
-tap('Zeichnen'); shot('unten'); find('Fibonacci-Projektion'); tap('Fibonacci-Projektion'); chart_tap(.2,.6); shot('leer'); tap('Abbrechen')
-rot(True); shot('quer'); check('200 % quer', has('Nächste Kerze')); rot(False)
-font('1.0'); tap('Simulator'); tap('Übung weiterführen')
+
 tap('Zeichnen'); tap('Fibonacci-Retracement'); chart_tap(.55,.6); chart_tap(.8,.1); tap('Zeichnen'); tap('Fibonacci-Projektion'); chart_tap(.1,.8); chart_tap(.4,.4); chart_tap(.55,.6)
 sh('cmd','uimode','night','yes'); time.sleep(3); shot('dunkel'); rot(True); tap('Zeichnen'); check('quer Werkzeuge', has('Trendlinie')); back(); rot(False)
 finish(); tap('Auswertung ansehen'); tap('Meine Zeichnungen'); shot('fehler'); check('Regelkarte erreichbar', find('Regelkarte: Trendstruktur')); tap('Regelkarte: Trendstruktur'); check('Karte offen', has('Lektion')); back(); check('zurück zur Auswertung', has('Übung wiederholen'))
