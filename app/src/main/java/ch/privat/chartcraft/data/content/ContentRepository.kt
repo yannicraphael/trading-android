@@ -9,6 +9,7 @@ import kotlinx.serialization.json.Json
 private const val FORMAT_VERSION = 1
 internal const val SCENARIO_COUNT = 12
 internal const val BITCOIN_COUNT = 12
+internal val QUESTION_PATHS = listOf("content/questions.json", "content/bitcoin-questions.json")
 
 @Serializable
 private data class CardFile(val formatVersion: Int, val cards: List<TheoryCard>)
@@ -26,7 +27,7 @@ class ContentRepository(private val open: (path: String) -> InputStream) {
     suspend fun loadCards(): List<TheoryCard> = read("content/cards.json", ::parseCards)
 
     /** Fehler wie bei [read]. */
-    suspend fun loadQuestions(): List<QuizQuestion> = read("content/questions.json", ::parseQuestions)
+    suspend fun loadQuestions(): List<QuizQuestion> = QUESTION_PATHS.flatMap { read(it, ::parseQuestions) }
 
     /** Zuerst die Übungen mit echten Kursen. Fehler wie bei [read]. */
     suspend fun loadScenarios(): List<Scenario> =

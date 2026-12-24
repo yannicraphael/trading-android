@@ -2,11 +2,9 @@ package ch.privat.chartcraft.data.content
 
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.Topic
-import ch.privat.chartcraft.domain.candles
 import ch.privat.chartcraft.domain.fibLevels
 import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -14,8 +12,8 @@ import org.junit.Test
 
 /** Prüft die mitgelieferten Fragen, damit ein Fehler im PR auffällt und nicht auf dem Handy. */
 class QuestionContentTest {
-    private val text = File("src/main/assets/content/questions.json").readText()
-    private val questions = parseQuestions(text)
+    private val texts = QUESTION_PATHS.map { File("src/main/assets", it).readText() }
+    private val questions = texts.flatMap(::parseQuestions)
     private val cards = parseCards(File("src/main/assets/content/cards.json").readText())
 
     @Test
@@ -23,7 +21,7 @@ class QuestionContentTest {
         val counts = questions.groupingBy { it.topic }.eachCount()
         Topic.entries.forEach { assertTrue(it.name, counts.getValue(it) >= 10) }
         assertEquals(questions.size, questions.map { it.id }.distinct().size)
-        assertFalse("ß" in text)
+        assertTrue(texts.none { "ß" in it })
     }
 
     @Test
@@ -42,7 +40,7 @@ class QuestionContentTest {
 
     @Test
     fun kerzenSindStimmigUndEsBleibtEtwasVerdeckt() = questions.forEach { question ->
-        val candles = question.chart.path.candles()
+        val candles = question.chart.candles()
         assertTrue(question.id, question.chart.visible in 30 until candles.size)
         candles.forEach {
             assertTrue(question.id, it.high >= maxOf(it.open, it.close) && it.low <= minOf(it.open, it.close))
