@@ -37,7 +37,7 @@
     <string name="section_reference">Kurz-Referenz</string>
     <string name="reference_retracement">Retracement</string>
     <string name="reference_extension">Extension</string>
-    <string name="reference_fifty">50 % ist kein Fibonacci-Verhältnis, wird aber üblicherweise mitverwendet.</string>
+    <string name="reference_fifty">50&#160;% ist kein Fibonacci-Verhältnis, wird aber üblicherweise mitverwendet.</string>
     <string name="reference_hit_rate">R:R und nötige Trefferquote</string>
     <string name="reference_hit_rate_note">Ab dieser Trefferquote gleichen sich Gewinne und Verluste aus, ohne Gebühren gerechnet.</string>
 

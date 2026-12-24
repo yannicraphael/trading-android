@@ -267,7 +267,7 @@
       "title": "Swing richtig wählen",
       "summary": "Die passende Bewegung ist die Grundlage jeder Messung",
       "bias": null,
-      "explanation": "Ein Swing ist eine klare Bewegung von einem wichtigen Tief zu einem wichtigen Hoch oder umgekehrt. Alle Fibonacci-Niveaus hängen davon ab, wo du ihn beginnen und enden lässt. Wähle eine Bewegung, die auf einen Blick erkennbar ist, und bleib bei einer Methode: entweder immer von Docht zu Docht oder immer von Schlusskurs zu Schlusskurs. In dieser App rasten die Punkte auf Hoch und Tief ein.",
+      "explanation": "Ein Swing ist eine klare Bewegung von einem wichtigen Tief zu einem wichtigen Hoch oder umgekehrt. Alle Fibonacci-Niveaus hängen davon ab, wo du ihn beginnen und enden lässt. Wähle eine Bewegung, die auf einen Blick erkennbar ist, und bleib bei einer Methode: entweder immer von Docht zu Docht oder immer von Schlusskurs zu Schlusskurs.",
       "checklist": [
         { "id": "obvious", "text": "Die Bewegung ist auf einen Blick erkennbar" },
         { "id": "extremes", "text": "Start und Ende sind das tatsächliche Tief und Hoch der Bewegung" },
@@ -284,7 +284,7 @@
       "title": "Retracement",
       "summary": "Wie weit eine Korrektur die Bewegung zurücknimmt",
       "bias": null,
-      "explanation": "Das Retracement misst, welchen Anteil einer Bewegung der Kurs wieder abgibt. Üblich sind 23.6 %, 38.2 %, 50.0 %, 61.8 % und 78.6 %. Steigt der Kurs von 100 auf 150, liegt das Niveau von 61.8 % bei 119.10. 50 % ist kein Fibonacci-Verhältnis, wird aber üblicherweise mitverwendet. Ein Niveau ist ein Bereich, in dem du auf eine Reaktion achtest, und kein automatischer Wendepunkt.",
+      "explanation": "Das Retracement misst, welchen Anteil einer Bewegung der Kurs wieder abgibt. Üblich sind 23.6\u00a0%, 38.2\u00a0%, 50.0\u00a0%, 61.8\u00a0% und 78.6\u00a0%. Steigt der Kurs von 100 auf 150, liegt das Niveau von 61.8\u00a0% bei 119.10. 50\u00a0% ist kein Fibonacci-Verhältnis, wird aber üblicherweise mitverwendet. Ein Niveau ist ein Bereich, in dem du auf eine Reaktion achtest, und kein automatischer Wendepunkt.",
       "checklist": [
         { "id": "swing", "text": "Der Swing ist klar gewählt" },
         { "id": "trend", "text": "Der übergeordnete Trend ist bekannt" },
@@ -293,7 +293,7 @@
       ],
       "invalidation": "Der Kurs läuft über den Startpunkt der Bewegung hinaus. Dann ist es keine Korrektur dieser Bewegung mehr.",
       "commonMistake": "Blind am Niveau einsteigen, ohne eine Reaktion des Kurses abzuwarten.",
-      "reference": "23.6, 38.2, 50.0, 61.8 und 78.6 % der Bewegung, gemessen vom Ende zurück"
+      "reference": "23.6, 38.2, 50.0, 61.8 und 78.6\u00a0% der Bewegung, gemessen vom Ende zurück"
     },
     {
       "id": "fib-extension",
@@ -301,7 +301,7 @@
       "title": "Extension",
       "summary": "Mögliche Ziele nach dem Ende einer Korrektur",
       "bias": null,
-      "explanation": "Die Extension braucht drei Punkte: Start der Bewegung, Ende der Bewegung und Ende der Korrektur. Die Länge der ersten Bewegung wird mit einem Verhältnis multipliziert und am Ende der Korrektur angesetzt. Üblich sind 61.8 %, 100.0 %, 127.2 %, 161.8 % und 261.8 %. Steigt der Kurs von 100 auf 150 und korrigiert bis 130, liegt das Ziel bei 100.0 % auf 180.00.",
+      "explanation": "Die Extension braucht drei Punkte: Start der Bewegung, Ende der Bewegung und Ende der Korrektur. Die Länge der ersten Bewegung wird mit einem Verhältnis multipliziert und am Ende der Korrektur angesetzt. Üblich sind 61.8\u00a0%, 100.0\u00a0%, 127.2\u00a0%, 161.8\u00a0% und 261.8\u00a0%. Steigt der Kurs von 100 auf 150 und korrigiert bis 130, liegt das Ziel bei 100.0\u00a0% auf 180.00.",
       "checklist": [
         { "id": "three-points", "text": "Alle drei Punkte sind klar erkennbar" },
         { "id": "correction-done", "text": "Die Korrektur ist wahrscheinlich beendet" },
@@ -310,7 +310,7 @@
       ],
       "invalidation": "Der Kurs läuft über das Ende der Korrektur hinaus zurück. Dann stimmt der dritte Punkt nicht mehr.",
       "commonMistake": "Das weiteste Ziel als wahrscheinlich ansehen. Je weiter ein Ziel entfernt ist, desto seltener wird es erreicht.",
-      "reference": "61.8, 100.0, 127.2, 161.8 und 261.8 % der ersten Bewegung, angesetzt am Ende der Korrektur"
+      "reference": "61.8, 100.0, 127.2, 161.8 und 261.8\u00a0% der ersten Bewegung, angesetzt am Ende der Korrektur"
     },
     {
       "id": "fib-cluster",
@@ -378,7 +378,7 @@
       ],
       "invalidation": "Der Kurs überschreitet in Welle 2 den Startpunkt von Welle 1.",
       "commonMistake": "Eine verletzte Regel als Ausnahme gelten lassen, weil die Zählung sonst gut aussieht.",
-      "reference": "Welle 2 nimmt nie mehr als 100 % von Welle 1 zurück"
+      "reference": "Welle 2 nimmt nie mehr als 100\u00a0% von Welle 1 zurück"
     },
     {
       "id": "rule-wave-3",
