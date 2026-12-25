@@ -1215,6 +1215,31 @@
             ]
           },
           {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 18, "price": 120}, {"index": 28, "price": 111}, {"index": 40, "price": 120}, {"index": 48, "price": 112.4}, {"index": 60, "price": 124}, {"index": 74, "price": 134}], "seed": 1201, "noise": 1.05},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 111},
+                    {"type": "MARK", "id": "d2", "at": {"index": 18, "price": 120}, "label": "Hoch 1", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 40, "price": 120}, "label": "Hoch 2", "above": true}
+                  ]
+                },
+                "caption": "Der Kurs dreht über der Nackenlinie bei 111.00 und steigt über beide Hochs."
+              },
+              {
+                "type": "TEXT",
+                "text": "Zwei gleich hohe Hochs sind noch kein Doppeltop. Hier fällt der Kurs bis 112.40, schliesst aber nie unter der Nackenlinie bei 111.00. Es war nur eine Pause im Aufwärtstrend."
+              },
+              {
+                "type": "TEXT",
+                "text": "Wer schon am zweiten Hoch short geht, wird beim Anstieg über 120.00 ausgestoppt. Wer auf den Schluss unter der Nackenlinie wartet, hat keinen Trade und keinen Verlust."
+              }
+            ]
+          },
+          {
             "title": "Grenzen",
             "blocks": [
               {
@@ -1671,6 +1696,32 @@
             ]
           },
           {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 96}, {"index": 14, "price": 112}, {"index": 20, "price": 106}, {"index": 32, "price": 120}, {"index": 42, "price": 106.4}, {"index": 52, "price": 113}, {"index": 58, "price": 104.6}, {"index": 64, "price": 112}, {"index": 78, "price": 126}], "seed": 1202, "noise": 1.05},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 106},
+                    {"type": "MARK", "id": "d2", "at": {"index": 14, "price": 112}, "label": "Schulter", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 32, "price": 120}, "label": "Kopf", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 52, "price": 113}, "label": "Schulter", "above": true}
+                  ]
+                },
+                "caption": "Der Kurs unterschreitet die Nackenlinie nur kurz und steigt dann über die rechte Schulter."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Form ist lehrbuchmässig, und der Kurs fällt sogar unter die Nackenlinie bei 106.00. Wenige Kerzen später steht er wieder darüber. Die Verkäufer hatten nicht genug Kraft."
+              },
+              {
+                "type": "TEXT",
+                "text": "Steigt der Kurs danach über die rechte Schulter bei 113.00, ist das Muster widerlegt. Der Stop-Loss knapp darüber begrenzt den Verlust. Gescheiterte Muster laufen oft kräftig in die Gegenrichtung, weil viele Short-Positionen gleichzeitig schliessen."
+              }
+            ]
+          },
+          {
             "title": "Grenzen",
             "blocks": [
               {
@@ -1971,6 +2022,31 @@
               {
                 "type": "TEXT",
                 "text": "Nach dem Ausbruch kehrt der Kurs oft nochmals an die Linie zurück. Nimmt das Volumen dabei ab, ist das eine zweite Gelegenheit."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 120}, {"index": 20, "price": 106}, {"index": 30, "price": 119.8}, {"index": 40, "price": 111}, {"index": 48, "price": 119.6}, {"index": 54, "price": 114.5}, {"index": 59, "price": 123}, {"index": 66, "price": 113}, {"index": 80, "price": 101}], "seed": 1203, "noise": 0.9},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 120},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 20, "price": 106}, "b": {"index": 56, "price": 115.6}},
+                    {"type": "MARK", "id": "d3", "at": {"index": 59, "price": 123}, "label": "Ausbruch", "above": true}
+                  ]
+                },
+                "caption": "Der Ausbruch über 120.00 scheitert, der Kurs fällt durch die untere Linie."
+              },
+              {
+                "type": "TEXT",
+                "text": "Das aufsteigende Dreieck spricht für einen Ausbruch nach oben. Er kommt auch, hält aber nur wenige Kerzen. Danach fällt der Kurs zurück in das Dreieck und unten hinaus."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Schluss zurück unter 120.00 ist das erste Warnzeichen, ein Bruch der unteren Linie das endgültige. Wer den Stop-Loss unter das letzte Tief im Dreieck legt, kommt mit einem kleinen Verlust davon."
               }
             ]
           },
@@ -2412,6 +2488,31 @@
                 "text": "Einstieg bei 123.50, Stop-Loss bei 118.50 unter dem Tief der Flagge, Ziel 149.50. Das Risiko beträgt 5.00, die Chance 26.00 Punkte, das R:R 1:5.2."
               },
               {"type": "TEXT", "text": "Solche Verhältnisse sind verlockend. Rechne trotzdem damit, dass das volle Ziel oft nicht erreicht wird."}
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 8, "price": 101}, {"index": 18, "price": 120}, {"index": 24, "price": 116}, {"index": 30, "price": 117}, {"index": 38, "price": 111}, {"index": 46, "price": 112.5}, {"index": 60, "price": 102}], "seed": 1204, "noise": 0.9},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 18, "price": 120.4}, "b": {"index": 36, "price": 116}},
+                    {"type": "HORIZONTAL_LINE", "id": "d2", "price": 110},
+                    {"type": "MARK", "id": "d3", "at": {"index": 38, "price": 111}, "label": "zu tief", "above": false}
+                  ]
+                },
+                "caption": "Die Korrektur gibt fast die Hälfte der Stange zurück und bricht dann nach unten."
+              },
+              {
+                "type": "TEXT",
+                "text": "Eine Flagge ist eine kurze Pause. Hier fällt der Kurs von 120.00 bis 111.00 und hat damit fast die Hälfte der Stange abgegeben. Die Pause dauert auch länger als der Anstieg."
+              },
+              {
+                "type": "TEXT",
+                "text": "Unter der Mitte der Stange bei rund 110.00 stimmt die Idee nicht mehr. Aus der vermeintlichen Flagge ist eine Wende geworden."
+              }
             ]
           },
           {
@@ -3906,6 +4007,29 @@
             ]
           },
           {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 110}, {"index": 8, "price": 113}, {"index": 16, "price": 109.4}, {"index": 24, "price": 113}, {"index": 32, "price": 110.6}, {"index": 34, "price": 111.5}, {"index": 39, "price": 113}, {"index": 46, "price": 109.6}, {"index": 54, "price": 112.6}, {"index": 62, "price": 109.8}], "seed": 1208, "noise": 1.2, "shapes": [{"index": 33, "open": 110.6, "high": 110.9, "low": 109.7, "close": 110.0}, {"index": 34, "open": 109.8, "high": 111.8, "low": 109.6, "close": 111.5}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 34, "price": 111.8}, "label": "Engulfing", "above": true}
+                  ]
+                },
+                "caption": "Mitten in der Seitwärtsphase folgt auf das Engulfing keine grössere Bewegung."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die grüne Kerze überdeckt die rote vollständig. Davor gab es aber keinen Abwärtstrend, der drehen könnte. Der Kurs pendelt seit Wochen zwischen 109.00 und 113.00."
+              },
+              {
+                "type": "TEXT",
+                "text": "In einer Seitwärtsphase entstehen solche Muster laufend. Sie zählen nur am unteren Rand der Spanne und haben dort höchstens den oberen Rand als Ziel."
+              }
+            ]
+          },
+          {
             "title": "Grenzen",
             "blocks": [
               {
@@ -4879,6 +5003,30 @@
             ]
           },
           {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 8, "price": 104}, {"index": 14, "price": 102.8}, {"index": 26, "price": 113}, {"index": 32, "price": 108}, {"index": 44, "price": 119}, {"index": 51, "price": 112.4}, {"index": 60, "price": 122}, {"index": 74, "price": 133}], "seed": 1205, "noise": 0.9},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 14, "price": 102.8}, "b": {"index": 58, "price": 115.6}},
+                    {"type": "MARK", "id": "d2", "at": {"index": 51, "price": 112.4}, "label": "kurz darunter", "above": false}
+                  ]
+                },
+                "caption": "Der Kurs taucht kurz unter die Linie und setzt den Trend fort."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Kurs fällt unter die Trendlinie und steht wenige Kerzen später wieder darüber. Das letzte Tief bei 108.00 wurde nie erreicht. Der Aufwärtstrend mit höheren Tiefs blieb also die ganze Zeit intakt."
+              },
+              {
+                "type": "TEXT",
+                "text": "Eine Linie ist nur so genau wie die zwei Punkte, durch die du sie legst. Verlange für einen Bruch einen klaren Schluss auf der anderen Seite und prüfe zusätzlich das letzte Tief."
+              }
+            ]
+          },
+          {
             "title": "Grenzen",
             "blocks": [
               {
@@ -5341,6 +5489,30 @@
               {
                 "type": "TEXT",
                 "text": "Lege Stop-Loss-Aufträge nie genau auf eine runde Zahl oder auf den Rand der Zone. Bei einer Long-Position gehören sie etwas darunter, bei einer Short-Position etwas darüber."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 118}, {"index": 10, "price": 105}, {"index": 20, "price": 114}, {"index": 30, "price": 105.2}, {"index": 38, "price": 111}, {"index": 46, "price": 105}, {"index": 52, "price": 108.4}, {"index": 58, "price": 104.8}, {"index": 63, "price": 106.4}, {"index": 74, "price": 95}], "seed": 1206, "noise": 0.9},
+                  "drawings": [
+                    {"type": "ZONE", "id": "d1", "low": 103.8, "high": 105.8, "label": "Zone"},
+                    {"type": "MARK", "id": "d2", "at": {"index": 52, "price": 108.4}, "label": "tiefer", "above": true}
+                  ]
+                },
+                "caption": "Jede Erholung von der Zone ist kleiner als die vorherige. Am Ende bricht sie."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Zone hat dreimal gehalten. Trotzdem ist der vierte Kauf keine gute Idee: Die Erholungen reichen nur noch bis 114.00, dann 111.00, dann 108.40. Die Käufer werden schwächer, und bei jedem Test werden ihre Aufträge weiter aufgebraucht."
+              },
+              {
+                "type": "TEXT",
+                "text": "Achte darum nicht nur auf die Zone, sondern auch auf die Hochs dazwischen. Fallende Hochs über einer waagrechten Zone ergeben ein absteigendes Dreieck."
               }
             ]
           },
@@ -6343,6 +6515,32 @@
             ]
           },
           {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 122}, {"index": 24, "price": 117}, {"index": 38, "price": 130}, {"index": 46, "price": 126}, {"index": 60, "price": 137}, {"index": 68, "price": 133.5}, {"index": 90, "price": 149}], "seed": 1209, "noise": 1.05},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 16, "price": 122}, "label": "1", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 38, "price": 130}, "label": "2", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 60, "price": 137}, "label": "3", "above": true}
+                  ],
+                  "indicators": ["RSI"]
+                },
+                "caption": "Der RSI ist bei den Hochs 2 und 3 tiefer als bei 1. Der Kurs steigt trotzdem weiter."
+              },
+              {
+                "type": "TEXT",
+                "text": "In einem starken Aufwärtstrend kann der RSI über viele Wochen tiefere Hochs bilden, während der Kurs weiter steigt. Jede dieser Divergenzen sieht nach einem Verkaufssignal aus."
+              },
+              {
+                "type": "TEXT",
+                "text": "Entscheidend sind die Tiefs im Kurs. Solange jedes höher liegt als das vorherige, hat nichts gedreht. Die Divergenz ist dann ein Grund, den Stop-Loss nachzuziehen, aber kein Grund für Short."
+              }
+            ]
+          },
+          {
             "title": "Grenzen",
             "blocks": [
               {
@@ -6611,6 +6809,28 @@
               {
                 "type": "TEXT",
                 "text": "Das Wochenbild bestimmt die Richtung, das Tagesbild den Zeitpunkt. Ein Tagessignal gegen den Wochentrend lässt du aus."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 110}, {"index": 9, "price": 113}, {"index": 17, "price": 109}, {"index": 26, "price": 113.4}, {"index": 35, "price": 108.8}, {"index": 44, "price": 113}, {"index": 53, "price": 109}, {"index": 62, "price": 113.2}, {"index": 72, "price": 109.4}, {"index": 80, "price": 112}], "seed": 1210, "noise": 1.05},
+                  "drawings": [],
+                  "indicators": ["MACD"]
+                },
+                "caption": "In der Seitwärtsphase kreuzen sich die Linien ständig, der Kurs kommt nicht vom Fleck."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Kurs pendelt zwischen 109.00 und 113.00. Der MACD kreuzt seine Signallinie immer wieder, jedes Mal erst, nachdem der Kurs schon gedreht hat. Wer jede Kreuzung handelt, kauft oben und verkauft unten."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Linien liegen dabei nahe bei null. Das ist das Erkennungszeichen: Ohne Abstand zur Nulllinie gibt es keinen Trend, dem der MACD folgen könnte."
               }
             ]
           },
@@ -8036,6 +8256,29 @@
               {
                 "type": "TEXT",
                 "text": "Entscheidend ist der Schlusskurs auf der Zeitebene, auf der du gemessen hast. Ein kurzer Docht darunter genügt nicht."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 102}, {"index": 4, "price": 100}, {"index": 24, "price": 130}, {"index": 34, "price": 118.4}, {"index": 39, "price": 121.5}, {"index": 48, "price": 111.2}, {"index": 53, "price": 114}, {"index": 68, "price": 96}], "seed": 1211, "noise": 0.9},
+                  "drawings": [
+                    {"type": "FIB_RETRACEMENT", "id": "d1", "start": {"index": 4, "price": 100}, "end": {"index": 24, "price": 130}}
+                  ]
+                },
+                "caption": "Der Kurs reagiert an 38.2 und 61.8\u00a0% kurz und fällt danach unter den Anfang der Bewegung."
+              },
+              {
+                "type": "TEXT",
+                "text": "An beiden Niveaus gibt es eine kleine Erholung. Sie sieht jeweils nach dem Ende der Korrektur aus, doch der Kurs macht kein höheres Hoch. Danach fällt er durch alle Niveaus."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Niveau zeigt, wo eine Wende möglich ist. Ob sie kommt, zeigt erst der Kurs. Nach dem Bruch von 78.6\u00a0% bei 106.40 ist die Idee einer Korrektur kaum mehr zu halten, unter 100.00 ist sie widerlegt."
               }
             ]
           },
@@ -9667,6 +9910,34 @@
             ]
           },
           {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 114}, {"index": 18, "price": 106}, {"index": 32, "price": 124}, {"index": 42, "price": 111.5}, {"index": 54, "price": 126}, {"index": 66, "price": 108}, {"index": 80, "price": 98}], "seed": 1212, "noise": 1.05},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 114},
+                    {"type": "MARK", "id": "d2", "at": {"index": 10, "price": 114}, "label": "1", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 18, "price": 106}, "label": "2", "above": false},
+                    {"type": "MARK", "id": "d4", "at": {"index": 32, "price": 124}, "label": "3", "above": true},
+                    {"type": "MARK", "id": "d5", "at": {"index": 42, "price": 111.5}, "label": "4?", "above": false},
+                    {"type": "MARK", "id": "d6", "at": {"index": 54, "price": 126}, "label": "5?", "above": true}
+                  ]
+                },
+                "caption": "Welle 4 fällt unter das Hoch von Welle 1. Die Zählung als Impuls ist damit falsch."
+              },
+              {
+                "type": "TEXT",
+                "text": "Auf den ersten Blick sind fünf Wellen zu sehen. Das Tief bei 111.50 liegt aber unter dem Hoch der ersten Welle bei 114.00. In einem gewöhnlichen Impuls ist das verboten."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Bewegung war vermutlich eine Korrektur in einem grösseren Abwärtstrend. Darum folgt auch kein neuer Anstieg. Verwirf eine Zählung sofort, wenn eine der drei Regeln verletzt ist."
+              }
+            ]
+          },
+          {
             "title": "Grenzen",
             "blocks": [
               {
@@ -10774,6 +11045,32 @@
               {
                 "type": "TEXT",
                 "text": "Eine Unterstützung liegt zwischen 103.00 und 104.50. Du kaufst bei 105.00 und setzt den Stop-Loss bei 102.50. Das Risiko beträgt 2.50 pro Stück. Steigt der Kurs auf 113.00 und bildet danach ein höheres Tief bei 109.00, ziehst du den Stop-Loss auf 108.50 nach. Damit sind 3.50 pro Stück gesichert."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 112}, {"index": 20, "price": 106}, {"index": 32, "price": 117}, {"index": 40, "price": 109.6}, {"index": 44, "price": 113}, {"index": 49, "price": 108.2}, {"index": 56, "price": 116}, {"index": 70, "price": 128}], "seed": 1213, "noise": 0.9},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 109.2},
+                    {"type": "HORIZONTAL_LINE", "id": "d2", "price": 105.2},
+                    {"type": "MARK", "id": "d3", "at": {"index": 26, "price": 109.2}, "label": "zu eng", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 26, "price": 105.2}, "label": "hinter dem Tief", "above": false}
+                  ]
+                },
+                "caption": "Der enge Stop-Loss bei 109.20 wird ausgelöst, danach steigt der Kurs. Jener bei 105.20 hält."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Trade war richtig, der Stop-Loss falsch. Bei 109.20 lag er mitten in der normalen Schwankung. Das Tief bei 106.00, das die Idee wirklich widerlegt hätte, wurde nie erreicht."
+              },
+              {
+                "type": "TEXT",
+                "text": "Passt dir der Verlust bis zur richtigen Stelle nicht, nimmst du eine kleinere Position. Den Stop-Loss näher zu setzen, damit die Rechnung aufgeht, löst das Problem nicht."
               }
             ]
           },
