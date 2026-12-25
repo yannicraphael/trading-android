@@ -17,11 +17,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
-/** So viele Seiten stehen in den üblichen PDF-Ausgaben vor der Buchseite 1. In der App lässt es sich korrigieren. */
-private val Book.usualOffset: Int
+/**
+ * So viele Seiten stehen in der PDF-Ausgabe vor der Buchseite 1, verglichen mit den gedruckten Seitenzahlen der ganzen
+ * Bücher. Für andere Ausgaben lässt es sich in der App korrigieren.
+ */
+internal val Book.usualOffset: Int
     get() = when (this) {
-        Book.SALOMON, Book.MURPHY -> 1
-        Book.ROLLER -> 2
+        Book.MURPHY -> 1
+        Book.SALOMON, Book.ROLLER -> 2
     }
 
 /** Eine gezeichnete Seite. [number] zählt ab 1 in der Datei, nicht im gedruckten Buch. */

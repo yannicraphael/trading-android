@@ -126,6 +126,9 @@ private const val FLASH_ALPHA = 0.25f
 private val SideBySideWidth = 560.dp
 private val SidePanelWidth = 320.dp
 
+/** Platz für das breiteste Schild einer Linie am linken Rand, «Einstieg». */
+private val LineTagWidth = 56.dp
+
 /** Ist die Tastatur offen, bleibt darunter kein Platz für Chart und Auftragsblatt zugleich. */
 private val MinHeightForBoth = 440.dp
 private const val SHEET_SHARE = 0.6f
@@ -553,7 +556,8 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
                 if (state.floatsNotice) Notice(state, actions, MaterialTheme.shapes.medium)
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                // Rechts neben den Schildern von Einstieg, Stop-Loss und Take-Profit.
+                Row(Modifier.padding(start = LineTagWidth), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     if (isBehind) {
                         ChartButton(R.drawable.ic_fit, R.string.chart_latest) {
                             camera.moveTo(camera.viewport.toLatest(data.total), TO_LATEST_MS)

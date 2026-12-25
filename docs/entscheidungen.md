@@ -251,6 +251,7 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 
 - **Im eigenen PDF blättert Wischen, ein Doppeltipp vergrössert:** So wie in anderen Lese-Apps. Die Korrektur der Seitenzahl steht im Menü, weil man sie pro Buch nur einmal braucht.
 - **Ohne verbundenes Buch führt ein Link vom Kapitel zur Auswahl der PDF-Dateien.**
+- **Seitenangaben mit den drei PDFs verglichen:** Vor der Buchseite 1 liegen bei Salomon und Roller zwei Seiten, bei Murphy eine. Salomon öffnete vorher eine Seite zu früh. Sieben ungenaue Angaben in den Kapiteln sind berichtigt.
 - **Die App erinnert in der Übersicht nach 30 Tagen an die Sicherung:** Nur wenn es Trades gibt. Mit dem Kreuz ist wieder 30 Tage Ruhe. Automatisch sichert die App nie, der Speicherort bleibt deine Wahl.
 - **Im Querformat steht die Navigation links, dazu gibt es ein Vollbild für den Chart:** Die Leiste unten nahm rund ein Viertel der Höhe.
 - **Die Übungen sehen aus wie der Chart:** Werkzeuge oben, Short und Long in denselben Farben. Das eigene Auftragsblatt bleibt, weil eine Übung einen begründeten Plan verlangt und mit R rechnet.
