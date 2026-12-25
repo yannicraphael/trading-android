@@ -22,6 +22,11 @@ class MarketRepository(
     private val _source = MutableStateFlow(data.source)
     val source: StateFlow<MarketSource> = _source.asStateFlow()
 
+    private val _keyLost = MutableStateFlow(keys.status() == KeyStatus.UNREADABLE)
+
+    /** Ein Schlüssel ist hinterlegt, aber nicht mehr lesbar. Die Kurse kommen darum von CoinGecko. */
+    val keyLost: StateFlow<Boolean> = _keyLost.asStateFlow()
+
     suspend fun price(): LivePrice = data.price()
 
     suspend fun spans(since: Long): List<PriceSpan> = data.spans(since, now())
@@ -39,6 +44,7 @@ class MarketRepository(
     /** Speichert den Schlüssel erst, wenn Bitpanda damit einen Kurs geliefert hat. */
     suspend fun useBitpanda(apiKey: String) {
         val bitpanda = BitpandaFusion(apiKey, get)
+        bitpanda.checkPair()
         bitpanda.price()
         keys.save(apiKey)
         use(bitpanda)
@@ -52,6 +58,7 @@ class MarketRepository(
     private fun use(next: MarketData) {
         data = next
         cache.clear()
+        _keyLost.value = false
         _source.value = next.source
     }
 

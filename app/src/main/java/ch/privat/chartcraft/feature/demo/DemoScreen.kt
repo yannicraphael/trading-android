@@ -214,7 +214,13 @@ private fun Market(state: DemoUiState, ledger: DemoLedger?, actions: DemoActions
                 Icon(painterResource(R.drawable.ic_indicator), stringResource(R.string.indicators))
             }
         }
-        state.price?.let { Note(stringResource(R.string.demo_price_time, DateFormat.minute(it.time))) }
+        state.price?.let {
+            val label = when (state.source) {
+                MarketSource.COINGECKO -> R.string.demo_price_time
+                MarketSource.BITPANDA -> R.string.demo_price_asked
+            }
+            Note(stringResource(label, DateFormat.minute(it.time)))
+        }
         state.problem?.let { problem ->
             Text(
                 text = stringResource(problem.textRes),
@@ -243,6 +249,7 @@ private fun Market(state: DemoUiState, ledger: DemoLedger?, actions: DemoActions
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (state.keyLost) Note(stringResource(R.string.key_lost))
     }
     if (showIndicators) {
         IndicatorSheet(state.indicators, actions.onToggleIndicator, onDismiss = { showIndicators = false })

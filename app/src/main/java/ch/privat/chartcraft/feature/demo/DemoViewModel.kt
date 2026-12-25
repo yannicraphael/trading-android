@@ -58,6 +58,7 @@ class DemoViewModel(
     private val _state = MutableStateFlow(
         DemoUiState(
             source = market.source.value,
+            keyLost = market.keyLost.value,
             riskShare = settings.riskShare,
             indicators = chartSettings.indicators,
         ),
@@ -78,7 +79,15 @@ class DemoViewModel(
         loadLedger()
         viewModelScope.launch {
             market.source.drop(1).collect { source ->
-                _state.update { it.copy(source = source, price = null, problem = null, candles = LoadState.Loading) }
+                _state.update {
+                    it.copy(
+                        source = source,
+                        keyLost = market.keyLost.value,
+                        price = null,
+                        problem = null,
+                        candles = LoadState.Loading,
+                    )
+                }
                 pricedAt = 0
             }
         }

@@ -69,6 +69,14 @@ class MarketTest {
         assertEquals(MarketProblem.KEY_REJECTED, problemOf(401))
     }
 
+    @Test
+    fun paarWirdVorDemSpeichernGeprueft() = runBlocking {
+        BitpandaFusion("geheim", answering("pairs?pair=BTC-CHF" to """[{"pair":"BTC-CHF","quoteAsset":"CHF"}]""")).checkPair()
+        assertEquals("geheim", requests.single().second["x-api-key"])
+        assertEquals(MarketProblem.PAIR_MISSING, problem { BitpandaFusion("k", answering("" to "[]")).checkPair() })
+        assertEquals(MarketProblem.UNREADABLE, problem { BitpandaFusion("k", answering("" to "{}")).checkPair() })
+    }
+
     private fun problem(block: suspend () -> Unit): MarketProblem? =
         (runCatching { runBlocking { block() } }.exceptionOrNull() as? MarketException)?.problem
 }

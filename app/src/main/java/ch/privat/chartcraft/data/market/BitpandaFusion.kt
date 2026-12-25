@@ -22,6 +22,9 @@ private val json = Json { ignoreUnknownKeys = true }
 private data class Ticker(val pair: String, val price: String)
 
 @Serializable
+private data class TradingPair(val pair: String)
+
+@Serializable
 private data class Bar(
     val timestamp: Long,
     val open: Double,
@@ -51,6 +54,13 @@ class BitpandaFusion(private val apiKey: String, private val get: HttpGet) : Mar
 
     private val headers get() = mapOf("x-api-key" to apiKey)
 
+    /** Ein unbekanntes Paar beantwortet die Kursabfrage laut Anleitung mit demselben Fehler wie falsche Angaben. */
+    suspend fun checkPair() = parse {
+        val pairs = json.decodeFromString<List<TradingPair>>(get("$BASE/pairs?pair=$PAIR", headers))
+        if (pairs.none { it.pair == PAIR }) throw MarketException(MarketProblem.PAIR_MISSING)
+    }
+
+    /** Mittelkurs zwischen Kauf und Verkauf. Bitpanda nennt keine Zeit dazu, darum gilt jene der Abfrage. */
     override suspend fun price(): LivePrice = parse {
         val tickers = json.decodeFromString<List<Ticker>>(get("$BASE/tickers?pair=$PAIR", headers))
         val price = tickers.find { it.pair == PAIR }?.price ?: throw MarketException(MarketProblem.PAIR_MISSING)

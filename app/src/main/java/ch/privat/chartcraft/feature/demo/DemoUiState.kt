@@ -21,6 +21,8 @@ import ch.privat.chartcraft.ui.components.LoadState
 data class DemoUiState(
     val ledger: LoadState<DemoLedger> = LoadState.Loading,
     val source: MarketSource,
+    /** Der Bitpanda-Schlüssel ist nicht mehr lesbar, darum kommen die Kurse von CoinGecko. */
+    val keyLost: Boolean = false,
     val price: LivePrice? = null,
     /** Letzter Fehler beim Abfragen des Kurses. [price] kann dabei noch ein älterer Kurs sein. */
     val problem: MarketProblem? = null,

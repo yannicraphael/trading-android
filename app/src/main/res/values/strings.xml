@@ -34,6 +34,7 @@
     <string name="demo_available">Verfügbar</string>
     <string name="demo_market">Bitcoin</string>
     <string name="demo_price_time">Stand %1$s</string>
+    <string name="demo_price_asked">Mittelkurs, abgefragt %1$s</string>
     <string name="demo_positions">Offene Positionen</string>
     <string name="demo_no_positions">Zurzeit keine.</string>
     <string name="demo_close">Zum aktuellen Kurs schliessen</string>
@@ -80,6 +81,7 @@
     <string name="key_remove">Schlüssel entfernen</string>
     <string name="key_saved">Der Schlüssel funktioniert und ist gespeichert.</string>
     <string name="key_removed">Der Schlüssel ist entfernt. Die Kurse kommen wieder von CoinGecko.</string>
+    <string name="key_lost">Dein gespeicherter Bitpanda-Schlüssel ist auf diesem Gerät nicht mehr lesbar. Die Kurse kommen darum von CoinGecko. Gib den Schlüssel in den Einstellungen neu ein.</string>
     <string name="key_invalid">Das sieht nicht nach einem Schlüssel aus. Kopiere ihn nochmals vollständig.</string>
     <string name="key_not_stored">Dieses Gerät konnte den Schlüssel nicht sicher speichern. Er wurde nicht übernommen.</string>
     <string name="restart_account">Demokonto neu starten</string>

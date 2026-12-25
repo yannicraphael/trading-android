@@ -11,4 +11,4 @@
 9. Später: Stop-Loss und Take-Profit im Chart ziehen, Notiz pro Trade (ändert die Datenbank), Übungen mit 4-Stunden-Kerzen, Zeichnen im Live-Chart, weitere Kryptowährungen im Demokonto.
 10. Erledigt: siehe Punkt 6.
 11. Bitpanda Fusion ist nur mit Antworten aus der Anleitung getestet. Ob es Bitcoin dort in Franken gibt, zeigt erst Yannics Schlüssel. `[VERIFY IN CODE]`
-12. Redesign v2, Welle 1 gemäss `docs/brief-redesign-v2.md`: PRs 1.1 bis 1.4. Erledigt: 1.1 (`CLAUDE.md`), 1.2 (4-Stunden-Kerzen, noch ohne Anzeige). Offen ist sonst nur Yannics Test des Bitpanda-Schlüssels. Vor Welle 2 kommt eine Ergänzung des Briefs mit Farben, Formen und Screens.
+12. Redesign v2, Welle 1 gemäss `docs/brief-redesign-v2.md`: PRs 1.1 bis 1.4. Erledigt: 1.1 (`CLAUDE.md`), 1.2 (4-Stunden-Kerzen, noch ohne Anzeige), 1.3 (Bitpanda). Offen ist sonst nur Yannics Test des Bitpanda-Schlüssels. Vor Welle 2 kommt eine Ergänzung des Briefs mit Farben, Formen und Screens.

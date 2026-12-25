@@ -52,6 +52,7 @@ fun SettingsRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val source by viewModel.source.collectAsStateWithLifecycle()
+    val keyLost by viewModel.keyLost.collectAsStateWithLifecycle()
     val backup by backupViewModel.state.collectAsStateWithLifecycle()
     val backupActions = rememberBackupActions(backupViewModel)
     Column(Modifier.fillMaxSize()) {
@@ -63,7 +64,7 @@ fun SettingsRoot(
                 .padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            PriceSource(source, state, onSave = viewModel::saveKey, onRemove = viewModel::removeKey)
+            PriceSource(source, keyLost, state, onSave = viewModel::saveKey, onRemove = viewModel::removeKey)
             BackupSection(backup, backupActions)
             RestartAccount(state.accountMessage, onRestart = viewModel::restartAccount)
             AboutApp()
@@ -77,6 +78,7 @@ fun SettingsRoot(
 @Composable
 private fun PriceSource(
     source: MarketSource,
+    keyLost: Boolean,
     state: SettingsUiState,
     onSave: (String) -> Unit,
     onRemove: () -> Unit,
@@ -95,6 +97,7 @@ private fun PriceSource(
                     .heightIn(min = Sizes.touchTarget),
             ) { Text(stringResource(R.string.key_remove)) }
         } else {
+            if (keyLost) MessageRow(SettingsMessage(R.string.key_lost, isError = true))
             Text(stringResource(R.string.key_intro), style = MaterialTheme.typography.bodyLarge)
             OutlinedTextField(
                 value = text,

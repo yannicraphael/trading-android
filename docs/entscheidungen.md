@@ -105,3 +105,4 @@
 - **Kein Feinschliff vor Welle 2:** Bekannte Mängel an bestehenden Screens löst der Umbau.
 - **Keine USE-Analyse:** Der Begriff kam versehentlich in den Auftrag und gehört nicht zu dieser App.
 - **4-Stunden-Kerzen ab 2013:** Im Jahr 2012 gab es in jeder achten Kerze gar keinen Handel. Veröffentlichte Kerzen ändern nie, neue kommen nur am Ende dazu, sonst passen gespeicherte Replays nicht mehr. Ein Test wacht darüber.
+- **Bitpanda:** Der Kurs ist ein Mittelkurs ohne Zeitangabe, die App schreibt darum «abgefragt». Ein nicht mehr lesbarer Schlüssel wird gemeldet, statt still zu CoinGecko zu wechseln.

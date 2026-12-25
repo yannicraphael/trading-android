@@ -35,6 +35,7 @@ data class SettingsMessage(@StringRes val textRes: Int, val isError: Boolean)
 class SettingsViewModel(private val market: MarketRepository, private val demo: DemoRepository) : ViewModel() {
 
     val source: StateFlow<MarketSource> = market.source
+    val keyLost: StateFlow<Boolean> = market.keyLost
 
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
