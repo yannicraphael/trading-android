@@ -9,6 +9,7 @@ import ch.privat.chartcraft.data.user.Account
 import ch.privat.chartcraft.data.user.AccountDeposit
 import ch.privat.chartcraft.data.user.CardProgress
 import ch.privat.chartcraft.data.user.Position
+import ch.privat.chartcraft.data.user.PriceAlert
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
 import ch.privat.chartcraft.data.user.ReplaySession
@@ -61,6 +62,9 @@ interface BackupDao {
     @Query("SELECT * FROM trade_note")
     suspend fun notes(): List<TradeNote>
 
+    @Query("SELECT * FROM price_alert")
+    suspend fun alerts(): List<PriceAlert>
+
     @Insert
     suspend fun addCards(rows: List<CardProgress>)
 
@@ -100,6 +104,9 @@ interface BackupDao {
     @Insert
     suspend fun addNotes(rows: List<TradeNote>)
 
+    @Insert
+    suspend fun addAlerts(rows: List<PriceAlert>)
+
     @Update
     suspend fun updateCards(rows: List<CardProgress>)
 
@@ -136,6 +143,9 @@ interface BackupDao {
     @Update
     suspend fun updateNotes(rows: List<TradeNote>)
 
+    @Update
+    suspend fun updateAlerts(rows: List<PriceAlert>)
+
     /** Alle Tabellen vom selben Zeitpunkt. */
     @Transaction
     suspend fun readAll() = UserData(
@@ -152,6 +162,7 @@ interface BackupDao {
         positions = positions(),
         drawings = drawings(),
         notes = notes(),
+        alerts = alerts(),
     )
 
     /** Ganz oder gar nicht: Scheitert ein Schritt, bleibt alles wie vorher. */
@@ -185,5 +196,7 @@ interface BackupDao {
         updateDrawings(changes.drawings.updated)
         addNotes(changes.notes.added)
         updateNotes(changes.notes.updated)
+        addAlerts(changes.alerts.added)
+        updateAlerts(changes.alerts.updated)
     }
 }

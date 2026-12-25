@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.trade
 
+import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderType
@@ -25,9 +26,9 @@ internal fun TradeUiState.priceLines(): List<PriceLine> {
     val entries = positions.flatMap { position ->
         if (positions.size <= MAX_WITH_MARKS) position.lines() else position.lines().take(1)
     }
-    return entries + ledger.pending.mapNotNull { order ->
-        order.triggerPrice?.let { PriceLine(PriceLineKind.ORDER, it) }
-    }
+    val orders = ledger.pending.mapNotNull { order -> order.triggerPrice?.let { PriceLine(PriceLineKind.ORDER, it) } }
+    val waiting = if (mode == AccountKind.LIVE) alerts.filter { it.firedAt == null } else emptyList()
+    return entries + orders + waiting.map { PriceLine(PriceLineKind.ALERT, it.price) }
 }
 
 private fun Ticket.lines(check: TicketCheck): List<PriceLine> = listOfNotNull(

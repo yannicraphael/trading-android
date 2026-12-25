@@ -294,3 +294,22 @@ data class TradeNote(
     val text: String,
     val updatedAt: Long,
 )
+
+/**
+ * Meldet einmal, dass der Bitcoin-Kurs [price] erreicht. Mit [above] kommt er von unten, sonst von oben.
+ * [firedAt] ist null, solange der Alarm wartet.
+ */
+@Serializable
+@Entity(tableName = "price_alert")
+data class PriceAlert(
+    @PrimaryKey val id: String,
+    val market: String,
+    /** In Dollar. */
+    val price: Double,
+    val above: Boolean,
+    val createdAt: Long,
+    /** Bis zu diesem Zeitpunkt ist bekannt, dass der Kurs nicht erreicht wurde. */
+    val checkedUntil: Long,
+    val firedAt: Long?,
+    val updatedAt: Long,
+)

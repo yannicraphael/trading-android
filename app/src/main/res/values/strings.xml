@@ -55,6 +55,7 @@
     <string name="fullscreen">Vollbild</string>
     <string name="fullscreen_off">Vollbild beenden</string>
     <string name="grid">Gitter</string>
+    <string name="events_in_chart">Termine im Live-Chart</string>
     <string name="loupe">Lupe beim Finger</string>
     <string name="magnet_note">Der Magnet zieht einen Punkt auf Hoch, Tief, Eröffnung oder Schluss einer Kerze. Schwach wirkt er nur in der Nähe, stark immer.</string>
     <string name="toolbar">Zeichenleiste</string>
@@ -479,6 +480,33 @@
     <string name="show">Einblenden</string>
     <string name="lock">Sperren</string>
     <string name="unlock">Entsperren</string>
+    <string name="alerts">Kursalarme</string>
+    <string name="alert_at">Alarm bei %1$s</string>
+    <string name="alert_price">Kurs in USD</string>
+    <string name="alert_price_error">Gib einen Kurs über 0 ein.</string>
+    <string name="alert_add">Alarm setzen</string>
+    <string name="alert_change">Alarm ändern</string>
+    <string name="alert_remove">Alarm löschen</string>
+    <string name="alert_saved">Der Alarm ist gesetzt.</string>
+    <string name="alert_rises">Steigt auf %1$s</string>
+    <string name="alert_falls">Fällt auf %1$s</string>
+    <string name="alert_rose">Bitcoin ist auf %1$s USD gestiegen</string>
+    <string name="alert_fell">Bitcoin ist auf %1$s USD gefallen</string>
+    <string name="alert_notification">Erreicht am %1$s</string>
+    <string name="alert_distance">%1$s vom aktuellen Kurs</string>
+    <string name="alert_fired_at">Ausgelöst am %1$s</string>
+    <string name="alerts_fired">Ausgelöst</string>
+    <string name="alerts_note">Jeder Alarm meldet sich einmal. Bei geschlossener App prüft sie den Kurs etwa alle 15 Minuten. Liegt das Handy lange still, kann es deutlich länger dauern. Verlass dich darum nie allein darauf.</string>
+    <string name="alerts_blocked">Benachrichtigungen sind ausgeschaltet. Ein Alarm erscheint nur, solange die App offen ist.</string>
+    <string name="alerts_allow">Benachrichtigungen einschalten</string>
+    <string name="alerts_error">Die Kursalarme konnten nicht geladen werden.</string>
+    <string name="events">Termine</string>
+    <string name="event_rates">US-Zinsentscheid</string>
+    <string name="event_inflation">US-Inflation</string>
+    <string name="event_today">Heute</string>
+    <string name="event_tomorrow">Morgen</string>
+    <string name="events_note">Vor und nach diesen Terminen schwankt der Kurs oft stark. Quellen: Federal Reserve und Bureau of Labor Statistics, Stand 25.12.2026. Termine können sich verschieben.</string>
+    <string name="events_none">Alle bekannten Termine sind vorbei. Neue kommen mit einem Update der App.</string>
     <string name="halt_on">Replay hier anhalten</string>
     <string name="halt_off">Replay hier nicht mehr anhalten</string>
     <string name="halt_on_done">Das Replay hält an, sobald der Kurs diese Linie berührt.</string>
@@ -691,6 +719,14 @@
     <plurals name="position_count">
         <item quantity="one">%1$d Position</item>
         <item quantity="other">%1$d Positionen</item>
+    </plurals>
+    <plurals name="alert_count">
+        <item quantity="one">%1$d Kursalarm</item>
+        <item quantity="other">%1$d Kursalarme</item>
+    </plurals>
+    <plurals name="event_in_days">
+        <item quantity="one">in %1$d Tag</item>
+        <item quantity="other">in %1$d Tagen</item>
     </plurals>
     <plurals name="note_count">
         <item quantity="one">%1$d Eintrag im Journal</item>

@@ -307,6 +307,33 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun updateVonVersionAchtErgaenztKursalarme() = runBlocking {
+        val file = File(folder.root, "user.db")
+        createVersion(
+            version = 8,
+            file = file,
+            rows = listOf(
+                "INSERT INTO account VALUES ('LIVE-1', 'LIVE', 1, 'CHF', 10000.0, 0, 0)",
+                "INSERT INTO chart_drawing VALUES ('z1', NULL, 'TREND_LINE', '[]', 5, '{}', 'Hoch', 1, 0, 2, 1, 1)",
+            ),
+        )
+        val database = Room.databaseBuilder<UserDatabase>(name = file.path).buildUserDatabase()
+        try {
+            val alert = PriceAlert("a1", "BTC", 50_000.0, true, createdAt = 1, checkedUntil = 1, firedAt = null, updatedAt = 1)
+            database.alerts().save(alert)
+            assertEquals(0, database.alerts().fire("a1", updatedAt = 9, at = 5, now = 6))
+            assertEquals(1, database.alerts().fire("a1", updatedAt = 1, at = 5, now = 6))
+            assertEquals("Ein Alarm meldet sich nur einmal", 0, database.alerts().fire("a1", 6, 7, 8))
+            val data = database.backup().readAll()
+            assertEquals(listOf(alert.copy(firedAt = 5, updatedAt = 6)), data.alerts)
+            assertEquals(listOf("Hoch"), data.drawings.map { it.label })
+            assertEquals(1, data.accounts.size)
+        } finally {
+            database.close()
+        }
+    }
+
     /** M4: Ein Trade ohne Konto lässt sich nicht übernehmen. Die alte Datenbank bleibt, wie sie war. */
     @Test
     fun gescheitertesUpdateLaesstDieAlteDatenbankStehen() {

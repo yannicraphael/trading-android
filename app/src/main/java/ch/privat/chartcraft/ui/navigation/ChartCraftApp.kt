@@ -79,11 +79,19 @@ private val PageEdge = 1.dp
 @Composable
 fun ChartCraftApp(
     settings: AppSettings,
+    opensLive: Boolean,
+    onOpenedLive: () -> Unit,
     simulatorViewModel: SimulatorViewModel = viewModel(factory = SimulatorViewModel.Factory),
     tradeViewModel: TradeViewModel = viewModel(factory = TradeViewModel.Factory),
 ) {
     val navigator = rememberAppNavigator(remember { startPlace(settings.options.value.startWith, settings.place) })
     LaunchedEffect(navigator.currentTab, navigator.currentRoute) { settings.place = navigator.savedPlace() }
+    LaunchedEffect(opensLive) {
+        if (!opensLive) return@LaunchedEffect
+        tradeViewModel.selectMode(AccountKind.LIVE)
+        navigator.openRoot(AppTab.CHART)
+        onOpenedLive()
+    }
     val simulator by simulatorViewModel.state.collectAsStateWithLifecycle()
     val trade by tradeViewModel.state.collectAsStateWithLifecycle()
     // Im Querformat fehlt es an Höhe, darum steht die Navigation dort links.

@@ -142,6 +142,7 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
 
     val times = data.axis?.labels(plot.viewport, plot.candleWidth, TimeLabelDistance.toPx()).orEmpty()
     drawGrid(plot, times, bottom, style)
+    if (style.options.showsEvents) drawEvents(data, plot, style, measurer)
     val profile = if (Indicator.VOLUME_PROFILE in data.indicators) {
         profileOf(visible, data.settingsOf(Indicator.VOLUME_PROFILE))
     } else {
@@ -543,6 +544,7 @@ private fun PriceLineKind.look(style: ChartStyle): Pair<Color, String> = when (t
     PriceLineKind.TAKE_PROFIT -> style.trading.bullish to "TP"
     PriceLineKind.LIQUIDATION -> style.trading.liquidation to "Liq."
     PriceLineKind.ORDER -> style.colors.onSurfaceVariant to "Auftrag"
+    PriceLineKind.ALERT -> style.colors.primary to "Alarm"
 }
 
 private fun DrawScope.drawPriceLine(line: PriceLine, plot: Plot, style: ChartStyle) {

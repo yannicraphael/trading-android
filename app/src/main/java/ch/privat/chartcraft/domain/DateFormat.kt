@@ -3,6 +3,7 @@ package ch.privat.chartcraft.domain
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 /** Einheitliche Schreibweise von Daten, unabhängig von der Sprache des Geräts. */
 object DateFormat {
@@ -16,6 +17,12 @@ object DateFormat {
     /** `12.01.2027, 14:05` */
     fun minute(millis: Long, zone: ZoneId = ZoneId.systemDefault()): String =
         MINUTE.format(Instant.ofEpochMilli(millis).atZone(zone))
+
+    /** Kalendertage von [from] bis [to]. Um Mitternacht beginnt ein neuer, auch wenn noch keine 24 Stunden um sind. */
+    fun daysBetween(from: Long, to: Long, zone: ZoneId = ZoneId.systemDefault()): Int {
+        fun dayOf(millis: Long) = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+        return ChronoUnit.DAYS.between(dayOf(from), dayOf(to)).toInt()
+    }
 
     /** `2027-01-12`, damit sich Dateinamen nach Datum sortieren. */
     fun fileDay(millis: Long, zone: ZoneId = ZoneId.systemDefault()): String =

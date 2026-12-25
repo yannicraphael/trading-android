@@ -96,6 +96,8 @@ internal fun SettingsMenu(values: SettingsValues, actions: SettingsActions) {
     Group(R.string.settings_chart) {
         ToggleRow(R.string.grid, options.showsGrid) { actions.onOptions(options.copy(showsGrid = it)) }
         RowDivider()
+        ToggleRow(R.string.events_in_chart, options.showsEvents) { actions.onOptions(options.copy(showsEvents = it)) }
+        RowDivider()
         ValueRow(R.string.magnet, stringResource(values.magnet.labelRes)) { choice = Choice.MAGNET }
         RowDivider()
         val tools = values.bar.favorites.size

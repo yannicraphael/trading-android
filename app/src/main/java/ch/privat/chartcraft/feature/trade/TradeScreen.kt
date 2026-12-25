@@ -1,6 +1,5 @@
 package ch.privat.chartcraft.feature.trade
 
-import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -54,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.alert.rememberNotificationAccess
 import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.DrawingBar
@@ -193,6 +194,9 @@ class TradeActions(
     val onOpenJournal: (positionId: String) -> Unit,
     val onOpenSettings: () -> Unit,
     val onFullscreen: (Boolean) -> Unit,
+    /** Ohne ID entsteht ein neuer Alarm. */
+    val onSaveAlert: (id: String?, price: Double) -> Unit,
+    val onRemoveAlert: (id: String) -> Unit,
 )
 
 @Composable
@@ -254,6 +258,8 @@ fun TradeRoot(
             onOpenJournal = onOpenJournal,
             onOpenSettings = onOpenSettings,
             onFullscreen = viewModel::setFullscreen,
+            onSaveAlert = viewModel::saveAlert,
+            onRemoveAlert = viewModel::removeAlert,
         )
     }
     BackHandler(enabled = state.isSheetOpen) { viewModel.closeSheet() }
@@ -434,6 +440,7 @@ internal fun ModeTabs(selected: AccountKind, onSelect: (AccountKind) -> Unit) =
 @Composable
 private fun Toolbar(state: TradeUiState, actions: TradeActions) {
     var showIndicators by rememberSaveable { mutableStateOf(false) }
+    var showAlerts by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.padding(horizontal = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             when (state.mode) {
@@ -441,6 +448,15 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
                     Intervals(state.live.interval, actions.onSelectInterval)
                 AccountKind.REPLAY ->
                     TextTabs(Timeframe.entries, state.replay.zoom, actions.onSelectZoom, { it.label })
+            }
+        }
+        if (state.mode == AccountKind.LIVE) {
+            val isWaiting = state.alerts.any { it.firedAt == null }
+            IconButton(onClick = { showAlerts = true }) {
+                Icon(
+                    painter = painterResource(if (isWaiting) R.drawable.ic_bell_filled else R.drawable.ic_bell),
+                    contentDescription = stringResource(R.string.alerts),
+                )
             }
         }
         IconButton(onClick = { showIndicators = true }) {
@@ -452,6 +468,7 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
             enabled = state.series != null,
         ) { Icon(painterResource(R.drawable.ic_draw), stringResource(R.string.draw)) }
     }
+    if (showAlerts) AlertSheet(state, actions, onDismiss = { showAlerts = false })
     if (showIndicators) {
         IndicatorSheet(
             selected = state.indicators,
@@ -546,6 +563,13 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
         onSelect = actions.onSelectDrawing,
         onChange = actions.onMoveDrawing,
     ).takeUnless { state.isSheetOpen }
+    val access = rememberNotificationAccess()
+    val addAlert = { price: Double ->
+        actions.onSaveAlert(null, price)
+        access.ask()
+    }
+    // Beim Zeichnen gehört der Platz am Rand der Auswahl.
+    val canAddAlert = state.mode == AccountKind.LIVE && editor != null && state.selectedDrawing == null
     val total by rememberUpdatedState(data.total)
     if (state.mode == AccountKind.LIVE && state.live.hasOlder) {
         val isNearStart by remember(camera, series) { derivedStateOf { camera.viewport.firstIndex < OLDER_AHEAD } }
@@ -583,6 +607,7 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 scaleKey = key,
                 // Bei grosser Schrift bliebe neben dem Auftragsblatt sonst kein Platz für die Kerzen.
                 showsLegend = !state.isSheetOpen || LocalDensity.current.fontScale <= LARGE_FONT,
+                onAddAlert = addAlert.takeIf { canAddAlert },
             )
             Column(
                 modifier = Modifier

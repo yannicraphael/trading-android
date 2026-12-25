@@ -4,6 +4,7 @@ import ch.privat.chartcraft.data.user.Account
 import ch.privat.chartcraft.data.user.AccountDeposit
 import ch.privat.chartcraft.data.user.CardProgress
 import ch.privat.chartcraft.data.user.Position
+import ch.privat.chartcraft.data.user.PriceAlert
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
 import ch.privat.chartcraft.data.user.ReplaySession
@@ -33,6 +34,7 @@ data class BackupChanges(
     val positions: Changes<Position>,
     val drawings: Changes<SavedDrawing>,
     val notes: Changes<TradeNote>,
+    val alerts: Changes<PriceAlert>,
 ) {
     val isEmpty: Boolean
         get() = listOf(
@@ -49,6 +51,7 @@ data class BackupChanges(
             positions,
             drawings,
             notes,
+            alerts,
         ).all { it.count == 0 }
 }
 
@@ -67,6 +70,7 @@ internal fun changesFor(existing: UserData, incoming: UserData) = BackupChanges(
     positions = changes(existing.positions, incoming.positions, { it.id }, { it.updatedAt }),
     drawings = changes(existing.drawings, incoming.drawings, { it.id }, { it.updatedAt }),
     notes = changes(existing.notes, incoming.notes, { it.positionId }, { it.updatedAt }),
+    alerts = changes(existing.alerts, incoming.alerts, { it.id }, { it.updatedAt }),
 )
 
 private fun <T> changes(

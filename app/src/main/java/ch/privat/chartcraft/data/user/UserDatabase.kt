@@ -28,12 +28,14 @@ import kotlinx.coroutines.Dispatchers
         Position::class,
         SavedDrawing::class,
         TradeNote::class,
+        PriceAlert::class,
     ],
-    version = 8,
+    version = 9,
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun simulator(): SimDao
     abstract fun accounts(): AccountDao
+    abstract fun alerts(): AlertDao
     abstract fun backup(): BackupDao
 }
 
@@ -225,8 +227,19 @@ private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
  * Mitgeliefertes SQLite statt jenem des Geräts: überall dieselbe Version, und eine beschädigte
  * Datei wird nicht wie beim Android-Standard automatisch gelöscht.
  */
+/** Version 9 ergänzt die Kursalarme. Die bestehenden Tabellen bleiben unberührt. */
+private val ALERTS = object : Migration(8, 9) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `price_alert` (`id` TEXT NOT NULL, `market` TEXT NOT NULL, " +
+                "`price` REAL NOT NULL, `above` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, " +
+                "`checkedUntil` INTEGER NOT NULL, `firedAt` INTEGER, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
 internal fun RoomDatabase.Builder<UserDatabase>.buildUserDatabase(): UserDatabase =
     setDriver(BundledSQLiteDriver())
-        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES, JOURNAL, REPLAY_HALT, TRADE_RANGE, FUNDING)
+        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES, JOURNAL, REPLAY_HALT, TRADE_RANGE, FUNDING, ALERTS)
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

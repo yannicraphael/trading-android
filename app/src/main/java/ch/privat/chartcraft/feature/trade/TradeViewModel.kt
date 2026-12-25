@@ -20,6 +20,7 @@ import ch.privat.chartcraft.data.market.MoodRepository
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
+import ch.privat.chartcraft.data.user.AlertRepository
 import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.JournalEntry
@@ -106,6 +107,9 @@ class TradeViewModel(
     private val appSettings: AppSettings,
     private val lastBackup: LastBackup,
     private val moods: MoodRepository,
+    private val alerts: AlertRepository,
+    /** Startet oder beendet die Prüfung im Hintergrund. */
+    private val scheduleAlerts: (isNeeded: Boolean) -> Unit,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -151,6 +155,7 @@ class TradeViewModel(
 
     init {
         loadLedgers()
+        watchAlerts()
         if (_state.value.mode == AccountKind.REPLAY) loadReplay()
         viewModelScope.launch {
             market.source.drop(1).collect { source ->
@@ -277,10 +282,57 @@ class TradeViewModel(
             val price = loadPrice()
             // Die Kerzen kommen aus einer anderen Quelle und zeigen den Chart auch ohne aktuellen Kurs.
             loadCandles()
-            if (price != null) checkLive(price)
+            if (price != null) {
+                checkLive(price)
+                checkAlerts(price)
+            }
         } catch (e: SQLException) {
             Log.e("ChartCraft", "Konto nicht gespeichert", e)
             show(R.string.save_error)
+        }
+    }
+
+    // Alarme
+
+    private fun watchAlerts() = viewModelScope.launch {
+        try {
+            alerts.alerts.collect { all ->
+                _state.update { it.copy(alerts = all) }
+                scheduleAlerts(all.any { it.firedAt == null })
+            }
+        } catch (e: SQLException) {
+            Log.e("ChartCraft", "Alarme nicht gelesen", e)
+            show(R.string.alerts_error)
+        }
+    }
+
+    private suspend fun checkAlerts(price: Double) {
+        val fired = alerts.check(price).maxByOrNull { it.firedAt ?: 0 } ?: return
+        _state.update { it.copy(notice = TradeNotice.Alerted(fired.price, fired.above)) }
+    }
+
+    /** [id] ist null bei einem neuen Alarm. */
+    fun saveAlert(id: String?, price: Double) = changeAlerts {
+        val current = _state.value.live.price?.price
+        if (current == null) {
+            show(R.string.order_no_price)
+        } else {
+            val alert = _state.value.alerts.find { it.id == id }
+            if (alert == null) alerts.add(price, current) else alerts.change(alert, price, current)
+            _state.update { it.copy(notice = TradeNotice.Done(R.string.alert_saved)) }
+        }
+    }
+
+    fun removeAlert(id: String) = changeAlerts { alerts.remove(id) }
+
+    private fun changeAlerts(change: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                change()
+            } catch (e: SQLException) {
+                Log.e("ChartCraft", "Alarm nicht gespeichert", e)
+                show(R.string.save_error)
+            }
         }
     }
 
@@ -701,14 +753,14 @@ class TradeViewModel(
                     PriceLineKind.ENTRY -> it.copy(trigger = text)
                     PriceLineKind.STOP_LOSS -> it.copy(stopLoss = text)
                     PriceLineKind.TAKE_PROFIT -> it.copy(takeProfit = text)
-                    PriceLineKind.LIQUIDATION, PriceLineKind.ORDER -> it
+                    PriceLineKind.LIQUIDATION, PriceLineKind.ORDER, PriceLineKind.ALERT -> it
                 }
             }
             val edit = current.edit?.let {
                 when (kind) {
                     PriceLineKind.STOP_LOSS -> it.copy(stopLoss = text)
                     PriceLineKind.TAKE_PROFIT -> it.copy(takeProfit = text)
-                    PriceLineKind.ENTRY, PriceLineKind.LIQUIDATION, PriceLineKind.ORDER -> it
+                    PriceLineKind.ENTRY, PriceLineKind.LIQUIDATION, PriceLineKind.ORDER, PriceLineKind.ALERT -> it
                 }
             }
             current.copy(ticket = ticket, edit = edit)
@@ -972,6 +1024,8 @@ class TradeViewModel(
                     container.appSettings,
                     container.lastBackup,
                     container.mood,
+                    container.alerts,
+                    container.scheduleAlerts,
                 )
             }
         }
