@@ -370,7 +370,7 @@ internal fun BarButton(
 }
 
 @get:StringRes
-private val Magnet.labelRes: Int
+internal val Magnet.labelRes: Int
     get() = when (this) {
         Magnet.OFF -> R.string.magnet_off
         Magnet.WEAK -> R.string.magnet_weak

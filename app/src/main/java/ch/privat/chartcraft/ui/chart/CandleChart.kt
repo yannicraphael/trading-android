@@ -117,7 +117,8 @@ fun CandleChart(
     val colors = MaterialTheme.colorScheme
     val trading = ChartCraftTheme.trading
     val label = ChartCraftTheme.numbers.small
-    val style = remember(colors, trading, label) { ChartStyle(colors, trading, label) }
+    val options = LocalChartOptions.current
+    val style = remember(colors, trading, label, options) { ChartStyle(colors, trading, label, options) }
     // Eigene Spalte für die Preise, damit sie die neuesten Kerzen nicht verdecken.
     val density = LocalDensity.current
     val axisWidth = remember(data, style.label, density) {

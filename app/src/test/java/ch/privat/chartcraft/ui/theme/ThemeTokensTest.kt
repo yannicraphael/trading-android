@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.ui.theme
 
+import ch.privat.chartcraft.data.user.CandleColors
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import ch.privat.chartcraft.domain.DrawingColor
@@ -14,10 +15,14 @@ import org.junit.Test
 class ThemeTokensTest {
 
     @Test
-    fun kontrasteImDarkMode() = checkContrasts(DarkScheme, DarkTradingColors)
+    fun kontrasteImDarkMode() = CandleColors.entries.forEach {
+        checkContrasts(DarkScheme, tradingColors(isDark = true, it))
+    }
 
     @Test
-    fun kontrasteImLightMode() = checkContrasts(LightScheme, LightTradingColors)
+    fun kontrasteImLightMode() = CandleColors.entries.forEach {
+        checkContrasts(LightScheme, tradingColors(isDark = false, it))
+    }
 
     @Test
     fun zahlenStilHatImmerTnum() {

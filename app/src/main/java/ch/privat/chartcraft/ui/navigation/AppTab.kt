@@ -38,8 +38,9 @@ data object AccountRoute : NavKey
 @Serializable
 data class JournalRoute(val positionId: String, val tab: AppTab) : NavKey
 
+/** Ohne [page] das Menü, sonst eine der Seiten darunter. */
 @Serializable
-data class SettingsRoute(val tab: AppTab) : NavKey
+data class SettingsRoute(val tab: AppTab, val page: SettingsPage? = null) : NavKey
 
 /** Die drei Tabs in der Reihenfolge der unteren Leiste. */
 enum class AppTab(val root: NavKey, @StringRes val labelRes: Int, @DrawableRes val iconRes: Int) {

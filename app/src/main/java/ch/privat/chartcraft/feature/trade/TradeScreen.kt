@@ -301,7 +301,7 @@ internal val AccountKind.labelRes: Int
     get() = if (this == AccountKind.LIVE) R.string.mode_live else R.string.mode_replay
 
 @get:StringRes
-private val ChartRange.labelRes: Int
+internal val ChartRange.labelRes: Int
     get() = when (this) {
         ChartRange.DAY -> R.string.range_day
         ChartRange.WEEK -> R.string.range_week
@@ -320,7 +320,7 @@ private fun Header(state: TradeUiState, actions: TradeActions) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             NumberText(NumberFormat.price(state.price), priceFlash(state), ChartCraftTheme.numbers.large)
-            state.change?.let { Change(it, state) }
+            state.change?.let { Change(it, state.live.range.takeIf { state.mode == AccountKind.LIVE }) }
         }
         ModeTabs(state.mode, actions.onSelectMode)
         SettingsButton(actions.onOpenSettings)
@@ -350,12 +350,14 @@ private fun priceFlash(state: TradeUiState): Modifier {
     }
 }
 
-/** Richtung, Prozent und Zeitraum. Der Betrag in der Währung steht nur im vorgelesenen Text. */
+/**
+ * Richtung, Prozent und Zeitraum. Der Betrag in der Währung steht nur im vorgelesenen Text.
+ * [range] ist im Replay null, dort zählt der Vortag.
+ */
 @Composable
-private fun Change(change: PriceChange, state: TradeUiState) {
+internal fun Change(change: PriceChange, range: ChartRange?) {
     val text = NumberFormat.signedPercent(change.share)
     val spoken = "${NumberFormat.signedPrice(change.amount)}  $text"
-    val isLive = state.mode == AccountKind.LIVE
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         val color = signColor(text)
         if (change.amount != 0.0) {
@@ -371,12 +373,12 @@ private fun Change(change: PriceChange, state: TradeUiState) {
             style = ChartCraftTheme.numbers.compact,
             color = color,
             contentDescription = stringResource(
-                if (isLive) R.string.change_live else R.string.change_replay,
+                if (range != null) R.string.change_live else R.string.change_replay,
                 spokenNumber(spoken),
             ),
         )
         Text(
-            text = stringResource(if (isLive) state.live.range.labelRes else R.string.change_day),
+            text = stringResource(range?.labelRes ?: R.string.change_day),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

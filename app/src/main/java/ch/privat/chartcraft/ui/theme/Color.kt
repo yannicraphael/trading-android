@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.ui.theme
 
+import ch.privat.chartcraft.data.user.CandleColors
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
@@ -142,4 +143,21 @@ internal val LightTradingColors = TradingColors(
         Color(0xFFA32079), Color(0xFF6B4A32), Color(0xFF66758F), Color(0xFF0F1A30),
     ),
     lines = listOf(Color(0xFF1F57C3), Color(0xFF9A4B00), Color(0xFF006B70), Color(0xFFA32079)),
+)
+
+internal fun tradingColors(isDark: Boolean, candleColors: CandleColors): TradingColors = when (candleColors) {
+    CandleColors.GREEN_RED -> if (isDark) DarkTradingColors else LightTradingColors
+    CandleColors.BLUE_ORANGE -> if (isDark) DarkBlueOrange else LightBlueOrange
+}
+
+private val DarkBlueOrange = DarkTradingColors.copy(
+    bullish = Color(0xFF5FA2FF),
+    onBullish = Color(0xFF04101F),
+    bearish = Color(0xFFFF9A3D),
+    onBearish = Color(0xFF241000),
+)
+
+private val LightBlueOrange = LightTradingColors.copy(
+    bullish = Color(0xFF1556B8),
+    bearish = Color(0xFFA04400),
 )

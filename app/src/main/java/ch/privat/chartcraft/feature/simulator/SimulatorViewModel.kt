@@ -156,7 +156,7 @@ class SimulatorViewModel(
         val step = exercise.nextStep(close)
         // Bei einer Wiederholung ist der Verlauf schon bekannt, darum kommt sie nicht ins Replay-Konto.
         val booking = step.trade?.takeUnless { exercise.run.session.isRepeat }
-            ?.let { accounts.bookingFor(it, exercise.scenario.id, accountSettings.riskShare) }
+            ?.let { accounts.bookingFor(it, exercise.scenario.id, accountSettings.exerciseRisk) }
         val session = repository.reveal(exercise.run.session, step.finished, step.trade, booking)
         val run = step.trade?.let(exercise.run::replacing) ?: exercise.run
         active = exercise.copy(run = run.copy(session = session), notice = step.notice?.withMoney(booking?.result))
@@ -166,7 +166,7 @@ class SimulatorViewModel(
     private fun Notice.withMoney(money: Double?): Notice = if (this is Notice.Closed) copy(money = money) else this
 
     fun selectRisk(share: Double) {
-        accountSettings.riskShare = share
+        accountSettings.exerciseRisk = share
         showState()
     }
 
@@ -262,7 +262,7 @@ class SimulatorViewModel(
         if (scenarios.isEmpty()) return
         val running = active?.toUiState(settings.indicators, booked)
         _state.value = LoadState.Ready(running ?: review ?: overviewOf(scenarios, runs, booked))
-        _stake.value = ledger?.let { Stake(it.balance, accountSettings.riskShare) }
+        _stake.value = ledger?.let { Stake(it.balance, accountSettings.exerciseRisk) }
     }
 
     private fun showLoadError(cause: Exception) {

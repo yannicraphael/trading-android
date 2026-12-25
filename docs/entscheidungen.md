@@ -236,3 +236,13 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Eine Leiste mit den Abschnitten läuft beim Lesen mit:** Ein Tipp springt zum Abschnitt.
 - **Der Chart am Kapitelanfang fehlt nur, wenn die Lektion denselben Kursverlauf zeigt:** Das Audit wollte ihn bei jeder Lektion mit eigenem Chart weglassen. In 30 Kapiteln zeigt er aber etwas anderes, zum Beispiel das Doppeltop selbst.
 - **Nach der Antwort bleiben alle Antworten stehen:** Die richtige trägt ein Häkchen, die gewählte falsche ein Kreuz.
+
+## 2026-12-25: App nach dem gewählten Entwurf
+
+- **Die App folgt dem Entwurf «Nachtblau», den Yannic gewählt hat:** Zuerst waren nur Farben, Schrift und Symbole übernommen, die Anordnung aber nicht. Chart, Zeichnen, Auftragsblatt, Übersicht und Einstellungen sind jetzt angeglichen. Vor jeder Freigabe werden Entwurf und App nebeneinander verglichen, Abweichungen werden genannt.
+- **Bewusst anders als im Entwurf:** Preise an den Fibonacci-Linien, Buch-Symbole zum Nachlesen, und die Übersicht zeigt den Kurs in Franken, weil das Live-Konto in Franken läuft. In den Einstellungen kommt «App öffnet mit» dazu.
+- **Einstellungen in vier Gruppen:** Schalter wirken sofort, Werte öffnen ein Blatt, grössere Themen eine eigene Seite.
+- **Risiko und Hebel zu Beginn sind feste Vorgaben:** Vorher merkte sich die App den letzten Trade, und ein einmal hoher Hebel blieb stehen. Der zuletzt gewählte Wert wird beim Update zur Vorgabe. Im Auftragsblatt gilt eine Änderung nur für diesen Trade.
+- **Kerzenfarben Blau und Orange als zweite Wahl:** Sie lassen sich auch bei einer Rot-Grün-Schwäche unterscheiden und gelten in der ganzen App. Die Kapiteltexte schreiben weiterhin von Grün und Rot, das steht bei der Auswahl.
+- **Der Bildschirm bleibt nur im Replay-Chart an:** Beim Lesen und im Live-Chart gilt die Einstellung des Handys.
+- **«Schlüssel entfernen» fragt nach,** weil der Schlüssel danach neu eingegeben werden muss.

@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.ui.theme
 
+import ch.privat.chartcraft.data.user.CandleColors
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -11,9 +12,13 @@ private val LocalTradingColors = staticCompositionLocalOf { LightTradingColors }
 private val LocalNumberStyles = staticCompositionLocalOf { NumberStyles() }
 
 @Composable
-fun ChartCraftTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun ChartCraftTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    candleColors: CandleColors = CandleColors.GREEN_RED,
+    content: @Composable () -> Unit,
+) {
     CompositionLocalProvider(
-        LocalTradingColors provides if (darkTheme) DarkTradingColors else LightTradingColors,
+        LocalTradingColors provides tradingColors(darkTheme, candleColors),
         LocalNumberStyles provides NumberStyles(),
     ) {
         MaterialTheme(

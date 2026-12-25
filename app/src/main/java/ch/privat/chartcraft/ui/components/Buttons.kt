@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -54,6 +55,17 @@ fun SecondaryButton(
         content = content,
     )
 }
+
+/** Führt weiter, ohne sich vor Long und Short zu drängen. */
+@Composable
+fun TonalButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) = FilledTonalButton(
+    onClick = onClick,
+    shape = MaterialTheme.shapes.medium,
+    contentPadding = TightPadding,
+    modifier = modifier
+        .fillMaxWidth()
+        .heightIn(min = Sizes.touchTarget),
+) { Text(label, style = MaterialTheme.typography.titleSmall) }
 
 /** Long und Short sind die einzigen farbigen Knöpfe der App. */
 @Composable

@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.trade
 
+import ch.privat.chartcraft.ui.components.LARGE_FONT
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +70,6 @@ internal val OrderType.labelRes: Int
 internal val Direction.labelRes: Int
     get() = if (this == Direction.LONG) R.string.direction_long else R.string.direction_short
 
-private const val LARGE_FONT = 1.2f
 private val SheetCorner = 20.dp
 
 /** Auftragsblatt unter dem Chart. Der Chart bleibt sichtbar, damit sich die Marken dort ziehen lassen. */

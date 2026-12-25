@@ -92,7 +92,7 @@ data class TradeUiState(
     /** Veränderung seit dem Beginn des gewählten Zeitraums, im Replay seit dem Schluss des Vortags. */
     val change: PriceChange?
         get() = when (mode) {
-            AccountKind.LIVE -> priceChange((live.series as? LoadState.Ready)?.data?.candles?.firstOrNull()?.open, price)
+            AccountKind.LIVE -> live.change
             AccountKind.REPLAY -> priceChange(replay.previousClose, price)
         }
 
@@ -112,7 +112,10 @@ data class LiveState(
     val problem: MarketProblem? = null,
     val range: ChartRange = ChartRange.MONTH,
     val series: LoadState<PriceSeries> = LoadState.Loading,
-)
+) {
+    val change: PriceChange?
+        get() = priceChange((series as? LoadState.Ready)?.data?.candles?.firstOrNull()?.open, price?.price)
+}
 
 /** [time] und [series] sind null, solange kein Replay läuft. */
 data class ReplayState(

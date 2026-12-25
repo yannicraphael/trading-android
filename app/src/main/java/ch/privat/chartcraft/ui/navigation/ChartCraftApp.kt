@@ -71,7 +71,7 @@ fun ChartCraftApp(
     simulatorViewModel: SimulatorViewModel = viewModel(factory = SimulatorViewModel.Factory),
     tradeViewModel: TradeViewModel = viewModel(factory = TradeViewModel.Factory),
 ) {
-    val navigator = rememberAppNavigator(remember { startPlace(settings.startWith.value, settings.place) })
+    val navigator = rememberAppNavigator(remember { startPlace(settings.options.value.startWith, settings.place) })
     LaunchedEffect(navigator.currentTab, navigator.currentRoute) { settings.place = navigator.savedPlace() }
     val simulator by simulatorViewModel.state.collectAsStateWithLifecycle()
     val trade by tradeViewModel.state.collectAsStateWithLifecycle()
@@ -81,6 +81,9 @@ fun ChartCraftApp(
         ChartRoute -> trade.isSheetOpen
         else -> false
     }
+
+    val options by settings.options.collectAsStateWithLifecycle()
+    KeepAwake(options.keepsAwake && navigator.currentRoute == ChartRoute && trade.mode == AccountKind.REPLAY)
 
     val entryProvider = entryProvider<NavKey> {
         entry<ContentsRoute> {
@@ -132,6 +135,7 @@ fun ChartCraftApp(
         }
         entry<AccountRoute> {
             AccountRoot(
+                settings = settings,
                 onBack = navigator::goBack,
                 onOpenChart = { navigator.openRoot(AppTab.CHART) },
                 onOpenJournal = { navigator.open(JournalRoute(it, AppTab.OVERVIEW)) },
@@ -139,7 +143,14 @@ fun ChartCraftApp(
             )
         }
         entry<JournalRoute> { JournalRoot(it.positionId, onBack = navigator::goBack, viewModel = tradeViewModel) }
-        entry<SettingsRoute> { SettingsRoot(onBack = navigator::goBack) }
+        entry<SettingsRoute> { route ->
+            SettingsRoot(
+                page = route.page,
+                onOpen = { navigator.open(route.copy(page = it)) },
+                onBack = navigator::goBack,
+                tradeViewModel = tradeViewModel,
+            )
+        }
     }
 
     Scaffold(
@@ -160,6 +171,16 @@ fun ChartCraftApp(
             popTransitionSpec = { if (navigator.hasSwitchedTab) switchTab() else closePage() },
             predictivePopTransitionSpec = { edge -> dragPageAway(toRight = edge != NavigationEvent.EDGE_RIGHT) },
         )
+    }
+}
+
+/** Hält den Bildschirm an, solange [isActive] gilt und die App zu sehen ist. */
+@Composable
+private fun KeepAwake(isActive: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, isActive) {
+        view.keepScreenOn = isActive
+        onDispose { view.keepScreenOn = false }
     }
 }
 

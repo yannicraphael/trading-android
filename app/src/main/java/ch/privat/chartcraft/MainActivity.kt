@@ -25,8 +25,8 @@ class MainActivity : ComponentActivity() {
         // Der gemerkte Stand einer älteren Version kann Bereiche nennen, die es nicht mehr gibt.
         super.onCreate(savedInstanceState.takeIf { sameVersion })
         setContent {
-            val appearance by container.appSettings.appearance.collectAsStateWithLifecycle()
-            val isDark = when (appearance) {
+            val options by container.appSettings.options.collectAsStateWithLifecycle()
+            val isDark = when (options.appearance) {
                 Appearance.DEVICE -> isSystemInDarkTheme()
                 Appearance.LIGHT -> false
                 Appearance.DARK -> true
@@ -36,9 +36,10 @@ class MainActivity : ComponentActivity() {
                 val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark }
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
-            val vibrates by container.appSettings.vibrates.collectAsStateWithLifecycle()
-            CompositionLocalProvider(LocalHapticFeedback provides if (vibrates) LocalHapticFeedback.current else Still) {
-                ChartCraftTheme(isDark) { ChartCraftApp(container.appSettings) }
+            val haptics = if (options.vibrates) LocalHapticFeedback.current else Still
+            val chart = remember(options) { ChartOptions(options.showsGrid, options.showsLoupe) }
+            CompositionLocalProvider(LocalHapticFeedback provides haptics, LocalChartOptions provides chart) {
+                ChartCraftTheme(isDark, options.candleColors) { ChartCraftApp(container.appSettings) }
             }
         }
     }

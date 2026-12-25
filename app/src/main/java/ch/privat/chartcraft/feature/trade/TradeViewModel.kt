@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.trade
 
+import ch.privat.chartcraft.domain.Magnet
 import android.database.SQLException
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -101,7 +102,11 @@ class TradeViewModel(
     private val _state = MutableStateFlow(
         TradeUiState(
             mode = appSettings.mode,
-            live = LiveState(source = market.source.value, keyLost = market.keyLost.value),
+            live = LiveState(
+                source = market.source.value,
+                keyLost = market.keyLost.value,
+                range = appSettings.options.value.startRange,
+            ),
             indicators = chartSettings.indicators,
             magnet = chartSettings.magnet,
             bar = chartSettings.bar,
@@ -486,6 +491,7 @@ class TradeViewModel(
         if (!current.canTrade) return
         pausePlaying()
         val plan = suggestPlan(direction, candles)
+        val defaults = settings.defaults.value
         val ticket = Ticket(
             direction = direction,
             stopLoss = NumberFormat.price(plan.stopLoss),
@@ -494,9 +500,9 @@ class TradeViewModel(
                 direction = direction,
                 entry = current.price ?: return,
                 stopLoss = plan.stopLoss,
-                limit = if (current.canUseLeverage) settings.leverage else 1,
+                limit = if (current.canUseLeverage) defaults.leverage else 1,
             ),
-            riskShare = settings.riskShare,
+            riskShare = defaults.riskShare,
             marginShare = settings.marginShare,
         )
         _state.update { it.copy(ticket = ticket, edit = null, sketch = null, selectedDrawing = null, notice = null) }
@@ -510,19 +516,18 @@ class TradeViewModel(
         val axis = current.axis(current.series ?: return)
         val plan = current.drawings.find { it.id == drawingId }?.toDrawing(axis::indexAt) as? Drawing.Plan ?: return
         pausePlaying()
+        val defaults = settings.defaults.value
         val ticket = plan.ticket(
             price = price,
-            leverage = if (current.canUseLeverage) settings.leverage else 1,
-            riskShare = settings.riskShare,
+            leverage = if (current.canUseLeverage) defaults.leverage else 1,
+            riskShare = defaults.riskShare,
             marginShare = settings.marginShare,
         )
         _state.update { it.copy(ticket = ticket, edit = null, sketch = null, selectedDrawing = null, notice = null) }
     }
 
     fun changeTicket(ticket: Ticket) {
-        settings.riskShare = ticket.riskShare
         settings.marginShare = ticket.marginShare
-        settings.leverage = ticket.leverage
         _state.update { it.copy(ticket = ticket) }
     }
 
@@ -706,9 +711,11 @@ class TradeViewModel(
         _state.update { it.copy(bar = bar) }
     }
 
-    fun nextMagnet() {
-        chartSettings.magnet = chartSettings.magnet.next()
-        _state.update { it.copy(magnet = chartSettings.magnet) }
+    fun nextMagnet() = setMagnet(chartSettings.magnet.next())
+
+    fun setMagnet(magnet: Magnet) {
+        chartSettings.magnet = magnet
+        _state.update { it.copy(magnet = magnet) }
     }
 
     /** Setzt den nächsten Punkt. Der letzte schliesst die Zeichnung ab und wählt sie aus. */

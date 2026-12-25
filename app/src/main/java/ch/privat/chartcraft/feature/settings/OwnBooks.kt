@@ -22,7 +22,6 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.Book
 import ch.privat.chartcraft.feature.book.titleRes
 import ch.privat.chartcraft.ui.components.Note
-import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -36,7 +35,6 @@ internal fun OwnBooks(connected: Set<Book>, message: SettingsMessage?, viewModel
         if (uri != null && book != null) viewModel.connectBook(book, uri)
     }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        SectionTitle(stringResource(R.string.own_books))
         Note(stringResource(R.string.own_books_note))
         Book.entries.forEach { book ->
             Row(verticalAlignment = Alignment.CenterVertically) {

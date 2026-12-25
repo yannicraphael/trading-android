@@ -1,5 +1,7 @@
 package ch.privat.chartcraft.feature.simulator
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -169,6 +171,36 @@ private fun FavoriteButton(tool: DrawingTool, bar: DrawingBar, onChangeBar: (Dra
         Icon(
             painter = painterResource(if (isFavorite) R.drawable.ic_star_filled else R.drawable.ic_star),
             contentDescription = stringResource(R.string.favorite, stringResource(tool.labelRes)),
+        )
+    }
+}
+
+/** Werkzeug mit Stern. Die ganze Zeile ist der Schalter. */
+@Composable
+internal fun FavoriteRow(tool: DrawingTool, bar: DrawingBar, onChangeBar: (DrawingBar) -> Unit) {
+    val isFavorite = tool in bar.favorites
+    val enabled = isFavorite || bar.favorites.size < MAX_FAVORITES
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .toggleable(isFavorite, enabled, Role.Checkbox) { onChangeBar(bar.toggled(tool)) }
+            .fillMaxWidth()
+            .heightIn(min = Sizes.primaryButton)
+            .padding(horizontal = Spacing.l),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(tool.iconRes), contentDescription = null, tint = colors.onSurfaceVariant)
+        Text(
+            text = stringResource(tool.labelRes),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (enabled) colors.onSurface else colors.onSurfaceVariant,
+        )
+        Icon(
+            painter = painterResource(if (isFavorite) R.drawable.ic_star_filled else R.drawable.ic_star),
+            contentDescription = null,
+            tint = if (isFavorite) colors.primary else colors.onSurfaceVariant,
         )
     }
 }

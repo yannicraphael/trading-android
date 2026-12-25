@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.trade
 
+import ch.privat.chartcraft.data.user.AppSettings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,16 +94,20 @@ class AccountActions(
     val onRetryPrice: () -> Unit,
     val onRetryLedgers: () -> Unit,
     val onBack: () -> Unit,
+    /** Ohne Rückfrage schliesst schon der erste Tipp. */
+    val asksToClose: Boolean = true,
 )
 
 @Composable
 fun AccountRoot(
+    settings: AppSettings,
     onBack: () -> Unit,
     onOpenChart: () -> Unit,
     onOpenJournal: (positionId: String) -> Unit,
     viewModel: TradeViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val options by settings.options.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.watch()
         onStopOrDispose { viewModel.unwatch() }
@@ -127,6 +132,7 @@ fun AccountRoot(
             onRetryPrice = viewModel::retry,
             onRetryLedgers = viewModel::loadLedgers,
             onBack = onBack,
+            asksToClose = options.asksToClose,
         ),
     )
 }
@@ -343,8 +349,8 @@ private fun PositionRow(
             RowButton(R.string.position_edit_action, Modifier.weight(1f), canTrade) { actions.onEdit(position.id) }
             val closeLabel = if (isAsking) R.string.position_close_ask else R.string.position_close
             RowButton(closeLabel, Modifier.weight(1f), canTrade) {
-                if (isAsking) actions.onClose(position.id)
-                isAsking = !isAsking
+                if (isAsking || !actions.asksToClose) actions.onClose(position.id)
+                isAsking = actions.asksToClose && !isAsking
             }
         }
     }

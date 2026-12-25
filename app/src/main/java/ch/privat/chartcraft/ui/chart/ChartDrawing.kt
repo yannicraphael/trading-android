@@ -55,7 +55,12 @@ private const val VOLUME_ALPHA = 0.55f
 /** Reihenfolge, in der die Niveaus ihre Beschriftung bekommen. */
 private val IMPORTANT_RATIOS = listOf(0.618, 0.382, 0.5, 1.0, 1.618)
 
-internal class ChartStyle(val colors: ColorScheme, val trading: TradingColors, val label: TextStyle)
+internal class ChartStyle(
+    val colors: ColorScheme,
+    val trading: TradingColors,
+    val label: TextStyle,
+    val options: ChartOptions = ChartOptions(),
+)
 
 /** Rechnet Kerzennummer und Preis in Bildpunkte um. */
 internal class Plot(val area: Rect, val viewport: ChartViewport, val range: PriceRange, val shown: IntRange) {
@@ -191,6 +196,7 @@ internal fun DrawScope.drawMarks(
 }
 
 internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bottom: Float, style: ChartStyle) {
+    if (!style.options.showsGrid) return
     times.forEach { (index, _) ->
         val x = plot.x(index)
         drawLine(style.trading.chartGrid, Offset(x, 0f), Offset(x, bottom), 1.dp.toPx())
