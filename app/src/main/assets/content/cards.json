@@ -1215,6 +1215,19 @@
             ]
           },
           {
+            "title": "Zeitebene und Termine",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein M auf dem Stundenchart sagt wenig über die nächsten Monate. Schau dir darum zuerst die höhere Zeitebene an. Passt der grosse Trend zum Signal, hat es bessere Chancen. Läuft er dagegen, rechne nur mit einem kleineren Rücksetzer."
+              },
+              {
+                "type": "TEXT",
+                "text": "Auch Termine zählen. Kurz vor Unternehmenszahlen oder einem Zinsentscheid kann der Kurs in jede Richtung springen, egal wie sauber das Muster ist. Warte in solchen Fällen, bis die Nachricht da ist."
+              }
+            ]
+          },
+          {
             "title": "Gegenbeispiel",
             "blocks": [
               {
@@ -1259,7 +1272,7 @@
             ]
           }
         ],
-        "sources": [{"book": "SALOMON", "pages": "164-166"}, {"book": "MURPHY", "pages": "112-115, 126-131"}]
+        "sources": [{"book": "SALOMON", "pages": "164-194"}, {"book": "MURPHY", "pages": "112-115, 126-131"}]
       }
     },
     {
@@ -1338,6 +1351,40 @@
             ]
           },
           {
+            "title": "Wo steht das W?",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": [
+                  "Umgebung",
+                  "Bedeutung",
+                  "Vorgehen"
+                ],
+                "rows": [
+                  [
+                    "Mitten im Aufwärtstrend",
+                    "Ende einer Korrektur",
+                    "aussagekräftig, du handelst mit dem Trend"
+                  ],
+                  [
+                    "Nach langem Abwärtstrend",
+                    "mögliche Wende",
+                    "auf den Schluss über der Nackenlinie warten"
+                  ],
+                  [
+                    "Mitten im Abwärtstrend",
+                    "oft nur eine Erholung",
+                    "häufig ein Fehlsignal, eher auslassen"
+                  ]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Oft steckt im zweiten Tief eines grossen W ein kleines W auf einer tieferen Zeitebene. Bricht das kleine nach oben aus, bekommst du einen früheren Einstieg und einen engeren Stop-Loss. Das grosse Muster ist damit aber noch nicht vollendet."
+              }
+            ]
+          },
+          {
             "title": "Kursziel",
             "blocks": [
               {
@@ -1396,7 +1443,7 @@
             ]
           }
         ],
-        "sources": [{"book": "SALOMON", "pages": "164-166"}, {"book": "MURPHY", "pages": "112-115, 126-131"}]
+        "sources": [{"book": "SALOMON", "pages": "164-194"}, {"book": "MURPHY", "pages": "112-115, 126-131"}]
       }
     },
     {
@@ -1696,6 +1743,28 @@
             ]
           },
           {
+            "title": "Echt oder nur ähnlich?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die Form allein findest du in jedem Chart dutzendfach. Prüfe darum zuerst das Umfeld:"
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Gab es vorher wirklich einen Aufwärtstrend? Ohne ihn gibt es nichts zu drehen.",
+                  "War die Stimmung im Kopf übertrieben gut? Fehlt diese Euphorie, fehlen auch die vielen späten Käufer, die nachher aussteigen müssen.",
+                  "Wie gross ist die Formation? Eine grosse, über Monate gewachsene SKS wiegt mehr als eine kleine aus wenigen Kerzen.",
+                  "Wo liegt der Durchschnitt aus 200 Tagen? Steht der Kurs beim Bruch noch klar darüber und steigt die Linie, spricht der grosse Trend gegen das Signal."
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Bei einem unklaren Bruch hilft der Linienchart. Er zeigt nur die Schlusskurse. Liegt auch dort der Kurs unter der Nackenlinie, war es mehr als ein kurzer Docht."
+              }
+            ]
+          },
+          {
             "title": "Gegenbeispiel",
             "blocks": [
               {
@@ -1744,7 +1813,7 @@
             ]
           }
         ],
-        "sources": [{"book": "SALOMON", "pages": "137-138"}, {"book": "MURPHY", "pages": "115-125"}]
+        "sources": [{"book": "SALOMON", "pages": "137-152, 175-179"}, {"book": "MURPHY", "pages": "115-125"}]
       }
     },
     {
@@ -1855,6 +1924,19 @@
             ]
           },
           {
+            "title": "Mit mehreren Schultern",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Manchmal hat das Muster auf jeder Seite zwei Schultern oder sogar zwei Köpfe. Das nennt man eine komplexe SKS. Sie braucht länger, und die Nackenlinie liegt oft fast waagrecht."
+              },
+              {
+                "type": "TEXT",
+                "text": "Handle sie wie die einfache Form: Erst der Schluss jenseits der Nackenlinie zählt. Suche nicht nach perfekter Symmetrie, aber streiche das Muster, wenn du die Schultern nur mit Mühe findest."
+              }
+            ]
+          },
+          {
             "title": "Wenn sie scheitert",
             "blocks": [
               {
@@ -1907,7 +1989,7 @@
             "blocks": [{"type": "TEXT", "text": "Suche in alten Charts eine gescheiterte Formation. Notiere, ab welchem Kurs du deinen Irrtum erkannt hättest."}]
           }
         ],
-        "sources": [{"book": "SALOMON", "pages": "156-157"}, {"book": "MURPHY", "pages": "124-125, 162-163"}]
+        "sources": [{"book": "SALOMON", "pages": "152-163"}, {"book": "MURPHY", "pages": "124-125, 162-163"}]
       }
     },
     {
@@ -5902,6 +5984,39 @@
             ]
           },
           {
+            "title": "Zwei Verwandte",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zwei weitere Indikatoren verbinden Kurs und Umsatz. Du triffst sie auf manchen Plattformen an, in ChartCraft gibt es sie nicht."
+              },
+              {
+                "type": "TABLE",
+                "header": [
+                  "Indikator",
+                  "Rechnet mit",
+                  "Zeigt"
+                ],
+                "rows": [
+                  [
+                    "Demand-Index",
+                    "Kurs und Volumen",
+                    "ob Käufer oder Verkäufer mehr Druck machen"
+                  ],
+                  [
+                    "Herrick Payoff Index",
+                    "Kurs, Volumen und Open Interest",
+                    "ob Geld in einen Terminmarkt fliesst oder abfliesst"
+                  ]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Beide pendeln um eine Nulllinie. Darüber überwiegen die Käufer, darunter die Verkäufer. Am nützlichsten sind Divergenzen: Der Kurs macht ein neues Hoch, der Indikator nicht mehr. Den Demand-Index liest man besser auf Wochenkerzen, weil er auf Tageskerzen stark springt."
+              }
+            ]
+          },
+          {
             "title": "Handeln",
             "blocks": [
               {
@@ -5950,7 +6065,7 @@
             ]
           }
         ],
-        "sources": [{"book": "MURPHY", "pages": "165-186"}]
+        "sources": [{"book": "MURPHY", "pages": "165-186, 447-452"}]
       }
     },
     {
@@ -6403,7 +6518,7 @@
             ]
           }
         ],
-        "sources": [{"book": "MURPHY", "pages": "206-226"}]
+        "sources": [{"book": "MURPHY", "pages": "206-226, 453-456"}]
       }
     },
     {
@@ -11674,6 +11789,74 @@
             ]
           },
           {
+            "title": "Funding",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bitcoin mit Hebel handelst du meist über Verträge ohne Ablaufdatum, sogenannte Perpetuals. Damit ihr Kurs nahe am echten Bitcoin-Kurs bleibt, zahlen sich Käufer und Verkäufer alle acht Stunden gegenseitig einen kleinen Betrag. Das ist das Funding."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Ist der Satz positiv, zahlt Long an Short. Das ist der häufigere Fall, vor allem in steigenden Märkten.",
+                  "Ist der Satz negativ, zahlt Short an Long.",
+                  "Gerechnet wird auf der ganzen Position und nicht auf der Margin."
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "ChartCraft rechnet mit einem festen Satz von 0.01 % alle acht Stunden. Echte Sätze ändern sich laufend und können in heissen Phasen ein Vielfaches davon betragen. Eine Position von 10000.00 kostet so 3.00 pro Tag:"
+              },
+              {
+                "type": "TABLE",
+                "header": [
+                  "Hebel",
+                  "Margin",
+                  "Funding pro Tag",
+                  "Anteil der Margin"
+                ],
+                "rows": [
+                  [
+                    "5x",
+                    "2000.00",
+                    "3.00",
+                    "0.15 %"
+                  ],
+                  [
+                    "10x",
+                    "1000.00",
+                    "3.00",
+                    "0.3 %"
+                  ],
+                  [
+                    "50x",
+                    "200.00",
+                    "3.00",
+                    "1.5 %"
+                  ],
+                  [
+                    "100x",
+                    "100.00",
+                    "3.00",
+                    "3 %"
+                  ]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Für ein paar Stunden fällt das kaum auf. Hältst du die Position 30 Tage, sind es 90.00. Mit 100x ist das fast die ganze Margin, auch wenn sich der Kurs nicht bewegt. Ein Long ohne Hebel zahlt kein Funding, weil du den Bitcoin einfach kaufst."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Satz verrät auch etwas über die Stimmung. Ist er lange sehr hoch, sind viele mit Hebel long. Fällt der Kurs dann, werden viele Positionen auf einmal liquidiert."
+              },
+              {
+                "type": "TEXT",
+                "text": "Dieser Abschnitt stammt aus allgemeinem Fachwissen und nicht aus den drei Büchern."
+              }
+            ]
+          },
+          {
             "title": "Handeln",
             "blocks": [
               {
@@ -11689,7 +11872,7 @@
                 "type": "LIST",
                 "items": [
                   "Bei einem Kurssprung wird der Stop-Loss schlechter ausgeführt als geplant. Mit hohem Hebel ist die Margin dann weg.",
-                  "Finanzierungskosten, die an echten Börsen dazukommen, rechnet ChartCraft nicht mit.",
+                  "Das Funding ist in ChartCraft ein fester Satz. An einer echten Börse schwankt es und kann deutlich höher sein.",
                   "Ein hoher Hebel verleitet zu engen Stop-Loss-Marken, die nichts mit dem Chart zu tun haben."
                 ]
               }

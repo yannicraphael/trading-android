@@ -255,3 +255,12 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Die App erinnert in der Übersicht nach 30 Tagen an die Sicherung:** Nur wenn es Trades gibt. Mit dem Kreuz ist wieder 30 Tage Ruhe. Automatisch sichert die App nie, der Speicherort bleibt deine Wahl.
 - **Im Querformat steht die Navigation links, dazu gibt es ein Vollbild für den Chart:** Die Leiste unten nahm rund ein Viertel der Höhe.
 - **Die Übungen sehen aus wie der Chart:** Werkzeuge oben, Short und Long in denselben Farben. Das eigene Auftragsblatt bleibt, weil eine Übung einen begründeten Plan verlangt und mit R rechnet.
+
+## 2026-12-25: Erweiterungen, zuerst der ehrliche Hebel
+
+- **Reihenfolge (Yannic):** «Hebel ehrlich, dann Marktlage». Zuerst Finanzierungskosten und Hebel-Vergleich, danach Stimmung, Funding und Dominanz in der Übersicht. Grundlage ist `docs/audit-erweiterungen-2026-12.md`.
+- **Funding:** Das Demokonto rechnet mit einem festen Satz von 0.01 % alle acht Stunden (0, 8 und 16 Uhr UTC) auf der ganzen Position. Long zahlt, Short erhält. Long ohne Hebel zahlt nichts, weil das einem gewöhnlichen Kauf entspricht. Der feste Satz ist eine Vereinfachung, weil es keine freie Quelle für die ganze Geschichte gibt.
+- **Datenbank Version 8:** Jede Position merkt sich das bezahlte Funding. Bestehende Trades behalten ihr Ergebnis und erhalten den Wert 0. Die Sicherung hat Format 8 und liest ältere Dateien weiterhin.
+- **Hebel-Vergleich:** Das Journal zeigt bei jedem abgeschlossenen Trade, wie er mit 1x, 10x und 100x geendet hätte. Massgebend ist der schlechteste Kurs während des Trades.
+- **Eigene Bücher:** «Wissen» öffnet die verbundenen PDFs direkt auf der letzten Seite. Ein Tipp auf die Seitenzahl springt zu einer beliebigen Seite. Die Dateien bleiben unverändert auf dem Gerät.
+- **Buchlücken:** Salomon S. 139 bis 194 und Murphy S. 447 bis 456 sind in die bestehenden Kapitel eingearbeitet. Murphy S. 441 bis 446 ist ein Nachwort ohne neue Methode und bleibt weg.
