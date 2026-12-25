@@ -123,11 +123,11 @@ step('update', update)
 def kurs(): return float(next(t for t in texts() if re.fullmatch(r"[\d']+\.\d\d", t)).replace("'", ''))
 def felder(): return [n for n in nodes() if 'class="android.widget.EditText"' in n]
 def neu():
-    k = kurs(); print('NEU Kurs', k, flush=True); tap('Short', 2); auf(*center(felder()[0]), 1); sh('input', 'text', f'{k * 1.2:.2f}'); time.sleep(1); sh('input', 'keyevent', 'BACK'); time.sleep(1); shot('blatt')
+    k = kurs(); print('NEU Kurs', k, flush=True); tap('Short', 2); shot('blatt')
     if not da('Short eröffnen'): swipe(W / 2, H * 0.8, W / 2, H * 0.4)
     check('eröffnet', node('Short eröffnen')); shot('offen')
     tap('Notieren', 2); shot('frisch'); check('Spanne sofort da', da('Bester Stand') and da('Schlechtester Stand') and da('Jetzt')); tap('Zurück', 2)
-    for _ in range(8): tap('Eine Kerze weiter', 0.8)
+    for _ in range(2): tap('Eine Kerze weiter', 0.8)
     ins_konto(); shot('konto'); db('select id,entry,stopLoss,plannedStop,highest,lowest from position'); tot(); ins_konto(); shot('konto-neustart')
     tap('Setup und Notiz hinzufügen', 2, last=False); t = texts(); print('NEU', t[:40], flush=True); shot('laufend')
     if not da('Bester Stand'): sh('input', 'keyevent', 'BACK'); time.sleep(1); tap('Setup und Notiz hinzufügen', 2); shot('laufend')
