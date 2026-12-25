@@ -8,6 +8,9 @@ import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.OrderStatus
 import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.PriceSpan
+import ch.privat.chartcraft.domain.FEE_RATE
+import java.time.LocalDate
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -223,5 +226,56 @@ class LedgerTest {
         assertEquals("nur einmal", LedgerChange(), new.inDollars(0.8))
         val closed = old.after(100.0, 111.0, 99.0, 104.0)
         assertTrue(closed.inDollars(0.8).positions.isEmpty())
+    }
+
+    /** Der verkaufte Teil trägt seinen Anteil, der Rest läuft weiter. Zusammen ist es ein Trade. */
+    @Test
+    fun teilweiseSchliessenVerliertKeinGeld() {
+        val open = empty.placed(market)
+        val half = open.with(open.closePart(open.open.single(), share = 0.5, price = 110.0, at = 200))
+        assertEquals(500.0, half.usedMargin, 1e-9)
+        assertEquals(5 * 10 - 5 * 210 * FEE_RATE, checkNotNull(half.closed.single().result), 1e-9)
+        assertEquals(25.0, checkNotNull(half.open.single().risk), 1e-9)
+        assertEquals("a", half.closed.single().tradeId)
+        val done = half.with(half.closePart(half.open.single(), share = 0.5, price = 110.0, at = 210))
+            .after(105.0, 105.0, 105.0, 105.0, from = 220)
+        assertEquals("jeder Teil hat seine eigene ID", 3, done.positions.map { it.id }.toSet().size)
+        val whole = open.with(LedgerChange(positions = listOf(open.open.single().closed(110.0, ExitReason.MANUAL, 200))))
+        val rest = done.with(LedgerChange(positions = listOf(done.open.single().closed(110.0, ExitReason.MANUAL, 230))))
+        assertEquals(whole.balance, rest.balance, 1e-9)
+        assertEquals(1, rest.stats?.count)
+        assertEquals(checkNotNull(whole.riskStats).average, checkNotNull(rest.riskStats).average, 1e-9)
+    }
+
+    @Test
+    fun bisherigesFundingTeiltSichAuf() {
+        val open = empty.placed(market.copy(leverage = 2))
+        val position = open.open.single()
+        val day = 24 * 60 * 60 * 1000L
+        val half = open.with(open.closePart(position, share = 0.25, price = 100.0, at = day))
+        val whole = position.closed(100.0, ExitReason.MANUAL, day).funding
+        assertTrue(whole > 0)
+        assertEquals(whole, half.positions.sumOf { it.funding }, 1e-9)
+        assertEquals(whole / 4, half.closed.single().funding, 1e-9)
+    }
+
+    /** Zwei Teile desselben Trades sind ein Verlust, Übungen keiner. */
+    @Test
+    fun verlusteDesTagesZaehlenProTrade() {
+        val day = 24 * 60 * 60 * 1000L
+        val open = empty.placed(market).placed(market, id = "b")
+        val (first, second) = open.open
+        val part = open.with(open.closePart(first, share = 0.5, price = 96.0, at = day))
+        val ledger = part.with(
+            LedgerChange(
+                positions = listOf(
+                    part.open.first { it.id == "a" }.closed(96.0, ExitReason.MANUAL, day),
+                    second.closed(109.0, ExitReason.MANUAL, day),
+                    second.copy(id = "c", market = "uebung").closed(96.0, ExitReason.MANUAL, day),
+                ),
+            ),
+        )
+        assertEquals(1, ledger.lossesOn(LocalDate.of(1970, 1, 2), ZoneOffset.UTC))
+        assertEquals(0, ledger.lossesOn(LocalDate.of(1970, 1, 3), ZoneOffset.UTC))
     }
 }

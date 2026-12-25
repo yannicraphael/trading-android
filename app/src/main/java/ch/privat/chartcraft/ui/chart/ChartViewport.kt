@@ -6,8 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 
-private const val MIN_VISIBLE = 30f
-private const val MAX_VISIBLE = 200f
+private const val MIN_VISIBLE = 15f
+private const val MAX_VISIBLE = 500f
+
+/** So viele Kerzen zeigt ein Chart am Anfang höchstens. */
+private const val START_VISIBLE = 200f
 
 /** Sichtbarer Ausschnitt in Kerzen. Kommazahlen, damit Verschieben und Zoomen flüssig wirken. */
 data class ChartViewport(val firstIndex: Float, val visibleCount: Float) {
@@ -36,7 +39,7 @@ data class ChartViewport(val firstIndex: Float, val visibleCount: Float) {
 
     companion object {
         /** Zeigt die neuesten Kerzen, höchstens [limit]. */
-        fun latest(total: Int, limit: Float = MAX_VISIBLE): ChartViewport {
+        fun latest(total: Int, limit: Float = START_VISIBLE): ChartViewport {
             val count = minOf(maxVisible(total), limit)
             return ChartViewport((total - count).coerceAtLeast(0f), count)
         }

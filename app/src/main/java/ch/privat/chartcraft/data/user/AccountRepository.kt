@@ -210,9 +210,13 @@ private const val RISK = "demoRisk"
 private const val EXERCISE_RISK = "exerciseRisk"
 private const val MARGIN = "marginShare"
 private const val LEVERAGE = "leverage"
+private const val LOSS_LIMIT = "lossLimit"
+
+/** Nach so vielen Verlusten am Tag ist Schluss. 0 heisst ohne Grenze. */
+val LOSS_LIMITS = listOf(0, 2, 3, 5)
 
 /** Womit ein neuer Auftrag beginnt. */
-data class TradeDefaults(val riskShare: Double = 0.01, val leverage: Int = 1)
+data class TradeDefaults(val riskShare: Double = 0.01, val leverage: Int = 1, val lossLimit: Int = 0)
 
 /** Vorgaben für neue Aufträge und zuletzt gewählte Grössen. Bleibt auf diesem Gerät. */
 class AccountSettings(private val preferences: SharedPreferences) {
@@ -221,13 +225,18 @@ class AccountSettings(private val preferences: SharedPreferences) {
             TradeDefaults(
                 riskShare = share(RISK, RISK_SHARES) ?: start.riskShare,
                 leverage = preferences.getInt(LEVERAGE, start.leverage).takeIf { it in LEVERAGES } ?: start.leverage,
+                lossLimit = preferences.getInt(LOSS_LIMIT, start.lossLimit).takeIf { it in LOSS_LIMITS } ?: start.lossLimit,
             )
         },
     )
     val defaults: StateFlow<TradeDefaults> = _defaults.asStateFlow()
 
     fun setDefaults(value: TradeDefaults) {
-        preferences.edit().putString(RISK, value.riskShare.toString()).putInt(LEVERAGE, value.leverage).apply()
+        preferences.edit()
+            .putString(RISK, value.riskShare.toString())
+            .putInt(LEVERAGE, value.leverage)
+            .putInt(LOSS_LIMIT, value.lossLimit)
+            .apply()
         _defaults.value = value
     }
 

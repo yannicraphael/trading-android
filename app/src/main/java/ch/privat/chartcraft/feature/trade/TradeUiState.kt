@@ -20,6 +20,7 @@ import ch.privat.chartcraft.data.user.TradeOrder
 import ch.privat.chartcraft.data.user.look
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.toDrawing
+import ch.privat.chartcraft.data.user.tradeId
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DrawingStyle
@@ -40,6 +41,7 @@ import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.chart.ChartData
 import ch.privat.chartcraft.ui.chart.TimeAxis
 import ch.privat.chartcraft.ui.components.LoadState
+import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -76,7 +78,12 @@ data class TradeUiState(
     val mood: LoadState<MarketMood> = LoadState.Loading,
     /** Kursalarme, der höchste zuerst. */
     val alerts: List<PriceAlert> = emptyList(),
+    /** Nach so vielen Verlusten am Tag nimmt die App keine Aufträge mehr an. 0 heisst ohne Grenze. */
+    val lossLimit: Int = 0,
 ) {
+    /** Die selbst gewählte Grenze an Verlusten ist heute erreicht. */
+    internal fun isHalted(now: Long): Boolean = ledger?.isHalted(lossLimit, now) == true
+
     /** Ohne Trades gibt es nichts, was eine Sicherung bräuchte. */
     val needsBackup: Boolean
         get() = isBackupDue && (ledgers as? LoadState.Ready)?.data.orEmpty().values.any { it.positions.isNotEmpty() }
@@ -123,6 +130,12 @@ data class TradeUiState(
 
     /** Ohne Bitpanda ist der Kurs bis zu einer Minute alt. Für Hebel ist das zu grob. */
     val canUseLeverage: Boolean get() = mode == AccountKind.REPLAY || live.source == MarketSource.BITPANDA
+}
+
+/** Zählt in beiden Konten der heutige Tag auf dem Gerät, auch wenn das Replay in der Vergangenheit spielt. */
+internal fun Ledger.isHalted(limit: Int, now: Long): Boolean {
+    val zone = ZoneId.systemDefault()
+    return limit > 0 && lossesOn(Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), zone) >= limit
 }
 
 /** Übliche Spanne [value] einer Kerze im gezeigten Chart. [interval] ist deren Länge, zum Beispiel `1h`. */
@@ -214,7 +227,7 @@ internal fun LedgerChange.notice(kind: AccountKind): TradeNotice? {
         closed = exits.mapNotNull { it.result }.takeIf { it.isNotEmpty() }?.sum(),
         currency = kind.currency,
         isAmbiguous = exits.any { it.ambiguous },
-        positionId = exits.singleOrNull()?.id,
+        positionId = exits.singleOrNull()?.tradeId,
     )
 }
 

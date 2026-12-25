@@ -19,6 +19,7 @@ import ch.privat.chartcraft.data.user.CandleColors
 import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.MAX_FAVORITES
 import ch.privat.chartcraft.data.user.StartWith
+import ch.privat.chartcraft.data.user.LOSS_LIMITS
 import ch.privat.chartcraft.data.user.TradeDefaults
 import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.domain.DrawingTool
@@ -43,7 +44,7 @@ enum class SettingsPage(@StringRes val titleRes: Int) {
 }
 
 /** Was sich mit einem Blatt wählen lässt. */
-private enum class Choice { CANDLES, START_WITH, MAGNET, RISK, LEVERAGE }
+private enum class Choice { CANDLES, START_WITH, MAGNET, RISK, LEVERAGE, LOSS_LIMIT }
 
 /** Alles, was das Menü anzeigt. */
 data class SettingsValues(
@@ -113,6 +114,8 @@ internal fun SettingsMenu(values: SettingsValues, actions: SettingsActions) {
         ValueRow(R.string.start_leverage, stringResource(R.string.leverage_value, values.defaults.leverage)) {
             choice = Choice.LEVERAGE
         }
+        RowDivider()
+        ValueRow(R.string.loss_limit, lossLimitLabel(values.defaults.lossLimit)) { choice = Choice.LOSS_LIMIT }
         RowDivider()
         ToggleRow(R.string.asks_to_close, options.asksToClose) { actions.onOptions(options.copy(asksToClose = it)) }
         RowDivider()
@@ -209,8 +212,21 @@ private fun Choices(choice: Choice, values: SettingsValues, actions: SettingsAct
             onDismiss = onDismiss,
             note = stringResource(R.string.start_leverage_note),
         )
+        Choice.LOSS_LIMIT -> ChoiceSheet(
+            titleRes = R.string.loss_limit,
+            options = LOSS_LIMITS,
+            selected = defaults.lossLimit,
+            label = { lossLimitLabel(it) },
+            onSelect = { actions.onDefaults(defaults.copy(lossLimit = it)) },
+            onDismiss = onDismiss,
+            note = stringResource(R.string.loss_limit_note),
+        )
     }
 }
+
+@Composable
+private fun lossLimitLabel(limit: Int): String =
+    if (limit == 0) stringResource(R.string.loss_limit_off) else stringResource(R.string.loss_limit_value, limit)
 
 /** Welche Werkzeuge in der Leiste am Chart stehen und wo sie liegt. */
 @Composable

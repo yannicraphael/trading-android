@@ -41,6 +41,9 @@ private const val PANE_SHARE = 0.28f
 private const val TWO_PANES_SHARE = 0.42f
 /** Kleinster Abstand zweier Zeiten auf der Achse. */
 private val TimeLabelDistance = 72.dp
+
+/** Schmaler als so sind einzelne Kerzen nicht mehr zu unterscheiden. Dann genügt die Linie der Schlusskurse. */
+private val MinCandleWidth = 1.5.dp
 private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
 /** Abstand eines Textes über seiner Linie. */
@@ -156,7 +159,8 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
         }
         profile?.let { drawVolumeProfile(it, data.settingsOf(Indicator.VOLUME_PROFILE), plot, style) }
         data.drawings.filterIsInstance<Drawing.Zone>().forEach { drawZone(it, plot, style) }
-        when (data.form) {
+        val form = data.form.takeUnless { it.hasBodies && plot.candleWidth < MinCandleWidth.toPx() } ?: ChartForm.LINE
+        when (form) {
             ChartForm.CANDLES -> visible.forEachIndexed { offset, it ->
                 drawCandle(it, first + offset, plot, style, it.color(data.strengths?.get(first + offset), style))
             }
@@ -351,6 +355,9 @@ private fun DrawScope.drawBar(candle: Candle, index: Int, plot: Plot, style: Cha
     drawLine(color, Offset(x - arm, open), Offset(x, open), stroke)
     drawLine(color, Offset(x, close), Offset(x + arm, close), stroke)
 }
+
+/** Zeigt jede Kerze einzeln. Ganz herausgezoomt bliebe davon nur ein Fleck. */
+private val ChartForm.hasBodies: Boolean get() = this == ChartForm.CANDLES || this == ChartForm.BARS
 
 /** Verbindet nur die Schlusskurse. */
 private fun DrawScope.drawCloses(visible: List<Candle>, first: Int, plot: Plot, style: ChartStyle) {

@@ -1,6 +1,13 @@
 package ch.privat.chartcraft.feature.trade
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +17,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -22,8 +31,16 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -32,8 +49,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
@@ -58,6 +77,8 @@ import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.TextTabs
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @get:StringRes
 internal val OrderType.labelRes: Int
@@ -72,6 +93,11 @@ internal val Direction.labelRes: Int
     get() = if (this == Direction.LONG) R.string.direction_long else R.string.direction_short
 
 private val SheetCorner = 20.dp
+private val GripWidth = 32.dp
+private val GripHeight = 4.dp
+
+/** Weiter hinuntergezogen als dieser Anteil seiner Höhe schliesst das Blatt. */
+private const val CLOSE_SHARE = 0.4f
 
 /** Auftragsblatt unter dem Chart. Der Chart bleibt sichtbar, damit sich die Marken dort ziehen lassen. */
 @Composable
@@ -248,13 +274,42 @@ private fun Sheet(
     button: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val pull = remember { Animatable(0f) }
+    var height by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    val grip = rememberDraggableState { moved ->
+        scope.launch { pull.snapTo((pull.value + moved).coerceIn(0f, height.toFloat())) }
+    }
+    val drag = Modifier.draggable(grip, Orientation.Vertical, onDragStopped = {
+        if (pull.value > height * CLOSE_SHARE) onClose() else pull.animateTo(0f)
+    })
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val sheet = measurable.measure(constraints)
+                height = sheet.height
+                // Die Höhe schrumpft mit dem Finger, darum wächst der Chart darüber gleich mit.
+                layout(sheet.width, (sheet.height - pull.value.roundToInt()).coerceAtLeast(0)) { sheet.place(0, 0) }
+            },
         shape = RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column {
-            Row(Modifier.padding(start = Spacing.l, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .then(drag)
+                    .fillMaxWidth()
+                    .padding(top = Spacing.s),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .size(GripWidth, GripHeight)
+                        .background(MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                )
+            }
+            Row(drag.padding(start = Spacing.l, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { header() }
                 IconButton(onClick = onClose) {
                     Icon(painterResource(R.drawable.ic_close), stringResource(R.string.cancel))
@@ -323,9 +378,19 @@ private fun MarkField(
             Caption(label, Modifier.clearAndSetSemantics {})
             extra()
         }
+        // Beim Antippen ist der ganze Preis markiert, die erste Ziffer ersetzt ihn.
+        var field by remember { mutableStateOf(TextFieldValue(value)) }
+        if (field.text != value) field = TextFieldValue(value, TextRange(value.length))
+        val touches = remember { MutableInteractionSource() }
+        val isFocused by touches.collectIsFocusedAsState()
+        LaunchedEffect(isFocused) { if (isFocused) field = field.copy(selection = TextRange(0, field.text.length)) }
         OutlinedTextField(
-            value = value,
-            onValueChange = onChange,
+            value = field,
+            onValueChange = {
+                field = it
+                if (it.text != value) onChange(it.text)
+            },
+            interactionSource = touches,
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = label },

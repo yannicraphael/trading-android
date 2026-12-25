@@ -1,6 +1,7 @@
 package ch.privat.chartcraft.feature.trade
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,6 +25,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.DateFormat
@@ -61,12 +66,7 @@ internal fun ReplayBar(replay: ReplayState, actions: TradeActions, onNew: () -> 
                 contentDescription = date,
             )
         }
-        val speed = stringResource(R.string.replay_speed_spoken, replay.speed.perSecond)
-        TextButton(onClick = actions.onNextSpeed, modifier = Modifier.semantics { contentDescription = speed }) {
-            LimitedFontScale {
-                Text(stringResource(R.string.replay_speed, replay.speed.perSecond), style = ChartCraftTheme.numbers.compact)
-            }
-        }
+        SpeedButton(replay.speed, actions.onSelectSpeed)
         IconButton(onClick = actions.onTogglePlaying, enabled = !replay.isAtEnd) {
             Icon(
                 painter = painterResource(if (replay.isPlaying) R.drawable.ic_pause else R.drawable.ic_play),
@@ -75,6 +75,34 @@ internal fun ReplayBar(replay: ReplayState, actions: TradeActions, onNew: () -> 
         }
         IconButton(onClick = actions.onStep, enabled = !replay.isAtEnd) {
             Icon(painterResource(R.drawable.ic_step), stringResource(R.string.replay_step))
+        }
+    }
+}
+
+/** Öffnet die Auswahl des Tempos. */
+@Composable
+private fun SpeedButton(speed: ReplaySpeed, onSelect: (ReplaySpeed) -> Unit) = Box {
+    val label = @Composable { option: ReplaySpeed ->
+        Text(stringResource(R.string.replay_speed, option.perSecond), style = ChartCraftTheme.numbers.compact)
+    }
+    var isOpen by remember { mutableStateOf(false) }
+    val spoken = stringResource(R.string.replay_speed_spoken, speed.perSecond)
+    TextButton(onClick = { isOpen = true }, modifier = Modifier.semantics { contentDescription = spoken }) {
+        LimitedFontScale { label(speed) }
+    }
+    DropdownMenu(isOpen, onDismissRequest = { isOpen = false }) {
+        ReplaySpeed.entries.forEach { option ->
+            DropdownMenuItem(
+                text = { label(option) },
+                onClick = {
+                    isOpen = false
+                    onSelect(option)
+                },
+                modifier = Modifier.semantics { selected = option == speed },
+                trailingIcon = {
+                    if (option == speed) Icon(painterResource(R.drawable.ic_check), contentDescription = null)
+                },
+            )
         }
     }
 }

@@ -156,6 +156,9 @@ class TradeViewModel(
     init {
         loadLedgers()
         watchAlerts()
+        viewModelScope.launch {
+            settings.defaults.collect { defaults -> _state.update { it.copy(lossLimit = defaults.lossLimit) } }
+        }
         if (_state.value.mode == AccountKind.REPLAY) loadReplay()
         viewModelScope.launch {
             market.source.drop(1).collect { source ->
@@ -536,9 +539,7 @@ class TradeViewModel(
         if (_state.value.replay.isPlaying) pausePlaying() else play()
     }
 
-    fun nextSpeed() = updateReplay {
-        it.copy(speed = ReplaySpeed.entries[(it.speed.ordinal + 1) % ReplaySpeed.entries.size])
-    }
+    fun selectSpeed(speed: ReplaySpeed) = updateReplay { it.copy(speed = speed) }
 
     private fun pausePlaying() {
         playJob?.cancel()
@@ -615,6 +616,7 @@ class TradeViewModel(
         val current = _state.value
         val candles = current.series?.candles?.takeIf { it.isNotEmpty() } ?: return
         if (!current.canTrade) return
+        if (current.isHalted(now())) return show(R.string.loss_halt_short)
         pausePlaying()
         val plan = suggestPlan(direction, candles)
         val defaults = settings.defaults.value
@@ -639,6 +641,7 @@ class TradeViewModel(
         val current = _state.value
         val price = current.price ?: return
         if (!current.canTrade) return show(R.string.order_no_price)
+        if (current.isHalted(now())) return show(R.string.loss_halt_short)
         val axis = current.axis(current.series ?: return)
         val plan = current.drawings.find { it.id == drawingId }?.toDrawing(axis::indexAt) as? Drawing.Plan ?: return
         pausePlaying()
@@ -665,6 +668,8 @@ class TradeViewModel(
         val price = if (mode == AccountKind.LIVE) freshPrice() else _state.value.price
         if (price == null) return@act TradeNotice.Text(R.string.order_no_price)
         val ledger = accounts.ledger(mode).first()
+        // Während das Blatt offen war, kann eine andere Position mit Verlust geschlossen haben.
+        if (ledger.isHalted(_state.value.lossLimit, now())) return@act TradeNotice.Text(R.string.loss_halt_short)
         // Der Kurs kann sich seit der letzten Anzeige bewegt haben.
         val rate = _state.value.rate
         val request = ticket.check(ledger, price, rate).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
@@ -696,7 +701,8 @@ class TradeViewModel(
     }
 
     /** Schliesst zum aktuellen Kurs. Live zählt vorher, ob inzwischen eine Marke erreicht wurde. */
-    fun closePosition(kind: AccountKind, positionId: String) = act {
+    /** Schliesst die Position oder mit [share] unter 1 nur einen Teil davon. */
+    fun closePosition(kind: AccountKind, positionId: String, share: Double = 1.0) = act {
         val price = if (kind == AccountKind.LIVE) freshPrice() else _state.value.priceOf(kind)
         if (price == null || (kind == AccountKind.LIVE && !checkLive(price))) {
             return@act TradeNotice.Text(R.string.order_no_price)
@@ -704,7 +710,11 @@ class TradeViewModel(
         val ledger = accounts.ledger(kind).first()
         val position = ledger.open.find { it.id == positionId } ?: return@act TradeNotice.Text(R.string.order_already_closed)
         val at = timeOf(kind) ?: return@act null
-        val change = LedgerChange(positions = listOf(position.closed(price, ExitReason.MANUAL, at)))
+        val change = if (share < 1) {
+            ledger.closePart(position, share, price, at)
+        } else {
+            LedgerChange(positions = listOf(position.closed(price, ExitReason.MANUAL, at)))
+        }
         accounts.save(ledger, change)
         _state.update { it.copy(edit = null) }
         change.notice(kind)
@@ -877,6 +887,14 @@ class TradeViewModel(
                 it.copy(sketch = null, selectedDrawing = drawing.id)
             }
         }
+    }
+
+    /** Zieht eine waagrechte Linie bei einem eingetippten Kurs. So geht Zeichnen auch ohne Finger im Chart. */
+    fun addLine(price: Double) {
+        val time = _state.value.series?.times?.lastOrNull() ?: return
+        val tool = DrawingTool.HORIZONTAL_LINE
+        val drawing = accounts.newDrawing(drawingKey(), tool, listOf(TimePoint(time, price)), chartSettings.styleOf(tool))
+        change(DrawingStep(before = null, after = drawing))
     }
 
     fun removeLastPoint() = _state.update { state ->
