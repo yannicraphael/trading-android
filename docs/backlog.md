@@ -6,10 +6,10 @@
 4. Launcher-Icon auf dem Handy prüfen: Zuschnitt, Lesbarkeit in kleiner Grösse, einfarbige Variante für Themen-Icons (Android 13+). `[VERIFY IN CODE]`
 5. Bekannt: Jeder Debug-Build aus GitHub Actions hat eine andere Signatur. Vor einer neuen Debug-Version muss die alte Debug-App deinstalliert werden. Die echte App ist davon nicht betroffen.
 6. Erledigt: `CLAUDE.md`, Abschnitt 1, beschreibt das Redesign.
-7. Zeichnen im Simulator geht nur mit dem Finger. Für die Vorlesefunktion fehlt eine Eingabe der Punkte über Felder.
+7. Zeichnen im Chart geht nur mit dem Finger. Für die Vorlesefunktion fehlt eine Eingabe der Punkte über Felder.
 8. Kapitel aus den drei Büchern. Erledigt: alle 90 Kapitel mit eigenen Grafiken und Fragen.
-9. Später: Notiz und Tagebuch pro Trade (ändert die Datenbank), Spread und Finanzierungskosten, Positionen teilweise schliessen, weitere Kryptowährungen, einzelne Zeichnungen verschieben und löschen, geführte Übungen mit 4-Stunden-Kerzen.
+9. Später: Notiz und Tagebuch pro Trade (ändert die Datenbank), Spread und Finanzierungskosten, Positionen teilweise schliessen, weitere Kryptowährungen, geführte Übungen mit 4-Stunden-Kerzen.
 10. Erledigt: siehe Punkt 6.
-11. Bitpanda Fusion läuft auf dem Handy mit echtem Schlüssel, Bitcoin gibt es dort in Franken (Bild vom 25. Dezember 2026). Offen: Der letzte Volumenbalken ist viel zu gross, siehe Audit, Punkt B1b.
+11. Bitpanda Fusion läuft auf dem Handy mit echtem Schlüssel, Bitcoin gibt es dort in Franken (Bild vom 25. Dezember 2026). Der zu grosse letzte Volumenbalken ist behoben (Audit, Punkt B1b).
 12. Redesign v2 gemäss `docs/brief-redesign-v2.md`. Erledigt: Welle 1 (Datenbasis), Welle 2 (drei Bereiche, Replay, Auftragsblatt, Margin, Liquidation, Konto) und aus Welle 3 der Sprung vom Chart ins Kapitel sowie die eigenen PDFs. Gegenbeispiele stehen in den 30 neuen und zwölf bestehenden Schlüsselkapiteln. Offen: dieselbe Prüfung für die übrigen Kapitel.
-13. Audit `docs/audit-state-of-the-art-2026-12.md`: Zeichnen, Bedienung, Bewegung und neue Funktionen in 22 Schritten. Reihenfolge siehe `docs/entscheidungen.md`. Farbwelt und Einstiegsseite sind entschieden. Erledigt: Übergänge zwischen den Seiten und Zurück-Geste (C1 bis C3).
+13. Audit `docs/audit-state-of-the-art-2026-12.md`: Zeichnen, Bedienung, Bewegung und neue Funktionen in 22 Schritten. Reihenfolge siehe `docs/entscheidungen.md`. Farbwelt und Einstiegsseite sind entschieden. Erledigt: Übergänge zwischen den Seiten und Zurück-Geste (C1 bis C3), Farbwelt Nachtblau mit neuer Schrift und neuen Icons, Zeichnungen antippen, verschieben und einzeln löschen, kleine Korrekturen B1a, B1b, B8, B8a, B9 und B16. Als Nächstes: Farbe, Stil, Sperren, Favoritenleiste und Objektliste für Zeichnungen, danach der Start am letzten Ort.
