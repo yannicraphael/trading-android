@@ -128,7 +128,7 @@ private val SidePanelWidth = 320.dp
 
 /** Ist die Tastatur offen, bleibt darunter kein Platz für Chart und Auftragsblatt zugleich. */
 private val MinHeightForBoth = 440.dp
-private const val SHEET_SHARE = 0.52f
+private const val SHEET_SHARE = 0.6f
 
 /** Unter den Kurswerten und dem Knopf für den Massstab. */
 

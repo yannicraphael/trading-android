@@ -135,17 +135,17 @@ def kerze():
     gefilmt('kerze', lambda: tap('Eine Kerze weiter', 0.5)); [tap(t, 0.4) for t in ['2/s'] if da(t)]; gefilmt('abspielen', lambda: tap('Abspielen', 2)); tap('Anhalten', 1) if da('Anhalten') else None; shot('nach-abspielen')
     print('NEU jank', '\n'.join(l for l in sh('dumpsys', 'gfxinfo', P).splitlines() if 'anky' in l or 'percentile' in l or 'Total frames' in l), flush=True)
 step('kerze', kerze)
-def sicher():
-    tap('Einstellungen', 2); shot('einst-1'); tap('Sicherung', 2, last=False); shot('sicherung-seite')
-    tap('Sicherung erstellen', 3); node('Show roots'); node('Downloads?'); check('Speichern', node('SAVE|Save')); check('Gesichert', has('Gesichert.')); shot('gesichert')
-    tap('Sicherung einspielen', 3); node('Show roots'); node('Downloads?'); check('Datei', node('chartcraft.*|ChartCraft.*')); shot('einspielen'); check('gelesen', has('Es wurde nichts geändert') or da('Einspielen')); print('NEU', texts()[-12:], flush=True)
-    (tap('Einspielen', 2) if da('Einspielen') else None); shot('eingespielt'); geste('zurueck-einst'); check('zurück im Menü', da('Kerzenfarben'))
-step('sicher', sicher)
 def zeile_zeigen(label):
     for _ in range(6):
         m = [n for n in nodes() if label in labels(n)]
         if m and H * 0.15 < center(m[0])[1] < H * 0.85: return
         swipe(W / 2, H * 0.7, W / 2, H * 0.45, 400)
+def sicher():
+    tap('Einstellungen', 2); shot('einst-1'); zeile_zeigen('Sicherung'); tap('Sicherung', 2, last=False); shot('sicherung-seite')
+    tap('Sicherung erstellen', 3); node('Show roots'); node('Downloads?'); check('Speichern', node('SAVE|Save')); check('Gesichert', has('Gesichert.')); shot('gesichert')
+    tap('Sicherung einspielen', 3); node('Show roots'); node('Downloads?'); check('Datei', node('chartcraft.*|ChartCraft.*')); shot('einspielen'); check('gelesen', has('Es wurde nichts geändert') or da('Einspielen')); print('NEU', texts()[-12:], flush=True)
+    (tap('Einspielen', 2) if da('Einspielen') else None); shot('eingespielt'); geste('zurueck-einst'); check('zurück im Menü', da('Kerzenfarben'))
+step('sicher', sicher)
 def waehle(zeile, wert): zeile_zeigen(zeile); tap(zeile, 1.5, last=False); shot('blatt-' + re.sub('[^a-z]', '', zeile.lower())); tap(wert, 1.5); check(f'{zeile}: {wert}', da(wert))
 def optionen():
     waehle('Kerzenfarben', 'Blau und Orange'); zeile_zeigen('Gitter'); tap('Gitter', 1); waehle('Risiko pro Trade', '2.0\xa0%'); zeile_zeigen('Schliessen bestätigen'); tap('Schliessen bestätigen', 1)
@@ -156,23 +156,42 @@ def optionen():
     waehle('Kerzenfarben', 'Grün und Rot'); zeile_zeigen('Gitter'); tap('Gitter', 1); sh('input', 'keyevent', 'BACK'); time.sleep(1); tap('Replay fortsetzen', 3); check('Replay da', da('Eine Kerze weiter')); shot('chart-hell')
 step('optionen', optionen)
 def schliessen():
-    tap('Übersicht', 2); tap('Replay-Konto', 3, last=False); shot('konto-1'); tap('Schliessen', 2); check('ohne Rückfrage zu', not da('Wirklich schliessen?')); shot('konto-2'); tap('Zurück', 1.5)
+    tap('Long', 2); check('Werte sichtbar', da('Liquidation')); shot('auftrag-hell'); node('Long eröffnen'); time.sleep(1); tap('Übersicht', 2); shot('ueb-position'); tap('Replay-Konto', 3, last=False); shot('konto-1')
+    tap('Setup und Notiz hinzufügen', 2); tap('Ausbruch', 1); shot('journal'); sh('input', 'keyevent', 'BACK'); time.sleep(1); check('Eintrag', has('Ausbruch'))
+    tap('Schliessen', 2); check('ohne Rückfrage zu', has('Zurzeit keine.') and not da('Wirklich schliessen?')); shot('konto-2'); tap('Zurück', 1.5)
 step('schliessen', schliessen)
 def zeichnen():
-    tap('Chart', 2); (tap('Zeichnen', 1) if not da('Alle Werkzeuge') else None); tap('Waagrechte Linie', 1); auf(W * 0.5, H * 0.3, 1); check('gezeichnet', da('Aussehen')); tap('Aussehen', 2); shot('stil'); sh('input', 'keyevent', 'BACK'); time.sleep(1); tap('Auswahl aufheben', 1)
+    tap('Chart', 2); (tap('Zeichnen', 1) if not da('Alle Werkzeuge') else None); tap('Waagrechte Linie', 1); auf(W * 0.5, H * 0.3, 1); check('gezeichnet', da('Aussehen')); tap('Aussehen', 2); shot('stil'); sh('input', 'keyevent', 'BACK'); time.sleep(1); sh('input', 'keyevent', 'BACK'); time.sleep(1); check('Auswahl weg', not da('Zeichnung löschen'))
     tap('Indikatoren', 2); shot('indikatoren'); sh('input', 'keyevent', 'BACK'); time.sleep(1); tot(); shot('zeichnung-neustart'); tap('Live', 6); shot('live'); check('Live-Kurs', da('24h')); tap('Replay', 2)
 step('zeichnen', zeichnen)
 def wissen():
     tap('Wissen', 2); shot('wissen'); swipe(W / 2, H * 0.75, W / 2, H * 0.45); t = [n for n in nodes() if 'clickable="true"' in n]; print('NEU', texts()[:30], flush=True)
-    auf(W * 0.4, H * 0.5, 3); shot('kapitel'); [swipe(W / 2, H * 0.8, W / 2, H * 0.2, 200) for _ in range(6)]; shot('kapitel-unten'); tot(); shot('kapitel-neustart')
+    auf(W * 0.4, H * 0.5, 3); tap('5-Wellen-Impuls', 3); shot('kapitel'); [swipe(W / 2, H * 0.8, W / 2, H * 0.2, 200) for _ in range(6)]; shot('kapitel-unten'); tot(); shot('kapitel-neustart')
 step('wissen', wissen)
-def uebersicht():
-    (sh('input', 'keyevent', 'BACK'), time.sleep(1)); tap('Übersicht', 2); shot('uebersicht'); tap('Replay-Konto', 3); shot('konto'); print('NEU', texts()[:40], flush=True); tap('Setup und Notiz hinzufügen', 2); tap('Ausbruch', 1); shot('journal'); sh('input', 'keyevent', 'BACK'); time.sleep(1); check('Eintrag', has('Ausbruch'))
-step('uebersicht', uebersicht)
+def pdf():
+    from PIL import Image, ImageDraw
+    s = []
+    for k in range(1, 400):
+        i = Image.new('RGB', (420, 595), 'white'); d = ImageDraw.Draw(i); [d.text((30, y), f'Seite {k} Zeile {y}', fill='black') for y in range(30, 570, 20)]; s.append(i)
+    s[0].save('/tmp/probe.pdf', save_all=True, append_images=s[1:]); adb('push /tmp/probe.pdf /sdcard/Download/probe.pdf')
+    zeile = 'Eigenes PDF verbinden'
+    for _ in range(12):
+        if da(zeile): break
+        swipe(W / 2, H * 0.8, W / 2, H * 0.2, 200)
+    tap(zeile, 2); shot('buecher-seite'); [tap('PDF wählen', 3, last=False), node('Show roots'), node('Downloads?'), node('probe.pdf')]; check('verbunden', has('Das Buch ist verknüpft.')); sh('input', 'keyevent', 'BACK'); time.sleep(2)
+    n = [l for x in nodes() for l in labels(x) if re.match('S. .* öffnen', l)]; print('NEU', n, flush=True); shot('quellen'); tap(n[0], 4); shot('pdf-1'); seite = lambda: [t for t in texts() if re.fullmatch('Seite [0-9]+', t)]; v = seite(); print('NEU', v, flush=True)
+    gefilmt('pdf-wisch', lambda: sh('input', 'swipe', str(int(W * 0.8)), str(int(H * 0.4)), str(int(W * 0.2)), str(int(H * 0.4)), '200')); shot('pdf-2'); check('geblättert', seite() != v); print('NEU', seite(), flush=True)
+    open('/tmp/doppel.txt', 'w').write(f'type= raw events\ncount= 1\nspeed= 1.0\nstart data >>\nTap({int(W*0.2)},{int(H*0.3)},30)\nUserWait(80)\nTap({int(W*0.2)},{int(H*0.3)},30)\n')
+    subprocess.run(['adb', 'push', '/tmp/doppel.txt', '/sdcard/doppel.txt'], capture_output=True); sh('monkey', '-p', P, '-f', '/sdcard/doppel.txt', '1'); time.sleep(1.5); shot('pdf-gross')
+    v = seite(); sh('input', 'swipe', str(int(W * 0.3)), str(int(H * 0.4)), str(int(W * 0.8)), str(int(H * 0.4)), '300'); time.sleep(1); shot('pdf-geschoben'); check('vergrössert blättert nicht', seite() == v); tap('Weitere Optionen', 1); shot('pdf-menue'); sh('input', 'keyevent', 'BACK'); time.sleep(1); sh('input', 'keyevent', 'BACK'); time.sleep(1)
+step('pdf', pdf)
+def uebung():
+    tap('Wissen', 1); tap('Wissen', 2); zeile_zeigen('Geführte Übungen'); tap('Geführte Übungen', 2); shot('uebungen'); auf(W * 0.4, H * 0.35, 3); shot('uebung'); tap('Zeichnen', 2) if da('Zeichnen') else None; shot('uebung-werkzeuge'); sh('input', 'keyevent', 'BACK'); time.sleep(1); print('NEU', texts()[:20], flush=True); (tap('Übung verlassen, der Stand ist gespeichert', 2) if da('Übung verlassen, der Stand ist gespeichert') else sh('input', 'keyevent', 'BACK')); time.sleep(1)
+step('uebung', uebung)
 def aussehen():
     sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); shot('dunkel'); tap('Übersicht', 2); time.sleep(5); shot('ueb-dunkel'); tap('Einstellungen', 2); shot('einst-dunkel'); sh('input', 'keyevent', 'BACK'); time.sleep(1); tap('Chart', 2); shot('chart-dunkel'); (tap('Zeichnen', 1) if not da('Alle Werkzeuge') else None); shot('zeichnen-dunkel'); tap('Long', 2); shot('auftrag-dunkel'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
     sh('settings', 'put', 'system', 'font_scale', '2.0'); time.sleep(4); shot('gross'); sh('settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)
-    sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '1'); time.sleep(4); shot('quer')
+    sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '1'); time.sleep(4); shot('quer'); check('Leiste links', max(center(n)[0] for n in nodes() if 'Wissen' in labels(n)) < W * 0.4); gefilmt('vollbild', lambda: tap('Vollbild', 1)); shot('quer-voll'); check('Vollbild', not da('Wissen')); sh('input', 'keyevent', 'BACK'); time.sleep(1.5); check('Vollbild beendet', da('Wissen')); tap('Long', 2); shot('quer-auftrag'); sh('input', 'keyevent', 'BACK'); time.sleep(1); tap('Übersicht', 2); shot('quer-ueb'); tap('Wissen', 2); shot('quer-wissen')
 step('aussehen', aussehen)
 crash = adb('logcat -d -b crash'); check('kein Absturz', P not in crash)
 if P in crash: print(crash[-5000:])
