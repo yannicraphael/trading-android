@@ -17,10 +17,10 @@
         ]
       },
       "choices": [
-        {"id": "double-top", "label": "Doppeltop"},
-        {"id": "rectangle", "label": "Rechteck", "whyNot": "Ein Rechteck hat keinen klaren Bruch einer Seite und pendelt länger zwischen beiden Grenzen."},
-        {"id": "triangle", "label": "Dreieck", "whyNot": "Bei einem Dreieck laufen zwei Linien zusammen. Hier liegen die beiden Hochs auf gleicher Höhe, und es gibt nur ein Tief dazwischen."},
-        {"id": "flag", "label": "Flagge", "whyNot": "Eine Flagge ist eine kurze, kleine Pause nach einem steilen Mast. Hier ist der Rücksetzer dafür zu gross."}
+        {"id": "double-top", "label": "Double Top"},
+        {"id": "rectangle", "label": "Rectangle", "whyNot": "Ein Rectangle hat keinen klaren Bruch einer Seite und pendelt länger zwischen beiden Grenzen."},
+        {"id": "triangle", "label": "Triangle", "whyNot": "Bei einem Triangle laufen zwei Linien zusammen. Hier liegen die beiden Hochs auf gleicher Höhe, und es gibt nur ein Tief dazwischen."},
+        {"id": "flag", "label": "Flag", "whyNot": "Eine Flag ist eine kurze, kleine Pause nach einem steilen Mast. Hier ist der Rücksetzer dafür zu gross."}
       ],
       "correctId": "double-top",
       "rule": "Zwei Hochs auf ähnlicher Höhe nach einem Anstieg. Der Schluss unter der Nackenlinie bestätigt die Formation."
@@ -41,10 +41,10 @@
         ]
       },
       "choices": [
-        {"id": "double-bottom", "label": "Doppelboden"},
-        {"id": "inverse-hs", "label": "Umgekehrte Schulter-Kopf-Schulter", "whyNot": "Dafür braucht es drei Tiefs, das mittlere klar am tiefsten. Hier sind es nur zwei auf ähnlicher Höhe."},
-        {"id": "falling-triangle", "label": "Fallendes Dreieck", "whyNot": "Beim fallenden Dreieck sinken die Hochs, und der Kurs bricht eher nach unten aus."},
-        {"id": "flag", "label": "Flagge", "whyNot": "Eine Flagge folgt auf einen steilen Mast und bleibt klein. Hier dreht der Kurs nach einem Abwärtstrend."}
+        {"id": "double-bottom", "label": "Double Bottom"},
+        {"id": "inverse-hs", "label": "Inverse Head and Shoulders", "whyNot": "Dafür braucht es drei Tiefs, das mittlere klar am tiefsten. Hier sind es nur zwei auf ähnlicher Höhe."},
+        {"id": "falling-triangle", "label": "Descending Triangle", "whyNot": "Beim Descending Triangle sinken die Hochs, und der Kurs bricht eher nach unten aus."},
+        {"id": "flag", "label": "Flag", "whyNot": "Eine Flag folgt auf einen steilen Mast und bleibt klein. Hier dreht der Kurs nach einem Abwärtstrend."}
       ],
       "correctId": "double-bottom",
       "rule": "Zwei Tiefs auf ähnlicher Höhe nach einem Rückgang. Der Schluss über der Nackenlinie bestätigt die Formation."
@@ -66,10 +66,10 @@
         ]
       },
       "choices": [
-        {"id": "head-shoulders", "label": "Schulter-Kopf-Schulter"},
-        {"id": "double-top", "label": "Doppeltop", "whyNot": "Ein Doppeltop hat zwei ähnlich hohe Hochs. Hier sind es drei, und das mittlere ragt klar heraus."},
-        {"id": "symmetric-triangle", "label": "Symmetrisches Dreieck", "whyNot": "Die Schwankungen werden hier nicht gleichmässig enger, sondern in der Mitte am grössten."},
-        {"id": "rectangle", "label": "Rechteck", "whyNot": "Die Hochs liegen nicht auf einer waagrechten Linie."}
+        {"id": "head-shoulders", "label": "Head and Shoulders"},
+        {"id": "double-top", "label": "Double Top", "whyNot": "Ein Double Top hat zwei ähnlich hohe Hochs. Hier sind es drei, und das mittlere ragt klar heraus."},
+        {"id": "symmetric-triangle", "label": "Symmetrical Triangle", "whyNot": "Die Schwankungen werden hier nicht gleichmässig enger, sondern in der Mitte am grössten."},
+        {"id": "rectangle", "label": "Rectangle", "whyNot": "Die Hochs liegen nicht auf einer waagrechten Linie."}
       ],
       "correctId": "head-shoulders",
       "rule": "Der Kopf überragt beide Schultern. Der Schluss unter der Nackenlinie bestätigt die Formation."
@@ -91,10 +91,10 @@
         ]
       },
       "choices": [
-        {"id": "inverse-hs", "label": "Umgekehrte Schulter-Kopf-Schulter"},
-        {"id": "double-bottom", "label": "Doppelboden", "whyNot": "Beim Doppelboden liegen zwei Tiefs auf ähnlicher Höhe. Hier ist das mittlere von drei Tiefs klar das tiefste."},
-        {"id": "rising-triangle", "label": "Steigendes Dreieck", "whyNot": "Beim steigenden Dreieck steigen alle Tiefs nacheinander. Hier fällt das zweite tiefer als das erste."},
-        {"id": "rectangle", "label": "Rechteck", "whyNot": "Die Tiefs liegen nicht auf einer waagrechten Linie."}
+        {"id": "inverse-hs", "label": "Inverse Head and Shoulders"},
+        {"id": "double-bottom", "label": "Double Bottom", "whyNot": "Beim Double Bottom liegen zwei Tiefs auf ähnlicher Höhe. Hier ist das mittlere von drei Tiefs klar das tiefste."},
+        {"id": "rising-triangle", "label": "Ascending Triangle", "whyNot": "Beim Ascending Triangle steigen alle Tiefs nacheinander. Hier fällt das zweite tiefer als das erste."},
+        {"id": "rectangle", "label": "Rectangle", "whyNot": "Die Tiefs liegen nicht auf einer waagrechten Linie."}
       ],
       "correctId": "inverse-hs",
       "rule": "Drei Tiefs nach einem Abwärtstrend, das mittlere ist das tiefste. Der Schluss über der Nackenlinie bestätigt die Formation."
@@ -114,10 +114,10 @@
         ]
       },
       "choices": [
-        {"id": "rising-triangle", "label": "Steigendes Dreieck"},
-        {"id": "falling-triangle", "label": "Fallendes Dreieck", "whyNot": "Beim fallenden Dreieck ist die untere Linie waagrecht und die Hochs sinken. Hier ist es umgekehrt."},
-        {"id": "rectangle", "label": "Rechteck", "whyNot": "Beim Rechteck wären auch die Tiefs auf gleicher Höhe. Hier steigen sie."},
-        {"id": "double-top", "label": "Doppeltop", "whyNot": "Der Kurs berührt den Widerstand dreimal, und die Tiefs dazwischen steigen. Ein Bruch nach unten fehlt."}
+        {"id": "rising-triangle", "label": "Ascending Triangle"},
+        {"id": "falling-triangle", "label": "Descending Triangle", "whyNot": "Beim Descending Triangle ist die untere Linie waagrecht und die Hochs sinken. Hier ist es umgekehrt."},
+        {"id": "rectangle", "label": "Rectangle", "whyNot": "Beim Rectangle wären auch die Tiefs auf gleicher Höhe. Hier steigen sie."},
+        {"id": "double-top", "label": "Double Top", "whyNot": "Der Kurs berührt den Widerstand dreimal, und die Tiefs dazwischen steigen. Ein Bruch nach unten fehlt."}
       ],
       "correctId": "rising-triangle",
       "rule": "Waagrechter Widerstand und steigende Tiefs. Das Signal kommt erst mit einem Schluss ausserhalb."
@@ -137,10 +137,10 @@
         ]
       },
       "choices": [
-        {"id": "symmetric-triangle", "label": "Symmetrisches Dreieck"},
-        {"id": "head-shoulders", "label": "Schulter-Kopf-Schulter", "whyNot": "Dafür müsste das mittlere Hoch das höchste sein. Hier sinken die Hochs nacheinander."},
-        {"id": "rising-triangle", "label": "Steigendes Dreieck", "whyNot": "Beim steigenden Dreieck ist die obere Linie waagrecht. Hier fällt sie."},
-        {"id": "rectangle", "label": "Rechteck", "whyNot": "Die Schwankungen werden hier immer enger, beim Rechteck bleiben sie etwa gleich."}
+        {"id": "symmetric-triangle", "label": "Symmetrical Triangle"},
+        {"id": "head-shoulders", "label": "Head and Shoulders", "whyNot": "Dafür müsste das mittlere Hoch das höchste sein. Hier sinken die Hochs nacheinander."},
+        {"id": "rising-triangle", "label": "Ascending Triangle", "whyNot": "Beim Ascending Triangle ist die obere Linie waagrecht. Hier fällt sie."},
+        {"id": "rectangle", "label": "Rectangle", "whyNot": "Die Schwankungen werden hier immer enger, beim Rectangle bleiben sie etwa gleich."}
       ],
       "correctId": "symmetric-triangle",
       "rule": "Sinkende Hochs und steigende Tiefs laufen zusammen. Die Richtung steht erst mit dem Ausbruch fest."
@@ -160,10 +160,10 @@
         ]
       },
       "choices": [
-        {"id": "flag", "label": "Flagge"},
-        {"id": "falling-triangle", "label": "Fallendes Dreieck", "whyNot": "Beim Dreieck laufen die Linien zusammen. Hier verlaufen sie etwa parallel, und der Abstand bleibt gleich."},
-        {"id": "double-top", "label": "Doppeltop", "whyNot": "Es gibt kein zweites Hoch auf der Höhe des ersten."},
-        {"id": "rectangle", "label": "Rechteck", "whyNot": "Die Pause ist leicht nach unten geneigt und kurz. Ein Rechteck verläuft waagrecht."}
+        {"id": "flag", "label": "Flag"},
+        {"id": "falling-triangle", "label": "Descending Triangle", "whyNot": "Beim Triangle laufen die Linien zusammen. Hier verlaufen sie etwa parallel, und der Abstand bleibt gleich."},
+        {"id": "double-top", "label": "Double Top", "whyNot": "Es gibt kein zweites Hoch auf der Höhe des ersten."},
+        {"id": "rectangle", "label": "Rectangle", "whyNot": "Die Pause ist leicht nach unten geneigt und kurz. Ein Rectangle verläuft waagrecht."}
       ],
       "correctId": "flag",
       "rule": "Steiler Mast, danach eine kurze, leicht gegen die Bewegung geneigte Pause. Erwartet wird ein Ausbruch in Richtung des Mastes."
@@ -183,10 +183,10 @@
         ]
       },
       "choices": [
-        {"id": "rectangle", "label": "Rechteck"},
-        {"id": "symmetric-triangle", "label": "Symmetrisches Dreieck", "whyNot": "Die Schwankungen werden nicht enger, Hochs und Tiefs bleiben auf gleicher Höhe."},
-        {"id": "double-top", "label": "Doppeltop", "whyNot": "Der Kurs hat beide Grenzen mehr als zweimal berührt und die untere nicht gebrochen."},
-        {"id": "flag", "label": "Flagge", "whyNot": "Die Phase dauert länger als der Anstieg davor. Eine Flagge ist kurz und klein."}
+        {"id": "rectangle", "label": "Rectangle"},
+        {"id": "symmetric-triangle", "label": "Symmetrical Triangle", "whyNot": "Die Schwankungen werden nicht enger, Hochs und Tiefs bleiben auf gleicher Höhe."},
+        {"id": "double-top", "label": "Double Top", "whyNot": "Der Kurs hat beide Grenzen mehr als zweimal berührt und die untere nicht gebrochen."},
+        {"id": "flag", "label": "Flag", "whyNot": "Die Phase dauert länger als der Anstieg davor. Eine Flag ist kurz und klein."}
       ],
       "correctId": "rectangle",
       "rule": "Der Kurs pendelt zwischen zwei waagrechten Grenzen. Das Signal kommt erst mit einem Schluss ausserhalb."
@@ -219,7 +219,7 @@
       "type": "BREAKOUT",
       "topic": "FORMATIONS",
       "cardId": "double-bottom",
-      "prompt": "Der Kurs verlässt den Doppelboden nach oben. Eher ein echter Ausbruch oder eher ein Fakeout? Achte auf Volumen und Schlusskurse.",
+      "prompt": "Der Kurs verlässt den Double Bottom nach oben. Eher ein echter Ausbruch oder eher ein Fakeout? Achte auf Volumen und Schlusskurse.",
       "spoken": "Mehrere Kerzen schliessen über der Linie. Das Volumen ist dabei deutlich höher als zuvor.",
       "chart": {
         "path": {"points": [{"index": 0, "price": 132}, {"index": 16, "price": 103}, {"index": 24, "price": 113}, {"index": 33, "price": 103.4}, {"index": 43, "price": 116}, {"index": 46, "price": 118}, {"index": 52, "price": 114}, {"index": 66, "price": 130}], "seed": 20, "noise": 1.5, "volumes": [{"from": 41, "to": 46, "factor": 2.6}]},
@@ -2371,7 +2371,7 @@
         {"id": "acc", "label": "Akkumulation, noch unbestätigt"},
         {"id": "dist", "label": "Distribution", "whyNot": "Distribution findet nach einem langen Anstieg statt, nicht nach einem Rückgang."},
         {"id": "trend", "label": "Einen laufenden Aufwärtstrend", "whyNot": "Dafür fehlen höhere Hochs. Der Kurs steckt noch in der Spanne."},
-        {"id": "flag", "label": "Eine Flagge", "whyNot": "Eine Flagge ist kurz und hat wenig Volumen."}
+        {"id": "flag", "label": "Eine Flag", "whyNot": "Eine Flag ist kurz und hat wenig Volumen."}
       ],
       "correctId": "acc",
       "rule": "Viel Volumen ohne neues Tief: Jemand nimmt das Angebot auf. Bestätigt wird es durch den Schluss über der Spanne."
@@ -2721,7 +2721,7 @@
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "triple-top",
-      "prompt": "Der Kurs ist dreimal bei 130.00 gescheitert. Was fehlt zur Bestätigung des Dreifachtops?",
+      "prompt": "Der Kurs ist dreimal bei 130.00 gescheitert. Was fehlt zur Bestätigung des Triple Top?",
       "chart": {
         "path": {"points": [{"index": 0, "price": 102}, {"index": 13, "price": 130}, {"index": 20, "price": 120.2}, {"index": 27, "price": 129.6}, {"index": 34, "price": 120}, {"index": 41, "price": 129.8}, {"index": 45, "price": 124}, {"index": 51, "price": 116}, {"index": 62, "price": 110}], "seed": 821, "noise": 0.9},
         "visible": 46,
@@ -2781,9 +2781,9 @@
       },
       "choices": [
         {"id": "pause", "label": "Eine normale Pause im Trend"},
-        {"id": "double", "label": "Ein bestätigtes Doppeltop", "whyNot": "Dafür müsste der Kurs unter dem Zwischentief schliessen."},
+        {"id": "double", "label": "Ein bestätigtes Double Top", "whyNot": "Dafür müsste der Kurs unter dem Zwischentief schliessen."},
         {"id": "crash", "label": "Ein Absturz auf den Start", "whyNot": "Dafür gibt es kein Zeichen. Der Trend ist intakt."},
-        {"id": "triple", "label": "Ein Dreifachtop", "whyNot": "Dafür bräuchte es drei Hochs und den Bruch der Tiefs."}
+        {"id": "triple", "label": "Ein Triple Top", "whyNot": "Dafür bräuchte es drei Hochs und den Bruch der Tiefs."}
       ],
       "correctId": "pause",
       "rule": "Ein Abprall am alten Hoch ist normal. Solange das Zwischentief hält, gilt der Aufwärtstrend."
@@ -2805,10 +2805,10 @@
         ]
       },
       "choices": [
-        {"id": "cont", "label": "Schulter-Kopf-Schulter als Pause im Trend"},
-        {"id": "top", "label": "Schulter-Kopf-Schulter als Top", "whyNot": "Bei einem Top ragt das mittlere Hoch nach oben, und der Kurs bricht nach unten."},
-        {"id": "triple", "label": "Dreifachboden", "whyNot": "Beim Dreifachboden liegen alle drei Tiefs ähnlich hoch. Hier ist das mittlere klar tiefer."},
-        {"id": "wedge", "label": "Keil", "whyNot": "Bei einem Keil laufen zwei Linien in dieselbe Richtung zusammen."}
+        {"id": "cont", "label": "Head and Shoulders als Pause im Trend"},
+        {"id": "top", "label": "Head and Shoulders als Top", "whyNot": "Bei einem Top ragt das mittlere Hoch nach oben, und der Kurs bricht nach unten."},
+        {"id": "triple", "label": "Triple Bottom", "whyNot": "Beim Triple Bottom liegen alle drei Tiefs ähnlich hoch. Hier ist das mittlere klar tiefer."},
+        {"id": "wedge", "label": "Wedge", "whyNot": "Bei einem Wedge laufen zwei Linien in dieselbe Richtung zusammen."}
       ],
       "correctId": "cont",
       "rule": "Das mittlere Tief ragt nach unten, der Trend davor zeigt nach oben. Mit dem Schluss über der Nackenlinie geht er weiter."
@@ -2877,10 +2877,10 @@
         ]
       },
       "choices": [
-        {"id": "rising", "label": "Steigender Keil"},
+        {"id": "rising", "label": "Rising Wedge"},
         {"id": "channel", "label": "Trendkanal", "whyNot": "Im Trendkanal bleibt der Abstand der Linien gleich. Hier wird er kleiner."},
-        {"id": "symmetric", "label": "Symmetrisches Dreieck", "whyNot": "Dort fällt die obere Linie. Hier steigen beide."},
-        {"id": "flag", "label": "Flagge", "whyNot": "Eine Flagge neigt sich gegen den Trend und hat parallele Linien."}
+        {"id": "symmetric", "label": "Symmetrical Triangle", "whyNot": "Dort fällt die obere Linie. Hier steigen beide."},
+        {"id": "flag", "label": "Flag", "whyNot": "Eine Flag neigt sich gegen den Trend und hat parallele Linien."}
       ],
       "correctId": "rising",
       "rule": "Beide Linien steigen und laufen zusammen. Die Käufer kommen mit jeder Welle weniger weit."
@@ -2890,7 +2890,7 @@
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "wedge",
-      "prompt": "In einem Aufwärtstrend entsteht ein fallender Keil. Wohin bricht der Kurs eher aus?",
+      "prompt": "In einem Aufwärtstrend entsteht ein Falling Wedge. Wohin bricht der Kurs eher aus?",
       "chart": {
         "path": {"points": [{"index": 0, "price": 96}, {"index": 14, "price": 128}, {"index": 20, "price": 117.5}, {"index": 26, "price": 123}, {"index": 32, "price": 114.5}, {"index": 38, "price": 118}, {"index": 44, "price": 111.6}, {"index": 51, "price": 116.5}, {"index": 66, "price": 131}], "seed": 828, "noise": 0.75, "volumes": [{"from": 15, "to": 44, "factor": 0.7}, {"from": 47, "to": 52, "factor": 1.9}]},
         "visible": 45,
@@ -2902,18 +2902,18 @@
       "choices": [
         {"id": "up", "label": "Nach oben"},
         {"id": "down", "label": "Nach unten", "whyNot": "Das wäre in Richtung der Neigung. Es kommt vor, ist aber seltener."},
-        {"id": "side", "label": "Seitwärts bis in die Spitze", "whyNot": "Dann wäre der Keil wertlos."},
+        {"id": "side", "label": "Seitwärts bis in die Spitze", "whyNot": "Dann wäre der Wedge wertlos."},
         {"id": "none", "label": "Das lässt sich gar nicht einschätzen", "whyNot": "Sicher ist es nicht, aber der Trend und die Neigung sprechen für eine Seite."}
       ],
       "correctId": "up",
-      "rule": "Ein Keil, der sich gegen den Trend neigt, ist meistens eine Pause. Du wartest trotzdem auf den Schluss jenseits der Linie."
+      "rule": "Ein Wedge, der sich gegen den Trend neigt, ist meistens eine Pause. Du wartest trotzdem auf den Schluss jenseits der Linie."
     },
     {
       "id": "form2-q-wedge-false",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "wedge",
-      "prompt": "Nach langem Rückgang fällt der Kurs unten aus dem Keil und kehrt sofort zurück. Was heisst das?",
+      "prompt": "Nach langem Rückgang fällt der Kurs unten aus dem Wedge und kehrt sofort zurück. Was heisst das?",
       "chart": {
         "path": {"points": [{"index": 0, "price": 140}, {"index": 12, "price": 116}, {"index": 18, "price": 124}, {"index": 26, "price": 111}, {"index": 33, "price": 117}, {"index": 40, "price": 106.5}, {"index": 44, "price": 110.5}, {"index": 48, "price": 101}, {"index": 52, "price": 108.5}, {"index": 66, "price": 124}], "seed": 829, "noise": 0.75},
         "visible": 53,
@@ -2926,7 +2926,7 @@
         {"id": "trap", "label": "Ein Fehlausbruch, eher ein Zeichen für steigende Kurse"},
         {"id": "short", "label": "Ein bestätigtes Verkaufssignal", "whyNot": "Dafür müsste der Kurs unter der Linie bleiben."},
         {"id": "noise", "label": "Es hat keine Bedeutung", "whyNot": "Ein Fehlausbruch ist eine wertvolle Information über fehlende Verkäufer."},
-        {"id": "channel", "label": "Der Keil wird zum Trendkanal", "whyNot": "Die Linien laufen weiterhin zusammen."}
+        {"id": "channel", "label": "Der Wedge wird zum Trendkanal", "whyNot": "Die Linien laufen weiterhin zusammen."}
       ],
       "correctId": "trap",
       "rule": "Die letzten Verkäufer sind draussen, und der Kurs fällt trotzdem nicht weiter. Das spricht für die andere Richtung."
@@ -3012,10 +3012,10 @@
         ]
       },
       "choices": [
-        {"id": "saucer", "label": "Untertasse mit Henkel"},
-        {"id": "vee", "label": "V-Formation", "whyNot": "Die V-Formation dreht innert weniger Kerzen. Hier dauert die Wende sehr lange."},
-        {"id": "double", "label": "Doppelboden", "whyNot": "Dafür bräuchte es zwei getrennte Tiefs mit einem Hoch dazwischen."},
-        {"id": "triangle", "label": "Symmetrisches Dreieck", "whyNot": "Es gibt keine zwei zusammenlaufenden Linien."}
+        {"id": "saucer", "label": "Rounding Bottom mit Henkel"},
+        {"id": "vee", "label": "V-Reversal", "whyNot": "Das V-Reversal dreht innert weniger Kerzen. Hier dauert die Wende sehr lange."},
+        {"id": "double", "label": "Double Bottom", "whyNot": "Dafür bräuchte es zwei getrennte Tiefs mit einem Hoch dazwischen."},
+        {"id": "triangle", "label": "Symmetrical Triangle", "whyNot": "Es gibt keine zwei zusammenlaufenden Linien."}
       ],
       "correctId": "saucer",
       "rule": "Der Kurs dreht langsam, das Volumen ist in der Mitte am kleinsten. Rechts entsteht der Henkel."
@@ -3025,7 +3025,7 @@
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "rounding",
-      "prompt": "Wie verhält sich das Volumen in einer Untertasse?",
+      "prompt": "Wie verhält sich das Volumen in einem Rounding Bottom?",
       "chart": {
         "path": {"points": [{"index": 0, "price": 128}, {"index": 7, "price": 117}, {"index": 15, "price": 109}, {"index": 24, "price": 104.5}, {"index": 32, "price": 103.4}, {"index": 40, "price": 105}, {"index": 48, "price": 110}, {"index": 56, "price": 118}, {"index": 66, "price": 128}], "seed": 834, "noise": 0.68, "volumes": [{"from": 0, "to": 8, "factor": 1.3}, {"from": 18, "to": 42, "factor": 0.5}, {"from": 48, "to": 60, "factor": 1.4}]},
         "visible": 34
@@ -3080,10 +3080,10 @@
         ]
       },
       "choices": [
-        {"id": "broad", "label": "Verbreiterung"},
-        {"id": "symmetric", "label": "Symmetrisches Dreieck", "whyNot": "Dort werden die Ausschläge kleiner. Hier werden sie grösser."},
-        {"id": "sks", "label": "Schulter-Kopf-Schulter", "whyNot": "Das dritte Hoch müsste tiefer liegen als das zweite."},
-        {"id": "rectangle", "label": "Rechteck", "whyNot": "Beim Rechteck liegen Hochs und Tiefs auf waagrechten Linien."}
+        {"id": "broad", "label": "Broadening"},
+        {"id": "symmetric", "label": "Symmetrical Triangle", "whyNot": "Dort werden die Ausschläge kleiner. Hier werden sie grösser."},
+        {"id": "sks", "label": "Head and Shoulders", "whyNot": "Das dritte Hoch müsste tiefer liegen als das zweite."},
+        {"id": "rectangle", "label": "Rectangle", "whyNot": "Beim Rectangle liegen Hochs und Tiefs auf waagrechten Linien."}
       ],
       "correctId": "broad",
       "rule": "Die Hochs steigen, die Tiefs fallen, und das Volumen wächst mit. Der Markt ist sehr nervös."
@@ -3093,7 +3093,7 @@
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "broadening",
-      "prompt": "In einer Verbreiterung steigt der Kurs gerade auf ein neues Hoch. Was tust du?",
+      "prompt": "In einem Broadening steigt der Kurs gerade auf ein neues Hoch. Was tust du?",
       "chart": {
         "path": {"points": [{"index": 0, "price": 97}, {"index": 12, "price": 121}, {"index": 19, "price": 114}, {"index": 28, "price": 126.2}, {"index": 36, "price": 109.6}, {"index": 45, "price": 131}, {"index": 56, "price": 107}, {"index": 68, "price": 98}], "seed": 837, "noise": 1.05, "volumes": [{"from": 24, "to": 36, "factor": 1.4}, {"from": 37, "to": 56, "factor": 2}]},
         "visible": 46,
@@ -3116,7 +3116,7 @@
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "broadening",
-      "prompt": "Auf eine Verbreiterung folgt ein symmetrisches Dreieck. Was handelst du?",
+      "prompt": "Auf ein Broadening folgt ein Symmetrical Triangle. Was handelst du?",
       "chart": {
         "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 120}, {"index": 15, "price": 116}, {"index": 22, "price": 124.4}, {"index": 29, "price": 112.6}, {"index": 37, "price": 130}, {"index": 44, "price": 109.2}, {"index": 51, "price": 124.4}, {"index": 57, "price": 114}, {"index": 60, "price": 117}, {"index": 66, "price": 109}, {"index": 76, "price": 98}], "seed": 838, "noise": 0.9},
         "visible": 61,
@@ -3126,13 +3126,13 @@
         ]
       },
       "choices": [
-        {"id": "triangle", "label": "Den Ausbruch aus dem Dreieck rechts"},
+        {"id": "triangle", "label": "Den Ausbruch aus dem Triangle rechts"},
         {"id": "left", "label": "Die linke Seite, sobald ich sie erkenne", "whyNot": "Dort gibt es viele Fehlsignale."},
-        {"id": "name", "label": "Nichts, bis der Name feststeht", "whyNot": "Der Name ist nicht wichtig. Das Dreieck gibt dir Signal und Stop-Loss."},
+        {"id": "name", "label": "Nichts, bis der Name feststeht", "whyNot": "Der Name ist nicht wichtig. Das Triangle gibt dir Signal und Stop-Loss."},
         {"id": "middle", "label": "Den Kauf in der Mitte", "whyNot": "In der Mitte gibt es weder Signal noch nahen Stop-Loss."}
       ],
       "correctId": "triangle",
-      "rule": "Die Raute heisst Diamant. Das Signal kommt vom Dreieck auf der rechten Seite."
+      "rule": "Die Raute heisst Diamond. Das Signal kommt vom Triangle auf der rechten Seite."
     },
     {
       "id": "form2-q-move-target",
@@ -5435,30 +5435,30 @@
       "choices": [
         {
           "id": "a",
-          "label": "Steigender Keil",
-          "whyNot": "Beim Keil steigen beide Linien. Hier liegen die Hochs auf gleicher Höhe."
+          "label": "Rising Wedge",
+          "whyNot": "Beim Wedge steigen beide Linien. Hier liegen die Hochs auf gleicher Höhe."
         },
         {
           "id": "b",
-          "label": "Rechteck",
-          "whyNot": "Beim Rechteck sind beide Linien waagrecht. Hier steigen die Tiefs."
+          "label": "Rectangle",
+          "whyNot": "Beim Rectangle sind beide Linien waagrecht. Hier steigen die Tiefs."
         },
-        {"id": "c", "label": "Steigendes Dreieck"},
+        {"id": "c", "label": "Ascending Triangle"},
         {
           "id": "d",
-          "label": "Fallendes Dreieck",
+          "label": "Descending Triangle",
           "whyNot": "Dort ist die untere Linie waagrecht, und die Hochs sinken."
         }
       ],
       "correctId": "c",
-      "rule": "Hochs auf gleicher Höhe und steigende Tiefs ergeben ein steigendes Dreieck."
+      "rule": "Hochs auf gleicher Höhe und steigende Tiefs ergeben ein Ascending Triangle."
     },
     {
       "id": "wissen7-triangle-ascending-2",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "triangle-ascending",
-      "prompt": "Der Widerstand liegt bei 60.00, das erste Tief im Dreieck bei 48.00. Wo liegt das Ziel nach dem Ausbruch?",
+      "prompt": "Der Widerstand liegt bei 60.00, das erste Tief im Triangle bei 48.00. Wo liegt das Ziel nach dem Ausbruch?",
       "chart": {
         "path": {
           "points": [
@@ -5572,25 +5572,25 @@
         ]
       },
       "choices": [
-        {"id": "a", "label": "Fallendes Dreieck"},
+        {"id": "a", "label": "Descending Triangle"},
         {
           "id": "b",
-          "label": "Bärenflagge",
-          "whyNot": "Eine Flagge ist kurz und läuft leicht gegen den Trend."
+          "label": "Bear Flag",
+          "whyNot": "Eine Flag ist kurz und läuft leicht gegen den Trend."
         },
         {
           "id": "c",
-          "label": "Doppelboden",
+          "label": "Double Bottom",
           "whyNot": "Dafür müsste der Kurs über das Zwischenhoch steigen. Hier sinken die Hochs."
         },
         {
           "id": "d",
-          "label": "Steigendes Dreieck",
+          "label": "Ascending Triangle",
           "whyNot": "Dort ist die obere Linie waagrecht, und die Tiefs steigen."
         }
       ],
       "correctId": "a",
-      "rule": "Gleich hohe Tiefs und fallende Hochs ergeben ein fallendes Dreieck."
+      "rule": "Gleich hohe Tiefs und fallende Hochs ergeben ein Descending Triangle."
     },
     {
       "id": "wissen7-triangle-descending-2",
@@ -5643,7 +5643,7 @@
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "triangle-descending",
-      "prompt": "Die Unterstützung liegt bei 80.00, das erste Hoch im Dreieck bei 92.00. Wo liegt das Ziel nach dem Bruch?",
+      "prompt": "Die Unterstützung liegt bei 80.00, das erste Hoch im Triangle bei 92.00. Wo liegt das Ziel nach dem Bruch?",
       "chart": {
         "path": {
           "points": [
@@ -5716,30 +5716,30 @@
       "choices": [
         {
           "id": "a",
-          "label": "Steigendes Dreieck",
+          "label": "Ascending Triangle",
           "whyNot": "Dafür müssten die Hochs auf gleicher Höhe liegen. Hier sinken sie."
         },
         {
           "id": "b",
-          "label": "Fallender Keil",
-          "whyNot": "Beim fallenden Keil sinken beide Linien. Hier steigen die Tiefs."
+          "label": "Falling Wedge",
+          "whyNot": "Beim Falling Wedge sinken beide Linien. Hier steigen die Tiefs."
         },
         {
           "id": "c",
-          "label": "Verbreiterung",
+          "label": "Broadening",
           "whyNot": "Dort laufen die Linien auseinander, hier zusammen."
         },
-        {"id": "d", "label": "Symmetrisches Dreieck"}
+        {"id": "d", "label": "Symmetrical Triangle"}
       ],
       "correctId": "d",
-      "rule": "Sinkende Hochs und steigende Tiefs ergeben ein symmetrisches Dreieck."
+      "rule": "Sinkende Hochs und steigende Tiefs ergeben ein Symmetrical Triangle."
     },
     {
       "id": "wissen7-triangle-symmetric-2",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "triangle-symmetric",
-      "prompt": "Vor diesem Dreieck lief ein klarer Abwärtstrend. Welcher Ausbruch ist wahrscheinlicher?",
+      "prompt": "Vor diesem Triangle lief ein klarer Abwärtstrend. Welcher Ausbruch ist wahrscheinlicher?",
       "chart": {
         "path": {
           "points": [
@@ -5774,7 +5774,7 @@
       "choices": [
         {
           "id": "a",
-          "label": "Gar keiner, der Kurs bleibt im Dreieck",
+          "label": "Gar keiner, der Kurs bleibt im Triangle",
           "whyNot": "Die Linien laufen zusammen, darum muss der Kurs es verlassen."
         },
         {
@@ -5786,18 +5786,18 @@
         {
           "id": "d",
           "label": "Beide Richtungen sind genau gleich wahrscheinlich",
-          "whyNot": "Das Dreieck ist häufiger eine Pause als eine Wende."
+          "whyNot": "Das Triangle ist häufiger eine Pause als eine Wende."
         }
       ],
       "correctId": "c",
-      "rule": "Ein symmetrisches Dreieck ist meistens eine Pause im bestehenden Trend."
+      "rule": "Ein Symmetrical Triangle ist meistens eine Pause im bestehenden Trend."
     },
     {
       "id": "wissen7-triangle-symmetric-3",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "triangle-symmetric",
-      "prompt": "Das Dreieck beginnt bei Kerze 10, die Spitze liegt bei Kerze 62. Wann kommt ein guter Ausbruch?",
+      "prompt": "Das Triangle beginnt bei Kerze 10, die Spitze liegt bei Kerze 62. Wann kommt ein guter Ausbruch?",
       "chart": {
         "path": {
           "points": [
@@ -5825,7 +5825,7 @@
         {
           "id": "c",
           "label": "Etwa bei Kerze 20",
-          "whyNot": "Dann ist das Dreieck noch gar nicht fertig."
+          "whyNot": "Dann ist das Triangle noch gar nicht fertig."
         },
         {
           "id": "d",
@@ -5874,13 +5874,13 @@
         ]
       },
       "choices": [
-        {"id": "a", "label": "Steigender Keil"},
+        {"id": "a", "label": "Rising Wedge"},
         {
           "id": "b",
-          "label": "Steigendes Dreieck",
+          "label": "Ascending Triangle",
           "whyNot": "Dafür müsste die obere Linie waagrecht liegen. Hier steigen beide."
         },
-        {"id": "c", "label": "Fallender Keil", "whyNot": "Dort fallen beide Linien."},
+        {"id": "c", "label": "Falling Wedge", "whyNot": "Dort fallen beide Linien."},
         {
           "id": "d",
           "label": "Trendkanal",
@@ -5888,14 +5888,14 @@
         }
       ],
       "correctId": "a",
-      "rule": "Beide Linien steigen, die untere steiler: Das ist ein steigender Keil."
+      "rule": "Beide Linien steigen, die untere steiler: Das ist ein Rising Wedge."
     },
     {
       "id": "wissen7-wedge-rising-2",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "wedge-rising",
-      "prompt": "Ein steigender Keil steht in einem Abwärtstrend. Was erwartest du nach dem Bruch der unteren Linie?",
+      "prompt": "Ein Rising Wedge steht in einem Abwärtstrend. Was erwartest du nach dem Bruch der unteren Linie?",
       "chart": {
         "path": {
           "points": [
@@ -5930,18 +5930,18 @@
       "choices": [
         {
           "id": "a",
-          "label": "Ein neues Hoch im Keil",
-          "whyNot": "Mit dem Bruch der unteren Linie ist der Keil beendet."
+          "label": "Ein neues Hoch im Wedge",
+          "whyNot": "Mit dem Bruch der unteren Linie ist der Wedge beendet."
         },
         {
           "id": "b",
           "label": "Eine Seitwärtsphase ohne Richtung",
-          "whyNot": "Gerade nach Keilen folgt oft eine schnelle Bewegung."
+          "whyNot": "Gerade nach Wedges folgt oft eine schnelle Bewegung."
         },
         {
           "id": "c",
           "label": "Eine Wende nach oben",
-          "whyNot": "Der Keil war nur eine Erholung. Sein Bruch bestätigt den Abwärtstrend."
+          "whyNot": "Der Wedge war nur eine Erholung. Sein Bruch bestätigt den Abwärtstrend."
         },
         {"id": "d", "label": "Der Abwärtstrend geht weiter"}
       ],
@@ -5953,7 +5953,7 @@
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "wedge-rising",
-      "prompt": "Der Keil begann bei 104.00, der Kurs bricht bei 112.50 nach unten. Wo liegt das erste Ziel?",
+      "prompt": "Der Wedge begann bei 104.00, der Kurs bricht bei 112.50 nach unten. Wo liegt das erste Ziel?",
       "chart": {
         "path": {
           "points": [
@@ -5976,7 +5976,7 @@
         {
           "id": "a",
           "label": "Bei 121.00",
-          "whyNot": "Das liegt über dem Bruch. Der Keil bricht aber nach unten."
+          "whyNot": "Das liegt über dem Bruch. Der Wedge bricht aber nach unten."
         },
         {"id": "b", "label": "Bei 112.50", "whyNot": "Das ist die Stelle des Bruchs."},
         {
@@ -5984,10 +5984,10 @@
           "label": "Bei 0.00",
           "whyNot": "Eine Formation sagt nie einen Totalverlust voraus."
         },
-        {"id": "d", "label": "Bei 104.00, am Anfang des Keils"}
+        {"id": "d", "label": "Bei 104.00, am Anfang des Wedge"}
       ],
       "correctId": "d",
-      "rule": "Der Anstieg im Keil wird meist ganz zurückgenommen. Darum ist sein Anfang das erste Ziel."
+      "rule": "Der Anstieg im Wedge wird meist ganz zurückgenommen. Darum ist sein Anfang das erste Ziel."
     },
     {
       "id": "wissen7-wedge-falling-1",
@@ -6028,28 +6028,28 @@
         ]
       },
       "choices": [
-        {"id": "a", "label": "Symmetrisches Dreieck", "whyNot": "Dafür müssten die Tiefs steigen."},
-        {"id": "b", "label": "Fallender Keil"},
+        {"id": "a", "label": "Symmetrical Triangle", "whyNot": "Dafür müssten die Tiefs steigen."},
+        {"id": "b", "label": "Falling Wedge"},
         {
           "id": "c",
-          "label": "Fallendes Dreieck",
+          "label": "Descending Triangle",
           "whyNot": "Dort liegt die untere Linie waagrecht. Hier fällt auch sie."
         },
         {
           "id": "d",
-          "label": "Bärenflagge",
-          "whyNot": "Eine Bärenflagge steigt leicht an und folgt auf einen steilen Rückgang."
+          "label": "Bear Flag",
+          "whyNot": "Eine Bear Flag steigt leicht an und folgt auf einen steilen Rückgang."
         }
       ],
       "correctId": "b",
-      "rule": "Beide Linien fallen, die obere steiler: Das ist ein fallender Keil."
+      "rule": "Beide Linien fallen, die obere steiler: Das ist ein Falling Wedge."
     },
     {
       "id": "wissen7-wedge-falling-2",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "wedge-falling",
-      "prompt": "Der Kurs steckt noch im fallenden Keil. Was ist dein Kaufsignal?",
+      "prompt": "Der Kurs steckt noch im Falling Wedge. Was ist dein Kaufsignal?",
       "chart": {
         "path": {
           "points": [
@@ -6101,14 +6101,14 @@
         }
       ],
       "correctId": "c",
-      "rule": "Der Keil ist erst mit dem Schluss über der oberen Linie ein Kaufsignal."
+      "rule": "Der Wedge ist erst mit dem Schluss über der oberen Linie ein Kaufsignal."
     },
     {
       "id": "wissen7-wedge-falling-3",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "wedge-falling",
-      "prompt": "Einstieg 106.00, Stop-Loss 102.00, der Keil begann bei 116.00. Wie gross ist das R:R?",
+      "prompt": "Einstieg 106.00, Stop-Loss 102.00, der Wedge begann bei 116.00. Wie gross ist das R:R?",
       "chart": {
         "path": {
           "points": [
@@ -6180,30 +6180,30 @@
       "choices": [
         {
           "id": "a",
-          "label": "Bärenflagge",
-          "whyNot": "Dort steht ein steiler Rückgang davor, und die Flagge steigt leicht."
+          "label": "Bear Flag",
+          "whyNot": "Dort steht ein steiler Rückgang davor, und die Flag steigt leicht."
         },
         {
           "id": "b",
-          "label": "Fallender Keil",
-          "whyNot": "Beim Keil laufen die Linien zusammen und die Form dauert länger."
+          "label": "Falling Wedge",
+          "whyNot": "Beim Wedge laufen die Linien zusammen und die Form dauert länger."
         },
-        {"id": "c", "label": "Bullenflagge"},
+        {"id": "c", "label": "Bull Flag"},
         {
           "id": "d",
-          "label": "Doppeltop",
+          "label": "Double Top",
           "whyNot": "Dafür müsste der Kurs zweimal dasselbe Hoch erreichen und dann den Tiefpunkt dazwischen brechen."
         }
       ],
       "correctId": "c",
-      "rule": "Ein steiler Mast und eine kurze, leicht fallende Pause ergeben eine Bullenflagge."
+      "rule": "Ein steiler Mast und eine kurze, leicht fallende Pause ergeben eine Bull Flag."
     },
     {
       "id": "wissen7-bull-flag-2",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "bull-flag",
-      "prompt": "Der Mast reicht von 50.00 bis 70.00, der Kurs bricht bei 66.00 aus der Flagge aus. Wo liegt das Ziel?",
+      "prompt": "Der Mast reicht von 50.00 bis 70.00, der Kurs bricht bei 66.00 aus der Flag aus. Wo liegt das Ziel?",
       "chart": {
         "path": {
           "points": [
@@ -6269,20 +6269,20 @@
           "label": "Der Stop-Loss muss jetzt weiter weg",
           "whyNot": "Man passt den Stop-Loss nicht an, um eine Idee zu retten."
         },
-        {"id": "b", "label": "Das ist keine gute Flagge mehr"},
+        {"id": "b", "label": "Das ist keine gute Flag mehr"},
         {
           "id": "c",
-          "label": "Es ist jetzt eine Bärenflagge",
+          "label": "Es ist jetzt eine Bear Flag",
           "whyNot": "Dafür bräuchte es einen steilen Rückgang davor."
         },
         {
           "id": "d",
-          "label": "Je tiefer die Flagge, desto stärker der Ausbruch",
+          "label": "Je tiefer die Flag, desto stärker der Ausbruch",
           "whyNot": "Eine tiefe Pause zeigt, dass viele verkaufen."
         }
       ],
       "correctId": "b",
-      "rule": "Zwei Drittel des Mastes sind weg. Eine Flagge soll weniger als die Hälfte abgeben."
+      "rule": "Zwei Drittel des Mastes sind weg. Eine Flag soll weniger als die Hälfte abgeben."
     },
     {
       "id": "wissen7-bear-flag-1",
@@ -6325,23 +6325,23 @@
       "choices": [
         {
           "id": "a",
-          "label": "Doppelboden",
+          "label": "Double Bottom",
           "whyNot": "Dafür bräuchte es zwei Tiefs auf ähnlicher Höhe und einen Ausbruch nach oben."
         },
-        {"id": "b", "label": "Bärenflagge"},
+        {"id": "b", "label": "Bear Flag"},
         {
           "id": "c",
-          "label": "Steigendes Dreieck",
+          "label": "Ascending Triangle",
           "whyNot": "Dort liegt die obere Linie waagrecht."
         },
         {
           "id": "d",
-          "label": "Bullenflagge",
-          "whyNot": "Dort steht ein steiler Anstieg davor, und die Flagge fällt leicht."
+          "label": "Bull Flag",
+          "whyNot": "Dort steht ein steiler Anstieg davor, und die Flag fällt leicht."
         }
       ],
       "correctId": "b",
-      "rule": "Ein steiler Rückgang und eine kurze, leicht steigende Pause ergeben eine Bärenflagge."
+      "rule": "Ein steiler Rückgang und eine kurze, leicht steigende Pause ergeben eine Bear Flag."
     },
     {
       "id": "wissen7-bear-flag-2",
@@ -6434,7 +6434,7 @@
       "choices": [
         {
           "id": "a",
-          "label": "Bei einer Flagge braucht es keinen",
+          "label": "Bei einer Flag braucht es keinen",
           "whyNot": "Gerade nach oben kann es bei einem Squeeze sehr schnell gehen."
         },
         {
@@ -6442,15 +6442,15 @@
           "label": "Auf den Einstieg",
           "whyNot": "Dann löst ihn die erste kleine Schwankung aus."
         },
-        {"id": "c", "label": "Über das Hoch der Flagge"},
+        {"id": "c", "label": "Über das Hoch der Flag"},
         {
           "id": "d",
-          "label": "Unter das Tief der Flagge",
+          "label": "Unter das Tief der Flag",
           "whyNot": "Dort läge dein Ziel. Ein Short verliert, wenn der Kurs steigt."
         }
       ],
       "correctId": "c",
-      "rule": "Ein Short verliert bei steigenden Kursen. Über dem Hoch der Flagge ist die Idee widerlegt."
+      "rule": "Ein Short verliert bei steigenden Kursen. Über dem Hoch der Flag ist die Idee widerlegt."
     },
     {
       "id": "wissen7-pennant-1",
@@ -6493,30 +6493,30 @@
       "choices": [
         {
           "id": "a",
-          "label": "Symmetrisches Dreieck über Monate",
+          "label": "Symmetrical Triangle über Monate",
           "whyNot": "Die Pause ist viel kürzer und folgt direkt auf einen steilen Mast."
         },
-        {"id": "b", "label": "Bullischer Wimpel"},
+        {"id": "b", "label": "Bullischer Pennant"},
         {
           "id": "c",
-          "label": "Steigender Keil",
+          "label": "Rising Wedge",
           "whyNot": "Dort steigen beide Linien, und der Bruch geht eher nach unten."
         },
         {
           "id": "d",
-          "label": "Bullenflagge",
-          "whyNot": "Bei der Flagge sind die Linien parallel. Hier laufen sie zusammen."
+          "label": "Bull Flag",
+          "whyNot": "Bei der Flag sind die Linien parallel. Hier laufen sie zusammen."
         }
       ],
       "correctId": "b",
-      "rule": "Steiler Mast, danach wenige, rasch kleiner werdende Schwankungen: ein Wimpel."
+      "rule": "Steiler Mast, danach wenige, rasch kleiner werdende Schwankungen: ein Pennant."
     },
     {
       "id": "wissen7-pennant-2",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "pennant",
-      "prompt": "Der Mast misst 25.00 Punkte, der Wimpel ist 7.00 Punkte hoch. Womit rechnest du das Ziel?",
+      "prompt": "Der Mast misst 25.00 Punkte, der Pennant ist 7.00 Punkte hoch. Womit rechnest du das Ziel?",
       "chart": {
         "path": {
           "points": [
@@ -6538,19 +6538,19 @@
       "choices": [
         {
           "id": "a",
-          "label": "Ein Wimpel hat kein Ziel",
+          "label": "Ein Pennant hat kein Ziel",
           "whyNot": "Er hat eines, nämlich die Länge des Mastes ab dem Ausbruch."
         },
         {"id": "b", "label": "Mit den 25.00 Punkten des Mastes"},
         {"id": "c", "label": "Mit beiden zusammen", "whyNot": "Es zählt nur die Länge des Mastes."},
         {
           "id": "d",
-          "label": "Mit den 7.00 Punkten des Wimpels",
-          "whyNot": "So rechnest du bei einem symmetrischen Dreieck ohne Mast."
+          "label": "Mit den 7.00 Punkten des Pennant",
+          "whyNot": "So rechnest du bei einem Symmetrical Triangle ohne Mast."
         }
       ],
       "correctId": "b",
-      "rule": "Beim Wimpel erwartest du einen zweiten Schub, der so lang ist wie der erste."
+      "rule": "Beim Pennant erwartest du einen zweiten Schub, der so lang ist wie der erste."
     },
     {
       "id": "wissen7-pennant-3",
@@ -6591,17 +6591,17 @@
         ]
       },
       "choices": [
-        {"id": "a", "label": "Ich behandle sie als Dreieck und rechne mit dessen Höhe"},
+        {"id": "a", "label": "Ich behandle sie als Triangle und rechne mit dessen Höhe"},
         {
           "id": "b",
           "label": "Das Ziel wird umso grösser",
           "whyNot": "Eine lange Pause verlängert den Mast nicht."
         },
-        {"id": "c", "label": "Es bleibt immer ein Wimpel", "whyNot": "Wimpel sind sehr kurz."},
+        {"id": "c", "label": "Es bleibt immer ein Pennant", "whyNot": "Pennants sind sehr kurz."},
         {"id": "d", "label": "Der Mast zählt doppelt", "whyNot": "So eine Regel gibt es nicht."}
       ],
       "correctId": "a",
-      "rule": "Ein Wimpel ist kurz. Zieht sich die Pause hin, ist es ein normales Dreieck."
+      "rule": "Ein Pennant ist kurz. Zieht sich die Pause hin, ist es ein normales Triangle."
     },
     {
       "id": "wissen7-inverse-head-shoulders-1",
@@ -6659,18 +6659,18 @@
       "choices": [
         {
           "id": "a",
-          "label": "Schulter-Kopf-Schulter am Top",
+          "label": "Head and Shoulders am Top",
           "whyNot": "Dieses Muster besteht aus drei Hochs nach einem Anstieg."
         },
-        {"id": "b", "label": "Umgekehrte Schulter-Kopf-Schulter"},
+        {"id": "b", "label": "Inverse Head and Shoulders"},
         {
           "id": "c",
-          "label": "Fallendes Dreieck",
+          "label": "Descending Triangle",
           "whyNot": "Dort liegen die Tiefs auf einer waagrechten Linie."
         },
         {
           "id": "d",
-          "label": "Dreifachboden",
+          "label": "Triple Bottom",
           "whyNot": "Dort liegen alle drei Tiefs auf ähnlicher Höhe. Hier ragt das mittlere heraus."
         }
       ],
@@ -6811,18 +6811,18 @@
       "choices": [
         {
           "id": "a",
-          "label": "Schulter-Kopf-Schulter",
+          "label": "Head and Shoulders",
           "whyNot": "Die Hochs links und rechts sind gleich hoch, dazwischen gibt es keinen Kopf."
         },
         {"id": "b", "label": "Cup & Handle"},
         {
           "id": "c",
-          "label": "Doppelboden",
+          "label": "Double Bottom",
           "whyNot": "Dafür bräuchte es zwei getrennte Tiefs. Hier ist es ein einziger runder Boden."
         },
         {
           "id": "d",
-          "label": "V-Formation",
+          "label": "V-Reversal",
           "whyNot": "Der Kurs dreht hier langsam und nicht in wenigen Kerzen."
         }
       ],
@@ -7016,11 +7016,11 @@
         {
           "id": "d",
           "label": "Nach einem Schluss unter dem Tief",
-          "whyNot": "Dann ist der Doppelboden widerlegt."
+          "whyNot": "Dann ist der Double Bottom widerlegt."
         }
       ],
       "correctId": "b",
-      "rule": "Erst der Schluss über dem Hoch zwischen den Tiefs bestätigt den Doppelboden."
+      "rule": "Erst der Schluss über dem Hoch zwischen den Tiefs bestätigt den Double Bottom."
     },
     {
       "id": "wissen7-adam-eve-3",
@@ -7297,7 +7297,7 @@
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "quasimodo",
-      "prompt": "Was unterscheidet das Quasimodo von einer Schulter-Kopf-Schulter?",
+      "prompt": "Was unterscheidet das Quasimodo von einer Head and Shoulders?",
       "chart": {
         "path": {
           "points": [
@@ -7583,7 +7583,7 @@
       "choices": [
         {
           "id": "a",
-          "label": "Eine Bullenflagge",
+          "label": "Eine Bull Flag",
           "whyNot": "Davor müsste ein steiler Anstieg stehen."
         },
         {"id": "b", "label": "Eine Erholung ohne Kraft"},
@@ -7594,7 +7594,7 @@
         },
         {
           "id": "d",
-          "label": "Ein Doppelboden",
+          "label": "Ein Double Bottom",
           "whyNot": "Dafür bräuchte es ein zweites Tief und einen Ausbruch."
         }
       ],
@@ -7730,11 +7730,11 @@
           "label": "Ein gewöhnliches Gap",
           "whyNot": "Gewöhnliche Lücken liegen in Seitwärtsphasen und bedeuten wenig."
         },
-        {"id": "c", "label": "Eine Umkehrinsel"},
+        {"id": "c", "label": "Ein Island Reversal"},
         {
           "id": "d",
-          "label": "Eine Flagge",
-          "whyNot": "Bei einer Flagge gibt es keine Lücken auf beiden Seiten."
+          "label": "Eine Flag",
+          "whyNot": "Bei einer Flag gibt es keine Lücken auf beiden Seiten."
         }
       ],
       "correctId": "c",
@@ -7771,7 +7771,7 @@
         {"id": "a", "label": "Das Signal wird stärker", "whyNot": "Die Wende hat nicht gehalten."},
         {
           "id": "b",
-          "label": "Die Insel wird zum Doppeltop",
+          "label": "Die Insel wird zum Double Top",
           "whyNot": "Dafür müsste das Tief dazwischen brechen."
         },
         {
@@ -7782,14 +7782,14 @@
         {"id": "d", "label": "Das Signal ist ungültig"}
       ],
       "correctId": "d",
-      "rule": "Eine Umkehrinsel gilt nur, solange die zweite Lücke offen bleibt."
+      "rule": "Ein Island Reversal gilt nur, solange die zweite Lücke offen bleibt."
     },
     {
       "id": "wissen7-island-reversal-3",
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "island-reversal",
-      "prompt": "Warum sind Umkehrinseln bei Bitcoin so selten?",
+      "prompt": "Warum sind Island Reversals bei Bitcoin so selten?",
       "chart": {
         "path": {
           "points": [
@@ -7833,7 +7833,7 @@
       "type": "PATTERN",
       "topic": "FORMATIONS",
       "cardId": "wolfe-wave",
-      "prompt": "Wo liegt das Ziel einer Wolfe-Welle?",
+      "prompt": "Wo liegt das Ziel einer Wolfe Wave?",
       "chart": {
         "path": {
           "points": [
@@ -7901,7 +7901,7 @@
         {
           "id": "a",
           "label": "Auf der Linie durch Punkt 2 und 4",
-          "whyNot": "Diese Linie begrenzt den Keil oben."
+          "whyNot": "Diese Linie begrenzt den Wedge oben."
         },
         {
           "id": "b",
@@ -7911,12 +7911,12 @@
         {
           "id": "c",
           "label": "Eine Mastlänge über dem Ausbruch",
-          "whyNot": "So rechnest du bei Flaggen."
+          "whyNot": "So rechnest du bei Flags."
         },
         {"id": "d", "label": "Auf der verlängerten Linie durch Punkt 1 und 4"}
       ],
       "correctId": "d",
-      "rule": "Die Linie 1-4 ist die Ziellinie der Wolfe-Welle."
+      "rule": "Die Linie 1-4 ist die Ziellinie der Wolfe Wave."
     },
     {
       "id": "wissen7-wolfe-wave-2",
@@ -9055,7 +9055,7 @@
           "whyNot": "Dort macht Welle B ein neues Hoch."
         },
         {"id": "b", "label": "Ein Zickzack", "whyNot": "Ein Zickzack hat nur drei Wellen."},
-        {"id": "c", "label": "Ein Dreieck A-B-C-D-E"},
+        {"id": "c", "label": "Ein Triangle A-B-C-D-E"},
         {
           "id": "d",
           "label": "Ein neuer Impuls",
@@ -9063,7 +9063,7 @@
         }
       ],
       "correctId": "c",
-      "rule": "Fünf kleiner werdende Wellen bilden ein Korrektur-Dreieck."
+      "rule": "Fünf kleiner werdende Wellen bilden ein Korrektur-Triangle."
     },
     {
       "id": "wissen7-elliott-complex-2",
@@ -9113,7 +9113,7 @@
         {"id": "a", "label": "Zickzack", "whyNot": "Dort nimmt B nur einen Teil von A zurück."},
         {"id": "b", "label": "Laufende Flat", "whyNot": "Dort bleibt C über dem Ende von A."},
         {"id": "c", "label": "Expandierte Flat"},
-        {"id": "d", "label": "Dreieck", "whyNot": "Dort wird jede Welle kleiner."}
+        {"id": "d", "label": "Triangle", "whyNot": "Dort wird jede Welle kleiner."}
       ],
       "correctId": "c",
       "rule": "B über dem Start und C unter dem Ende von A: Das ist die expandierte Flat."
@@ -9123,7 +9123,7 @@
       "type": "PATTERN",
       "topic": "ELLIOTT",
       "cardId": "elliott-complex",
-      "prompt": "Du siehst ein Dreieck in Welle 4. Was erwartest du danach?",
+      "prompt": "Du siehst ein Triangle in Welle 4. Was erwartest du danach?",
       "chart": {
         "path": {
           "points": [
@@ -9164,13 +9164,13 @@
         },
         {
           "id": "c",
-          "label": "Nichts, Dreiecke haben keine Folge",
-          "whyNot": "Gerade nach Dreiecken folgt oft ein schneller Schub."
+          "label": "Nichts, Triangles haben keine Folge",
+          "whyNot": "Gerade nach Triangles folgt oft ein schneller Schub."
         },
         {"id": "d", "label": "Noch einen Schub, danach eine Korrektur"}
       ],
       "correctId": "d",
-      "rule": "Ein Dreieck steht vor der letzten Bewegung in Trendrichtung."
+      "rule": "Ein Triangle steht vor der letzten Bewegung in Trendrichtung."
     },
     {
       "id": "wissen7-pitchfork-1",
@@ -9454,7 +9454,7 @@
       "type": "PATTERN",
       "topic": "TREND_VOLUME",
       "cardId": "liquidity",
-      "prompt": "Der Kurs sticht unter das Doppeltief und schliesst wieder darüber. Was war das eher?",
+      "prompt": "Der Kurs sticht unter den Double Bottom und schliesst wieder darüber. Was war das eher?",
       "chart": {
         "path": {
           "points": [
@@ -9566,7 +9566,7 @@
           "label": "Ein Order Block",
           "whyNot": "Das ist die letzte Gegenkerze vor dem Schub."
         },
-        {"id": "b", "label": "Ein Doppelboden", "whyNot": "Dafür bräuchte es zwei Tiefs."},
+        {"id": "b", "label": "Ein Double Bottom", "whyNot": "Dafür bräuchte es zwei Tiefs."},
         {
           "id": "c",
           "label": "Ein Change of Character",

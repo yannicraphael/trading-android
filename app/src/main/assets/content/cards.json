@@ -872,9 +872,9 @@
                 "header": ["Muster", "Merkmal", "Aussage"],
                 "rows": [
                   ["Einfaches Kaufsignal", "X übersteigt die letzte X-Säule", "erster Hinweis"],
-                  ["Dreifachtop", "X übersteigt zwei gleich hohe X-Säulen", "stärkeres Signal"],
+                  ["Triple Top", "X übersteigt zwei gleich hohe X-Säulen", "stärkeres Signal"],
                   ["Steigende Böden", "auch die O-Säulen enden höher", "Käufer rücken nach"],
-                  ["Dreieck", "Säulen werden immer kürzer", "Ausbruch steht bevor"]
+                  ["Triangle", "Säulen werden immer kürzer", "Ausbruch steht bevor"]
                 ]
               },
               {"type": "TEXT", "text": "Je mehr Säulen vor dem Ausbruch auf gleicher Höhe enden, desto wichtiger ist er."}
@@ -1365,7 +1365,7 @@
                   ["Kurs", "läuft seitwärts, fällt nicht mehr weiter", "läuft seitwärts, steigt nicht mehr weiter"],
                   ["Volumen", "hoch, vor allem an den Tiefs", "hoch, vor allem an den Hochs"],
                   ["Nachrichten", "schlecht, trotzdem kein neues Tief", "sehr gut, trotzdem kein neues Hoch"],
-                  ["Typische Formen", "Doppelboden, umgekehrte Schulter-Kopf-Schulter", "Doppeltop, Schulter-Kopf-Schulter"]
+                  ["Typische Formen", "Double Bottom, Inverse Head and Shoulders", "Double Top, Head and Shoulders"]
                 ]
               },
               {
@@ -2018,8 +2018,8 @@
     {
       "id": "double-top",
       "topic": "FORMATIONS",
-      "title": "Doppeltop",
-      "summary": "Mögliche Umkehr nach einem Aufwärtstrend",
+      "title": "Double Top",
+      "summary": "Doppeltop: Mögliche Umkehr nach einem Aufwärtstrend",
       "bias": "SHORT",
       "explanation": "Nach einem Anstieg scheitert der Kurs zweimal in einem ähnlichen Bereich. Das zeigt, dass den Käufern dort die Kraft ausgeht. Die Nackenlinie liegt am Tief zwischen den beiden Hochs. Erst wenn der Kurs darunter schliesst, gilt die Formation als bestätigt.",
       "checklist": [
@@ -2047,7 +2047,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Ein Doppeltop erzählt von Käufern, denen die Kraft ausgeht. Der Kurs erreicht nach einem langen Anstieg ein Hoch und fällt zurück. Beim zweiten Versuch kommt er nur noch etwa gleich weit. Wer beim ersten Hoch gekauft hat, wird nervös. Fällt der Kurs unter das Tief zwischen den Hochs, sind alle Käufer dieser Phase im Minus, und viele steigen aus."
+                "text": "Ein Double Top erzählt von Käufern, denen die Kraft ausgeht. Der Kurs erreicht nach einem langen Anstieg ein Hoch und fällt zurück. Beim zweiten Versuch kommt er nur noch etwa gleich weit. Wer beim ersten Hoch gekauft hat, wird nervös. Fällt der Kurs unter das Tief zwischen den Hochs, sind alle Käufer dieser Phase im Minus, und viele steigen aus."
               },
               {"type": "TEXT", "text": "Von weitem sieht das Muster aus wie ein M. Stefan Salomon nennt es darum M-Formation."}
             ]
@@ -2108,9 +2108,9 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Rechteck: Ohne Bruch der Nackenlinie kann der Kurs einfach seitwärts laufen und danach weiter steigen. Das ist sogar häufig.",
+                  "Rectangle: Ohne Bruch der Nackenlinie kann der Kurs einfach seitwärts laufen und danach weiter steigen. Das ist sogar häufig.",
                   "Zwei Hochs dicht nebeneinander: Ohne deutlichen Rücksetzer ist es nur eine kurze Pause.",
-                  "Dreifachtop: Ein dritter Versuch auf gleicher Höhe ist möglich. Die Regeln bleiben gleich."
+                  "Triple Top: Ein dritter Versuch auf gleicher Höhe ist möglich. Die Regeln bleiben gleich."
                 ]
               }
             ]
@@ -2145,7 +2145,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Zwei gleich hohe Hochs sind noch kein Doppeltop. Hier fällt der Kurs bis 112.40, schliesst aber nie unter der Nackenlinie bei 111.00. Es war nur eine Pause im Aufwärtstrend."
+                "text": "Zwei gleich hohe Hochs sind noch kein Double Top. Hier fällt der Kurs bis 112.40, schliesst aber nie unter der Nackenlinie bei 111.00. Es war nur eine Pause im Aufwärtstrend."
               },
               {
                 "type": "TEXT",
@@ -2179,8 +2179,8 @@
     {
       "id": "double-bottom",
       "topic": "FORMATIONS",
-      "title": "Doppelboden",
-      "summary": "Mögliche Umkehr nach einem Abwärtstrend",
+      "title": "Double Bottom",
+      "summary": "Doppelboden: Mögliche Umkehr nach einem Abwärtstrend",
       "bias": "LONG",
       "explanation": "Nach einem Rückgang dreht der Kurs zweimal in einem ähnlichen Bereich nach oben. Das zeigt, dass dort Käufer bereitstehen. Die Nackenlinie liegt am Hoch zwischen den beiden Tiefs. Erst wenn der Kurs darüber schliesst, gilt die Formation als bestätigt.",
       "checklist": [
@@ -2208,11 +2208,11 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Der Doppelboden ist das Gegenstück zum Doppeltop und sieht aus wie ein W. Nach einem Rückgang drehen Käufer den Kurs an einer Stelle nach oben. Er fällt nochmals dorthin zurück, und wieder greifen Käufer zu. Wer noch verkaufen wollte, hat es nun weitgehend getan."
+                "text": "Der Double Bottom ist das Gegenstück zum Double Top und sieht aus wie ein W. Nach einem Rückgang drehen Käufer den Kurs an einer Stelle nach oben. Er fällt nochmals dorthin zurück, und wieder greifen Käufer zu. Wer noch verkaufen wollte, hat es nun weitgehend getan."
               },
               {
                 "type": "TEXT",
-                "text": "Einfach gespiegelt ist das Muster aber nicht. Ein Kurs kann fallen, weil Käufer fehlen. Zum Steigen braucht er echte Nachfrage. Darum ist das Volumen hier viel wichtiger als beim Doppeltop."
+                "text": "Einfach gespiegelt ist das Muster aber nicht. Ein Kurs kann fallen, weil Käufer fehlen. Zum Steigen braucht er echte Nachfrage. Darum ist das Volumen hier viel wichtiger als beim Double Top."
               }
             ]
           },
@@ -2237,7 +2237,7 @@
             "blocks": [
               {
                 "type": "TABLE",
-                "header": ["Merkmal", "Doppeltop", "Doppelboden"],
+                "header": ["Merkmal", "Double Top", "Double Bottom"],
                 "rows": [
                   ["Dauer", "eher kurz", "eher lang"],
                   ["Schwankungen", "heftig", "ruhiger"],
@@ -2247,7 +2247,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Ein Doppelboden kommt auch mitten in einem grossen Aufwärtstrend vor. Dann beendet er eine Korrektur. Diese Fälle sind besonders interessant, weil du in Richtung des grossen Trends handelst."
+                "text": "Ein Double Bottom kommt auch mitten in einem grossen Aufwärtstrend vor. Dann beendet er eine Korrektur. Diese Fälle sind besonders interessant, weil du in Richtung des grossen Trends handelst."
               }
             ]
           },
@@ -2314,7 +2314,7 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Pause im Abwärtstrend: Zwei Tiefs ohne Bruch der Nackenlinie sind nur ein Rechteck. Meistens geht es danach weiter abwärts.",
+                  "Pause im Abwärtstrend: Zwei Tiefs ohne Bruch der Nackenlinie sind nur ein Rectangle. Meistens geht es danach weiter abwärts.",
                   "Schwacher Ausbruch: Ein Bruch mit wenig Volumen scheitert häufiger. Warte dann auf einen Rücklauf, der hält.",
                   "V-Wende: Dreht der Kurs ohne zweites Tief, gibt es keine Nackenlinie und damit auch keinen klaren Plan."
                 ]
@@ -2330,7 +2330,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Ein kleiner Doppelboden beendet keinen jahrelangen Abwärtstrend. Die Grösse der Formation sollte zur erwarteten Wende passen."
+                "text": "Ein kleiner Double Bottom beendet keinen jahrelangen Abwärtstrend. Die Grösse der Formation sollte zur erwarteten Wende passen."
               }
             ]
           },
@@ -2339,7 +2339,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Suche je drei Doppelböden mit starkem und mit schwachem Volumen beim Ausbruch. Notiere, wie viele das Kursziel erreichten und wie oft vorher ein Rücklauf kam."
+                "text": "Suche je drei Double Bottom mit starkem und mit schwachem Volumen beim Ausbruch. Notiere, wie viele das Kursziel erreichten und wie oft vorher ein Rücklauf kam."
               }
             ]
           }
@@ -2350,10 +2350,10 @@
     {
       "id": "adam-eve",
       "topic": "FORMATIONS",
-      "title": "Adam und Eva",
-      "summary": "Spitzes und rundes Tief im Doppelboden",
+      "title": "Adam & Eve",
+      "summary": "Spitzes und rundes Tief im Double Bottom",
       "bias": null,
-      "explanation": "Die beiden Tiefs eines Doppelbodens sehen oft verschieden aus. Ein spitzes heisst Adam, ein rundes Eva. Die Form verrät, wie der Markt seine Verkäufer verloren hat.",
+      "explanation": "Die beiden Tiefs eines Double Bottom sehen oft verschieden aus. Ein spitzes heisst Adam, ein rundes Eva. Die Form verrät, wie der Markt seine Verkäufer verloren hat.",
       "checklist": [
         {"id": "c1", "text": "Beide Tiefs liegen auf ähnlicher Höhe"},
         {"id": "c2", "text": "Ein Tief ist spitz, das andere breit und rund"},
@@ -2412,7 +2412,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Der Analyst Thomas Bulkowski teilt Doppelböden und Doppeltops nach ihrer Form ein. Adam ist schmal und spitz: ein, zwei Kerzen mit langem Docht, hohem Volumen und viel Panik. Eva ist breit und rund: Der Kurs bewegt sich viele Kerzen lang kaum."
+                "text": "Der Analyst Thomas Bulkowski teilt Double Bottom und Double Top nach ihrer Form ein. Adam ist schmal und spitz: ein, zwei Kerzen mit langem Docht, hohem Volumen und viel Panik. Eva ist breit und rund: Der Kurs bewegt sich viele Kerzen lang kaum."
               },
               {
                 "type": "TEXT",
@@ -2524,7 +2524,7 @@
                     }
                   ]
                 },
-                "caption": "Adam und Eva als Doppeltop: Zuerst eine spitze Übertreibung, dann ein breites, müdes Hoch."
+                "caption": "Adam und Eva als Double Top: Zuerst eine spitze Übertreibung, dann ein breites, müdes Hoch."
               },
               {
                 "type": "TEXT",
@@ -2540,7 +2540,7 @@
                 "items": [
                   "Ob ein Tief spitz oder rund ist, hängt von der Zeitebene ab. Was im Tageschart spitz aussieht, ist im Stundenchart rund.",
                   "Statistiken zu den vier Formen stammen vor allem von US-Aktien. Für Bitcoin sind sie nicht belegt.",
-                  "Ohne Schluss über dem Zwischenhoch ist es kein Doppelboden, sondern nur ein Abwärtstrend mit Pause."
+                  "Ohne Schluss über dem Zwischenhoch ist es kein Double Bottom, sondern nur ein Abwärtstrend mit Pause."
                 ]
               }
             ]
@@ -2550,7 +2550,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Nimm drei Doppelböden aus dem Replay und benenne jedes Tief als Adam oder Eva. Vergleiche das Volumen der beiden Tiefs."
+                "text": "Nimm drei Double Bottom aus dem Replay und benenne jedes Tief als Adam oder Eva. Vergleiche das Volumen der beiden Tiefs."
               }
             ]
           }
@@ -2561,10 +2561,10 @@
     {
       "id": "triple-top",
       "topic": "FORMATIONS",
-      "title": "Dreifachtop und Dreifachboden",
-      "summary": "Drei Anläufe auf derselben Höhe",
+      "title": "Triple Top und Triple Bottom",
+      "summary": "Dreifachtop und Dreifachboden: Drei Anläufe auf derselben Höhe",
       "bias": null,
-      "explanation": "Der Kurs scheitert dreimal auf ähnlicher Höhe. Erst der Schluss unter beiden Zwischentiefs bestätigt das Top. Beim Dreifachboden ist alles gespiegelt.",
+      "explanation": "Der Kurs scheitert dreimal auf ähnlicher Höhe. Erst der Schluss unter beiden Zwischentiefs bestätigt das Top. Beim Triple Bottom ist alles gespiegelt.",
       "checklist": [
         {"id": "three", "text": "Drei Hochs oder Tiefs auf ähnlicher Höhe"},
         {"id": "volume", "text": "Das Volumen nimmt von Hoch zu Hoch ab"},
@@ -2590,11 +2590,11 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Manchmal braucht der Markt drei Anläufe, bis er eine Wende schafft. Beim Dreifachtop scheitern die Käufer dreimal auf ähnlicher Höhe. Beim Dreifachboden scheitern die Verkäufer dreimal."
+                "text": "Manchmal braucht der Markt drei Anläufe, bis er eine Wende schafft. Beim Triple Top scheitern die Käufer dreimal auf ähnlicher Höhe. Beim Triple Bottom scheitern die Verkäufer dreimal."
               },
               {
                 "type": "TEXT",
-                "text": "Die Formation ist mit der Schulter-Kopf-Schulter verwandt. Der einzige grosse Unterschied: Das mittlere Hoch ragt nicht heraus. Welchen Namen du wählst, ist für das Handeln egal, denn Signal und Ziel sind gleich."
+                "text": "Die Formation ist mit der Head and Shoulders verwandt. Der einzige grosse Unterschied: Das mittlere Hoch ragt nicht heraus. Welchen Namen du wählst, ist für das Handeln egal, denn Signal und Ziel sind gleich."
               }
             ]
           },
@@ -2622,11 +2622,11 @@
                     {"type": "MARK", "id": "d4", "at": {"index": 41, "price": 129.8}, "label": "3", "above": true}
                   ]
                 },
-                "caption": "Drei Hochs bei rund 130.00. Mit dem Schluss unter 119.00 ist das Dreifachtop vollständig, danach testet der Kurs die Linie von unten."
+                "caption": "Drei Hochs bei rund 130.00. Mit dem Schluss unter 119.00 ist das Triple Top vollständig, danach testet der Kurs die Linie von unten."
               },
               {
                 "type": "TEXT",
-                "text": "Der Dreifachboden ist das Spiegelbild. Hier zählt das Volumen beim Ausbruch noch mehr, denn für einen Anstieg braucht es neue Käufer. Fallen kann ein Kurs auch ohne sie."
+                "text": "Der Triple Bottom ist das Spiegelbild. Hier zählt das Volumen beim Ausbruch noch mehr, denn für einen Anstieg braucht es neue Käufer. Fallen kann ein Kurs auch ohne sie."
               },
               {
                 "type": "CHART",
@@ -2661,7 +2661,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Die meisten vermuteten Doppel- und Dreifachtops werden keine. Es ist normal, dass ein Kurs an einem alten Hoch zuerst abprallt. Danach steigt er oft weiter."
+                "text": "Die meisten vermuteten Double und Triple Top werden keine. Es ist normal, dass ein Kurs an einem alten Hoch zuerst abprallt. Danach steigt er oft weiter."
               },
               {
                 "type": "CHART",
@@ -2681,7 +2681,7 @@
                 "header": ["Beobachtung", "Was es ist"],
                 "rows": [
                   ["Abprall am alten Hoch", "normale Pause, noch kein Signal"],
-                  ["Mehrere Hochs, Tiefs halten", "Rechteck, Ausgang offen"],
+                  ["Mehrere Hochs, Tiefs halten", "Rectangle, Ausgang offen"],
                   ["Schluss unter den Tiefs", "bestätigtes Top"]
                 ]
               }
@@ -2743,8 +2743,8 @@
     {
       "id": "head-and-shoulders",
       "topic": "FORMATIONS",
-      "title": "Schulter-Kopf-Schulter",
-      "summary": "Mögliche Umkehr mit drei Hochs, das mittlere ist das höchste",
+      "title": "Head and Shoulders",
+      "summary": "Schulter-Kopf-Schulter: Mögliche Umkehr mit drei Hochs, das mittlere ist das höchste",
       "bias": "SHORT",
       "explanation": "In einem Aufwärtstrend folgen drei Hochs aufeinander. Das mittlere, der Kopf, überragt die beiden Schultern. Dass die rechte Schulter tiefer bleibt als der Kopf, zeigt nachlassende Kraft. Die Nackenlinie verbindet die beiden Tiefs neben dem Kopf und kann schräg liegen. Die umgekehrte Form nach einem Abwärtstrend deutet auf steigende Kurse hin.",
       "checklist": [
@@ -2773,7 +2773,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Die Schulter-Kopf-Schulter-Formation, kurz SKS, zeigt Schritt für Schritt, wie ein Aufwärtstrend stirbt. Zuerst gibt es ein normales Hoch, die linke Schulter. Dann folgt ein höheres Hoch, der Kopf. Der nächste Anstieg schafft es nicht mehr auf diese Höhe, das ist die rechte Schulter."
+                "text": "Die Head-and-Shoulders-Formation, kurz Head and Shoulders, zeigt Schritt für Schritt, wie ein Aufwärtstrend stirbt. Zuerst gibt es ein normales Hoch, die linke Schulter. Dann folgt ein höheres Hoch, der Kopf. Der nächste Anstieg schafft es nicht mehr auf diese Höhe, das ist die rechte Schulter."
               },
               {
                 "type": "TEXT",
@@ -2850,7 +2850,7 @@
                     {"type": "MARK", "id": "d4", "at": {"index": 47, "price": 105}, "label": "Schulter", "above": false}
                   ]
                 },
-                "caption": "Umgekehrte SKS: Der Ausbruch über 110 kommt mit deutlich mehr Volumen."
+                "caption": "Inverse Head and Shoulders: Der Ausbruch über 110 kommt mit deutlich mehr Volumen."
               }
             ]
           },
@@ -2866,7 +2866,7 @@
                 "items": [
                   "Gab es vorher wirklich einen Aufwärtstrend? Ohne ihn gibt es nichts zu drehen.",
                   "War die Stimmung im Kopf übertrieben gut? Fehlt diese Euphorie, fehlen auch die vielen späten Käufer, die nachher aussteigen müssen.",
-                  "Wie gross ist die Formation? Eine grosse, über Monate gewachsene SKS wiegt mehr als eine kleine aus wenigen Kerzen.",
+                  "Wie gross ist die Formation? Eine grosse, über Monate gewachsene Head and Shoulders wiegt mehr als eine kleine aus wenigen Kerzen.",
                   "Wo liegt der Durchschnitt aus 200 Tagen? Steht der Kurs beim Bruch noch klar darüber und steigt die Linie, spricht der grosse Trend gegen das Signal."
                 ]
               },
@@ -2909,7 +2909,7 @@
                 "type": "LIST",
                 "items": [
                   "Schliesst der Kurs nach dem Bruch klar über der Nackenlinie, ist das Muster wahrscheinlich gescheitert. Dann läuft der alte Trend oft kräftig weiter.",
-                  "Drei Hochs in einer Seitwärtsphase sind keine SKS. Der Trend davor fehlt.",
+                  "Drei Hochs in einer Seitwärtsphase sind keine Head and Shoulders. Der Trend davor fehlt.",
                   "Fällt die Nackenlinie steil ab, kommt das Signal spät und ein grosser Teil der Bewegung ist schon vorbei."
                 ]
               }
@@ -2931,8 +2931,8 @@
     {
       "id": "inverse-head-shoulders",
       "topic": "FORMATIONS",
-      "title": "Umgekehrte Schulter-Kopf-Schulter",
-      "summary": "Der Boden mit drei Tiefs",
+      "title": "Inverse Head and Shoulders",
+      "summary": "Umgekehrte Schulter-Kopf-Schulter: Der Boden mit drei Tiefs",
       "bias": "LONG",
       "explanation": "Nach einem Abwärtstrend entstehen drei Tiefs, das mittlere liegt am tiefsten. Das rechte liegt wieder höher. Schliesst der Kurs über der Nackenlinie, ist die Wende nach oben bestätigt.",
       "checklist": [
@@ -3176,7 +3176,7 @@
     {
       "id": "sks-variants",
       "topic": "FORMATIONS",
-      "title": "Schulter-Kopf-Schulter: Varianten",
+      "title": "Head and Shoulders: Varianten",
       "summary": "Am Boden, im Trend und gescheitert",
       "bias": null,
       "explanation": "Die Form gibt es auch umgekehrt an einem Boden und als Pause mitten im Trend. Kehrt der Kurs nach dem Bruch über die Nackenlinie zurück, scheitert sie und liefert oft ein Signal für die andere Seite.",
@@ -3205,7 +3205,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Die Schulter-Kopf-Schulter kennst du als Zeichen für ein Top. Dieselbe Form gibt es auch umgekehrt am Boden, als Pause mitten im Trend und als Fehlsignal. Entscheidend ist immer, was vorher war und auf welcher Seite der Kurs die Nackenlinie bricht."
+                "text": "Die Head and Shoulders kennst du als Zeichen für ein Top. Dieselbe Form gibt es auch umgekehrt am Boden, als Pause mitten im Trend und als Fehlsignal. Entscheidend ist immer, was vorher war und auf welcher Seite der Kurs die Nackenlinie bricht."
               }
             ]
           },
@@ -3285,7 +3285,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Manchmal hat das Muster auf jeder Seite zwei Schultern oder sogar zwei Köpfe. Das nennt man eine komplexe SKS. Sie braucht länger, und die Nackenlinie liegt oft fast waagrecht."
+                "text": "Manchmal hat das Muster auf jeder Seite zwei Schultern oder sogar zwei Köpfe. Das nennt man eine komplexe Head and Shoulders. Sie braucht länger, und die Nackenlinie liegt oft fast waagrecht."
               },
               {
                 "type": "TEXT",
@@ -3352,19 +3352,19 @@
     {
       "id": "triangles",
       "topic": "FORMATIONS",
-      "title": "Dreiecke",
-      "summary": "Die Schwankungen werden enger, bis der Kurs ausbricht",
+      "title": "Triangles",
+      "summary": "Dreiecke: Die Schwankungen werden enger, bis der Kurs ausbricht",
       "bias": null,
-      "explanation": "Zwei Linien laufen aufeinander zu, und der Kurs pendelt in immer engeren Schwankungen dazwischen. Beim steigenden Dreieck ist die obere Linie waagrecht und die Tiefs steigen. Beim fallenden Dreieck ist die untere Linie waagrecht und die Hochs fallen. Beim symmetrischen Dreieck laufen beide Linien schräg zusammen. Häufig setzt sich der vorherige Trend fort, sicher ist das nicht.",
+      "explanation": "Zwei Linien laufen aufeinander zu, und der Kurs pendelt in immer engeren Schwankungen dazwischen. Beim Ascending Triangle ist die obere Linie waagrecht und die Tiefs steigen. Beim Descending Triangle ist die untere Linie waagrecht und die Hochs fallen. Beim Symmetrical Triangle laufen beide Linien schräg zusammen. Häufig setzt sich der vorherige Trend fort, sicher ist das nicht.",
       "checklist": [
         {"id": "two-touches", "text": "Jede Linie hat mindestens zwei Berührungspunkte"},
         {"id": "narrowing", "text": "Die Schwankungen werden sichtbar enger"},
-        {"id": "volume-declines", "text": "Das Volumen nimmt im Dreieck eher ab"},
-        {"id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Dreiecks"},
+        {"id": "volume-declines", "text": "Das Volumen nimmt im Triangle eher ab"},
+        {"id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Triangle"},
         {"id": "before-apex", "text": "Der Ausbruch kommt deutlich vor der Spitze"}
       ],
-      "invalidation": "Der Kurs fällt nach dem Ausbruch zurück und verlässt das Dreieck auf der Gegenseite.",
-      "commonMistake": "Die Richtung schon im Dreieck festlegen, statt den Ausbruch abzuwarten.",
+      "invalidation": "Der Kurs fällt nach dem Ausbruch zurück und verlässt das Triangle auf der Gegenseite.",
+      "commonMistake": "Die Richtung schon im Triangle festlegen, statt den Ausbruch abzuwarten.",
       "reference": "Zusammenlaufende Linien, Signal erst beim Schluss ausserhalb",
       "chart": {
         "path": {"points": [{"index": 0, "price": 94}, {"index": 13, "price": 126}, {"index": 22, "price": 106}, {"index": 31, "price": 121.5}, {"index": 39, "price": 110}, {"index": 46, "price": 118}, {"index": 52, "price": 113}, {"index": 58, "price": 122}, {"index": 68, "price": 133}], "seed": 104, "noise": 1.5, "volumes": [{"from": 20, "to": 52, "factor": 0.7}, {"from": 54, "to": 59, "factor": 2}]},
@@ -3380,7 +3380,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "In einem Dreieck werden die Schwankungen immer kleiner. Käufer und Verkäufer nähern sich an, und viele warten ab. Diese Ruhe endet meist mit einer kräftigen Bewegung, weil sich auf beiden Seiten Aufträge angesammelt haben."
+                "text": "In einem Triangle werden die Schwankungen immer kleiner. Käufer und Verkäufer nähern sich an, und viele warten ab. Diese Ruhe endet meist mit einer kräftigen Bewegung, weil sich auf beiden Seiten Aufträge angesammelt haben."
               },
               {
                 "type": "TEXT",
@@ -3409,7 +3409,7 @@
                     {"type": "TREND_LINE", "id": "d2", "a": {"index": 20, "price": 108.6}, "b": {"index": 50, "price": 117.6}}
                   ]
                 },
-                "caption": "Steigendes Dreieck: Der Widerstand bei 120 hält, die Tiefs steigen, dann folgt der Ausbruch."
+                "caption": "Ascending Triangle: Der Widerstand bei 120 hält, die Tiefs steigen, dann folgt der Ausbruch."
               }
             ]
           },
@@ -3434,11 +3434,11 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Ein Dreieck hat ein Ablaufdatum. Miss die Strecke vom Anfang bis zur Spitze, an der sich die Linien treffen. Der Ausbruch sollte etwa zwischen zwei Dritteln und drei Vierteln dieser Strecke kommen. Bei einer Länge von 40 Kerzen ist das zwischen Kerze 27 und Kerze 30."
+                "text": "Ein Triangle hat ein Ablaufdatum. Miss die Strecke vom Anfang bis zur Spitze, an der sich die Linien treffen. Der Ausbruch sollte etwa zwischen zwei Dritteln und drei Vierteln dieser Strecke kommen. Bei einer Länge von 40 Kerzen ist das zwischen Kerze 27 und Kerze 30."
               },
               {
                 "type": "TEXT",
-                "text": "Läuft der Kurs bis in die Spitze hinein, verliert das Muster seine Kraft. Auf dem Tageschart dauert ein Dreieck meist einen bis drei Monate. Ein viel kürzeres ist eher ein Wimpel."
+                "text": "Läuft der Kurs bis in die Spitze hinein, verliert das Muster seine Kraft. Auf dem Tageschart dauert ein Triangle meist einen bis drei Monate. Ein viel kürzeres ist eher ein Pennant."
               }
             ]
           },
@@ -3447,7 +3447,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Miss die Höhe an der breitesten Stelle und trage sie am Ausbruch ab. Beginnt das Dreieck zwischen 126.00 und 106.00, ist es 20.00 Punkte hoch. Bei einem Ausbruch auf 116.50 liegt das Ziel bei 136.50."
+                "text": "Miss die Höhe an der breitesten Stelle und trage sie am Ausbruch ab. Beginnt das Triangle zwischen 126.00 und 106.00, ist es 20.00 Punkte hoch. Bei einem Ausbruch auf 116.50 liegt das Ziel bei 136.50."
               }
             ]
           },
@@ -3456,7 +3456,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Einstieg bei 117.50 nach dem Schlusskurs ausserhalb, Stop-Loss bei 112.50 unter dem letzten Tief im Dreieck, Ziel 136.50. Das Risiko beträgt 5.00, die Chance 19.00 Punkte, das R:R 1:3.8."
+                "text": "Einstieg bei 117.50 nach dem Schlusskurs ausserhalb, Stop-Loss bei 112.50 unter dem letzten Tief im Triangle, Ziel 136.50. Das Risiko beträgt 5.00, die Chance 19.00 Punkte, das R:R 1:3.8."
               },
               {
                 "type": "TEXT",
@@ -3481,11 +3481,11 @@
               },
               {
                 "type": "TEXT",
-                "text": "Das aufsteigende Dreieck spricht für einen Ausbruch nach oben. Er kommt auch, hält aber nur wenige Kerzen. Danach fällt der Kurs zurück in das Dreieck und unten hinaus."
+                "text": "Das aufsteigende Triangle spricht für einen Ausbruch nach oben. Er kommt auch, hält aber nur wenige Kerzen. Danach fällt der Kurs zurück in das Triangle und unten hinaus."
               },
               {
                 "type": "TEXT",
-                "text": "Ein Schluss zurück unter 120.00 ist das erste Warnzeichen, ein Bruch der unteren Linie das endgültige. Wer den Stop-Loss unter das letzte Tief im Dreieck legt, kommt mit einem kleinen Verlust davon."
+                "text": "Ein Schluss zurück unter 120.00 ist das erste Warnzeichen, ein Bruch der unteren Linie das endgültige. Wer den Stop-Loss unter das letzte Tief im Triangle legt, kommt mit einem kleinen Verlust davon."
               }
             ]
           },
@@ -3495,9 +3495,9 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Lege die Richtung nicht im Voraus fest. Auch ein steigendes Dreieck kann nach unten brechen.",
+                  "Lege die Richtung nicht im Voraus fest. Auch ein Ascending Triangle kann nach unten brechen.",
                   "Fällt der Kurs nach dem Ausbruch auf die andere Seite hinaus, ist die Idee ungültig.",
-                  "Laufen die Linien auseinander statt zusammen, ist es kein normales Dreieck. Es zeigt einen nervösen Markt und tritt oft an wichtigen Hochs auf."
+                  "Laufen die Linien auseinander statt zusammen, ist es kein normales Triangle. Es zeigt einen nervösen Markt und tritt oft an wichtigen Hochs auf."
                 ]
               }
             ]
@@ -3507,7 +3507,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Zeichne bei drei Dreiecken beide Linien bis zur Spitze. Markiere den Bereich zwischen zwei Dritteln und drei Vierteln. Vergleiche die Ausbrüche in diesem Bereich mit den späteren."
+                "text": "Zeichne bei drei Triangles beide Linien bis zur Spitze. Markiere den Bereich zwischen zwei Dritteln und drei Vierteln. Vergleiche die Ausbrüche in diesem Bereich mit den späteren."
               }
             ]
           }
@@ -3518,19 +3518,19 @@
     {
       "id": "triangle-ascending",
       "topic": "FORMATIONS",
-      "title": "Steigendes Dreieck",
-      "summary": "Waagrechter Widerstand, steigende Tiefs",
+      "title": "Ascending Triangle",
+      "summary": "Steigendes Dreieck: Waagrechter Widerstand, steigende Tiefs",
       "bias": "LONG",
       "explanation": "Oben stoppt immer derselbe Widerstand den Kurs. Die Tiefs steigen, weil die Käufer jedes Mal früher zugreifen. Meist löst sich das Muster nach oben auf.",
       "checklist": [
         {"id": "c1", "text": "Der Widerstand wurde mindestens zweimal auf gleicher Höhe berührt"},
         {"id": "c2", "text": "Mindestens zwei steigende Tiefs liegen auf einer Linie"},
-        {"id": "c3", "text": "Das Volumen nimmt im Dreieck ab"},
+        {"id": "c3", "text": "Das Volumen nimmt im Triangle ab"},
         {"id": "c4", "text": "Eine Kerze schliesst klar über dem Widerstand"}
       ],
       "invalidation": "Der Kurs schliesst unter der steigenden Linie.",
-      "commonMistake": "Schon im Dreieck am Widerstand kaufen, bevor er gebrochen ist.",
-      "reference": "Ziel = Widerstand + Höhe des Dreiecks",
+      "commonMistake": "Schon im Triangle am Widerstand kaufen, bevor er gebrochen ist.",
+      "reference": "Ziel = Widerstand + Höhe des Triangle",
       "chart": {
         "path": {
           "points": [
@@ -3570,7 +3570,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "So wird das Angebot Stück für Stück aufgebraucht. Ist es weg, fehlt der Widerstand, und der Kurs springt oft schnell nach oben. Das steigende Dreieck gilt darum als bullish."
+                "text": "So wird das Angebot Stück für Stück aufgebraucht. Ist es weg, fehlt der Widerstand, und der Kurs springt oft schnell nach oben. Das Ascending Triangle gilt darum als bullish."
               }
             ]
           },
@@ -3598,7 +3598,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Miss die Höhe an der breitesten Stelle: vom ersten Tief im Dreieck bis zum Widerstand. Trage sie am Ausbruch nach oben ab."
+                "text": "Miss die Höhe an der breitesten Stelle: vom ersten Tief im Triangle bis zum Widerstand. Trage sie am Ausbruch nach oben ab."
               },
               {
                 "type": "TABLE",
@@ -3641,7 +3641,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Am häufigsten ist das steigende Dreieck eine Pause im Aufwärtstrend. Es kann auch einen Abwärtstrend beenden. Dann steht es als Boden da, und der Bruch des Widerstands ist die Wende."
+                "text": "Am häufigsten ist das Ascending Triangle eine Pause im Aufwärtstrend. Es kann auch einen Abwärtstrend beenden. Dann steht es als Boden da, und der Bruch des Widerstands ist die Wende."
               }
             ]
           },
@@ -3703,7 +3703,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Suche im Replay drei steigende Dreiecke. Zeichne Widerstand und Linie ein, rechne das Ziel aus und entscheide dich vor dem Ausbruch für einen der beiden Einstiege."
+                "text": "Suche im Replay drei Ascending Triangles. Zeichne Widerstand und Linie ein, rechne das Ziel aus und entscheide dich vor dem Ausbruch für einen der beiden Einstiege."
               }
             ]
           }
@@ -3714,19 +3714,19 @@
     {
       "id": "triangle-descending",
       "topic": "FORMATIONS",
-      "title": "Fallendes Dreieck",
-      "summary": "Waagrechte Unterstützung, fallende Hochs",
+      "title": "Descending Triangle",
+      "summary": "Fallendes Dreieck: Waagrechte Unterstützung, fallende Hochs",
       "bias": "SHORT",
       "explanation": "Unten hält immer dieselbe Unterstützung. Die Hochs sinken, weil die Verkäufer jedes Mal früher zugreifen. Meist löst sich das Muster nach unten auf.",
       "checklist": [
         {"id": "c1", "text": "Die Unterstützung wurde mindestens zweimal auf gleicher Höhe berührt"},
         {"id": "c2", "text": "Mindestens zwei fallende Hochs liegen auf einer Linie"},
-        {"id": "c3", "text": "Das Volumen nimmt im Dreieck ab"},
+        {"id": "c3", "text": "Das Volumen nimmt im Triangle ab"},
         {"id": "c4", "text": "Eine Kerze schliesst klar unter der Unterstützung"}
       ],
       "invalidation": "Der Kurs schliesst über der fallenden Linie.",
       "commonMistake": "An der Unterstützung kaufen, nur weil sie schon dreimal gehalten hat.",
-      "reference": "Ziel = Unterstützung − Höhe des Dreiecks",
+      "reference": "Ziel = Unterstützung − Höhe des Triangle",
       "chart": {
         "path": {
           "points": [
@@ -3762,7 +3762,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Das fallende Dreieck ist das Spiegelbild des steigenden. An der Unterstützung wartet eine grosse Nachfrage und fängt den Kurs auf. Die Erholungen werden aber immer schwächer, weil die Verkäufer nicht mehr auf gute Kurse warten."
+                "text": "Das Descending Triangle ist das Spiegelbild des steigenden. An der Unterstützung wartet eine grosse Nachfrage und fängt den Kurs auf. Die Erholungen werden aber immer schwächer, weil die Verkäufer nicht mehr auf gute Kurse warten."
               },
               {
                 "type": "TEXT",
@@ -3837,7 +3837,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Im Abwärtstrend ist das fallende Dreieck eine Pause vor dem nächsten Rückgang. Nach einem langen Anstieg kann es das Top bilden. Dieser Fall ist besonders wichtig, weil viele dort noch an den Aufwärtstrend glauben."
+                "text": "Im Abwärtstrend ist das Descending Triangle eine Pause vor dem nächsten Rückgang. Nach einem langen Anstieg kann es das Top bilden. Dieser Fall ist besonders wichtig, weil viele dort noch an den Aufwärtstrend glauben."
               },
               {
                 "type": "CHART",
@@ -3867,7 +3867,7 @@
                     }
                   ]
                 },
-                "caption": "Ein fallendes Dreieck als Top: Nach dem Anstieg sinken die Hochs, bis die Unterstützung bei 120.00 bricht."
+                "caption": "Ein Descending Triangle als Top: Nach dem Anstieg sinken die Hochs, bis die Unterstützung bei 120.00 bricht."
               }
             ]
           },
@@ -3917,7 +3917,7 @@
                 "type": "LIST",
                 "items": [
                   "Unter einer gut sichtbaren Unterstützung liegen viele Stop-Loss-Aufträge. Ein kurzer Stich darunter mit schneller Rückkehr ist häufig.",
-                  "Bei Bitcoin brechen fallende Dreiecke in starken Aufwärtstrends auch nach oben. Prüfe zuerst den Trend der höheren Zeitebene.",
+                  "Bei Bitcoin brechen Descending Triangles in starken Aufwärtstrends auch nach oben. Prüfe zuerst den Trend der höheren Zeitebene.",
                   "Ein Short verliert Geld, wenn der Kurs steigt. Der Stop-Loss gehört von Anfang an dazu."
                 ]
               }
@@ -3928,7 +3928,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Suche ein fallendes Dreieck und schreibe zwei Pläne auf: einen für den Bruch nach unten und einen für den Ausbruch nach oben."
+                "text": "Suche ein Descending Triangle und schreibe zwei Pläne auf: einen für den Bruch nach unten und einen für den Ausbruch nach oben."
               }
             ]
           }
@@ -3939,19 +3939,19 @@
     {
       "id": "triangle-symmetric",
       "topic": "FORMATIONS",
-      "title": "Symmetrisches Dreieck",
-      "summary": "Fallende Hochs und steigende Tiefs",
+      "title": "Symmetrical Triangle",
+      "summary": "Symmetrisches Dreieck: Fallende Hochs und steigende Tiefs",
       "bias": null,
       "explanation": "Die Hochs sinken und die Tiefs steigen. Käufer und Verkäufer sind gleich stark und warten ab. Meist geht der Trend von vorher weiter, die Richtung entscheidet aber erst der Ausbruch.",
       "checklist": [
         {"id": "c1", "text": "Mindestens zwei fallende Hochs liegen auf einer Linie"},
         {"id": "c2", "text": "Mindestens zwei steigende Tiefs liegen auf einer Linie"},
         {"id": "c3", "text": "Das Volumen nimmt bis zum Ausbruch ab"},
-        {"id": "c4", "text": "Eine Kerze schliesst ausserhalb des Dreiecks"}
+        {"id": "c4", "text": "Eine Kerze schliesst ausserhalb des Triangle"}
       ],
-      "invalidation": "Der Kurs schliesst wieder im Dreieck und danach auf der anderen Seite.",
+      "invalidation": "Der Kurs schliesst wieder im Triangle und danach auf der anderen Seite.",
       "commonMistake": "Vor dem Ausbruch auf eine Richtung wetten.",
-      "reference": "Ziel = Ausbruch ± Höhe am Anfang des Dreiecks",
+      "reference": "Ziel = Ausbruch ± Höhe am Anfang des Triangle",
       "chart": {
         "path": {
           "points": [
@@ -3990,7 +3990,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Im symmetrischen Dreieck geben beide Seiten nach. Die Verkäufer akzeptieren tiefere Kurse, die Käufer zahlen höhere. Der Markt sucht einen Preis, auf den sich alle einigen, und wird dabei immer ruhiger."
+                "text": "Im Symmetrical Triangle geben beide Seiten nach. Die Verkäufer akzeptieren tiefere Kurse, die Käufer zahlen höhere. Der Markt sucht einen Preis, auf den sich alle einigen, und wird dabei immer ruhiger."
               },
               {
                 "type": "TEXT",
@@ -3999,7 +3999,7 @@
             ]
           },
           {
-            "title": "Unterschied zu den anderen Dreiecken",
+            "title": "Unterschied zu den anderen Triangles",
             "blocks": [
               {
                 "type": "TABLE",
@@ -4012,7 +4012,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Das steigende und das fallende Dreieck verraten, wer drängt. Das symmetrische tut das nicht. Darum zählt hier der Trend davor viel mehr."
+                "text": "Das steigende und das Descending Triangle verraten, wer drängt. Das symmetrische tut das nicht. Darum zählt hier der Trend davor viel mehr."
               }
             ]
           },
@@ -4022,7 +4022,7 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Suche den Trend, der in das Dreieck hineinführt.",
+                  "Suche den Trend, der in das Triangle hineinführt.",
                   "Zeichne die fallende Linie über mindestens zwei Hochs.",
                   "Zeichne die steigende Linie unter mindestens zwei Tiefs.",
                   "Verlängere beide bis zur Spitze und markiere den Bereich von zwei Dritteln bis drei Vierteln der Länge."
@@ -4031,7 +4031,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Im Beispiel beginnt das Dreieck bei Kerze 14, die Spitze läge bei Kerze 60. Der günstige Bereich liegt also zwischen Kerze 45 und 49. Genau dort kommt der Ausbruch."
+                "text": "Im Beispiel beginnt das Triangle bei Kerze 14, die Spitze läge bei Kerze 60. Der günstige Bereich liegt also zwischen Kerze 45 und 49. Genau dort kommt der Ausbruch."
               }
             ]
           },
@@ -4115,9 +4115,9 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Ein Teil dieser Dreiecke ist eine Wende statt einer Pause. Lege dich darum nicht im Voraus fest.",
+                  "Ein Teil dieser Triangles ist eine Wende statt einer Pause. Lege dich darum nicht im Voraus fest.",
                   "Der erste Ausbruch ist manchmal eine Falle. Kehrt der Kurs sofort zurück und bricht auf der anderen Seite aus, ist das oft das stärkere Signal.",
-                  "Mit nur drei Wendepunkten kannst du fast überall ein Dreieck zeichnen. Verlange vier."
+                  "Mit nur drei Wendepunkten kannst du fast überall ein Triangle zeichnen. Verlange vier."
                 ]
               }
             ]
@@ -4127,7 +4127,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Decke im Replay bei drei symmetrischen Dreiecken den Trend davor ab. Rate die Richtung, schau dann den Trend an und rate noch einmal. Welche Schätzung war besser?"
+                "text": "Decke im Replay bei drei Symmetrical Triangles den Trend davor ab. Rate die Richtung, schau dann den Trend an und rate noch einmal. Welche Schätzung war besser?"
               }
             ]
           }
@@ -4138,18 +4138,18 @@
     {
       "id": "wedge",
       "topic": "FORMATIONS",
-      "title": "Keil",
-      "summary": "Bewegung ohne Kraft",
+      "title": "Wedge",
+      "summary": "Keil: Bewegung ohne Kraft",
       "bias": null,
-      "explanation": "Zwei Linien laufen zusammen und zeigen beide in dieselbe Richtung. Der steigende Keil wird meistens nach unten verlassen, der fallende nach oben.",
+      "explanation": "Zwei Linien laufen zusammen und zeigen beide in dieselbe Richtung. Der Rising Wedge wird meistens nach unten verlassen, der fallende nach oben.",
       "checklist": [
         {"id": "direction", "text": "Beide Linien steigen oder beide fallen"},
         {"id": "touch", "text": "Je zwei Berührungen auf beiden Seiten"},
-        {"id": "volume", "text": "Das Volumen nimmt im Keil ab"},
+        {"id": "volume", "text": "Das Volumen nimmt im Wedge ab"},
         {"id": "breakout", "text": "Ausbruch deutlich vor der Spitze"}
       ],
-      "invalidation": "Der Kurs kehrt nach dem Ausbruch in den Keil zurück.",
-      "commonMistake": "Einen Keil mit einem Trendkanal verwechseln und an der Linie kaufen.",
+      "invalidation": "Der Kurs kehrt nach dem Ausbruch in den Wedge zurück.",
+      "commonMistake": "Einen Wedge mit einem Trendkanal verwechseln und an der Linie kaufen.",
       "reference": "Steigend eher short, fallend eher long",
       "chart": {
         "path": {"points": [{"index": 0, "price": 98}, {"index": 14, "price": 130}, {"index": 20, "price": 119.5}, {"index": 26, "price": 125}, {"index": 32, "price": 116.5}, {"index": 38, "price": 120}, {"index": 44, "price": 113.6}, {"index": 51, "price": 118.5}, {"index": 66, "price": 133}], "seed": 807, "noise": 0.75, "volumes": [{"from": 15, "to": 44, "factor": 0.7}, {"from": 47, "to": 52, "factor": 1.9}]},
@@ -4165,11 +4165,11 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Bei einem Keil laufen zwei Linien aufeinander zu, und beide zeigen in dieselbe Richtung. Der Kurs steigt oder fällt noch, aber jede Welle bringt ihn weniger weit. Er bewegt sich, ohne Kraft zu haben."
+                "text": "Bei einem Wedge laufen zwei Linien aufeinander zu, und beide zeigen in dieselbe Richtung. Der Kurs steigt oder fällt noch, aber jede Welle bringt ihn weniger weit. Er bewegt sich, ohne Kraft zu haben."
               },
               {
                 "type": "TEXT",
-                "text": "Deshalb wird ein Keil meistens gegen seine Neigung verlassen: ein steigender nach unten, ein fallender nach oben."
+                "text": "Deshalb wird ein Wedge meistens gegen seine Neigung verlassen: ein steigender nach unten, ein fallender nach oben."
               }
             ]
           },
@@ -4180,15 +4180,15 @@
                 "type": "TABLE",
                 "header": ["Formation", "Obere Linie", "Untere Linie"],
                 "rows": [
-                  ["Steigender Keil", "steigt flach", "steigt steiler"],
-                  ["Fallender Keil", "fällt steiler", "fällt flach"],
-                  ["Symmetrisches Dreieck", "fällt", "steigt"],
+                  ["Rising Wedge", "steigt flach", "steigt steiler"],
+                  ["Falling Wedge", "fällt steiler", "fällt flach"],
+                  ["Symmetrical Triangle", "fällt", "steigt"],
                   ["Trendkanal", "gleiche Steigung", "gleiche Steigung"]
                 ]
               },
               {
                 "type": "TEXT",
-                "text": "Du brauchst auf jeder Seite mindestens zwei Berührungen. Ein Keil dauert im Tageschart meist ein bis drei Monate, das Volumen nimmt dabei ab."
+                "text": "Du brauchst auf jeder Seite mindestens zwei Berührungen. Ein Wedge dauert im Tageschart meist ein bis drei Monate, das Volumen nimmt dabei ab."
               }
             ]
           },
@@ -4197,7 +4197,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Am häufigsten ist der Keil eine Pause im Trend und neigt sich gegen ihn. In einem Aufwärtstrend fällt er also. Er erinnert an eine Flagge, dauert aber länger und läuft spitz zu."
+                "text": "Am häufigsten ist der Wedge eine Pause im Trend und neigt sich gegen ihn. In einem Aufwärtstrend fällt er also. Er erinnert an eine Flag, dauert aber länger und läuft spitz zu."
               },
               {
                 "type": "CHART",
@@ -4208,7 +4208,7 @@
                     {"type": "TREND_LINE", "id": "d2", "a": {"index": 20, "price": 119.5}, "b": {"index": 56, "price": 110.5}}
                   ]
                 },
-                "caption": "Der Keil fällt gegen den Aufwärtstrend. Mit dem Schluss über der oberen Linie geht der Anstieg weiter."
+                "caption": "Der Wedge fällt gegen den Aufwärtstrend. Mit dem Schluss über der oberen Linie geht der Anstieg weiter."
               }
             ]
           },
@@ -4217,7 +4217,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Zeigt der Keil in Richtung des Trends, ist er eine Warnung. Am Ende eines langen Anstiegs steigen die Hochs nur noch wenig. Bricht der Kurs die untere Linie, ist damit auch die Aufwärtstrendlinie gebrochen."
+                "text": "Zeigt der Wedge in Richtung des Trends, ist er eine Warnung. Am Ende eines langen Anstiegs steigen die Hochs nur noch wenig. Bricht der Kurs die untere Linie, ist damit auch die Aufwärtstrendlinie gebrochen."
               },
               {
                 "type": "CHART",
@@ -4228,7 +4228,7 @@
                     {"type": "TREND_LINE", "id": "d2", "a": {"index": 17, "price": 109}, "b": {"index": 54, "price": 131.2}}
                   ]
                 },
-                "caption": "Ein steigender Keil nach langem Anstieg. Jedes neue Hoch fällt kleiner aus, dann bricht die untere Linie."
+                "caption": "Ein Rising Wedge nach langem Anstieg. Jedes neue Hoch fällt kleiner aus, dann bricht die untere Linie."
               },
               {
                 "type": "TEXT",
@@ -4241,7 +4241,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Miss die Höhe des Keils dort, wo er noch breit ist, nämlich beim zweiten Wendepunkt. Im ersten Beispiel sind das 8.00 Punkte. Der Kurs bricht bei rund 115.00 aus, das Ziel liegt bei 123.00. Als weiteres Ziel dient oft der Anfang des Keils, hier bei 130.00."
+                "text": "Miss die Höhe des Wedge dort, wo er noch breit ist, nämlich beim zweiten Wendepunkt. Im ersten Beispiel sind das 8.00 Punkte. Der Kurs bricht bei rund 115.00 aus, das Ziel liegt bei 123.00. Als weiteres Ziel dient oft der Anfang des Wedge, hier bei 130.00."
               }
             ]
           },
@@ -4259,7 +4259,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Manchmal verlässt der Kurs den Keil zuerst auf der falschen Seite und kehrt rasch zurück. Die Letzten sind dann ausgestiegen. Die Rückkehr in den Keil ist oft ein starkes Signal für die andere Seite, vor allem nach einem langen Rückgang."
+                "text": "Manchmal verlässt der Kurs den Wedge zuerst auf der falschen Seite und kehrt rasch zurück. Die Letzten sind dann ausgestiegen. Die Rückkehr in den Wedge ist oft ein starkes Signal für die andere Seite, vor allem nach einem langen Rückgang."
               }
             ]
           },
@@ -4269,8 +4269,8 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Läuft der Kurs bis in die Spitze, ist der Keil wertlos. Bester Ausbruch: nach rund zwei Dritteln der Strecke.",
-                  "Ein Keil, der sich nur mit abgeschnittenen Dochten zeichnen lässt, ist keiner.",
+                  "Läuft der Kurs bis in die Spitze, ist der Wedge wertlos. Bester Ausbruch: nach rund zwei Dritteln der Strecke.",
+                  "Ein Wedge, der sich nur mit abgeschnittenen Dochten zeichnen lässt, ist keiner.",
                   "Kein Ausbruch, kein Signal. Die Form allein genügt nicht."
                 ]
               }
@@ -4292,19 +4292,19 @@
     {
       "id": "wedge-rising",
       "topic": "FORMATIONS",
-      "title": "Steigender Keil",
-      "summary": "Beide Linien steigen, der Raum wird enger",
+      "title": "Rising Wedge",
+      "summary": "Steigender Keil: Beide Linien steigen, der Raum wird enger",
       "bias": "SHORT",
-      "explanation": "Der Kurs steigt noch, aber jedes neue Hoch bringt weniger. Die untere Linie ist steiler als die obere. Bricht sie, fällt der Kurs oft schnell. Der steigende Keil gilt darum als bearish.",
+      "explanation": "Der Kurs steigt noch, aber jedes neue Hoch bringt weniger. Die untere Linie ist steiler als die obere. Bricht sie, fällt der Kurs oft schnell. Der Rising Wedge gilt darum als bearish.",
       "checklist": [
         {"id": "c1", "text": "Beide Linien steigen"},
         {"id": "c2", "text": "Die untere Linie ist steiler als die obere"},
         {"id": "c3", "text": "Jede Linie hat mindestens zwei Berührungen"},
         {"id": "c4", "text": "Eine Kerze schliesst unter der unteren Linie"}
       ],
-      "invalidation": "Der Kurs schliesst über dem letzten Hoch im Keil.",
-      "commonMistake": "Steigende Hochs und Tiefs sehen und den Keil für einen gesunden Aufwärtstrend halten.",
-      "reference": "Ziel = mindestens der Anfang des Keils",
+      "invalidation": "Der Kurs schliesst über dem letzten Hoch im Wedge.",
+      "commonMistake": "Steigende Hochs und Tiefs sehen und den Wedge für einen gesunden Aufwärtstrend halten.",
+      "reference": "Ziel = mindestens der Anfang des Wedge",
       "chart": {
         "path": {
           "points": [
@@ -4343,11 +4343,11 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Ein steigender Keil sieht auf den ersten Blick freundlich aus: höhere Hochs, höhere Tiefs. Der Haken liegt im Abstand der Linien. Die Käufer müssen immer früher eingreifen, kommen aber kaum noch höher. Das kostet Kraft."
+                "text": "Ein Rising Wedge sieht auf den ersten Blick freundlich aus: höhere Hochs, höhere Tiefs. Der Haken liegt im Abstand der Linien. Die Käufer müssen immer früher eingreifen, kommen aber kaum noch höher. Das kostet Kraft."
               },
               {
                 "type": "TEXT",
-                "text": "Sobald die Käufer nachlassen, ist unter ihnen wenig Halt. Die Tiefs im Keil liegen dicht beieinander, und darunter warten viele Stop-Loss-Aufträge. Darum fallen Kurse aus einem steigenden Keil oft schneller, als sie gestiegen sind."
+                "text": "Sobald die Käufer nachlassen, ist unter ihnen wenig Halt. Die Tiefs im Wedge liegen dicht beieinander, und darunter warten viele Stop-Loss-Aufträge. Darum fallen Kurse aus einem Rising Wedge oft schneller, als sie gestiegen sind."
               }
             ]
           },
@@ -4397,7 +4397,7 @@
                     }
                   ]
                 },
-                "caption": "Steigender Keil am Ende eines Aufwärtstrends. Das dritte Hoch erreicht die obere Linie nicht mehr."
+                "caption": "Rising Wedge am Ende eines Aufwärtstrends. Das dritte Hoch erreicht die obere Linie nicht mehr."
               },
               {
                 "type": "TEXT",
@@ -4420,7 +4420,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Sind die Linien parallel, ist es ein Trendkanal. Ist die obere Linie waagrecht, ist es ein steigendes Dreieck, und das spricht für die andere Richtung."
+                "text": "Sind die Linien parallel, ist es ein Trendkanal. Ist die obere Linie waagrecht, ist es ein Ascending Triangle, und das spricht für die andere Richtung."
               }
             ]
           },
@@ -4429,7 +4429,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Das erste Ziel ist der Anfang des Keils. Das ist keine Formel, sondern eine Beobachtung: Der mühsame Anstieg wird meist ganz zurückgenommen."
+                "text": "Das erste Ziel ist der Anfang des Wedge. Das ist keine Formel, sondern eine Beobachtung: Der mühsame Anstieg wird meist ganz zurückgenommen."
               },
               {
                 "type": "TABLE",
@@ -4438,7 +4438,7 @@
                   ["Bruch der unteren Linie", "rund 112.50"],
                   ["Einstieg short nach dem Schluss", "111.00"],
                   ["Stop-Loss über dem letzten Hoch", "115.00"],
-                  ["Ziel am Anfang des Keils", "104.00"],
+                  ["Ziel am Anfang des Wedge", "104.00"],
                   ["Risiko und Chance", "4.00 und 7.00"],
                   ["R:R", "rund 1:1.8"]
                 ]
@@ -4499,9 +4499,9 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Ein Keil kann lange weitersteigen. Ohne Bruch der unteren Linie gibt es keinen Short.",
+                  "Ein Wedge kann lange weitersteigen. Ohne Bruch der unteren Linie gibt es keinen Short.",
                   "Nach dem Bruch kehrt der Kurs oft an die Linie zurück. Das ist die zweite Gelegenheit und noch kein Fehler.",
-                  "Der Abstand der Linien verändert sich je nach Massstab. Prüfe grosse Keile auch im logarithmischen Chart."
+                  "Der Abstand der Linien verändert sich je nach Massstab. Prüfe grosse Wedges auch im logarithmischen Chart."
                 ]
               }
             ]
@@ -4511,7 +4511,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Suche nach einem starken Rückgang die erste Erholung. Zeichne beide Linien und entscheide: Kanal, Flagge oder steigender Keil?"
+                "text": "Suche nach einem starken Rückgang die erste Erholung. Zeichne beide Linien und entscheide: Kanal, Flag oder Rising Wedge?"
               }
             ]
           }
@@ -4522,19 +4522,19 @@
     {
       "id": "wedge-falling",
       "topic": "FORMATIONS",
-      "title": "Fallender Keil",
-      "summary": "Beide Linien fallen, der Raum wird enger",
+      "title": "Falling Wedge",
+      "summary": "Fallender Keil: Beide Linien fallen, der Raum wird enger",
       "bias": "LONG",
-      "explanation": "Der Kurs fällt noch, aber jedes neue Tief liegt nur wenig tiefer. Die obere Linie ist steiler als die untere. Bricht der Kurs sie nach oben, folgt oft eine schnelle Erholung. Der fallende Keil gilt als bullish.",
+      "explanation": "Der Kurs fällt noch, aber jedes neue Tief liegt nur wenig tiefer. Die obere Linie ist steiler als die untere. Bricht der Kurs sie nach oben, folgt oft eine schnelle Erholung. Der Falling Wedge gilt als bullish.",
       "checklist": [
         {"id": "c1", "text": "Beide Linien fallen"},
         {"id": "c2", "text": "Die obere Linie ist steiler als die untere"},
         {"id": "c3", "text": "Jede Linie hat mindestens zwei Berührungen"},
         {"id": "c4", "text": "Eine Kerze schliesst mit mehr Volumen über der oberen Linie"}
       ],
-      "invalidation": "Der Kurs schliesst unter dem letzten Tief im Keil.",
-      "commonMistake": "Im Keil kaufen, weil der Kurs schon so tief ist.",
-      "reference": "Ziel = mindestens der Anfang des Keils",
+      "invalidation": "Der Kurs schliesst unter dem letzten Tief im Wedge.",
+      "commonMistake": "Im Wedge kaufen, weil der Kurs schon so tief ist.",
+      "reference": "Ziel = mindestens der Anfang des Wedge",
       "chart": {
         "path": {
           "points": [
@@ -4574,7 +4574,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Im fallenden Keil drücken die Verkäufer den Kurs noch nach unten, aber jeder Schub bringt weniger. Neue Tiefs entstehen nur knapp unter den alten. Wer verkaufen wollte, hat es getan."
+                "text": "Im Falling Wedge drücken die Verkäufer den Kurs noch nach unten, aber jeder Schub bringt weniger. Neue Tiefs entstehen nur knapp unter den alten. Wer verkaufen wollte, hat es getan."
               },
               {
                 "type": "TEXT",
@@ -4596,7 +4596,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Im Überblickskapitel «Keil» siehst du den ersten Fall. Oben steht der zweite: Der Abwärtstrend endet in einem fallenden Keil."
+                "text": "Im Überblickskapitel «Wedge» siehst du den ersten Fall. Oben steht der zweite: Der Abwärtstrend endet in einem Falling Wedge."
               }
             ]
           },
@@ -4608,7 +4608,7 @@
                 "items": [
                   "Verbinde die Hochs. Diese Linie fällt deutlich.",
                   "Verbinde die Tiefs. Diese Linie fällt auch, aber flacher.",
-                  "Achte auf sinkendes Volumen im Keil.",
+                  "Achte auf sinkendes Volumen im Wedge.",
                   "Warte auf den Schluss über der oberen Linie, am besten mit deutlich mehr Volumen."
                 ],
                 "ordered": true
@@ -4617,8 +4617,8 @@
                 "type": "TABLE",
                 "header": ["Verwechslung", "Woran du den Unterschied siehst"],
                 "rows": [
-                  ["Fallendes Dreieck", "untere Linie waagrecht, bricht eher nach unten"],
-                  ["Bullenflagge", "Linien parallel, viel kürzer, steiler Mast davor"],
+                  ["Descending Triangle", "untere Linie waagrecht, bricht eher nach unten"],
+                  ["Bull Flag", "Linien parallel, viel kürzer, steiler Mast davor"],
                   ["Abwärtskanal", "Linien parallel, jeder Schub ist gleich gross"]
                 ]
               }
@@ -4629,7 +4629,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Der Kurs bricht bei rund 105.00 aus. Das erste Ziel ist der Anfang des Keils beim Hoch von 116.00. Eine zweite Rechnung nimmt die Höhe beim ersten Hoch: 116.00 minus rund 106.50 ergibt 9.50 Punkte. Ab 105.00 sind das 114.50. Beide Ziele liegen nahe beieinander."
+                "text": "Der Kurs bricht bei rund 105.00 aus. Das erste Ziel ist der Anfang des Wedge beim Hoch von 116.00. Eine zweite Rechnung nimmt die Höhe beim ersten Hoch: 116.00 minus rund 106.50 ergibt 9.50 Punkte. Ab 105.00 sind das 114.50. Beide Ziele liegen nahe beieinander."
               },
               {
                 "type": "TABLE",
@@ -4683,7 +4683,7 @@
                     }
                   ]
                 },
-                "caption": "Der Keil bricht nach unten. Aus der Pause wird ein neuer Schub im Abwärtstrend."
+                "caption": "Der Wedge bricht nach unten. Aus der Pause wird ein neuer Schub im Abwärtstrend."
               },
               {
                 "type": "TEXT",
@@ -4699,7 +4699,7 @@
                 "items": [
                   "Ohne Volumen beim Ausbruch nach oben ist Vorsicht nötig. Nach oben zählt das Volumen mehr als nach unten.",
                   "Der erste Ausbruch scheitert öfter, wenn der höhere Trend klar fällt.",
-                  "In der Spitze des Keils sind die Kerzen klein. Ein enger Stop-Loss wird dort leicht zufällig ausgelöst."
+                  "In der Spitze des Wedge sind die Kerzen klein. Ein enger Stop-Loss wird dort leicht zufällig ausgelöst."
                 ]
               }
             ]
@@ -4709,7 +4709,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Nimm zwei fallende Keile, einen im Aufwärtstrend und einen im Abwärtstrend. Vergleiche, wie weit der Kurs nach dem Ausbruch lief."
+                "text": "Nimm zwei Falling Wedges, einen im Aufwärtstrend und einen im Abwärtstrend. Vergleiche, wie weit der Kurs nach dem Ausbruch lief."
               }
             ]
           }
@@ -4720,10 +4720,10 @@
     {
       "id": "wolfe-wave",
       "topic": "FORMATIONS",
-      "title": "Wolfe-Welle",
+      "title": "Wolfe Wave",
       "summary": "Fünf Punkte und eine Ziellinie",
       "bias": null,
-      "explanation": "Die Wolfe-Welle ist ein Keil mit fünf Punkten. Der fünfte Punkt sticht kurz über die Linie hinaus und dreht. Das Ziel liegt auf der verlängerten Linie durch Punkt 1 und 4.",
+      "explanation": "Die Wolfe Wave ist ein Wedge mit fünf Punkten. Der fünfte Punkt sticht kurz über die Linie hinaus und dreht. Das Ziel liegt auf der verlängerten Linie durch Punkt 1 und 4.",
       "checklist": [
         {"id": "c1", "text": "Punkt 3 überschreitet Punkt 1"},
         {"id": "c2", "text": "Punkt 4 liegt zwischen Punkt 1 und 2"},
@@ -4731,7 +4731,7 @@
         {"id": "c4", "text": "Der Kurs kehrt rasch hinter die Linie zurück"}
       ],
       "invalidation": "Der Kurs schliesst jenseits von Punkt 5.",
-      "commonMistake": "Die Punkte so lange verschieben, bis eine Wolfe-Welle dasteht.",
+      "commonMistake": "Die Punkte so lange verschieben, bis eine Wolfe Wave dasteht.",
       "reference": "Ziel = Linie durch Punkt 1 und 4",
       "chart": {
         "path": {
@@ -4806,7 +4806,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Der Trader Bill Wolfe beschrieb diese Form. Sie gleicht einem fallenden oder steigenden Keil, hat aber zwei Besonderheiten: einen kurzen Fehlausbruch am Schluss und eine eigene Methode für das Ziel."
+                "text": "Der Trader Bill Wolfe beschrieb diese Form. Sie gleicht einem fallenden oder Rising Wedge, hat aber zwei Besonderheiten: einen kurzen Fehlausbruch am Schluss und eine eigene Methode für das Ziel."
               },
               {
                 "type": "TEXT",
@@ -5027,7 +5027,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Nimm einen Keil aus dem Replay und prüfe die fünf Regeln der Reihe nach. Bei welcher scheitert er am häufigsten?"
+                "text": "Nimm einen Wedge aus dem Replay und prüfe die fünf Regeln der Reihe nach. Bei welcher scheitert er am häufigsten?"
               }
             ]
           }
@@ -5038,10 +5038,10 @@
     {
       "id": "broadening",
       "topic": "FORMATIONS",
-      "title": "Verbreiterung und Diamant",
-      "summary": "Wenn die Ausschläge immer grösser werden",
+      "title": "Broadening und Diamond",
+      "summary": "Verbreiterung und Diamant: Wenn die Ausschläge immer grösser werden",
       "bias": null,
-      "explanation": "Hochs steigen, Tiefs fallen, die Linien gehen auseinander. Das zeigt einen nervösen Markt, oft am Ende eines langen Anstiegs. Folgt ein Dreieck, entsteht ein Diamant.",
+      "explanation": "Hochs steigen, Tiefs fallen, die Linien gehen auseinander. Das zeigt einen nervösen Markt, oft am Ende eines langen Anstiegs. Folgt ein Triangle, entsteht ein Diamond.",
       "checklist": [
         {"id": "rise", "text": "Vorher gab es einen langen Anstieg"},
         {"id": "highs", "text": "Drei steigende Hochs sind sichtbar"},
@@ -5069,7 +5069,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Bei einem Dreieck wird der Markt ruhiger. Bei der Verbreiterung geschieht das Gegenteil: Jedes Hoch liegt höher, jedes Tief tiefer. Die Linien laufen auseinander wie bei einem Megafon."
+                "text": "Bei einem Triangle wird der Markt ruhiger. Beim Broadening geschieht das Gegenteil: Jedes Hoch liegt höher, jedes Tief tiefer. Die Linien laufen auseinander wie bei einem Megafon."
               },
               {
                 "type": "TEXT",
@@ -5102,9 +5102,9 @@
                     {"type": "MARK", "id": "d6", "at": {"index": 46, "price": 131}, "label": "3", "above": true}
                   ]
                 },
-                "caption": "Drei steigende Hochs und zwei fallende Tiefs. Mit dem Schluss unter 108.50 ist die Verbreiterung vollständig."
+                "caption": "Drei steigende Hochs und zwei fallende Tiefs. Mit dem Schluss unter 108.50 ist das Broadening vollständig."
               },
-              {"type": "TEXT", "text": "Auch das Volumen verhält sich anders als bei Dreiecken: Es wächst mit den Ausschlägen, statt auszutrocknen."}
+              {"type": "TEXT", "text": "Auch das Volumen verhält sich anders als bei Triangles: Es wächst mit den Ausschlägen, statt auszutrocknen."}
             ]
           },
           {
@@ -5130,11 +5130,11 @@
             ]
           },
           {
-            "title": "Der Diamant",
+            "title": "Der Diamond",
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Folgt auf die Verbreiterung ein symmetrisches Dreieck, entsteht eine Raute. Sie heisst Diamant. Zuerst wächst die Unruhe, dann warten alle ab."
+                "text": "Folgt auf das Broadening ein Symmetrical Triangle, entsteht eine Raute. Sie heisst Diamond. Zuerst wächst die Unruhe, dann warten alle ab."
               },
               {
                 "type": "CHART",
@@ -5147,11 +5147,11 @@
                     {"type": "TREND_LINE", "id": "d4", "a": {"index": 44, "price": 107}, "b": {"index": 62, "price": 113.6}}
                   ]
                 },
-                "caption": "Links gehen die Linien auseinander, rechts laufen sie wieder zusammen. Das Signal kommt vom Dreieck auf der rechten Seite."
+                "caption": "Links gehen die Linien auseinander, rechts laufen sie wieder zusammen. Das Signal kommt vom Triangle auf der rechten Seite."
               },
               {
                 "type": "TEXT",
-                "text": "Der Diamant ist sehr selten und wird unterschiedlich beschrieben. Du brauchst den Namen nicht: Handle einfach das Dreieck auf der rechten Seite, so wie du es kennst."
+                "text": "Der Diamond ist sehr selten und wird unterschiedlich beschrieben. Du brauchst den Namen nicht: Handle einfach das Triangle auf der rechten Seite, so wie du es kennst."
               }
             ]
           },
@@ -5193,10 +5193,10 @@
     {
       "id": "flag-pennant",
       "topic": "FORMATIONS",
-      "title": "Flagge und Wimpel",
-      "summary": "Kurze Pause nach einer steilen Bewegung",
+      "title": "Flag und Pennant",
+      "summary": "Flagge und Wimpel: Kurze Pause nach einer steilen Bewegung",
       "bias": null,
-      "explanation": "Nach einer schnellen, steilen Bewegung, dem Mast, ruht der Kurs kurz aus. Die Flagge ist ein kleiner Kanal, der meist leicht gegen die Bewegung geneigt ist. Der Wimpel ist ein kleines symmetrisches Dreieck. Beide gelten als Fortsetzungsmuster: Erwartet wird ein Ausbruch in Richtung des Mastes.",
+      "explanation": "Nach einer schnellen, steilen Bewegung, dem Mast, ruht der Kurs kurz aus. Die Flag ist ein kleiner Kanal, der meist leicht gegen die Bewegung geneigt ist. Der Pennant ist ein kleines Symmetrical Triangle. Beide gelten als Fortsetzungsmuster: Erwartet wird ein Ausbruch in Richtung des Mastes.",
       "checklist": [
         {"id": "steep-pole", "text": "Vorher gibt es eine steile, klare Bewegung"},
         {"id": "short-pause", "text": "Die Pause ist kurz und klein im Vergleich zum Mast"},
@@ -5205,7 +5205,7 @@
         {"id": "volume-returns", "text": "Das Volumen nimmt beim Ausbruch wieder zu"}
       ],
       "invalidation": "Der Kurs bricht gegen die Richtung des Mastes aus oder gibt einen grossen Teil der Bewegung wieder ab.",
-      "commonMistake": "Eine lange Seitwärtsphase als Flagge deuten. Je länger die Pause dauert, desto weniger passt das Muster.",
+      "commonMistake": "Eine lange Seitwärtsphase als Flag deuten. Je länger die Pause dauert, desto weniger passt das Muster.",
       "reference": "Steiler Mast, kurze Pause, Ausbruch in Richtung des Mastes",
       "chart": {
         "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 101.5}, {"index": 18, "price": 128}, {"index": 23, "price": 123.5}, {"index": 26, "price": 126}, {"index": 31, "price": 121}, {"index": 34, "price": 123.6}, {"index": 38, "price": 119}, {"index": 45, "price": 130}, {"index": 55, "price": 144}], "seed": 105, "noise": 1.5, "volumes": [{"from": 10, "to": 18, "factor": 2}, {"from": 19, "to": 38, "factor": 0.6}, {"from": 40, "to": 45, "factor": 1.8}]},
@@ -5221,7 +5221,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Nach einer schnellen Bewegung nehmen einige ihre Gewinne mit. Der Kurs ruht kurz aus, fällt aber kaum zurück, weil andere noch einsteigen wollen. Diese Pause sieht aus wie eine Flagge oder ein Wimpel an einem Mast. Danach geht es oft mit ähnlichem Schwung weiter."
+                "text": "Nach einer schnellen Bewegung nehmen einige ihre Gewinne mit. Der Kurs ruht kurz aus, fällt aber kaum zurück, weil andere noch einsteigen wollen. Diese Pause sieht aus wie eine Flag oder ein Pennant an einem Mast. Danach geht es oft mit ähnlichem Schwung weiter."
               },
               {
                 "type": "TEXT",
@@ -5234,11 +5234,11 @@
             "blocks": [
               {
                 "type": "TABLE",
-                "header": ["Merkmal", "Flagge", "Wimpel"],
+                "header": ["Merkmal", "Flag", "Pennant"],
                 "rows": [
                   ["Linien", "laufen parallel", "laufen zusammen"],
                   ["Neigung", "leicht gegen den Mast", "eher waagrecht"],
-                  ["Ähnlich wie", "kleiner Kanal", "kleines Dreieck"],
+                  ["Ähnlich wie", "kleiner Kanal", "kleines Triangle"],
                   ["Dauer", "bis etwa 3 Wochen", "bis etwa 3 Wochen"]
                 ]
               }
@@ -5268,7 +5268,7 @@
                     {"type": "TREND_LINE", "id": "d2", "a": {"index": 21, "price": 108.5}, "b": {"index": 37, "price": 112.8}}
                   ]
                 },
-                "caption": "Bärische Flagge: Nach dem steilen Fall steigt der Kurs leicht an und bricht dann weiter ein."
+                "caption": "Bärische Flag: Nach dem steilen Fall steigt der Kurs leicht an und bricht dann weiter ein."
               }
             ]
           },
@@ -5277,11 +5277,11 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Flaggen erscheinen oft etwa in der Mitte einer Bewegung. Darum trägst du die Länge des Mastes am Ausbruch nochmals ab."
+                "text": "Flags erscheinen oft etwa in der Mitte einer Bewegung. Darum trägst du die Länge des Mastes am Ausbruch nochmals ab."
               },
               {
                 "type": "TEXT",
-                "text": "Der Mast reicht von 101.50 bis 128.00 und ist 26.50 Punkte lang. Bricht der Kurs bei 123.00 aus der Flagge aus, liegt das Ziel bei 149.50. Vorsichtiger ist es, bei 128.00 schon einen Teil des Gewinns zu sichern."
+                "text": "Der Mast reicht von 101.50 bis 128.00 und ist 26.50 Punkte lang. Bricht der Kurs bei 123.00 aus der Flag aus, liegt das Ziel bei 149.50. Vorsichtiger ist es, bei 128.00 schon einen Teil des Gewinns zu sichern."
               }
             ]
           },
@@ -5290,7 +5290,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Einstieg bei 123.50, Stop-Loss bei 118.50 unter dem Tief der Flagge, Ziel 149.50. Das Risiko beträgt 5.00, die Chance 26.00 Punkte, das R:R 1:5.2."
+                "text": "Einstieg bei 123.50, Stop-Loss bei 118.50 unter dem Tief der Flag, Ziel 149.50. Das Risiko beträgt 5.00, die Chance 26.00 Punkte, das R:R 1:5.2."
               },
               {"type": "TEXT", "text": "Solche Verhältnisse sind verlockend. Rechne trotzdem damit, dass das volle Ziel oft nicht erreicht wird."}
             ]
@@ -5312,11 +5312,11 @@
               },
               {
                 "type": "TEXT",
-                "text": "Eine Flagge ist eine kurze Pause. Hier fällt der Kurs von 120.00 bis 111.00 und hat damit fast die Hälfte der Stange abgegeben. Die Pause dauert auch länger als der Anstieg."
+                "text": "Eine Flag ist eine kurze Pause. Hier fällt der Kurs von 120.00 bis 111.00 und hat damit fast die Hälfte der Stange abgegeben. Die Pause dauert auch länger als der Anstieg."
               },
               {
                 "type": "TEXT",
-                "text": "Unter der Mitte der Stange bei rund 110.00 stimmt die Idee nicht mehr. Aus der vermeintlichen Flagge ist eine Wende geworden."
+                "text": "Unter der Mitte der Stange bei rund 110.00 stimmt die Idee nicht mehr. Aus der vermeintlichen Flag ist eine Wende geworden."
               }
             ]
           },
@@ -5327,7 +5327,7 @@
                 "type": "LIST",
                 "items": [
                   "Ohne Mast gibt es kein grosses Kursziel. Dann zählt nur die Höhe der kleinen Pause.",
-                  "Dauert die Pause länger als etwa drei Wochen, ist es eher ein Rechteck oder ein Dreieck.",
+                  "Dauert die Pause länger als etwa drei Wochen, ist es eher ein Rectangle oder ein Triangle.",
                   "Bricht der Kurs gegen den Mast aus, ist die Idee ungültig.",
                   "Steigt das Volumen während der Pause, geben Grosse vielleicht schon ab."
                 ]
@@ -5350,21 +5350,21 @@
     {
       "id": "bull-flag",
       "topic": "FORMATIONS",
-      "title": "Bullenflagge",
-      "summary": "Kurze Pause nach einem steilen Anstieg",
+      "title": "Bull Flag",
+      "summary": "Bullenflagge: Kurze Pause nach einem steilen Anstieg",
       "bias": "LONG",
       "explanation": "Nach einem steilen Anstieg fällt der Kurs leicht zurück, meist in einem kleinen, parallelen Kanal. Danach folgt oft ein zweiter Schub, der etwa so lang ist wie der erste.",
       "checklist": [
         {"id": "c1", "text": "Davor steht ein steiler Mast mit viel Volumen"},
         {
           "id": "c2",
-          "text": "Die Flagge fällt leicht oder läuft seitwärts, zwischen parallelen Linien"
+          "text": "Die Flag fällt leicht oder läuft seitwärts, zwischen parallelen Linien"
         },
         {"id": "c3", "text": "Sie gibt weniger als die Hälfte des Mastes ab"},
         {"id": "c4", "text": "Der Kurs schliesst über der oberen Linie"}
       ],
       "invalidation": "Der Kurs schliesst unter der Mitte des Mastes.",
-      "commonMistake": "Jede kleine Korrektur eine Flagge nennen, auch ohne steilen Mast.",
+      "commonMistake": "Jede kleine Korrektur eine Flag nennen, auch ohne steilen Mast.",
       "reference": "Ziel = Ausbruch + Länge des Mastes",
       "chart": {
         "path": {
@@ -5413,7 +5413,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Die Bullenflagge ist eines der wichtigsten Muster für Trendfolger. Du bekommst einen Einstieg in einen starken Trend, ohne dem ersten Schub hinterherzulaufen."
+                "text": "Die Bull Flag ist eines der wichtigsten Muster für Trendfolger. Du bekommst einen Einstieg in einen starken Trend, ohne dem ersten Schub hinterherzulaufen."
               }
             ]
           },
@@ -5425,13 +5425,13 @@
                 "header": ["Teil", "So soll er aussehen", "Im Beispiel"],
                 "rows": [
                   ["Mast", "fast senkrecht, viel Volumen", "101.00 bis 125.00"],
-                  ["Flagge", "leicht fallend, wenig Volumen", "125.00 bis 116.80"],
-                  ["Ausbruch", "Schluss über der Flagge, Volumen steigt", "bei 120.00"]
+                  ["Flag", "leicht fallend, wenig Volumen", "125.00 bis 116.80"],
+                  ["Ausbruch", "Schluss über der Flag, Volumen steigt", "bei 120.00"]
                 ]
               },
               {
                 "type": "TEXT",
-                "text": "Die Flagge gibt hier 8.20 von 24.00 Punkten ab, also rund 34\u00a0%. Bis etwa 38\u00a0% ist ein Zeichen von Stärke. Ab 50\u00a0% ist Vorsicht nötig, denn dann fehlt den Käufern die Eile."
+                "text": "Die Flag gibt hier 8.20 von 24.00 Punkten ab, also rund 34\u00a0%. Bis etwa 38\u00a0% ist ein Zeichen von Stärke. Ab 50\u00a0% ist Vorsicht nötig, denn dann fehlt den Käufern die Eile."
               }
             ]
           },
@@ -5443,7 +5443,7 @@
                 "items": [
                   "Suche einen Anstieg, der deutlich steiler ist als alles davor.",
                   "Zeichne eine Linie über die Hochs der Pause und eine parallele unter die Tiefs.",
-                  "Prüfe, ob die Flagge kürzer dauert als etwa drei Wochen im Tageschart. In kleineren Zeitebenen gilt: Sie soll nicht viel länger dauern als der Mast.",
+                  "Prüfe, ob die Flag kürzer dauert als etwa drei Wochen im Tageschart. In kleineren Zeitebenen gilt: Sie soll nicht viel länger dauern als der Mast.",
                   "Warte auf den Schluss über der oberen Linie."
                 ],
                 "ordered": true
@@ -5458,7 +5458,7 @@
                 "header": ["Methode", "Rechnung", "Ziel"],
                 "rows": [
                   ["Mast ab dem Ausbruch", "120.00 plus 24.00", "144.00"],
-                  ["Mast ab dem Tief der Flagge", "116.80 plus 24.00", "140.80"],
+                  ["Mast ab dem Tief der Flag", "116.80 plus 24.00", "140.80"],
                   ["Vorsichtig", "altes Hoch", "125.00"]
                 ]
               },
@@ -5473,16 +5473,16 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Einstieg bei 120.50, Stop-Loss bei 116.30 unter dem Tief der Flagge, Ziel bei 140.80. Das Risiko beträgt 4.20, die Chance 20.30 Punkte, das R:R rund 1:4.8. Viele sichern beim alten Hoch einen Teil und setzen den Stop-Loss danach auf den Einstieg."
+                "text": "Einstieg bei 120.50, Stop-Loss bei 116.30 unter dem Tief der Flag, Ziel bei 140.80. Das Risiko beträgt 4.20, die Chance 20.30 Punkte, das R:R rund 1:4.8. Viele sichern beim alten Hoch einen Teil und setzen den Stop-Loss danach auf den Einstieg."
               }
             ]
           },
           {
-            "title": "Flaggen im Trend",
+            "title": "Flags im Trend",
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "In starken Trends folgen oft mehrere Flaggen aufeinander. Jede ist eine neue Gelegenheit. Die dritte oder vierte ist aber riskanter als die erste, weil der Trend dann schon alt ist."
+                "text": "In starken Trends folgen oft mehrere Flags aufeinander. Jede ist eine neue Gelegenheit. Die dritte oder vierte ist aber riskanter als die erste, weil der Trend dann schon alt ist."
               },
               {
                 "type": "CHART",
@@ -5516,11 +5516,11 @@
                     }
                   ]
                 },
-                "caption": "Drei Schübe mit zwei Flaggen dazwischen. Jede Pause ist kurz und bleibt über dem letzten Tief."
+                "caption": "Drei Schübe mit zwei Flags dazwischen. Jede Pause ist kurz und bleibt über dem letzten Tief."
               },
               {
                 "type": "TEXT",
-                "text": "Bleibt der Kurs fast waagrecht direkt unter dem Hoch stehen, spricht man von einer hohen, engen Flagge. Sie ist selten und besonders stark, weil fast niemand verkaufen will."
+                "text": "Bleibt der Kurs fast waagrecht direkt unter dem Hoch stehen, spricht man von einer hohen, engen Flag. Sie ist selten und besonders stark, weil fast niemand verkaufen will."
               }
             ]
           },
@@ -5530,9 +5530,9 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Ohne Mast keine Flagge. Eine fallende Pause nach einem gemächlichen Anstieg ist nur eine Korrektur.",
+                  "Ohne Mast keine Flag. Eine fallende Pause nach einem gemächlichen Anstieg ist nur eine Korrektur.",
                   "Das volle Ziel wird oft nicht erreicht. Rechne mit dem alten Hoch und freue dich über mehr.",
-                  "Bricht der Kurs die Flagge nach unten und schliesst unter der Mitte des Mastes, ist die Idee vorbei. Ein Beispiel dafür steht im Kapitel «Flagge und Wimpel».",
+                  "Bricht der Kurs die Flag nach unten und schliesst unter der Mitte des Mastes, ist die Idee vorbei. Ein Beispiel dafür steht im Kapitel «Flag und Pennant».",
                   "Nach Nachrichten entstehen Masten, die nie eine Fortsetzung finden."
                 ]
               }
@@ -5554,15 +5554,15 @@
     {
       "id": "bear-flag",
       "topic": "FORMATIONS",
-      "title": "Bärenflagge",
-      "summary": "Kurze Erholung nach einem steilen Fall",
+      "title": "Bear Flag",
+      "summary": "Bärenflagge: Kurze Erholung nach einem steilen Fall",
       "bias": "SHORT",
       "explanation": "Nach einem steilen Rückgang erholt sich der Kurs leicht in einem kleinen, steigenden Kanal. Bricht er nach unten aus, folgt oft ein zweiter Schub von ähnlicher Länge.",
       "checklist": [
         {"id": "c1", "text": "Davor steht ein steiler Rückgang mit viel Volumen"},
         {
           "id": "c2",
-          "text": "Die Flagge steigt leicht oder läuft seitwärts, zwischen parallelen Linien"
+          "text": "Die Flag steigt leicht oder läuft seitwärts, zwischen parallelen Linien"
         },
         {"id": "c3", "text": "Sie holt weniger als die Hälfte des Mastes auf"},
         {"id": "c4", "text": "Der Kurs schliesst unter der unteren Linie"}
@@ -5617,7 +5617,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Die Bärenflagge ist das Spiegelbild der Bullenflagge. Sie ist in zwei Lagen nützlich: als Einstieg für einen Short und als Warnung, wenn du gerade kaufen möchtest."
+                "text": "Die Bear Flag ist das Spiegelbild der Bull Flag. Sie ist in zwei Lagen nützlich: als Einstieg für einen Short und als Warnung, wenn du gerade kaufen möchtest."
               }
             ]
           },
@@ -5629,8 +5629,8 @@
                 "header": ["Teil", "So soll er aussehen", "Im Beispiel"],
                 "rows": [
                   ["Mast", "fast senkrecht nach unten", "139.00 bis 114.00"],
-                  ["Flagge", "steigt leicht, wenig Volumen", "114.00 bis 122.20"],
-                  ["Bruch", "Schluss unter der Flagge", "bei rund 119.50"]
+                  ["Flag", "steigt leicht, wenig Volumen", "114.00 bis 122.20"],
+                  ["Bruch", "Schluss unter der Flag", "bei rund 119.50"]
                 ]
               },
               {
@@ -5654,7 +5654,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Kurse fallen schneller, als sie steigen. Bärenflaggen dauern darum oft nur ein bis zwei Wochen und damit kürzer als Bullenflaggen."
+                "text": "Kurse fallen schneller, als sie steigen. Bear Flags dauern darum oft nur ein bis zwei Wochen und damit kürzer als Bull Flags."
               }
             ]
           },
@@ -5663,14 +5663,14 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Der Mast misst 25.00 Punkte. Vom Bruch bei 119.50 aus liegt das Ziel bei 94.50. Vorsichtiger gerechnet nimmst du das Hoch der Flagge als Start: 122.20 minus 25.00 ergibt 97.20."
+                "text": "Der Mast misst 25.00 Punkte. Vom Bruch bei 119.50 aus liegt das Ziel bei 94.50. Vorsichtiger gerechnet nimmst du das Hoch der Flag als Start: 122.20 minus 25.00 ergibt 97.20."
               },
               {
                 "type": "TABLE",
                 "header": ["Punkt", "Kurs"],
                 "rows": [
                   ["Einstieg short", "118.50"],
-                  ["Stop-Loss über dem Hoch der Flagge", "122.80"],
+                  ["Stop-Loss über dem Hoch der Flag", "122.80"],
                   ["Erstes Ziel am alten Tief", "114.00"],
                   ["Zweites Ziel", "97.20"],
                   ["Risiko und Chance bis zum zweiten Ziel", "4.30 und 21.30"],
@@ -5684,11 +5684,11 @@
             ]
           },
           {
-            "title": "Flagge oder Wende?",
+            "title": "Flag oder Wende?",
             "blocks": [
               {
                 "type": "TABLE",
-                "header": ["Vergleich", "Bärenflagge", "Boden"],
+                "header": ["Vergleich", "Bear Flag", "Boden"],
                 "rows": [
                   ["Volumen in der Erholung", "sinkt", "steigt"],
                   ["Kerzen", "klein, viele Dochte oben", "grosse grüne Körper"],
@@ -5739,7 +5739,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Der Kurs steigt über die obere Linie und nach kurzer Zeit über die Mitte des Mastes. Viele Shorts werden gleichzeitig geschlossen. Das heisst Short Squeeze und treibt den Kurs noch schneller nach oben. Mit einem Stop-Loss über der Flagge bleibt der Verlust klein."
+                "text": "Der Kurs steigt über die obere Linie und nach kurzer Zeit über die Mitte des Mastes. Viele Shorts werden gleichzeitig geschlossen. Das heisst Short Squeeze und treibt den Kurs noch schneller nach oben. Mit einem Stop-Loss über der Flag bleibt der Verlust klein."
               }
             ]
           },
@@ -5749,7 +5749,7 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Eine Bärenflagge direkt über einer wichtigen Unterstützung hat wenig Platz nach unten. Prüfe zuerst den höheren Zeitrahmen.",
+                  "Eine Bear Flag direkt über einer wichtigen Unterstützung hat wenig Platz nach unten. Prüfe zuerst den höheren Zeitrahmen.",
                   "Nach sehr starken Abstürzen sind auch die Erholungen heftig. Die Position muss klein genug sein.",
                   "Ohne steilen Mast ist die Form nur ein kleiner Kanal."
                 ]
@@ -5761,7 +5761,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Suche drei steile Rückgänge. Schreibe vor dem Weiterklicken auf, ob die Erholung eher eine Flagge oder ein Boden ist, und warum."
+                "text": "Suche drei steile Rückgänge. Schreibe vor dem Weiterklicken auf, ob die Erholung eher eine Flag oder ein Boden ist, und warum."
               }
             ]
           }
@@ -5772,18 +5772,18 @@
     {
       "id": "pennant",
       "topic": "FORMATIONS",
-      "title": "Wimpel",
-      "summary": "Kleines Dreieck nach einem steilen Mast",
+      "title": "Pennant",
+      "summary": "Wimpel: Kleines Dreieck nach einem steilen Mast",
       "bias": null,
-      "explanation": "Ein Wimpel ist eine sehr kurze Pause nach einer steilen Bewegung. Die Schwankungen werden rasch kleiner, wie in einem winzigen symmetrischen Dreieck. Danach geht es meist in Richtung des Mastes weiter.",
+      "explanation": "Ein Pennant ist eine sehr kurze Pause nach einer steilen Bewegung. Die Schwankungen werden rasch kleiner, wie in einem winzigen Symmetrical Triangle. Danach geht es meist in Richtung des Mastes weiter.",
       "checklist": [
         {"id": "c1", "text": "Davor steht ein steiler Mast"},
         {"id": "c2", "text": "Zwei Linien laufen aufeinander zu"},
-        {"id": "c3", "text": "Die Pause ist viel kürzer als ein normales Dreieck"},
+        {"id": "c3", "text": "Die Pause ist viel kürzer als ein normales Triangle"},
         {"id": "c4", "text": "Der Kurs schliesst in Richtung des Mastes ausserhalb"}
       ],
       "invalidation": "Der Kurs bricht gegen den Mast aus und schliesst dort.",
-      "commonMistake": "Einen grossen, monatelangen Dreiecksverlauf als Wimpel behandeln und ein zu grosses Ziel erwarten.",
+      "commonMistake": "Einen grossen, monatelangen Dreiecksverlauf als Pennant behandeln und ein zu grosses Ziel erwarten.",
       "reference": "Ziel = Ausbruch ± Länge des Mastes",
       "chart": {
         "path": {
@@ -5828,16 +5828,16 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Der Wimpel ist die ungeduldigste Pause von allen. Nach dem Mast wollen gleich viele kaufen wie verkaufen. Die Spanne schrumpft in wenigen Kerzen, dann entscheidet sich der Markt. Weil der Trend noch frisch ist, geht er meist weiter."
+                "text": "Der Pennant ist die ungeduldigste Pause von allen. Nach dem Mast wollen gleich viele kaufen wie verkaufen. Die Spanne schrumpft in wenigen Kerzen, dann entscheidet sich der Markt. Weil der Trend noch frisch ist, geht er meist weiter."
               }
             ]
           },
           {
-            "title": "Wimpel, Flagge oder Dreieck?",
+            "title": "Pennant, Flag oder Triangle?",
             "blocks": [
               {
                 "type": "TABLE",
-                "header": ["Vergleich", "Wimpel", "Flagge", "Dreieck"],
+                "header": ["Vergleich", "Pennant", "Flag", "Triangle"],
                 "rows": [
                   ["Linien", "laufen zusammen", "parallel", "laufen zusammen"],
                   ["Mast davor", "nötig", "nötig", "nicht nötig"],
@@ -5847,12 +5847,12 @@
                     "bis etwa 3 Wochen",
                     "1 bis 3 Monate"
                   ],
-                  ["Ziel", "Länge des Mastes", "Länge des Mastes", "Höhe des Dreiecks"]
+                  ["Ziel", "Länge des Mastes", "Länge des Mastes", "Höhe des Triangle"]
                 ]
               },
               {
                 "type": "TEXT",
-                "text": "Die letzte Zeile ist die wichtigste. Beim Wimpel zählt der lange Mast, beim Dreieck nur die Höhe der Formation. Wer beides verwechselt, erwartet ein viel zu grosses Ziel."
+                "text": "Die letzte Zeile ist die wichtigste. Beim Pennant zählt der lange Mast, beim Triangle nur die Höhe der Formation. Wer beides verwechselt, erwartet ein viel zu grosses Ziel."
               }
             ]
           },
@@ -5883,7 +5883,7 @@
                 "header": ["Punkt", "Kurs"],
                 "rows": [
                   ["Einstieg", "123.00"],
-                  ["Stop-Loss unter dem letzten Tief im Wimpel", "119.50"],
+                  ["Stop-Loss unter dem letzten Tief im Pennant", "119.50"],
                   ["Erstes Ziel am alten Hoch", "126.00"],
                   ["Volles Ziel", "148.00"],
                   ["Risiko und Chance bis zum vollen Ziel", "3.50 und 25.00"],
@@ -5897,7 +5897,7 @@
             ]
           },
           {
-            "title": "Der bärische Wimpel",
+            "title": "Der bärische Pennant",
             "blocks": [
               {
                 "type": "CHART",
@@ -5936,7 +5936,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Alles gilt gespiegelt. Der Stop-Loss liegt über dem letzten Hoch im Wimpel, das Ziel eine Mastlänge unter dem Bruch."
+                "text": "Alles gilt gespiegelt. Der Stop-Loss liegt über dem letzten Hoch im Pennant, das Ziel eine Mastlänge unter dem Bruch."
               }
             ]
           },
@@ -5977,7 +5977,7 @@
                     }
                   ]
                 },
-                "caption": "Der Kurs verlässt den Wimpel nach unten. Die Hälfte des Mastes ist rasch verloren."
+                "caption": "Der Kurs verlässt den Pennant nach unten. Die Hälfte des Mastes ist rasch verloren."
               },
               {
                 "type": "TEXT",
@@ -5993,7 +5993,7 @@
                 "items": [
                   "Mit so wenigen Kerzen sind die Linien ungenau. Ein Schlusskurs ausserhalb zählt mehr als eine perfekte Linie.",
                   "Der enge Stop-Loss verleitet zu grossen Positionen. Bei einer Lücke oder einem schnellen Ausschlag wird der Verlust grösser als geplant.",
-                  "Dauert die Pause deutlich länger als der Mast, behandle sie als Dreieck."
+                  "Dauert die Pause deutlich länger als der Mast, behandle sie als Triangle."
                 ]
               }
             ]
@@ -6003,7 +6003,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Suche einen Wimpel und ein symmetrisches Dreieck. Berechne für beide das Ziel und erkläre in einem Satz, warum die Rechnung verschieden ist."
+                "text": "Suche einen Pennant und ein Symmetrical Triangle. Berechne für beide das Ziel und erkläre in einem Satz, warum die Rechnung verschieden ist."
               }
             ]
           }
@@ -6014,18 +6014,18 @@
     {
       "id": "rectangle",
       "topic": "FORMATIONS",
-      "title": "Rechteck",
-      "summary": "Seitwärtsphase zwischen zwei waagrechten Grenzen",
+      "title": "Rectangle",
+      "summary": "Rechteck: Seitwärtsphase zwischen zwei waagrechten Grenzen",
       "bias": null,
-      "explanation": "Der Kurs pendelt zwischen einer Unterstützung unten und einem Widerstand oben. Käufer und Verkäufer halten sich die Waage. Oft geht es danach in Richtung des vorherigen Trends weiter, eine Umkehr ist aber ebenso möglich. Entscheidend ist, auf welcher Seite der Kurs das Rechteck verlässt.",
+      "explanation": "Der Kurs pendelt zwischen einer Unterstützung unten und einem Widerstand oben. Käufer und Verkäufer halten sich die Waage. Oft geht es danach in Richtung des vorherigen Trends weiter, eine Umkehr ist aber ebenso möglich. Entscheidend ist, auf welcher Seite der Kurs das Rectangle verlässt.",
       "checklist": [
         {"id": "horizontal-bounds", "text": "Beide Grenzen verlaufen annähernd waagrecht"},
         {"id": "two-touches", "text": "Jede Grenze wurde mindestens zweimal berührt"},
-        {"id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Rechtecks"},
+        {"id": "close-outside", "text": "Der Kurs schliesst ausserhalb des Rectangle"},
         {"id": "volume", "text": "Das Volumen nimmt beim Ausbruch zu"}
       ],
-      "invalidation": "Der Kurs schliesst nach dem Ausbruch wieder innerhalb des Rechtecks.",
-      "commonMistake": "In der Mitte des Rechtecks einsteigen. Dort sind beide Grenzen gleich weit entfernt, und das Verhältnis von Chance zu Risiko ist schlecht.",
+      "invalidation": "Der Kurs schliesst nach dem Ausbruch wieder innerhalb des Rectangle.",
+      "commonMistake": "In der Mitte des Rectangle einsteigen. Dort sind beide Grenzen gleich weit entfernt, und das Verhältnis von Chance zu Risiko ist schlecht.",
       "reference": "Waagrechte Grenzen, Signal erst beim Schluss ausserhalb",
       "chart": {
         "path": {"points": [{"index": 0, "price": 92}, {"index": 12, "price": 116}, {"index": 20, "price": 106}, {"index": 28, "price": 116.2}, {"index": 36, "price": 105.8}, {"index": 44, "price": 115.9}, {"index": 51, "price": 106.2}, {"index": 58, "price": 119}, {"index": 68, "price": 128}], "seed": 106, "noise": 1.5, "volumes": [{"from": 55, "to": 60, "factor": 2}]},
@@ -6041,11 +6041,11 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "In einem Rechteck pendelt der Kurs zwischen zwei waagrechten Grenzen. Unten warten Käufer, oben warten Verkäufer, und keine Seite setzt sich durch. Solche Phasen heissen auch Range."
+                "text": "In einem Rectangle pendelt der Kurs zwischen zwei waagrechten Grenzen. Unten warten Käufer, oben warten Verkäufer, und keine Seite setzt sich durch. Solche Phasen heissen auch Range."
               },
               {
                 "type": "TEXT",
-                "text": "Meistens ist es eine Pause, und danach läuft der alte Trend weiter. Sicher ist das nicht: Zwei oder drei Hochs auf gleicher Höhe können auch ein Doppel- oder Dreifachtop sein. Erst der Ausbruch gibt die Antwort."
+                "text": "Meistens ist es eine Pause, und danach läuft der alte Trend weiter. Sicher ist das nicht: Zwei oder drei Hochs auf gleicher Höhe können auch ein Double oder Triple Top sein. Erst der Ausbruch gibt die Antwort."
               }
             ]
           },
@@ -6058,17 +6058,17 @@
                   "Jede Grenze wurde mindestens zweimal berührt.",
                   "Beide Grenzen verlaufen annähernd waagrecht.",
                   "Die Höhe reicht aus, damit sich ein Handel lohnt.",
-                  "Ein Schlusskurs ausserhalb beendet das Rechteck. Mehr Volumen macht ihn glaubwürdiger."
+                  "Ein Schlusskurs ausserhalb beendet das Rectangle. Mehr Volumen macht ihn glaubwürdiger."
                 ],
                 "ordered": true
               },
-              {"type": "TEXT", "text": "Auf dem Tageschart dauern Rechtecke oft einen bis drei Monate."}
+              {"type": "TEXT", "text": "Auf dem Tageschart dauern Rectangles oft einen bis drei Monate."}
             ]
           },
           {
             "title": "Hinweise auf die Richtung",
             "blocks": [
-              {"type": "TEXT", "text": "Anders als beim Dreieck muss das Volumen hier nicht abnehmen. Schau genau, bei welchen Bewegungen es höher ist."},
+              {"type": "TEXT", "text": "Anders als beim Triangle muss das Volumen hier nicht abnehmen. Schau genau, bei welchen Bewegungen es höher ist."},
               {
                 "type": "TABLE",
                 "header": ["Viel Volumen bei", "Hinweis"],
@@ -6080,7 +6080,7 @@
           {
             "title": "Zwei Arten zu handeln",
             "blocks": [
-              {"type": "TEXT", "text": "Du kannst in der Range handeln oder auf den Ausbruch warten. Das Rechteck reicht hier von 106.00 bis 116.00."},
+              {"type": "TEXT", "text": "Du kannst in der Range handeln oder auf den Ausbruch warten. Das Rectangle reicht hier von 106.00 bis 116.00."},
               {
                 "type": "TABLE",
                 "header": ["Angabe", "In der Range", "Nach dem Ausbruch"],
@@ -6111,7 +6111,7 @@
                 "items": [
                   "In der Mitte sind beide Grenzen gleich weit weg. Dort gibt es keinen guten Einstieg.",
                   "Schliesst der Kurs nach einem Ausbruch wieder innerhalb, war es wahrscheinlich ein Fakeout.",
-                  "Gleitende Durchschnitte geben in Rechtecken viele falsche Signale. Der RSI ist hier nützlicher.",
+                  "Gleitende Durchschnitte geben in Rectangles viele falsche Signale. Der RSI ist hier nützlicher.",
                   "Je öfter eine Grenze getestet wird, desto näher rückt der Ausbruch."
                 ]
               }
@@ -6122,7 +6122,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Suche drei Rechtecke. Vergleiche in jedem das Volumen der Anstiege mit dem der Rückgänge und lege dich auf eine Richtung fest. Decke dann den Ausbruch auf und zähle deine Treffer."
+                "text": "Suche drei Rectangles. Vergleiche in jedem das Volumen der Anstiege mit dem der Rückgänge und lege dich auf eine Richtung fest. Decke dann den Ausbruch auf und zähle deine Treffer."
               }
             ]
           }
@@ -6133,8 +6133,8 @@
     {
       "id": "measured-move",
       "topic": "FORMATIONS",
-      "title": "Gemessene Bewegung",
-      "summary": "Aus der ersten Etappe das Ziel schätzen",
+      "title": "Measured Move",
+      "summary": "Gemessene Bewegung: Aus der ersten Etappe das Ziel schätzen",
       "bias": null,
       "explanation": "Trends laufen oft in zwei ähnlich langen Etappen mit einer Pause dazwischen. Die Strecke von A nach B wird ab dem Ende der Korrektur bei C abgetragen.",
       "checklist": [
@@ -6238,15 +6238,15 @@
                 "type": "TABLE",
                 "header": ["Methode", "Was gemessen wird"],
                 "rows": [
-                  ["Gemessene Bewegung", "erste Etappe, ab Ende der Korrektur"],
-                  ["Flagge und Wimpel", "der Mast, ab dem Ausbruch"],
+                  ["Measured Move", "erste Etappe, ab Ende der Korrektur"],
+                  ["Flag und Pennant", "der Mast, ab dem Ausbruch"],
                   ["Fibonacci-Projektion 100\u00a0%", "dasselbe wie die gemessene Bewegung"],
-                  ["Rechteck, Dreieck", "die Höhe der Formation, ab dem Ausbruch"]
+                  ["Rectangle, Triangle", "die Höhe der Formation, ab dem Ausbruch"]
                 ]
               },
               {
                 "type": "TEXT",
-                "text": "Flaggen und Wimpel stehen oft in der Mitte einer Bewegung. Auch dahinter steckt also die gleiche Idee. Mit den Fibonacci-Werkzeugen im Replay kannst du zusätzlich andere Verhältnisse als 100\u00a0% anzeigen."
+                "text": "Flags und Pennants stehen oft in der Mitte einer Bewegung. Auch dahinter steckt also die gleiche Idee. Mit den Fibonacci-Werkzeugen im Replay kannst du zusätzlich andere Verhältnisse als 100\u00a0% anzeigen."
               }
             ]
           },
@@ -6289,8 +6289,8 @@
     {
       "id": "v-reversal",
       "topic": "FORMATIONS",
-      "title": "V-Formation",
-      "summary": "Wende aus Panik oder Gier",
+      "title": "V-Reversal",
+      "summary": "V-Formation: Wende aus Panik oder Gier",
       "bias": null,
       "explanation": "Der Kurs übertreibt stark und dreht fast ohne Übergang. Weil es kaum eine Vorwarnung gibt, ist der Ausbruch aus der Plattform nach der Erholung das bessere Signal.",
       "checklist": [
@@ -6316,7 +6316,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Die meisten Wenden brauchen Zeit. Die V-Formation nicht: Der Kurs stürzt ab und steigt fast ebenso schnell wieder. Dahinter steckt Panik. Wer lange gehofft hat, hält den Verlust plötzlich nicht mehr aus und verkauft zu jedem Preis. Sind diese Leute draussen, fehlt das Angebot."
+                "text": "Die meisten Wenden brauchen Zeit. Das V-Reversal nicht: Der Kurs stürzt ab und steigt fast ebenso schnell wieder. Dahinter steckt Panik. Wer lange gehofft hat, hält den Verlust plötzlich nicht mehr aus und verkauft zu jedem Preis. Sind diese Leute draussen, fehlt das Angebot."
               },
               {
                 "type": "TEXT",
@@ -6437,7 +6437,7 @@
     {
       "id": "one-two-three",
       "topic": "FORMATIONS",
-      "title": "1-2-3-Muster",
+      "title": "1-2-3 Pattern",
       "summary": "Die einfachste Form einer Trendwende",
       "bias": null,
       "explanation": "Punkt 1 ist das Ende des alten Trends, Punkt 2 die erste Gegenbewegung, Punkt 3 ein höheres Tief oder tieferes Hoch. Überschreitet der Kurs Punkt 2, ist die Wende bestätigt.",
@@ -6497,7 +6497,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Ein Abwärtstrend besteht aus tieferen Hochs und tieferen Tiefs. Das 1-2-3-Muster zeigt den Moment, in dem beides aufhört. Es ist der Kern fast aller Umkehrformationen. Doppelboden, umgekehrte Schulter-Kopf-Schulter und viele V-Formen enthalten ein 1-2-3."
+                "text": "Ein Abwärtstrend besteht aus tieferen Hochs und tieferen Tiefs. Das 1-2-3-Muster zeigt den Moment, in dem beides aufhört. Es ist der Kern fast aller Umkehrformationen. Double Bottom, Inverse Head and Shoulders und viele V-Formen enthalten ein 1-2-3."
               },
               {
                 "type": "TEXT",
@@ -6626,7 +6626,7 @@
                 "type": "LIST",
                 "items": [
                   "In Seitwärtsphasen entstehen dauernd 1-2-3-Muster ohne Folge. Es braucht einen Trend, der sich wenden kann.",
-                  "Liegt Punkt 3 fast auf Punkt 1, ist es ein Doppelboden. Die Handelsidee bleibt dieselbe.",
+                  "Liegt Punkt 3 fast auf Punkt 1, ist es ein Double Bottom. Die Handelsidee bleibt dieselbe.",
                   "Je kleiner die Zeitebene, desto mehr Fehlsignale. Nimm nur Punkte, die auch in der nächsthöheren Ebene sichtbar sind."
                 ]
               }
@@ -6709,7 +6709,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Der Name kommt vom Glöckner mit dem schiefen Rücken: Die Form erinnert an eine Schulter-Kopf-Schulter, bei der die rechte Seite verrutscht ist. Der Unterschied ist die Reihenfolge. Hier bricht der Kurs das letzte Tief schon vor der rechten Schulter."
+                "text": "Der Name kommt vom Glöckner mit dem schiefen Rücken: Die Form erinnert an eine Head and Shoulders, bei der die rechte Seite verrutscht ist. Der Unterschied ist die Reihenfolge. Hier bricht der Kurs das letzte Tief schon vor der rechten Schulter."
               },
               {
                 "type": "TEXT",
@@ -6718,11 +6718,11 @@
             ]
           },
           {
-            "title": "Quasimodo und Schulter-Kopf-Schulter",
+            "title": "Quasimodo und Head and Shoulders",
             "blocks": [
               {
                 "type": "TABLE",
-                "header": ["Vergleich", "Schulter-Kopf-Schulter", "Quasimodo"],
+                "header": ["Vergleich", "Head and Shoulders", "Quasimodo"],
                 "rows": [
                   [
                     "Tiefs links und rechts vom Kopf",
@@ -7254,8 +7254,8 @@
     {
       "id": "rounding",
       "topic": "FORMATIONS",
-      "title": "Untertasse und rundes Top",
-      "summary": "Die langsame Wende",
+      "title": "Rounding Bottom und Rounding Top",
+      "summary": "Untertasse und rundes Top: Die langsame Wende",
       "bias": null,
       "explanation": "Die Stimmung dreht über Wochen oder Monate. Kurs und Volumen bilden eine flache Schale. Ein kurzer Henkel am rechten Rand gibt den Einstieg.",
       "checklist": [
@@ -7281,7 +7281,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Die Untertasse ist das Gegenteil der V-Formation. Die Stimmung kippt nicht, sie dreht sich langsam. Zuerst fällt der Kurs immer flacher, dann bewegt er sich seitwärts und steigt schliesslich immer etwas schneller. Der Chart sieht aus wie eine flache Schale."
+                "text": "Der Rounding Bottom ist das Gegenteil des V-Reversal. Die Stimmung kippt nicht, sie dreht sich langsam. Zuerst fällt der Kurs immer flacher, dann bewegt er sich seitwärts und steigt schliesslich immer etwas schneller. Der Chart sieht aus wie eine flache Schale."
               },
               {
                 "type": "TEXT",
@@ -7321,7 +7321,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Ohne Henkel ist schwer zu sagen, wann eine Untertasse fertig ist. Der Henkel ist ein kleines Rechteck am rechten Rand. Sein Ausbruch gibt dir einen klaren Einstieg und einen nahen Stop-Loss."
+                "text": "Ohne Henkel ist schwer zu sagen, wann ein Rounding Bottom fertig ist. Der Henkel ist ein kleines Rectangle am rechten Rand. Sein Ausbruch gibt dir einen klaren Einstieg und einen nahen Stop-Loss."
               },
               {
                 "type": "TEXT",
@@ -7369,7 +7369,7 @@
                 "type": "LIST",
                 "items": [
                   "Die Form ist selten und nicht klar abgegrenzt. Zwei Leute zeichnen sie selten gleich.",
-                  "Eine Wende kann auch in Form eines Rechtecks oder Dreiecks beschrieben werden. Nimm die einfachere Deutung.",
+                  "Eine Wende kann auch in Form eines Rectangle oder Triangle beschrieben werden. Nimm die einfachere Deutung.",
                   "In einer flachen Mitte zu kaufen, bindet dein Geld lange, ohne dass etwas passiert."
                 ]
               }
@@ -7488,7 +7488,7 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Suche zuerst den Anstieg davor. Ohne ihn ist es eine Bodenbildung, siehe Kapitel «Untertasse und rundes Top».",
+                  "Suche zuerst den Anstieg davor. Ohne ihn ist es eine Bodenbildung, siehe Kapitel «Rounding Bottom und Rounding Top».",
                   "Prüfe die Form. Unten soll der Kurs länger verweilen, mit kleinen Kerzen und wenig Volumen.",
                   "Zeichne den Rand waagrecht über die beiden Hochs links und rechts.",
                   "Warte auf den Henkel. Er fällt leicht, mit sehr wenig Volumen.",
@@ -7755,7 +7755,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Sammle zehn Ausbrüche aus Rechtecken. Notiere Schlusskurs, Abstand und Volumen und entscheide dich, bevor du weiter aufdeckst. Rechne aus, welcher Filter dir die meisten Fehler erspart hätte."
+                "text": "Sammle zehn Ausbrüche aus Rectangles. Notiere Schlusskurs, Abstand und Volumen und entscheide dich, bevor du weiter aufdeckst. Rechne aus, welcher Filter dir die meisten Fehler erspart hätte."
               }
             ]
           }
@@ -7865,7 +7865,7 @@
             ]
           },
           {
-            "title": "Die Umkehrinsel",
+            "title": "Das Island Reversal",
             "blocks": [
               {
                 "type": "TEXT",
@@ -7902,8 +7902,8 @@
     {
       "id": "island-reversal",
       "topic": "FORMATIONS",
-      "title": "Umkehrinsel",
-      "summary": "Kerzen zwischen zwei Kurslücken",
+      "title": "Island Reversal",
+      "summary": "Umkehrinsel: Kerzen zwischen zwei Kurslücken",
       "bias": null,
       "explanation": "Der Kurs springt mit einer Lücke in Trendrichtung und einige Kerzen später mit einer zweiten Lücke zurück. Die Kerzen dazwischen stehen allein wie eine Insel. Das Muster zeigt eine plötzliche Wende.",
       "checklist": [
@@ -9670,7 +9670,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Im Grunde ist das eine Flagge im Kleinformat. Es müssen nicht genau drei Kerzen sein, zwei bis vier sind auch in Ordnung. Wichtig ist nur, dass sie die Spanne der ersten nicht verlassen."
+                "text": "Im Grunde ist das eine Flag im Kleinformat. Es müssen nicht genau drei Kerzen sein, zwei bis vier sind auch in Ordnung. Wichtig ist nur, dass sie die Spanne der ersten nicht verlassen."
               }
             ]
           },
@@ -9859,7 +9859,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Die meisten bekannten Muster zeigen eine Umkehr. Einige bestätigen aber den Trend. Bei der Rising-Three-Formation folgen auf eine lange steigende Kerze etwa drei kleine, die in deren Bereich bleiben. Eine weitere lange Kerze schliesst dann auf einem neuen Hoch. Du kennst das Prinzip von der Flagge."
+                "text": "Die meisten bekannten Muster zeigen eine Umkehr. Einige bestätigen aber den Trend. Bei der Rising-Three-Formation folgen auf eine lange steigende Kerze etwa drei kleine, die in deren Bereich bleiben. Eine weitere lange Kerze schliesst dann auf einem neuen Hoch. Du kennst das Prinzip von der Flag."
               },
               {
                 "type": "CHART",
@@ -11447,7 +11447,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Achte darum nicht nur auf die Zone, sondern auch auf die Hochs dazwischen. Fallende Hochs über einer waagrechten Zone ergeben ein absteigendes Dreieck."
+                "text": "Achte darum nicht nur auf die Zone, sondern auch auf die Hochs dazwischen. Fallende Hochs über einer waagrechten Zone ergeben ein Descending Triangle."
               }
             ]
           },
@@ -11664,7 +11664,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Unter einem gut sichtbaren Doppeltief liegen Hunderte davon. Sticht der Kurs darunter, werden alle auf einmal ausgelöst. Grosse Käufer bekommen ihre Stücke, und der Kurs dreht. Auf Englisch heisst das «Liquidity Sweep» oder «Stop Hunt»."
+                "text": "Unter einem gut sichtbaren Double Bottom liegen Hunderte davon. Sticht der Kurs darunter, werden alle auf einmal ausgelöst. Grosse Käufer bekommen ihre Stücke, und der Kurs dreht. Auf Englisch heisst das «Liquidity Sweep» oder «Stop Hunt»."
               }
             ]
           },
@@ -12082,8 +12082,8 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Beim Doppeltop hat das zweite Hoch oft weniger Volumen als das erste.",
-                  "Bei Dreiecken und Flaggen trocknet das Volumen während der Pause aus.",
+                  "Beim Double Top hat das zweite Hoch oft weniger Volumen als das erste.",
+                  "Bei Triangles und Flags trocknet das Volumen während der Pause aus.",
                   "Beim Ausbruch sollte es deutlich ansteigen.",
                   "Nach einem langen Rückgang kann eine extreme Volumenspitze ein Ausverkauf sein. Danach fehlen die Verkäufer, und eine Erholung wird wahrscheinlicher."
                 ]
@@ -17580,9 +17580,9 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Der steigende Keil hat ebenfalls drei Hochs, aber zusammenlaufende Linien.",
+                  "Der Rising Wedge hat ebenfalls drei Hochs, aber zusammenlaufende Linien.",
                   "Im Impuls nach Elliott sind Welle 1, 3 und 5 die drei Schübe. Dort ist Welle 3 aber meist am längsten.",
-                  "Beim Dreifachtop liegen die drei Hochs auf gleicher Höhe."
+                  "Beim Triple Top liegen die drei Hochs auf gleicher Höhe."
                 ]
               }
             ]
@@ -18284,7 +18284,7 @@
       "title": "A-B-C-Korrektur",
       "summary": "Drei Wellen gegen den übergeordneten Trend",
       "bias": null,
-      "explanation": "Nach einem Impuls folgt eine Korrektur, in der einfachen Form mit drei Wellen. A läuft gegen den Trend, B erholt sich, C läuft nochmals gegen den Trend. Beim Zickzack ist die Korrektur steil, und C geht meist deutlich über das Ende von A hinaus. Bei der flachen Korrektur nimmt B fast die ganze Welle A zurück. Daneben gibt es Dreiecke mit fünf Wellen und zusammengesetzte Formen.",
+      "explanation": "Nach einem Impuls folgt eine Korrektur, in der einfachen Form mit drei Wellen. A läuft gegen den Trend, B erholt sich, C läuft nochmals gegen den Trend. Beim Zickzack ist die Korrektur steil, und C geht meist deutlich über das Ende von A hinaus. Bei der flachen Korrektur nimmt B fast die ganze Welle A zurück. Daneben gibt es Triangles mit fünf Wellen und zusammengesetzte Formen.",
       "checklist": [
         {"id": "prior-impulse", "text": "Vorher ist ein Impuls mit fünf Wellen erkennbar"},
         {"id": "three-waves", "text": "Die Gegenbewegung hat drei Teile"},
@@ -18360,11 +18360,11 @@
             ]
           },
           {
-            "title": "Dreiecke",
+            "title": "Triangles",
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Ein Dreieck ist die Ausnahme mit fünf Teilen. Es kommt meistens in Welle 4 oder in Welle B vor. Danach folgt oft noch eine letzte Bewegung in Trendrichtung, und dann ist der Trend reif für eine Wende."
+                "text": "Ein Triangle ist die Ausnahme mit fünf Teilen. Es kommt meistens in Welle 4 oder in Welle B vor. Danach folgt oft noch eine letzte Bewegung in Trendrichtung, und dann ist der Trend reif für eine Wende."
               }
             ]
           },
@@ -18426,10 +18426,10 @@
     {
       "id": "elliott-complex",
       "topic": "ELLIOTT",
-      "title": "Flat, Dreieck und Doppel-Zickzack",
-      "summary": "Wenn die Korrektur komplizierter wird",
+      "title": "Flat, Triangle und Double Zigzag",
+      "summary": "Flat, Dreieck und Doppel-Zickzack: Wenn die Korrektur komplizierter wird",
       "bias": null,
-      "explanation": "Nicht jede Korrektur ist ein einfaches A-B-C. Eine Flat kann das alte Hoch überschreiten, ein Dreieck hat fünf Wellen, und zwei Korrekturen können zu einer grösseren verbunden sein.",
+      "explanation": "Nicht jede Korrektur ist ein einfaches A-B-C. Eine Flat kann das alte Hoch überschreiten, ein Triangle hat fünf Wellen, und zwei Korrekturen können zu einer grösseren verbunden sein.",
       "checklist": [
         {"id": "c1", "text": "Der Impuls davor ist abgeschlossen"},
         {"id": "c2", "text": "Die Wellen der Korrektur überschneiden sich"},
@@ -18438,7 +18438,7 @@
       ],
       "invalidation": "Der Kurs fällt unter den Start des ganzen Impulses.",
       "commonMistake": "So lange umzählen, bis die gewünschte Richtung herauskommt.",
-      "reference": "Flat 3-3-5, Dreieck 3-3-3-3-3, Doppel-Zickzack W-X-Y",
+      "reference": "Flat 3-3-5, Triangle 3-3-3-3-3, Doppel-Zickzack W-X-Y",
       "chart": {
         "path": {
           "points": [
@@ -18599,15 +18599,15 @@
             ]
           },
           {
-            "title": "Das Dreieck",
+            "title": "Das Triangle",
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Ein Dreieck hat fünf Wellen: A, B, C, D und E. Jede besteht aus drei Teilen, und jede ist kürzer als die vorige. Es kommt fast nur an zwei Stellen vor, in Welle 4 oder in Welle B."
+                "text": "Ein Triangle hat fünf Wellen: A, B, C, D und E. Jede besteht aus drei Teilen, und jede ist kürzer als die vorige. Es kommt fast nur an zwei Stellen vor, in Welle 4 oder in Welle B."
               },
               {
                 "type": "TEXT",
-                "text": "Beide Male folgt nur noch ein einziger Schub in Trendrichtung. Wie weit er reicht, schätzt du mit der Höhe des Dreiecks. Im ersten Chart sind das 12.00 Punkte. Ab dem Ausbruch bei rund 114.50 ergibt das 126.50."
+                "text": "Beide Male folgt nur noch ein einziger Schub in Trendrichtung. Wie weit er reicht, schätzt du mit der Höhe des Triangle. Im ersten Chart sind das 12.00 Punkte. Ab dem Ausbruch bei rund 114.50 ergibt das 126.50."
               }
             ]
           },
@@ -18673,14 +18673,14 @@
                 "items": [
                   "Beginne mit der einfachsten Zählung, dem Zickzack.",
                   "Kehrt Welle B fast ganz zurück, prüfe die Flat.",
-                  "Werden die Schwankungen immer kleiner, prüfe das Dreieck.",
+                  "Werden die Schwankungen immer kleiner, prüfe das Triangle.",
                   "Endet ein Zickzack und der Trend setzt sich nicht fort, prüfe die Verbindung W-X-Y."
                 ],
                 "ordered": true
               },
               {
                 "type": "TEXT",
-                "text": "Nach Elliott wechseln sich die Formen oft ab. War Welle 2 ein steiles Zickzack, ist Welle 4 eher flach oder ein Dreieck. Mehr dazu steht im Kapitel «Wellenkanal und Wechsel»."
+                "text": "Nach Elliott wechseln sich die Formen oft ab. War Welle 2 ein steiles Zickzack, ist Welle 4 eher flach oder ein Triangle. Mehr dazu steht im Kapitel «Wellenkanal und Wechsel»."
               }
             ]
           },
@@ -18689,7 +18689,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Im Dreieck kaufst du nach dem Bruch der oberen Linie bei 115.00. Der Stop-Loss liegt unter Welle E bei 110.70, das Ziel bei 126.50. Das Risiko beträgt 4.30, die Chance 11.50 Punkte, das R:R rund 1:2.7. Danach suchst du keine neuen Käufe mehr, denn die fünfte Welle ist die letzte."
+                "text": "Im Triangle kaufst du nach dem Bruch der oberen Linie bei 115.00. Der Stop-Loss liegt unter Welle E bei 110.70, das Ziel bei 126.50. Das Risiko beträgt 4.30, die Chance 11.50 Punkte, das R:R rund 1:2.7. Danach suchst du keine neuen Käufe mehr, denn die fünfte Welle ist die letzte."
               }
             ]
           },
@@ -19062,7 +19062,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Achte auch auf die Form. War Welle 2 kurz und steil, dauert Welle 4 oft länger und bildet zum Beispiel ein Dreieck. War Welle 2 kompliziert, ist Welle 4 eher einfach."
+                "text": "Achte auch auf die Form. War Welle 2 kurz und steil, dauert Welle 4 oft länger und bildet zum Beispiel ein Triangle. War Welle 2 kompliziert, ist Welle 4 eher einfach."
               }
             ]
           },
@@ -19159,7 +19159,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Der ideale Impuls hat fünf sauber getrennte Wellen. In echten Charts sieht er oft anders aus: Eine Welle ist viel länger als die anderen, die letzte bleibt zu kurz, oder alles läuft in einem Keil zusammen. Diese Abweichungen sind keine Fehler, sondern bekannte Varianten."
+                "text": "Der ideale Impuls hat fünf sauber getrennte Wellen. In echten Charts sieht er oft anders aus: Eine Welle ist viel länger als die anderen, die letzte bleibt zu kurz, oder alles läuft in einem Wedge zusammen. Diese Abweichungen sind keine Fehler, sondern bekannte Varianten."
               }
             ]
           },
@@ -19193,7 +19193,7 @@
           {
             "title": "Die gescheiterte fünfte Welle",
             "blocks": [
-              {"type": "TEXT", "text": "Manchmal erreicht die fünfte Welle das Hoch der dritten nicht mehr. Im Chart sieht das aus wie ein Doppeltop."},
+              {"type": "TEXT", "text": "Manchmal erreicht die fünfte Welle das Hoch der dritten nicht mehr. Im Chart sieht das aus wie ein Double Top."},
               {
                 "type": "CHART",
                 "chart": {
@@ -19212,11 +19212,11 @@
             ]
           },
           {
-            "title": "Der Keil am Schluss",
+            "title": "Der Wedge am Schluss",
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Die fünfte Welle kann auch als Keil auftreten, bei dem sich die einzelnen Wellen überschneiden. Er heisst Diagonale. Es ist die Ausnahme von der Regel, dass Welle 4 nicht in den Bereich von Welle 1 laufen darf. Nach einem solchen Keil fällt der Kurs oft schnell bis zu dessen Anfang zurück."
+                "text": "Die fünfte Welle kann auch als Wedge auftreten, bei dem sich die einzelnen Wellen überschneiden. Er heisst Diagonale. Es ist die Ausnahme von der Regel, dass Welle 4 nicht in den Bereich von Welle 1 laufen darf. Nach einem solchen Wedge fällt der Kurs oft schnell bis zu dessen Anfang zurück."
               }
             ]
           },
@@ -19230,7 +19230,7 @@
                   ["Zickzack", "B bleibt klein, C geht klar tiefer", "kräftige Korrektur"],
                   ["Flach", "B erreicht fast den Start", "der Trend ist stark"],
                   ["Überschiessend", "B übertrifft den Start", "Käufer werden getäuscht"],
-                  ["Dreieck", "fünf Wellen, meist als Welle 4", "nur noch ein Schub folgt"]
+                  ["Triangle", "fünf Wellen, meist als Welle 4", "nur noch ein Schub folgt"]
                 ]
               }
             ]
@@ -19259,7 +19259,7 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Die drei festen Regeln gelten weiterhin. Nur beim Keil darf sich Welle 4 mit Welle 1 überschneiden.",
+                  "Die drei festen Regeln gelten weiterhin. Nur beim Wedge darf sich Welle 4 mit Welle 1 überschneiden.",
                   "Ob eine Welle verlängert ist, weisst du erst, wenn sie weit gelaufen ist.",
                   "Ohne grosses Volumen und viele Teilnehmer sind die Wellen kaum zu erkennen."
                 ]
@@ -20132,7 +20132,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Nimm einen Chart mit einem Rechteck. Schreibe für einen Kauf in der Spanne und für einen Kauf beim Ausbruch alle drei Aufträge auf: Einstieg, Stop-Loss und Ziel."
+                "text": "Nimm einen Chart mit einem Rectangle. Schreibe für einen Kauf in der Spanne und für einen Kauf beim Ausbruch alle drei Aufträge auf: Einstieg, Stop-Loss und Ziel."
               }
             ]
           }
