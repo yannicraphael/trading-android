@@ -253,3 +253,4 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Ohne verbundenes Buch führt ein Link vom Kapitel zur Auswahl der PDF-Dateien.**
 - **Die App erinnert in der Übersicht nach 30 Tagen an die Sicherung:** Nur wenn es Trades gibt. Mit dem Kreuz ist wieder 30 Tage Ruhe. Automatisch sichert die App nie, der Speicherort bleibt deine Wahl.
 - **Im Querformat steht die Navigation links, dazu gibt es ein Vollbild für den Chart:** Die Leiste unten nahm rund ein Viertel der Höhe.
+- **Die Übungen sehen aus wie der Chart:** Werkzeuge oben, Short und Long in denselben Farben. Das eigene Auftragsblatt bleibt, weil eine Übung einen begründeten Plan verlangt und mit R rechnet.
