@@ -191,10 +191,11 @@ internal fun WorkspaceChart(
     }
 }
 
-/** Lage im Chart als Anteil. null, wenn die Kerze gerade nicht zu sehen ist. */
+/** Lage im Chart als Anteil. null, wenn die Kerze gerade nicht zu sehen ist, y unter 0 bei einem Preis ausserhalb. */
 private fun Plot.fractionOf(anchor: Anchor, size: Size): Offset? =
     if (anchor.index in shown || anchor.index > shown.last && x(anchor.index) < area.right) {
-        Offset(x(anchor.index) / area.width, y(anchor.price) / size.height)
+        val y = if (anchor.price in range.low..range.high) y(anchor.price) / size.height else -1f
+        Offset(x(anchor.index) / area.width, y)
     } else {
         null
     }
