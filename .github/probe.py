@@ -127,14 +127,21 @@ def schwung():
     gefilmt('zur-neuesten', lambda: tap('Zur neuesten Kerze', 1)); check('am Ende', not da('Zur neuesten Kerze'))
     for _ in range(3): wisch(W * 0.7, W * 0.3)
     time.sleep(2); shot('rand'); check('Rand hält', not da('Zur neuesten Kerze'))
-    wisch(W * 0.3, W * 0.6); time.sleep(2); y = next((center(n)[1] for n in nodes() if 'Datum zeigen' in labels(n)), H * 0.75) - 110
-    for yy in (y, y - 20, y + 20): auf(W * 0.4, yy, 0); auf(W * 0.4, yy, 1.5)
-    shot('zeitachse'); print('NEU zurückgesetzt', not da('Zur neuesten Kerze'), flush=True); (tap('Zur neuesten Kerze', 1) if da('Zur neuesten Kerze') else None)
+    wisch(W * 0.3, W * 0.6); time.sleep(2); shot('wieder-hinten'); check('Knopf kommt wieder', da('Zur neuesten Kerze')); tap('Zur neuesten Kerze', 1.5); check('wieder am Ende', not da('Zur neuesten Kerze'))
 step('schwung', schwung)
 def kerze():
     gefilmt('kerze', lambda: tap('Eine Kerze weiter', 0.5)); [tap(t, 0.4) for t in ['2/s'] if da(t)]; gefilmt('abspielen', lambda: tap('Abspielen', 2)); tap('Anhalten', 1) if da('Anhalten') else None; shot('nach-abspielen')
     print('NEU jank', '\n'.join(l for l in sh('dumpsys', 'gfxinfo', P).splitlines() if 'anky' in l or 'percentile' in l or 'Total frames' in l), flush=True)
 step('kerze', kerze)
+def achse():
+    tap('Zur neuesten Kerze', 1.5) if da('Zur neuesten Kerze') else None
+    yy0 = next((center(n)[1] for n in nodes() if 'Datum zeigen' in labels(n)), H * 0.75) - 110
+    tap('Datum zeigen', 2); wisch(W * 0.3, W * 0.7); time.sleep(2); shot('achse-vorher'); check('hinten', da('Zur neuesten Kerze'))
+    for yy in (yy0, yy0 + 20, yy0 + 40):
+        if not da('Zur neuesten Kerze'): break
+        sh(f'input tap {int(W*0.4)} {int(yy)} & input tap {int(W*0.4)} {int(yy)}; wait'); time.sleep(1.5)
+    shot('achse-nachher'); check('Zeitachse setzt zurück', not da('Zur neuesten Kerze'))
+step('achse', achse)
 def vib():
     sh('dumpsys', 'vibrator_manager'); tap('Short', 2); node('Short eröffnen'); time.sleep(1)
     v = lambda: [l.strip()[:200] for l in sh('dumpsys', 'vibrator_manager').splitlines() if P in l][-4:]
