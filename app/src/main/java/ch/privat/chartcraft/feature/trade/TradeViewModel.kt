@@ -512,7 +512,7 @@ class TradeViewModel(
         val id = accounts.place(ledger, request, price, at, replay?.id)
             ?: return@act TradeNotice.Text(R.string.order_no_money)
         closeSheet()
-        if (request.trigger == null) TradeNotice.Text(R.string.order_done, id) else TradeNotice.Text(R.string.order_waiting)
+        if (request.trigger == null) TradeNotice.Done(R.string.order_done, id) else TradeNotice.Done(R.string.order_waiting)
     }
 
     fun cancelOrder(kind: AccountKind, orderId: String) = act {
@@ -520,7 +520,7 @@ class TradeViewModel(
         val order = ledger.pending.find { it.id == orderId } ?: return@act TradeNotice.Text(R.string.order_gone)
         val at = timeOf(kind) ?: return@act null
         accounts.save(ledger, LedgerChange(listOf(order.copy(status = OrderStatus.CANCELLED, doneAt = at))))
-        TradeNotice.Text(R.string.order_cancelled)
+        TradeNotice.Done(R.string.order_cancelled)
     }
 
     /** Schliesst zum aktuellen Kurs. Live zählt vorher, ob inzwischen eine Marke erreicht wurde. */
@@ -569,7 +569,7 @@ class TradeViewModel(
         if (!changed.marks.isValidAt(price)) return@act TradeNotice.Text(R.string.order_price_moved)
         accounts.save(ledger, LedgerChange(positions = listOf(changed)))
         closeSheet()
-        TradeNotice.Text(R.string.marks_saved)
+        TradeNotice.Done(R.string.marks_saved)
     }
 
     /** Eine im Chart gezogene Marke schreibt ihren Preis ins offene Blatt. */
@@ -599,13 +599,13 @@ class TradeViewModel(
 
     fun deposit(kind: AccountKind, amount: Double) = act {
         accounts.deposit(accounts.ledger(kind).first(), amount)
-        TradeNotice.Text(R.string.deposit_done)
+        TradeNotice.Done(R.string.deposit_done)
     }
 
     fun restart(kind: AccountKind) = act {
         pausePlaying()
         accounts.restart(accounts.ledger(kind).first())
-        TradeNotice.Text(R.string.restart_done)
+        TradeNotice.Done(R.string.restart_done)
     }
 
     /** Wartet nicht auf andere Aktionen, sonst ginge ein Eintrag verloren. Die Reihenfolge bleibt trotzdem gleich. */
@@ -713,7 +713,8 @@ class TradeViewModel(
     /** null gilt wieder die Vorgabe der App. */
     fun setStandard(tool: DrawingTool, style: DrawingStyle?) {
         chartSettings.setStyle(tool, style)
-        show(if (style == null) R.string.style_factory_done else R.string.style_standard_done)
+        val textRes = if (style == null) R.string.style_factory_done else R.string.style_standard_done
+        _state.update { it.copy(notice = TradeNotice.Done(textRes)) }
     }
 
     fun hideDrawings(hides: Boolean) = _state.update { it.copy(hidesDrawings = hides, selectedDrawing = null) }

@@ -27,13 +27,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -84,6 +87,10 @@ import ch.privat.chartcraft.ui.components.TextTabs
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
+import kotlinx.coroutines.delay
+
+/** So lange steht eine Erfolgsmeldung da. */
+private const val NOTICE_MS = 5_000L
 
 /** So viele Kerzen zeigt der Chart zu Beginn. */
 private const val START_CANDLES = 80f
@@ -475,6 +482,14 @@ private fun Messages(state: TradeUiState, actions: TradeActions) {
 
 @Composable
 internal fun NoticeRow(notice: TradeNotice, onDismiss: () -> Unit, onOpenJournal: ((positionId: String) -> Unit)? = null) {
+    val accessibility = LocalAccessibilityManager.current
+    val dismiss by rememberUpdatedState(onDismiss)
+    LaunchedEffect(notice) {
+        if (notice !is TradeNotice.Done) return@LaunchedEffect
+        // Wer mit Hilfen bedient, kann in den Einstellungen des Handys mehr Zeit verlangen.
+        delay(accessibility?.calculateRecommendedTimeoutMillis(NOTICE_MS, containsControls = true) ?: NOTICE_MS)
+        dismiss()
+    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()

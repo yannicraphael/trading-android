@@ -165,4 +165,5 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Eigene Tabelle `trade_note` (Datenbank Version 5):** Replay und Live schreiben eine Position bei jedem Kurs neu. In derselben Zeile könnte eine Notiz dabei verloren gehen. Die Sicherung enthält das Journal ab Format 5, ältere Dateien bleiben lesbar.
 - **Feste Auswahl statt eigener Begriffe:** Acht Setups und acht Fehler. Nur mit gleichen Wörtern lässt sich auswerten, welcher Fehler am meisten kostet. Alles andere gehört in die Notiz.
 - **Fehler erst nach dem Schliessen:** Bei einer offenen Position fragt das Journal nur nach Setup und Notiz.
+- **Erfolgsmeldungen verschwinden nach fünf Sekunden:** Fehler und Ergebnisse von Trades bleiben, bis man sie schliesst.
 - **Geleerte Einträge bleiben gespeichert:** Sonst brächte eine alte Sicherung sie zurück.

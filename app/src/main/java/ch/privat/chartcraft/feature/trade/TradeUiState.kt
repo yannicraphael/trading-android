@@ -122,9 +122,12 @@ data class ReplayState(
 /** Was gerade passiert ist. */
 sealed interface TradeNotice {
     /** Der Trade, um den es geht. Dazu lässt sich gleich etwas notieren. */
-    val positionId: String?
+    val positionId: String? get() = null
 
-    data class Text(@StringRes val textRes: Int, override val positionId: String? = null) : TradeNotice
+    data class Text(@StringRes val textRes: Int) : TradeNotice
+
+    /** Es hat geklappt. Diese Meldung verschwindet von selbst. */
+    data class Done(@StringRes val textRes: Int, override val positionId: String? = null) : TradeNotice
 
     /** Ergebnis der letzten Bewegung. [closed] ist die Summe aller dabei geschlossenen Positionen. */
     data class Events(
@@ -157,6 +160,7 @@ internal fun LedgerChange.notice(kind: AccountKind): TradeNotice? {
 @Composable
 internal fun TradeNotice.text(): String = when (this) {
     is TradeNotice.Text -> stringResource(textRes)
+    is TradeNotice.Done -> stringResource(textRes)
     is TradeNotice.Events -> listOfNotNull(
         if (filled > 0) stringResource(R.string.notice_filled) else null,
         if (rejected > 0) stringResource(R.string.notice_rejected) else null,
