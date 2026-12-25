@@ -29,7 +29,7 @@ import kotlinx.coroutines.Dispatchers
         SavedDrawing::class,
         TradeNote::class,
     ],
-    version = 6,
+    version = 7,
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun simulator(): SimDao
@@ -194,6 +194,15 @@ private val REPLAY_HALT = object : Migration(5, 6) {
     }
 }
 
+/** Version 7 merkt sich das geplante Risiko und die Spanne jedes neuen Trades. Bei alten ist beides nicht bekannt. */
+private val TRADE_RANGE = object : Migration(6, 7) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        listOf("plannedStop", "highest", "lowest").forEach {
+            connection.execSQL("ALTER TABLE `position` ADD COLUMN `$it` REAL")
+        }
+    }
+}
+
 private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
     it.step()
     it.getLong(0)
@@ -205,6 +214,6 @@ private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
  */
 internal fun RoomDatabase.Builder<UserDatabase>.buildUserDatabase(): UserDatabase =
     setDriver(BundledSQLiteDriver())
-        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES, JOURNAL, REPLAY_HALT)
+        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES, JOURNAL, REPLAY_HALT, TRADE_RANGE)
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

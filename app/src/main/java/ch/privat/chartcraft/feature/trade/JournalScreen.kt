@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,10 +39,14 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.JournalEntry
 import ch.privat.chartcraft.data.user.MAX_NOTE_LENGTH
 import ch.privat.chartcraft.data.user.Position
+import ch.privat.chartcraft.data.user.best
 import ch.privat.chartcraft.data.user.isOpen
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.resultAt
+import ch.privat.chartcraft.data.user.risk
+import ch.privat.chartcraft.data.user.worst
 import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Mistake
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceSeries
@@ -49,12 +54,16 @@ import ch.privat.chartcraft.domain.Setup
 import ch.privat.chartcraft.ui.chart.CandleChart
 import ch.privat.chartcraft.ui.chart.ViewportSaver
 import ch.privat.chartcraft.ui.chart.chartDescription
+import ch.privat.chartcraft.ui.components.LabeledValue
 import ch.privat.chartcraft.ui.components.LoadState
+import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
+import ch.privat.chartcraft.ui.components.RiskChange
 import ch.privat.chartcraft.ui.components.ScreenHeader
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
@@ -168,6 +177,7 @@ fun JournalScreen(
                 Value(R.string.take_profit) { Compact(NumberFormat.price(position.takeProfit)) }
                 Value(R.string.order_margin) { Compact(NumberFormat.money(position.margin, ledger.currency)) }
             }
+            TradeRange(position, position.result ?: price?.let(position::resultAt), ledger.currency)
             if (series != null) {
                 StateContainer(series, onRetryChart, { SkeletonBlock(ChartSize) }) {
                     TradeChart(it, position, hideDate = state.hidesDate(position))
@@ -175,6 +185,26 @@ fun JournalScreen(
             }
             EntryFields(positionId, ledger.journal[positionId] ?: JournalEntry(), position.isOpen, onSave)
         }
+    }
+}
+
+/** Wie weit der Trade zwischendurch im Plus und im Minus lag. Leer bei Trades, zu denen das nicht bekannt ist. */
+@Composable
+private fun TradeRange(position: Position, result: Double?, currency: Currency) {
+    val best = position.best ?: return
+    val worst = position.worst ?: return
+    val risk = position.risk
+    @Composable
+    fun row(@StringRes labelRes: Int, value: Double) = LabeledValue(stringResource(labelRes), Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            MoneyChange(value, currency, style = ChartCraftTheme.numbers.compact)
+            if (risk != null) RiskChange(value / risk, style = ChartCraftTheme.numbers.compact)
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        row(R.string.trade_best, best)
+        row(R.string.trade_worst, worst)
+        if (result != null) row(if (position.isOpen) R.string.trade_now else R.string.trade_result, result)
     }
 }
 

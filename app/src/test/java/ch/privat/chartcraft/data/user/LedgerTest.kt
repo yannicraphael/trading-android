@@ -48,6 +48,34 @@ class LedgerTest {
     }
 
     @Test
+    fun tradeMerktSichBestenUndSchlechtestenStand() {
+        val open = empty.placed(market).after(100.0, 104.0, 98.0, 103.0)
+        val running = open.open.single()
+        assertEquals(40 - 2.04, checkNotNull(running.best), 1e-9)
+        assertEquals(-20 - 1.98, checkNotNull(running.worst), 1e-9)
+        val done = open.after(103.0, 109.0, 94.0, 95.0, from = 200).closed.single()
+        assertEquals("von der letzten Kerze zählt nur der Ausstieg", 40 - 2.04, checkNotNull(done.best), 1e-9)
+        assertEquals(-50 - 1.95, checkNotNull(done.worst), 1e-9)
+        val short = empty.placed(market.copy(direction = Direction.SHORT, stopLoss = 105.0, takeProfit = 90.0))
+            .after(100.0, 104.0, 98.0, 103.0).open.single()
+        assertEquals(20 - 1.98, checkNotNull(short.best), 1e-9)
+        assertEquals(-40 - 2.04, checkNotNull(short.worst), 1e-9)
+    }
+
+    /** Ein nachgezogener Stop-Loss ändert nicht, was beim Eröffnen riskiert wurde. */
+    @Test
+    fun risikoBleibtDasGeplante() {
+        val open = empty.placed(market)
+        val moved = open.copy(positions = open.positions.map { it.copy(stopLoss = 101.0) })
+        assertEquals(50.0, checkNotNull(moved.open.single().risk), 1e-9)
+        assertNull(empty.placed(market.copy(stopLoss = null)).open.single().risk)
+        assertNull(open.riskStats)
+        val stats = checkNotNull(moved.after(102.0, 112.0, 101.5, 111.0).riskStats)
+        assertEquals((100 - 2.1) / 50, stats.average, 1e-9)
+        assertEquals(1, stats.count)
+    }
+
+    @Test
     fun liquidationKostetGenauMarginUndKaufgebuehr() {
         val request = OrderRequest(OrderType.MARKET, Direction.LONG, quantity = 100.0, leverage = 100)
         val open = empty.placed(request)

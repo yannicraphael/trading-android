@@ -234,6 +234,11 @@ data class Position(
     val ambiguous: Boolean,
     val closedAt: Long?,
     val updatedAt: Long,
+    /** Stop-Loss beim Eröffnen. Er misst das Risiko, auch wenn [stopLoss] danach verschoben wird. */
+    val plannedStop: Double? = null,
+    /** Höchster und tiefster Kurs seit dem Eröffnen. null bei Trades von vor Version 7 und aus Übungen. */
+    val highest: Double? = null,
+    val lowest: Double? = null,
 )
 
 /** Zeichnung im freien Chart. Die Punkte hängen an der Zeit, damit sie in jeder Zeiteinheit am selben Ort liegen. */

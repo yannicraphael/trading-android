@@ -11,6 +11,8 @@ import ch.privat.chartcraft.domain.OrderStatus
 import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.PriceSpan
 import ch.privat.chartcraft.domain.ResultGroup
+import ch.privat.chartcraft.domain.RiskResult
+import ch.privat.chartcraft.domain.RiskStats
 import ch.privat.chartcraft.domain.Setup
 import ch.privat.chartcraft.domain.TradeStats
 import ch.privat.chartcraft.domain.costOf
@@ -21,7 +23,9 @@ import ch.privat.chartcraft.domain.liquidationPrice
 import ch.privat.chartcraft.domain.margin
 import ch.privat.chartcraft.domain.profit
 import ch.privat.chartcraft.domain.resultsBy
+import ch.privat.chartcraft.domain.riskStats
 import ch.privat.chartcraft.domain.tradeStats
+import kotlin.math.abs
 
 const val BITCOIN = "BTC"
 
@@ -49,8 +53,19 @@ fun Position.resultAt(price: Double, reason: ExitReason? = null): Double {
 /** null, solange die Position offen ist. */
 val Position.result: Double? get() = exit?.let { resultAt(it, exitReason) }
 
+/** Von der letzten Kerze zählt nur der Ausstieg. Ob ihr Hoch oder Tief davor oder danach kam, ist nicht bekannt. */
 fun Position.closed(price: Double, reason: ExitReason, at: Long, ambiguous: Boolean = false): Position =
-    copy(exit = price, exitReason = reason, ambiguous = ambiguous, closedAt = at, checkedUntil = at)
+    seen(price, price).copy(exit = price, exitReason = reason, ambiguous = ambiguous, closedAt = at, checkedUntil = at)
+
+private fun Position.seen(high: Double, low: Double): Position =
+    copy(highest = highest?.let { maxOf(it, high) }, lowest = lowest?.let { minOf(it, low) })
+
+/** Geplanter Verlust am ersten Stop-Loss, ohne Gebühren. Das ist 1 R. null ohne Stop-Loss. */
+val Position.risk: Double? get() = plannedStop?.let { quantity * abs(entry - it) }?.takeIf { it > 0 }
+
+/** Ergebnis, wenn die Position an ihrem besten oder schlechtesten Kurs geendet hätte. */
+val Position.best: Double? get() = (if (direction == Direction.LONG) highest else lowest)?.let(::resultAt)
+val Position.worst: Double? get() = (if (direction == Direction.LONG) lowest else highest)?.let(::resultAt)
 
 /** Auftrag, wie er im Auftragsblatt steht. [trigger] ist null beim Kauf zum Marktpreis. */
 data class OrderRequest(
@@ -108,6 +123,14 @@ data class Ledger(
 
     /** Einzahlungen zählen nicht mit, sonst sähen sie wie Gewinne aus. */
     val stats: TradeStats? = tradeStats(account.startBalance, closed.mapNotNull { it.result })
+
+    /** null, solange noch kein Trade mit Stop-Loss abgeschlossen ist. */
+    val riskStats: RiskStats? = riskStats(
+        closed.mapNotNull {
+            val risk = it.risk ?: return@mapNotNull null
+            RiskResult((it.result ?: return@mapNotNull null) / risk, (it.best ?: 0.0) / risk, (it.worst ?: 0.0) / risk)
+        },
+    )
 
     private val noted: List<Pair<JournalEntry, Double>> =
         closed.mapNotNull { position -> journal[position.id]?.let { entry -> position.result?.let { entry to it } } }
@@ -207,7 +230,12 @@ data class Ledger(
 }
 
 private fun Position.checked(candle: Candle, until: Long, hasGaps: Boolean, filledBy: OrderType?): Position {
-    val exit = marks.exitIn(candle, filledBy, hasGaps) ?: return copy(checkedUntil = until)
+    val exit = marks.exitIn(candle, filledBy, hasGaps)
+    if (exit == null) {
+        // Löst ein Auftrag mitten in der Kerze aus, zählt von ihr nur der Schluss. Der Rest kann davor gewesen sein.
+        val after = if (filledBy == null) seen(candle.high, candle.low) else seen(candle.close, candle.close)
+        return after.copy(checkedUntil = until)
+    }
     return closed(exit.price, exit.reason, until, exit.ambiguous)
 }
 
@@ -233,6 +261,9 @@ private fun TradeOrder.toPosition(entry: Double, at: Long) = Position(
     ambiguous = false,
     closedAt = null,
     updatedAt = at,
+    plannedStop = stopLoss,
+    highest = entry,
+    lowest = entry,
 )
 
 /**
