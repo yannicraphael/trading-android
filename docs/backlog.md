@@ -8,7 +8,7 @@
 6. Erledigt: `CLAUDE.md`, Abschnitt 1, beschreibt das Redesign.
 7. Zeichnen im Chart geht nur mit dem Finger. Für die Vorlesefunktion fehlt eine Eingabe der Punkte über Felder.
 8. Kapitel aus den drei Büchern. Erledigt: alle 90 Kapitel mit eigenen Grafiken und Fragen.
-9. Später: Notiz und Tagebuch pro Trade (ändert die Datenbank), Spread und Finanzierungskosten, Positionen teilweise schliessen, weitere Kryptowährungen, geführte Übungen mit 4-Stunden-Kerzen.
+9. Später: Auftragsblatt sanft ein- und ausfahren statt springen, Notiz und Tagebuch pro Trade (ändert die Datenbank), Spread und Finanzierungskosten, Positionen teilweise schliessen, weitere Kryptowährungen, geführte Übungen mit 4-Stunden-Kerzen.
 10. Erledigt: siehe Punkt 6.
 11. Bitpanda Fusion läuft auf dem Handy mit echtem Schlüssel, Bitcoin gibt es dort in Franken (Bild vom 25. Dezember 2026). Der zu grosse letzte Volumenbalken ist behoben (Audit, Punkt B1b).
 12. Redesign v2 gemäss `docs/brief-redesign-v2.md`. Erledigt: Welle 1 (Datenbasis), Welle 2 (drei Bereiche, Replay, Auftragsblatt, Margin, Liquidation, Konto) und aus Welle 3 der Sprung vom Chart ins Kapitel sowie die eigenen PDFs. Gegenbeispiele stehen in den 30 neuen und zwölf bestehenden Schlüsselkapiteln. Offen: dieselbe Prüfung für die übrigen Kapitel.

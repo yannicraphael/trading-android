@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -63,6 +64,8 @@ internal val OrderType.labelRes: Int
 @get:StringRes
 internal val Direction.labelRes: Int
     get() = if (this == Direction.LONG) R.string.direction_long else R.string.direction_short
+
+private const val LARGE_FONT = 1.2f
 
 /** Auftragsblatt unter dem Chart. Der Chart bleibt sichtbar, damit sich die Marken dort ziehen lassen. */
 @Composable
@@ -127,13 +130,15 @@ internal fun OrderSheet(
             Shares(R.string.order_stake, MARGIN_SHARES, ticket.marginShare) { onChange(ticket.copy(marginShare = it)) }
         }
         Column {
+            // Bei grosser Schrift fehlte für «100x» der Platz, und «100» wäre abgeschnitten. Der Titel sagt, was es ist.
+            val isTight = LocalDensity.current.fontScale > LARGE_FONT
             Caption(R.string.order_leverage)
             TextTabs(
                 equalWidth = true,
                 options = LEVERAGES,
                 selected = ticket.leverage,
                 onSelect = { onChange(ticket.copy(leverage = it)) },
-                label = { stringResource(R.string.leverage_value, it) },
+                label = { if (isTight) "$it" else stringResource(R.string.leverage_value, it) },
                 isEnabled = { it == 1 || canUseLeverage },
             )
         }
