@@ -1,6 +1,7 @@
 package ch.privat.chartcraft.feature.trade
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,12 +41,14 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.market.ChartRange
 import ch.privat.chartcraft.data.market.MarketSource
+import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Anchor
@@ -53,6 +56,7 @@ import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.currency
@@ -63,6 +67,7 @@ import ch.privat.chartcraft.feature.simulator.hints
 import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.chart.CandleChart
 import ch.privat.chartcraft.ui.chart.ChartViewport
+import ch.privat.chartcraft.ui.chart.DrawingEditor
 import ch.privat.chartcraft.ui.chart.PriceLineKind
 import ch.privat.chartcraft.ui.chart.ViewportSaver
 import ch.privat.chartcraft.ui.chart.chartDescription
@@ -97,8 +102,14 @@ class TradeActions(
     val onSelectZoom: (Timeframe) -> Unit,
     val onToggleIndicator: (Indicator) -> Unit,
     val onSelectTool: (DrawingTool?) -> Unit,
-    val onTapChart: (Anchor, snap: Boolean) -> Unit,
-    val onUndo: () -> Unit,
+    val onNextMagnet: () -> Unit,
+    val onPlacePoint: (Anchor) -> Unit,
+    val onRemoveLastPoint: () -> Unit,
+    val onSelectDrawing: (id: String?) -> Unit,
+    val onMoveDrawing: (id: String, points: List<Anchor>) -> Unit,
+    val onDeleteDrawing: (id: String) -> Unit,
+    val onUndoDrawing: () -> Unit,
+    val onRedoDrawing: () -> Unit,
     val onDragLine: (PriceLineKind, Double) -> Unit,
     val onStartReplay: (time: Long?) -> Unit,
     val onToggleHidden: () -> Unit,
@@ -140,8 +151,14 @@ fun TradeRoot(
             onSelectZoom = viewModel::selectZoom,
             onToggleIndicator = viewModel::toggleIndicator,
             onSelectTool = viewModel::selectTool,
-            onTapChart = viewModel::tapChart,
-            onUndo = viewModel::undo,
+            onNextMagnet = viewModel::nextMagnet,
+            onPlacePoint = viewModel::placePoint,
+            onRemoveLastPoint = viewModel::removeLastPoint,
+            onSelectDrawing = viewModel::selectDrawing,
+            onMoveDrawing = viewModel::moveDrawing,
+            onDeleteDrawing = viewModel::deleteDrawing,
+            onUndoDrawing = viewModel::undoDrawing,
+            onRedoDrawing = viewModel::redoDrawing,
             onDragLine = viewModel::dragLine,
             onStartReplay = viewModel::startReplay,
             onToggleHidden = viewModel::toggleHidden,
@@ -163,6 +180,7 @@ fun TradeRoot(
         )
     }
     BackHandler(enabled = state.isSheetOpen) { viewModel.closeSheet() }
+    BackHandler(enabled = state.selectedDrawing != null) { viewModel.selectDrawing(null) }
     BackHandler(enabled = state.sketch != null) { viewModel.selectTool(null) }
     TradeScreen(state, actions)
 }
@@ -287,17 +305,12 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
         )
     }
     if (showTools) {
-        val undo = {
-            showTools = false
-            actions.onUndo()
-        }
         ToolSheet(
             onSelect = {
                 showTools = false
                 actions.onSelectTool(it)
             },
             onDismiss = { showTools = false },
-            onUndo = undo.takeIf { state.drawings.isNotEmpty() },
             onRead = {
                 showTools = false
                 actions.onOpenChapter(it.chapterId)
@@ -334,7 +347,7 @@ private fun ChartSkeleton() = SkeletonBlock(
 private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeActions, key: String) {
     // Der Live-Kurs ändert sich öfter als der Chart, darum zählen nur die Teile, die man sieht.
     val lines = state.priceLines()
-    val data = remember(series, state.drawings, state.sketch, state.indicators, state.replay.isHidden, lines) {
+    val data = remember(series, state.drawings, state.indicators, state.replay.isHidden, lines) {
         state.chart(series)
     }
     var viewport by rememberSaveable(key, saver = ViewportSaver) {
@@ -345,8 +358,15 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
         viewport = viewport.follow(shown, series, data.total)
         shown = series
     }
-    var snap by rememberSaveable { mutableStateOf(true) }
-    val tap: ((Anchor) -> Unit)? = if (state.sketch == null) null else { { actions.onTapChart(it, snap) } }
+    val editor = DrawingEditor(
+        tool = state.sketch?.tool,
+        points = state.sketch?.points.orEmpty(),
+        selectedId = state.selectedDrawing,
+        magnet = state.magnet,
+        onPoint = actions.onPlacePoint,
+        onSelect = actions.onSelectDrawing,
+        onChange = actions.onMoveDrawing,
+    ).takeUnless { state.isSheetOpen }
     val current = viewport.panBy(0f, data.total)
     Column {
         Box(Modifier.weight(1f)) {
@@ -358,26 +378,79 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(start = Spacing.s),
-                onTap = tap,
+                editor = editor,
                 onDragLine = actions.onDragLine.takeIf { state.isSheetOpen },
+                scaleKey = key,
             )
-            if (current.lastIndex < series.candles.size) {
-                FilledTonalIconButton(
-                    onClick = { viewport = current.toLatest(data.total) },
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = Spacing.s, bottom = Spacing.xxl),
-                    shape = MaterialTheme.shapes.medium,
-                ) { Icon(painterResource(R.drawable.ic_fit), stringResource(R.string.chart_latest)) }
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = Spacing.s, bottom = Spacing.xxl),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
+                if (current.lastIndex < series.candles.size) {
+                    ChartButton(R.drawable.ic_fit, R.string.chart_latest) { viewport = current.toLatest(data.total) }
+                }
+                if (editor != null) HistoryButtons(state.history, actions)
             }
         }
-        state.sketch?.let { SketchBar(it, snap, onToggleSnap = { snap = !snap }, actions) }
+        state.sketch?.let { SketchBar(it, state.magnet, actions) }
+        state.drawings.find { it.id == state.selectedDrawing }?.let { SelectionBar(it, actions) }
     }
 }
 
+/** Beide Knöpfe erscheinen mit der ersten Änderung, damit sie danach nicht die Plätze tauschen. */
+@Composable
+private fun HistoryButtons(history: DrawingHistory, actions: TradeActions) {
+    if (history.done.isEmpty() && history.undone.isEmpty()) return
+    ChartButton(R.drawable.ic_undo, R.string.undo, history.done.isNotEmpty(), actions.onUndoDrawing)
+    ChartButton(R.drawable.ic_redo, R.string.redo, history.undone.isNotEmpty(), actions.onRedoDrawing)
+}
+
+@Composable
+private fun ChartButton(
+    @DrawableRes iconRes: Int,
+    @StringRes labelRes: Int,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) = FilledTonalIconButton(onClick, enabled = enabled, shape = MaterialTheme.shapes.medium) {
+    Icon(painterResource(iconRes), stringResource(labelRes))
+}
+
+/** Was sich mit der gewählten Zeichnung tun lässt. */
+@Composable
+private fun SelectionBar(drawing: SavedDrawing, actions: TradeActions) {
+    val name = DrawingTool.entries.find { it.name == drawing.tool }?.let { stringResource(it.labelRes) }.orEmpty()
+    Row(Modifier.padding(start = Spacing.l, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = name,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        IconButton(onClick = { actions.onDeleteDrawing(drawing.id) }) {
+            Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.draw_delete))
+        }
+        IconButton(onClick = { actions.onSelectDrawing(null) }) {
+            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.draw_deselect))
+        }
+    }
+}
+
+@get:StringRes
+private val Magnet.labelRes: Int
+    get() = when (this) {
+        Magnet.OFF -> R.string.magnet_off
+        Magnet.WEAK -> R.string.magnet_weak
+        Magnet.STRONG -> R.string.magnet_strong
+    }
+
 /** Sagt, welcher Punkt als Nächstes anzutippen ist. */
 @Composable
-private fun SketchBar(sketch: Sketch, snap: Boolean, onToggleSnap: () -> Unit, actions: TradeActions) {
+private fun SketchBar(sketch: Sketch, magnet: Magnet, actions: TradeActions) {
     Column(Modifier.padding(horizontal = Spacing.l)) {
         Text(
             text = stringResource(
@@ -390,16 +463,12 @@ private fun SketchBar(sketch: Sketch, snap: Boolean, onToggleSnap: () -> Unit, a
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
             FilterChip(
-                selected = snap,
-                onClick = onToggleSnap,
-                label = { Text(stringResource(R.string.draw_snap)) },
-                leadingIcon = if (snap) {
-                    { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
-                } else {
-                    null
-                },
+                selected = magnet != Magnet.OFF,
+                onClick = actions.onNextMagnet,
+                label = { Text(stringResource(magnet.labelRes)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_magnet), contentDescription = null) },
             )
-            IconButton(onClick = actions.onUndo, enabled = sketch.points.isNotEmpty()) {
+            IconButton(onClick = actions.onRemoveLastPoint, enabled = sketch.points.isNotEmpty()) {
                 Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.draw_undo_point))
             }
             TextButton(

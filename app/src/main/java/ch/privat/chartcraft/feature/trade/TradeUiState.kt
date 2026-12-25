@@ -14,11 +14,10 @@ import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.toDrawing
 import ch.privat.chartcraft.domain.AccountKind
-import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Currency
-import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.currency
@@ -43,10 +42,17 @@ data class TradeUiState(
     /** Zeichnungen des gewählten Charts. */
     val drawings: List<SavedDrawing> = emptyList(),
     val sketch: Sketch? = null,
+    val selectedDrawing: String? = null,
+    val history: DrawingHistory = DrawingHistory(),
+    val magnet: Magnet = Magnet.WEAK,
     val ticket: Ticket? = null,
     val edit: PositionEdit? = null,
     val notice: TradeNotice? = null,
 ) {
+    /** Zeichnungen gehören zu einem Chart. Ihr Verlauf darf nicht in den nächsten übergehen. */
+    internal fun withoutDrawings() =
+        copy(drawings = emptyList(), sketch = null, selectedDrawing = null, history = DrawingHistory())
+
     val ledger: Ledger? get() = ledgerOf(mode)
 
     fun ledgerOf(kind: AccountKind): Ledger? = (ledgers as? LoadState.Ready)?.data?.get(kind)
@@ -146,12 +152,9 @@ internal fun TradeUiState.axis(series: PriceSeries): TimeAxis {
 
 internal fun TradeUiState.chart(series: PriceSeries): ChartData {
     val axis = axis(series)
-    val points = sketch?.points.orEmpty().mapIndexed { index, at: Anchor ->
-        Drawing.Mark("point-$index", at, "${index + 1}", above = true)
-    }
     return ChartData(
         candles = series.candles,
-        drawings = drawings.mapNotNull { it.toDrawing(axis::indexAt) } + points,
+        drawings = drawings.mapNotNull { it.toDrawing(axis::indexAt) },
         indicators = indicators,
         lines = priceLines(),
         axis = axis.takeUnless { mode == AccountKind.REPLAY && replay.isHidden },

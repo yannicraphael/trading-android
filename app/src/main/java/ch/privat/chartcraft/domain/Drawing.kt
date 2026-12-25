@@ -82,3 +82,51 @@ fun Drawing.fibLevels(): List<FibLevel> = when (this) {
         EXPANSION_RATIOS.map { FibLevel(id, it, expansion(start.price, end.price, it)) }
     else -> emptyList()
 }
+
+/** Punkte zum Anfassen in der Reihenfolge des Antippens. Leer bei Zonen und Marken, die niemand von Hand setzt. */
+val Drawing.points: List<Anchor>
+    get() = when (this) {
+        is Drawing.TrendLine -> listOf(a, b)
+        is Drawing.HorizontalLine -> listOf(Anchor(0, price))
+        is Drawing.FibRetracement -> listOf(start, end)
+        is Drawing.FibExtension -> listOf(start, end)
+        is Drawing.FibProjection -> listOf(a, b, c)
+        is Drawing.FibExpansion -> listOf(start, end)
+        is Drawing.Ray -> listOf(a, b)
+        is Drawing.Rectangle -> listOf(a, b)
+        is Drawing.Channel -> listOf(a, b, c)
+        is Drawing.Measure -> listOf(a, b)
+        is Drawing.Zone, is Drawing.Mark -> emptyList()
+    }
+
+val Drawing.tool: DrawingTool?
+    get() = when (this) {
+        is Drawing.TrendLine -> DrawingTool.TREND_LINE
+        is Drawing.HorizontalLine -> DrawingTool.HORIZONTAL_LINE
+        is Drawing.FibRetracement -> DrawingTool.FIB_RETRACEMENT
+        is Drawing.FibExtension -> DrawingTool.FIB_EXTENSION
+        is Drawing.FibProjection -> DrawingTool.FIB_PROJECTION
+        is Drawing.FibExpansion -> DrawingTool.FIB_EXPANSION
+        is Drawing.Ray -> DrawingTool.RAY
+        is Drawing.Rectangle -> DrawingTool.RECTANGLE
+        is Drawing.Channel -> DrawingTool.CHANNEL
+        is Drawing.Measure -> DrawingTool.MEASURE
+        is Drawing.Zone, is Drawing.Mark -> null
+    }
+
+/** Dieselbe Zeichnung an anderen Punkten oder null, wenn diese keine ergeben. */
+fun Drawing.withPoints(at: List<Anchor>): Drawing? = tool?.create(id, at)
+
+/** Verschiebt nur den Punkt [index]. */
+fun Drawing.withPoint(index: Int, at: Anchor): Drawing? =
+    withPoints(points.mapIndexed { i, point -> if (i == index) at else point })
+
+/** Verschiebt die ganze Zeichnung. Kein Punkt verlässt dabei die Kerzen 0 bis [total]. */
+fun Drawing.movedBy(candles: Int, price: Double, total: Int): Drawing? {
+    val indices = points.map { it.index }
+    if (indices.isEmpty()) return null
+    val least = minOf(0, -indices.min())
+    val most = maxOf(0, total - 1 - indices.max())
+    val shift = if (this is Drawing.HorizontalLine) 0 else candles.coerceIn(least, most)
+    return withPoints(points.map { Anchor(it.index + shift, it.price + price) })
+}

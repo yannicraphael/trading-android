@@ -6,6 +6,7 @@ import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Exit
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.resultInR
 import java.util.UUID
@@ -115,8 +116,9 @@ fun SimTrade.with(entry: Double, exit: Exit?): SimTrade =
     copy(entry = entry, exit = exit?.price, exitReason = exit?.reason, ambiguous = exit?.ambiguous == true)
 
 private const val INDICATORS = "simulatorIndicators"
+private const val MAGNET = "chartMagnet"
 
-/** Merkt sich die zuletzt eingeblendeten Indikatoren auf diesem Gerät. */
+/** Merkt sich die zuletzt eingeblendeten Indikatoren und den Magnet auf diesem Gerät. */
 class SimulatorSettings(private val preferences: SharedPreferences) {
     var indicators: List<Indicator>
         get() {
@@ -124,4 +126,8 @@ class SimulatorSettings(private val preferences: SharedPreferences) {
             return Indicator.entries.filter { it.name in names }
         }
         set(value) = preferences.edit().putStringSet(INDICATORS, value.map { it.name }.toSet()).apply()
+
+    var magnet: Magnet
+        get() = Magnet.entries.find { it.name == preferences.getString(MAGNET, null) } ?: Magnet.WEAK
+        set(value) = preferences.edit().putString(MAGNET, value.name).apply()
 }

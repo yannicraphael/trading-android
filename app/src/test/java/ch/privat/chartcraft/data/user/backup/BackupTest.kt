@@ -70,7 +70,10 @@ class BackupTest {
             position("l1", "LIVE-1").copy(leverage = 25, liquidationPrice = 96.5, stopLoss = null),
             position("p1", "REPLAY-1").copy(replayId = "r1"),
         ),
-        drawings = listOf(SavedDrawing("z1", "r1", "TREND_LINE", "[]", 5), SavedDrawing("z2", null, "ZONE", "[]", 5)),
+        drawings = listOf(
+            SavedDrawing("z1", "r1", "TREND_LINE", "[]", 5, "{}", "Hoch", locked = true, hidden = true, position = 2),
+            SavedDrawing("z2", null, "ZONE", "[]", 5),
+        ),
     )
 
     private fun position(id: String, account: String) = Position(
@@ -159,7 +162,7 @@ class BackupTest {
             encodeBackup(UserData(accounts = data.accounts.map { it.copy(number = 7) }), 1),
         )
         notBackups.forEach { assertEquals(it, BackupProblem.NOT_A_BACKUP, problemOf(it)) }
-        val newer = valid.replace("\"formatVersion\":3", "\"formatVersion\":4,\"neu\":true")
+        val newer = valid.replace("\"formatVersion\":4", "\"formatVersion\":5,\"neu\":true")
         assertEquals(BackupProblem.NEWER_APP_VERSION, problemOf(newer))
     }
 
@@ -169,8 +172,16 @@ class BackupTest {
         val old = UserData(
             data.cards, data.quizSessions, data.quizAnswers, data.simSessions, data.simTrades, data.simDrawings,
         )
-        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":3", "\"formatVersion\":1")
+        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":4", "\"formatVersion\":1")
         assertFalse("accounts" in text)
+        assertEquals(old, decodeBackup(text))
+    }
+
+    @Test
+    fun sicherungAusVersionDreiBleibtLesbar() {
+        val old = UserData(drawings = listOf(SavedDrawing("z2", null, "ZONE", "[]", 5)))
+        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":4", "\"formatVersion\":3")
+        assertFalse("locked" in text)
         assertEquals(old, decodeBackup(text))
     }
 

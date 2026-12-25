@@ -74,14 +74,12 @@ internal val DrawingTool.hints: List<Int>
 
 @OptIn(ExperimentalMaterial3Api::class)
 /**
- * [onUndo] entfernt die letzte Zeichnung und fehlt, wenn es keine gibt oder der Knopf anderswo steht.
  * [onRead] öffnet das Kapitel zum Werkzeug.
  */
 @Composable
 internal fun ToolSheet(
     onSelect: (DrawingTool) -> Unit,
     onDismiss: () -> Unit,
-    onUndo: (() -> Unit)? = null,
     onRead: ((DrawingTool) -> Unit)? = null,
 ) {
     ModalBottomSheet(
@@ -110,14 +108,6 @@ internal fun ToolSheet(
                         }
                     }
                 }
-            }
-            if (onUndo != null) {
-                TextButton(
-                    onClick = onUndo,
-                    modifier = Modifier
-                        .padding(horizontal = Spacing.s)
-                        .heightIn(min = Sizes.touchTarget),
-                ) { Text(stringResource(R.string.draw_undo)) }
             }
             TextButton(
                 onClick = onDismiss,

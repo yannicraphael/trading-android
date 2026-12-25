@@ -100,14 +100,20 @@ private val ChartData.panes get() = indicators.filter { it.ownPane }
 internal fun DrawScope.drawChart(
     data: ChartData,
     viewport: ChartViewport,
-    manualRange: PriceRange?,
     crosshair: Offset?,
     axisWidth: Float,
     style: ChartStyle,
     measurer: TextMeasurer,
 ) {
     if (data.candles.isEmpty()) return
-    val plot = chartPlot(data, viewport, size, axisWidth, manualRange)
+    val plot = chartPlot(data, viewport, size, axisWidth)
+    drawBase(data, plot, style, measurer)
+    drawMarks(data, data.drawings, plot, style, measurer)
+    if (crosshair != null) drawCrosshair(crosshair, data, plot, style, measurer)
+}
+
+/** Unterste Schicht: Raster, Kerzen, Volumen, Indikatoren und Achsen. */
+internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
     val area = plot.area
     val shown = plot.shown
     val first = shown.first
@@ -116,7 +122,7 @@ internal fun DrawScope.drawChart(
     val lowerHeight = lowerAreaHeight(data, size)
     val bottom = size.height - timeAxisHeight(data)
 
-    val times = data.axis?.labels(viewport, plot.candleWidth, TimeLabelDistance.toPx()).orEmpty()
+    val times = data.axis?.labels(plot.viewport, plot.candleWidth, TimeLabelDistance.toPx()).orEmpty()
     drawGrid(plot, times, bottom, style)
     clipRect(right = area.right, bottom = if (panes.isEmpty()) bottom else area.bottom) {
         if (data.hasVolume && data.isWorkspace) {
@@ -137,9 +143,6 @@ internal fun DrawScope.drawChart(
         data.indicators.filterNot { it.ownPane }.forEach { indicator ->
             drawOverlay(indicator, data.indicatorValues.getValue(indicator), shown, plot::x, plot::y, style)
         }
-        data.drawings.forEach { drawDrawing(it, plot, style, measurer) }
-        drawFibLevels(data.drawings, plot, style, measurer)
-        drawPriceLines(data.lines, plot, style, measurer)
     }
     drawAxisLabels(plot, style, measurer)
     panes.forEachIndexed { index, pane ->
@@ -150,7 +153,19 @@ internal fun DrawScope.drawChart(
     }
     times.forEach { (index, text) -> drawTime(text, plot.x(index), bottom, style.colors.onSurfaceVariant, style, measurer) }
     if (data.isWorkspace) drawLastPrice(data.candles.last(), plot, style, measurer)
-    if (crosshair != null) drawCrosshair(crosshair, data, plot, bottom, style, measurer)
+}
+
+/** Mittlere Schicht: Zeichnungen und die Marken der Trades. */
+internal fun DrawScope.drawMarks(
+    data: ChartData,
+    drawings: List<Drawing>,
+    plot: Plot,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+) = clipRect(right = plot.area.right, bottom = plot.area.bottom) {
+    drawings.forEach { drawDrawing(it, plot, style, measurer) }
+    drawFibLevels(drawings, plot, style, measurer)
+    drawPriceLines(data.lines, plot, style, measurer)
 }
 
 internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bottom: Float, style: ChartStyle) {
@@ -281,15 +296,9 @@ internal fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartSty
             val y = plot.y(drawing.price)
             drawLine(color, Offset(0f, y), Offset(size.width, y), line)
         }
-        is Drawing.Ray -> drawRay(plot.point(drawing.a), plot.point(drawing.b), color)
+        is Drawing.Ray -> drawSegment(plot.ray(plot.point(drawing.a), plot.point(drawing.b)), color)
         is Drawing.Rectangle -> drawBox(plot.point(drawing.a), plot.point(drawing.b), color)
-        is Drawing.Channel -> {
-            val (a, b, c) = listOf(drawing.a, drawing.b, drawing.c).map(plot::point)
-            // Senkrecht gemessener Abstand der Parallelen an der Stelle des dritten Punkts.
-            val shift = Offset(0f, c.y - (a.y + (b.y - a.y) * (c.x - a.x) / (b.x - a.x)))
-            drawRay(a, b, color)
-            drawRay(a + shift, b + shift, color)
-        }
+        is Drawing.Channel -> plot.channel(drawing).forEach { drawSegment(it, color) }
         is Drawing.Measure -> drawMeasure(drawing, plot, style, measurer)
         is Drawing.FibRetracement -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
         is Drawing.FibExtension -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
@@ -308,15 +317,11 @@ internal fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartSty
     }
 }
 
-/** Läuft von [a] durch [b] bis zum rechten Rand. */
-private fun DrawScope.drawRay(a: Offset, b: Offset, color: Color) {
-    val (from, to) = if (a.x <= b.x) a to b else b to a
-    val end = Offset(size.width, from.y + (to.y - from.y) * (size.width - from.x) / (to.x - from.x))
-    drawLine(color, from, if (to.x >= size.width) to else end, 1.5.dp.toPx())
-}
+private fun DrawScope.drawSegment(segment: Segment, color: Color) =
+    drawLine(color, segment.from, segment.to, 1.5.dp.toPx())
 
 private fun DrawScope.drawBox(a: Offset, b: Offset, color: Color) {
-    val box = Rect(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y))
+    val box = box(a, b)
     drawRect(color.copy(alpha = ZONE_ALPHA), box.topLeft, box.size)
     drawRect(color, box.topLeft, box.size, style = Stroke(1.dp.toPx()))
 }
@@ -406,14 +411,14 @@ internal fun readableLevels(levels: List<FibLevel>, minDistance: Float, y: (FibL
     return result
 }
 
-private fun DrawScope.drawCrosshair(
+internal fun DrawScope.drawCrosshair(
     at: Offset,
     data: ChartData,
     plot: Plot,
-    bottom: Float,
     style: ChartStyle,
     measurer: TextMeasurer,
 ) {
+    val bottom = size.height - timeAxisHeight(data)
     val index = plot.viewport.indexAt(at.x)
     val x = plot.x(index)
     val y = (at.y * size.height).coerceIn(plot.area.top, plot.area.bottom)

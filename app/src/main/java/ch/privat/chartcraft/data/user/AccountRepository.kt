@@ -119,11 +119,11 @@ class AccountRepository(
     /** Zeichnungen eines Replays oder mit null jene am Live-Markt, die älteste zuerst. */
     suspend fun drawings(replayId: String?): List<SavedDrawing> = dao.drawings(replayId)
 
-    suspend fun draw(replayId: String?, tool: DrawingTool, points: List<TimePoint>): SavedDrawing {
-        val drawing = SavedDrawing(newId(), replayId, tool.name, points.toJson(), now())
-        dao.addDrawing(drawing)
-        return drawing
-    }
+    fun newDrawing(replayId: String?, tool: DrawingTool, points: List<TimePoint>) =
+        SavedDrawing(newId(), replayId, tool.name, points.toJson(), now())
+
+    /** Legt die Zeichnung an oder ersetzt sie. */
+    suspend fun saveDrawing(drawing: SavedDrawing) = dao.saveDrawing(drawing.copy(updatedAt = now()))
 
     suspend fun removeDrawing(id: String) = dao.removeDrawing(id)
 

@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.data.user
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
@@ -249,4 +250,12 @@ data class SavedDrawing(
     val tool: String,
     val anchorsJson: String,
     val updatedAt: Long,
+    /** Farbe, Stärke und Strichart. null bedeutet Standard. */
+    val styleJson: String? = null,
+    val label: String? = null,
+    /** Gesperrt lässt sich eine Zeichnung weder verschieben noch löschen. */
+    @ColumnInfo(defaultValue = "0") val locked: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val hidden: Boolean = false,
+    /** Reihenfolge von unten nach oben. Bei gleichem Wert liegt die neuere Zeichnung oben. */
+    @ColumnInfo(defaultValue = "0") val position: Int = 0,
 )

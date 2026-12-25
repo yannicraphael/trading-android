@@ -28,7 +28,7 @@ import kotlinx.coroutines.Dispatchers
         Position::class,
         SavedDrawing::class,
     ],
-    version = 3,
+    version = 4,
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun simulator(): SimDao
@@ -161,6 +161,19 @@ internal val SEPARATE_ACCOUNTS = object : Migration(2, 3) {
     }
 }
 
+/** Version 4 ergänzt Aussehen, Text, Sperre, Sichtbarkeit und Reihenfolge der Zeichnungen. */
+private val DRAWING_STYLES = object : Migration(3, 4) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        listOf(
+            "`styleJson` TEXT",
+            "`label` TEXT",
+            "`locked` INTEGER NOT NULL DEFAULT 0",
+            "`hidden` INTEGER NOT NULL DEFAULT 0",
+            "`position` INTEGER NOT NULL DEFAULT 0",
+        ).forEach { connection.execSQL("ALTER TABLE `chart_drawing` ADD COLUMN $it") }
+    }
+}
+
 private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
     it.step()
     it.getLong(0)
@@ -172,6 +185,6 @@ private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
  */
 internal fun RoomDatabase.Builder<UserDatabase>.buildUserDatabase(): UserDatabase =
     setDriver(BundledSQLiteDriver())
-        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS)
+        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES)
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

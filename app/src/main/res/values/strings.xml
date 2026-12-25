@@ -288,6 +288,14 @@
     <string name="draw_choose">Was möchtest du zeichnen?</string>
     <string name="draw_undo">Letzte Zeichnung entfernen</string>
     <string name="draw_undo_point">Letzten Punkt entfernen</string>
+    <string name="undo">Rückgängig</string>
+    <string name="redo">Wiederholen</string>
+    <string name="draw_delete">Zeichnung löschen</string>
+    <string name="draw_deselect">Auswahl aufheben</string>
+    <string name="magnet_off">Magnet aus</string>
+    <string name="magnet_weak">Magnet schwach</string>
+    <string name="magnet_strong">Magnet stark</string>
+    <string name="chart_auto_scale">Auto</string>
     <string name="draw_snap">Einrasten</string>
     <string name="draw_next_point">%1$s: Tippe %2$s an.</string>
     <string name="point_first">den ersten Punkt</string>

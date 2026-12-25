@@ -42,4 +42,35 @@ class DrawingToolTest {
         }
         assertTrue(clusterZones(far, visible, "Cluster").isEmpty())
     }
+
+    @Test
+    fun schwacherMagnetZiehtNurAusDerNaehe() {
+        val near = Anchor(2, 105.8)
+        val far = Anchor(2, 120.0)
+        assertEquals(near, near.snapped(candles, Magnet.OFF, reach = 1.0))
+        assertEquals(Anchor(2, 106.0), near.snapped(candles, Magnet.WEAK, reach = 1.0))
+        assertEquals(far, far.snapped(candles, Magnet.WEAK, reach = 1.0))
+        assertEquals(Anchor(2, 106.0), far.snapped(candles, Magnet.STRONG, reach = 1.0))
+        assertEquals(Anchor(9, 105.8), Anchor(9, 105.8).snapped(candles, Magnet.STRONG, reach = 1.0))
+    }
+
+    @Test
+    fun jedeZeichnungLaesstSichAnIhrenPunktenVerschieben() {
+        val at = listOf(Anchor(1, 100.0), Anchor(2, 106.0), Anchor(4, 103.0))
+        DrawingTool.entries.forEach { tool ->
+            val drawing = checkNotNull(tool.create("x", at.take(tool.points)))
+            assertEquals(tool, drawing.tool)
+            assertEquals(drawing, drawing.withPoints(drawing.points))
+            val moved = checkNotNull(drawing.movedBy(candles = 2, price = 5.0, total = 20))
+            assertEquals(drawing.points.map { it.price + 5.0 }, moved.points.map { it.price })
+            assertEquals(drawing, moved.movedBy(candles = -2, price = -5.0, total = 20))
+        }
+    }
+
+    @Test
+    fun verschiebenHaeltAmRandDerKerzenAn() {
+        val line = Drawing.TrendLine("x", Anchor(1, 100.0), Anchor(4, 103.0))
+        assertEquals(listOf(0, 3), line.movedBy(-9, 0.0, total = 10)?.points?.map { it.index })
+        assertEquals(listOf(6, 9), line.movedBy(9, 0.0, total = 10)?.points?.map { it.index })
+    }
 }

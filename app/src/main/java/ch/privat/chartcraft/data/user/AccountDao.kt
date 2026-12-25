@@ -6,6 +6,7 @@ import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Update
+import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -35,8 +36,8 @@ interface AccountDao {
     @Update
     suspend fun updatePositions(positions: List<Position>)
 
-    @Insert
-    suspend fun addDrawing(drawing: SavedDrawing)
+    @Upsert
+    suspend fun saveDrawing(drawing: SavedDrawing)
 
     @Query("DELETE FROM chart_drawing WHERE id = :id")
     suspend fun removeDrawing(id: String)
@@ -63,7 +64,7 @@ interface AccountDao {
     )
     suspend fun openReplay(accountId: String): ReplaySession?
 
-    @Query("SELECT * FROM chart_drawing WHERE replayId IS :replayId ORDER BY updatedAt")
+    @Query("SELECT * FROM chart_drawing WHERE replayId IS :replayId ORDER BY position, updatedAt")
     suspend fun drawings(replayId: String?): List<SavedDrawing>
 
     /** Das Konto wird erst mit der ersten Buchung angelegt. */
