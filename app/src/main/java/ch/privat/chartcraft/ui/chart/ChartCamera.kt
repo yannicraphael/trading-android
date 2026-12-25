@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +23,9 @@ class ChartCamera(state: MutableState<ChartViewport>, private val scope: Corouti
     var viewport by state
         private set
     private var ride: Job? = null
-    private var target: ChartViewport? = null
+
+    /** Beobachtet, sonst bemerkte niemand, der nur das Ziel liest, dass die Fahrt zu Ende ist. */
+    private var target by mutableStateOf<ChartViewport?>(null)
 
     /** Wo der Ausschnitt nach der laufenden Fahrt steht. */
     val destination: ChartViewport get() = target ?: viewport
