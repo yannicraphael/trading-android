@@ -68,6 +68,20 @@ class LiveCandlesTest {
         check(LiveInterval.MONTH, 100)
     }
 
+    /** Ein Stop-Loss, den der Kurs nur kurz erreichte, darf nicht verloren gehen, ein älterer Kurs nicht zählen. */
+    @Test
+    fun verlaufSeitDerLetztenPruefungIstLueckenlos() = runBlocking {
+        listOf("2026-12-25T13:27:20Z", "2026-12-25T02:00:10Z", "2026-12-21T09:13:00Z", "2026-11-03T01:44:30Z").forEach {
+            requests.clear()
+            val since = at(it)
+            val spans = candles.spans(since)
+            assertTrue("$it beginnt mit der nächsten Minute", spans.first().time - since in 0..<MINUTE_MS)
+            spans.zipWithNext { a, b -> assertEquals("$it ohne Lücke", a.close, b.low + 1, 1e-6) }
+            assertTrue(it, now - spans.last().time < ARCHIVE_STEP_MS)
+            assertTrue("$it braucht ${requests.size} Abrufe", requests.size <= 2)
+        }
+    }
+
     @Test
     fun zurueckblaetternReichtBisZumAnfang() = runBlocking {
         check(LiveInterval.M10, 3_000)

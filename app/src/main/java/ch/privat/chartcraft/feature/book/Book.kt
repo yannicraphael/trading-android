@@ -47,6 +47,7 @@ private fun LessonBlock.texts(): List<String> = when (this) {
     is LessonBlock.Points -> items
     is LessonBlock.Table -> header + rows.flatten()
     is LessonBlock.Chart -> listOf(caption)
+    is LessonBlock.Pattern -> listOf(name, text)
 }
 
 /** Teile ohne Kapitel fehlen, die Nummern bleiben lückenlos. */

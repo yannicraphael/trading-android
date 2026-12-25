@@ -13,11 +13,14 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import ch.privat.chartcraft.ChartCraftApplication
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.backup.BackupChanges
+import ch.privat.chartcraft.data.user.backup.BackupFolder
 import ch.privat.chartcraft.data.user.backup.BackupProblem
 import ch.privat.chartcraft.data.user.backup.BackupRepository
+import ch.privat.chartcraft.data.user.backup.FolderLostException
 import ch.privat.chartcraft.data.user.backup.InvalidBackupException
 import ch.privat.chartcraft.data.user.backup.LastBackup
 import ch.privat.chartcraft.data.user.backup.UserData
+import ch.privat.chartcraft.domain.DateFormat
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +30,8 @@ import kotlinx.coroutines.launch
 
 data class BackupUiState(
     val lastBackupAt: Long? = null,
+    /** null, solange kein Ordner gewählt ist. */
+    val folder: String? = null,
     val busy: Boolean = false,
     val message: SettingsMessage? = null,
     /** Geprüfte Datei, die auf die Bestätigung wartet. */
@@ -38,15 +43,30 @@ data class PendingImport(val data: UserData, val changes: BackupChanges)
 class BackupViewModel(
     private val repository: BackupRepository,
     private val lastBackup: LastBackup,
+    private val folder: BackupFolder,
     private val files: ContentResolver,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(BackupUiState(lastBackupAt = lastBackup.at))
+    private val _state = MutableStateFlow(BackupUiState(lastBackupAt = lastBackup.at, folder = folder.name))
     val state: StateFlow<BackupUiState> = _state.asStateFlow()
 
-    fun export(file: Uri) = runTask(errorRes = R.string.backup_export_error) {
-        // «wt» kürzt eine bestehende Datei, sonst blieben Reste der alten Sicherung stehen.
-        val createdAt = repository.export({ files.openOutputStream(file, "wt") }, { files.openInputStream(file) })
+    /** Der erste gewählte Ordner gehört zum Tipp auf «Jetzt sichern», darum folgt die Sicherung gleich. */
+    fun useFolder(uri: Uri) {
+        val isFirst = _state.value.folder == null
+        runTask(errorRes = R.string.backup_folder_error) {
+            folder.use(uri)
+            _state.update { it.copy(folder = folder.name) }
+            if (isFirst) save()
+        }
+    }
+
+    fun export() = runTask(errorRes = R.string.backup_export_error) { save() }
+
+    private suspend fun save() {
+        val day = DateFormat.fileDay(System.currentTimeMillis())
+        val createdAt = folder.create("chartcraft-sicherung-$day.json") { file ->
+            repository.export({ files.openOutputStream(file, "wt") }, { files.openInputStream(file) })
+        }
         lastBackup.at = createdAt
         _state.update { it.copy(lastBackupAt = createdAt, message = SettingsMessage(R.string.backup_saved, false)) }
     }
@@ -85,6 +105,10 @@ class BackupViewModel(
                 block()
             } catch (e: InvalidBackupException) {
                 fail(e.problem.textRes, e)
+            } catch (e: FolderLostException) {
+                folder.forget()
+                _state.update { it.copy(folder = null) }
+                fail(R.string.backup_folder_lost, e)
             } catch (e: IOException) {
                 fail(errorRes, e)
             } catch (e: SQLException) {
@@ -109,7 +133,7 @@ class BackupViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication
-                BackupViewModel(app.container.backup, app.container.lastBackup, app.contentResolver)
+                BackupViewModel(app.container.backup, app.container.lastBackup, app.container.backupFolder, app.contentResolver)
             }
         }
     }

@@ -4830,6 +4830,356 @@
       }
     },
     {
+      "id": "candle-rare",
+      "topic": "CANDLESTICKS",
+      "title": "Seltene Kerzenmuster",
+      "summary": "Abandoned Baby, Three Inside Up, Kicking und weitere",
+      "bias": null,
+      "explanation": "Diese Muster siehst du nur wenige Male im Jahr. Viele sind strengere Formen von Doji, Harami und Engulfing. Sie verlangen eine Lücke oder eine zusätzliche Kerze zur Bestätigung. Auch für sie gilt: Zuerst zählen Trend und Zone, erst danach die Kerzen.",
+      "checklist": [
+        {"id": "trend", "text": "Vor dem Muster lief ein klarer Trend"},
+        {"id": "zone", "text": "Das Muster steht an einer wichtigen Zone"},
+        {"id": "shape", "text": "Alle Kerzen passen, auch die Lücken"},
+        {"id": "next", "text": "Die nächste Kerze bestätigt die Richtung"}
+      ],
+      "invalidation": "Der Kurs schliesst jenseits des äussersten Punkts des Musters.",
+      "commonMistake": "Ein seltenes Muster für besser halten, nur weil es selten ist.",
+      "reference": "Strengere Formen von Doji, Harami und Engulfing, dazu einige Fortsetzungsmuster",
+      "chart": {
+        "path": {
+          "points": [
+            {"index": 0, "price": 126},
+            {"index": 12, "price": 117},
+            {"index": 17, "price": 120.5},
+            {"index": 33, "price": 105.4},
+            {"index": 36, "price": 105.4},
+            {"index": 48, "price": 117}
+          ],
+          "seed": 1411,
+          "noise": 1.0,
+          "shapes": [
+            {"index": 34, "open": 105.4, "high": 105.8, "low": 100, "close": 100.6},
+            {"index": 35, "open": 98.6, "high": 99.2, "low": 97.9, "close": 98.6},
+            {"index": 36, "open": 100.9, "high": 106, "low": 100.4, "close": 105.4}
+          ]
+        },
+        "drawings": [
+          {
+            "type": "MARK",
+            "id": "d1",
+            "at": {"index": 35, "price": 97.9},
+            "label": "Abandoned Baby",
+            "above": false
+          }
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Diese Muster siehst du selten. Dafür zeigen sie eine Wende oft deutlicher als ihre häufigen Verwandten."
+              },
+              {
+                "type": "PATTERN",
+                "name": "Abandoned Baby",
+                "candles": [
+                  {"index": 0, "open": 112, "high": 113, "low": 108.5, "close": 109},
+                  {"index": 1, "open": 109, "high": 109.6, "low": 105, "close": 105.6},
+                  {"index": 2, "open": 105.4, "high": 105.8, "low": 100, "close": 100.6},
+                  {"index": 3, "open": 98.6, "high": 99.2, "low": 97.9, "close": 98.6},
+                  {"index": 4, "open": 100.9, "high": 106, "low": 100.4, "close": 105.4},
+                  {"index": 5, "open": 105.4, "high": 108.4, "low": 104.9, "close": 108}
+                ],
+                "text": "Ein Doji steht ganz allein, mit einer Lücke auf beiden Seiten. Der Abverkauf ist erschöpft."
+              },
+              {
+                "type": "PATTERN",
+                "name": "Three Inside Up",
+                "candles": [
+                  {"index": 0, "open": 112, "high": 113, "low": 108.5, "close": 109},
+                  {"index": 1, "open": 109, "high": 109.6, "low": 105, "close": 105.6},
+                  {"index": 2, "open": 105.4, "high": 105.8, "low": 98.8, "close": 99.4},
+                  {"index": 3, "open": 100.6, "high": 103.2, "low": 100.2, "close": 102.8},
+                  {"index": 4, "open": 102.8, "high": 107.4, "low": 102.4, "close": 107},
+                  {"index": 5, "open": 107, "high": 109.2, "low": 106.4, "close": 108.8}
+                ],
+                "text": "Ein Harami, das die dritte Kerze bestätigt: Sie schliesst über der grossen."
+              },
+              {
+                "type": "PATTERN",
+                "name": "Kicking",
+                "candles": [
+                  {"index": 0, "open": 112, "high": 113, "low": 108.5, "close": 109},
+                  {"index": 1, "open": 109, "high": 109.6, "low": 105, "close": 105.6},
+                  {"index": 2, "open": 105.4, "high": 105.4, "low": 100, "close": 100},
+                  {"index": 3, "open": 107, "high": 113, "low": 107, "close": 113},
+                  {"index": 4, "open": 113, "high": 115, "low": 112.4, "close": 114.6}
+                ],
+                "text": "Zwei Kerzen ohne Dochte in Gegenrichtung, getrennt durch eine Lücke."
+              },
+              {
+                "type": "TEXT",
+                "text": "Bitcoin hat kaum Lücken. Darum findest du diese Muster eher bei Aktien."
+              }
+            ]
+          },
+          {
+            "title": "Weitere Wendemuster nach oben",
+            "blocks": [
+              {
+                "type": "PATTERN",
+                "name": "Three Outside Up",
+                "candles": [
+                  {"index": 0, "open": 112, "high": 113, "low": 108.5, "close": 109},
+                  {"index": 1, "open": 109, "high": 109.6, "low": 105, "close": 105.6},
+                  {"index": 2, "open": 105.2, "high": 105.6, "low": 102.6, "close": 103},
+                  {"index": 3, "open": 102.4, "high": 106.8, "low": 102, "close": 106.4},
+                  {"index": 4, "open": 106.4, "high": 109.6, "low": 106, "close": 109.2}
+                ],
+                "text": "Ein Engulfing mit Bestätigung. Die dritte Kerze schliesst nochmals höher."
+              },
+              {
+                "type": "PATTERN",
+                "name": "Tri-Star",
+                "candles": [
+                  {"index": 0, "open": 112, "high": 113, "low": 108.5, "close": 109},
+                  {"index": 1, "open": 109, "high": 109.6, "low": 105, "close": 105.6},
+                  {"index": 2, "open": 104, "high": 105.2, "low": 102.8, "close": 104},
+                  {"index": 3, "open": 101.4, "high": 102.3, "low": 100.5, "close": 101.4},
+                  {"index": 4, "open": 104.2, "high": 105.4, "low": 103, "close": 104.2},
+                  {"index": 5, "open": 104.6, "high": 108.2, "low": 104.2, "close": 107.8}
+                ],
+                "text": "Drei Doji nacheinander, der mittlere liegt tiefer. Niemand hat mehr die Oberhand."
+              },
+              {
+                "type": "PATTERN",
+                "name": "Breakaway",
+                "candles": [
+                  {"index": 0, "open": 112, "high": 112.6, "low": 106.2, "close": 106.8},
+                  {"index": 1, "open": 105, "high": 105.4, "low": 103, "close": 103.4},
+                  {"index": 2, "open": 103.6, "high": 104, "low": 101.8, "close": 102.2},
+                  {"index": 3, "open": 102.2, "high": 102.6, "low": 100.4, "close": 100.8},
+                  {"index": 4, "open": 100.8, "high": 106.4, "low": 100.4, "close": 106}
+                ],
+                "text": "Lange rote Kerze, Lücke, drei kleine Kerzen. Die fünfte holt alles bis in die Lücke auf."
+              },
+              {
+                "type": "PATTERN",
+                "name": "Matching Low",
+                "candles": [
+                  {"index": 0, "open": 112, "high": 113, "low": 108.5, "close": 109},
+                  {"index": 1, "open": 109, "high": 109.6, "low": 105, "close": 105.6},
+                  {"index": 2, "open": 106, "high": 106.5, "low": 101.4, "close": 101.8},
+                  {"index": 3, "open": 104.4, "high": 104.9, "low": 101.6, "close": 101.8},
+                  {"index": 4, "open": 102, "high": 105.8, "low": 101.8, "close": 105.4}
+                ],
+                "text": "Zwei rote Kerzen schliessen auf demselben Kurs. Dort liegt eine kleine Unterstützung."
+              }
+            ]
+          },
+          {
+            "title": "Warnungen im Aufwärtstrend",
+            "blocks": [
+              {
+                "type": "PATTERN",
+                "name": "Upside Gap Two Crows",
+                "candles": [
+                  {"index": 0, "open": 98, "high": 101.4, "low": 97.6, "close": 101},
+                  {"index": 1, "open": 101, "high": 104.6, "low": 100.4, "close": 104},
+                  {"index": 2, "open": 104, "high": 109, "low": 103.6, "close": 108.6},
+                  {"index": 3, "open": 111.6, "high": 112, "low": 110.2, "close": 110.6},
+                  {"index": 4, "open": 112.4, "high": 112.8, "low": 109.2, "close": 109.6}
+                ],
+                "text": "Nach einer Lücke nach oben folgen zwei rote Kerzen. Die zweite umschliesst die erste."
+              },
+              {
+                "type": "PATTERN",
+                "name": "Advance Block",
+                "candles": [
+                  {"index": 0, "open": 98, "high": 101.4, "low": 97.6, "close": 101},
+                  {"index": 1, "open": 101, "high": 104.6, "low": 100.4, "close": 104},
+                  {"index": 2, "open": 104, "high": 108.4, "low": 103.8, "close": 108},
+                  {"index": 3, "open": 107.2, "high": 111.4, "low": 106.8, "close": 110},
+                  {"index": 4, "open": 109.4, "high": 113, "low": 109, "close": 110.8}
+                ],
+                "text": "Drei grüne Kerzen mit immer kleineren Körpern und längeren Dochten oben. Die Kraft lässt nach."
+              }
+            ]
+          },
+          {
+            "title": "Seltene Fortsetzungen",
+            "blocks": [
+              {
+                "type": "PATTERN",
+                "name": "Upside Tasuki Gap",
+                "candles": [
+                  {"index": 0, "open": 98, "high": 101.4, "low": 97.6, "close": 101},
+                  {"index": 1, "open": 101, "high": 104.6, "low": 100.4, "close": 104},
+                  {"index": 2, "open": 104, "high": 107.4, "low": 103.6, "close": 107},
+                  {"index": 3, "open": 108.8, "high": 112.4, "low": 108.4, "close": 112},
+                  {"index": 4, "open": 110.8, "high": 111.2, "low": 107.5, "close": 107.8},
+                  {"index": 5, "open": 108.4, "high": 113.6, "low": 108, "close": 113.2}
+                ],
+                "text": "Die rote Kerze läuft in die Lücke zurück, schliesst sie aber nicht. Der Anstieg geht weiter."
+              },
+              {
+                "type": "PATTERN",
+                "name": "Separating Lines",
+                "candles": [
+                  {"index": 0, "open": 98, "high": 101.4, "low": 97.6, "close": 101},
+                  {"index": 1, "open": 101, "high": 104.6, "low": 100.4, "close": 104},
+                  {"index": 2, "open": 106.8, "high": 107.2, "low": 103.8, "close": 104.2},
+                  {"index": 3, "open": 106.8, "high": 111.4, "low": 106.6, "close": 111},
+                  {"index": 4, "open": 111, "high": 113.4, "low": 110.6, "close": 113}
+                ],
+                "text": "Eine rote Kerze im Aufwärtstrend. Die grüne danach beginnt am selben Kurs wie die rote und steigt."
+              },
+              {
+                "type": "PATTERN",
+                "name": "Three Line Strike",
+                "candles": [
+                  {"index": 0, "open": 98, "high": 101.4, "low": 97.6, "close": 101},
+                  {"index": 1, "open": 101, "high": 104.6, "low": 100.4, "close": 104},
+                  {"index": 2, "open": 104, "high": 107, "low": 103.6, "close": 106.6},
+                  {"index": 3, "open": 107.2, "high": 107.6, "low": 97, "close": 97.4},
+                  {"index": 4, "open": 98.4, "high": 103.4, "low": 98, "close": 103}
+                ],
+                "text": "Drei grüne Kerzen, dann löscht eine rote alle drei aus. Laut Lehre war das nur eine heftige Korrektur."
+              },
+              {
+                "type": "PATTERN",
+                "name": "In Neck Line",
+                "candles": [
+                  {"index": 0, "open": 115, "high": 115.6, "low": 111, "close": 111.4},
+                  {"index": 1, "open": 111.4, "high": 111.8, "low": 106.2, "close": 106.6},
+                  {"index": 2, "open": 104.6, "high": 107.2, "low": 104.2, "close": 107},
+                  {"index": 3, "open": 106.4, "high": 106.8, "low": 102.4, "close": 102.8}
+                ],
+                "text": "Im Abwärtstrend holt die grüne Kerze kaum mehr als den letzten Schluss auf. Der Rückgang geht weiter."
+              }
+            ]
+          },
+          {
+            "title": "Die Gegenstücke",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die meisten Muster gibt es gespiegelt. Nach einem Anstieg warnen sie vor einer Wende nach unten."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Nach oben", "Nach unten"],
+                "rows": [
+                  ["Abandoned Baby unter dem Kurs", "Abandoned Baby über dem Kurs"],
+                  ["Three Inside Up", "Three Inside Down"],
+                  ["Three Outside Up", "Three Outside Down"],
+                  ["Matching Low", "Matching High"],
+                  ["Upside Tasuki Gap", "Downside Tasuki Gap"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Alle Namen musst du nicht auswendig kennen. Frag bei jedem Muster: Wer hatte zuerst die Kraft, wo kam der Zweifel und wer hat übernommen?"
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach einem Rückgang steht an einer Unterstützung ein Three Inside Up. Die grosse rote Kerze reicht von 105.40 bis 99.40, das Tief liegt bei 98.80. Die dritte Kerze schliesst bei 107.00 über der grossen."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Punkt", "Kurs"],
+                "rows": [
+                  ["Einstieg im Rücksetzer", "105.00"],
+                  ["Stop-Loss unter dem Tief", "98.50"],
+                  ["Risiko", "6.50"],
+                  ["Ziel am Widerstand", "118.00"],
+                  ["Chance", "13.00"],
+                  ["R:R", "1:2.0"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Direkt bei 107.00 gekauft, wären es nur noch 11.00 Punkte Chance bei 8.50 Risiko. Die Bestätigung kostet also einen Teil des Gewinns."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {
+                    "points": [
+                      {"index": 0, "price": 128},
+                      {"index": 10, "price": 120},
+                      {"index": 15, "price": 123},
+                      {"index": 33, "price": 106},
+                      {"index": 36, "price": 107},
+                      {"index": 39, "price": 108.4},
+                      {"index": 56, "price": 92}
+                    ],
+                    "seed": 1412,
+                    "noise": 1.0,
+                    "shapes": [
+                      {"index": 34, "open": 105.4, "high": 105.8, "low": 98.8, "close": 99.4},
+                      {"index": 35, "open": 100.6, "high": 103.2, "low": 100.2, "close": 102.8},
+                      {"index": 36, "open": 102.8, "high": 107.4, "low": 102.4, "close": 107}
+                    ]
+                  },
+                  "drawings": [
+                    {
+                      "type": "MARK",
+                      "id": "d1",
+                      "at": {"index": 34, "price": 98.8},
+                      "label": "Three Inside Up",
+                      "above": false
+                    }
+                  ]
+                },
+                "caption": "Das Muster ist perfekt, der Abwärtstrend läuft trotzdem weiter."
+              },
+              {
+                "type": "TEXT",
+                "text": "Alle drei Kerzen passen. Das Muster steht aber mitten im Abwärtstrend, ohne Unterstützung darunter. Wenige Kerzen später schliesst der Kurs unter 98.80, und das Muster ist ungültig."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Seltene Muster lassen sich kaum prüfen, weil es zu wenige Beispiele gibt. Glaube keiner genauen Trefferquote.",
+                  "Ohne Lücken entstehen Abandoned Baby und Kicking fast nie. Bei Kryptowährungen fehlt die Lücke meist, weil der Handel nie schliesst.",
+                  "Je mehr Muster du kennst, desto eher siehst du überall eines. Trend und Zone bleiben wichtiger."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche im Replay fünf Harami. Prüfe bei jedem, ob die nächste Kerze ein Three Inside Up daraus machte, und vergleiche den weiteren Verlauf mit und ohne Bestätigung."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "304-312"}]
+      }
+    },
+    {
       "id": "trend-structure",
       "topic": "TREND_VOLUME",
       "title": "Trendstruktur",
@@ -5060,6 +5410,78 @@
             ]
           },
           {
+            "title": "Interne Trendlinien",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eine gewöhnliche Trendlinie berührt die äussersten Hochs oder Tiefs. Eine interne läuft durch die Kurse hindurch und verbindet möglichst viele Wendepunkte im Innern."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {
+                    "points": [
+                      {"index": 0, "price": 97},
+                      {"index": 9, "price": 102.88},
+                      {"index": 13, "price": 98.6},
+                      {"index": 18, "price": 105.76},
+                      {"index": 22, "price": 101.4},
+                      {"index": 27, "price": 110.44},
+                      {"index": 31, "price": 113.6},
+                      {"index": 36, "price": 111.52},
+                      {"index": 40, "price": 116.4},
+                      {"index": 45, "price": 114.4},
+                      {"index": 52, "price": 120.5}
+                    ],
+                    "seed": 1413,
+                    "noise": 0.6
+                  },
+                  "drawings": [
+                    {
+                      "type": "TREND_LINE",
+                      "id": "d1",
+                      "a": {"index": 0, "price": 100.0},
+                      "b": {"index": 52, "price": 116.64}
+                    },
+                    {
+                      "type": "MARK",
+                      "id": "d2",
+                      "at": {"index": 9, "price": 102.88},
+                      "label": "",
+                      "above": true
+                    },
+                    {
+                      "type": "MARK",
+                      "id": "d3",
+                      "at": {"index": 18, "price": 105.76},
+                      "label": "",
+                      "above": true
+                    },
+                    {
+                      "type": "MARK",
+                      "id": "d4",
+                      "at": {"index": 36, "price": 111.52},
+                      "label": "",
+                      "above": true
+                    },
+                    {
+                      "type": "MARK",
+                      "id": "d5",
+                      "at": {"index": 45, "price": 114.4},
+                      "label": "",
+                      "above": true
+                    }
+                  ]
+                },
+                "caption": "Dieselbe Linie wird zuerst von unten und später von oben berührt."
+              },
+              {
+                "type": "TEXT",
+                "text": "Links bremst die Linie den Kurs, rechts stützt sie ihn. Der Nachteil: Wo du sie zeichnest, ist Ansichtssache. Nutze sie darum nur als Zusatz."
+              }
+            ]
+          },
+          {
             "title": "Handeln",
             "blocks": [
               {
@@ -5131,7 +5553,7 @@
             ]
           }
         ],
-        "sources": [{"book": "SALOMON", "pages": "64-72, 81-86"}, {"book": "MURPHY", "pages": "78-90"}]
+        "sources": [{"book": "SALOMON", "pages": "64-72, 81-86"}, {"book": "MURPHY", "pages": "78-90, 102"}]
       }
     },
     {

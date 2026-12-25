@@ -325,3 +325,6 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Vorbild Phemex:** Aufträge erfassen, ändern und löschen soll sich anfühlen wie dort.
 - **Stop-Loss auf Einstieg:** Der Knopf rechnet Gebühren und bisheriges Funding ein. Genau auf dem Einstieg bliebe sonst ein kleiner Verlust.
 - **Änderungen am Konto laufen nacheinander:** Die Kursprüfung konnte eine Position mit altem Stand überschreiben, die gerade geschlossen wurde.
+- **Bilanz des Replays:** Sie erscheint nach einem Tipp auf «Neues Replay», sobald es im laufenden Replay einen Trade gab. Verglichen wird mit einem Kauf für das ganze Startkapital ohne Hebel, mit Gebühren für Kauf und Verkauf. Offene Positionen zählen zum jetzigen Kurs. Das verdeckte Datum bleibt verdeckt.
+- **Sicherung mit einem Tipp:** Yannic wählt einmal einen Ordner, danach legt jeder Tipp dort eine neue Datei an. Alte Dateien löscht die App nie. Android bietet dafür nur Ordner auf dem Gerät an. Für eine Kopie an einem anderen Ort lässt sich die Datei mit der App «Dateien» teilen.
+- **Verpasste Stop-Loss:** Nach einer Pause rechnet die App mit den Kerzen von Bitstamp nach, denselben wie im Chart. Früher kamen ohne Schlüssel nur einzelne Kurse von CoinGecko, ein kurz erreichter Stop-Loss fiel dabei nicht auf.

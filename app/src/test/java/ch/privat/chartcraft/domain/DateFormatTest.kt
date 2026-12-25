@@ -12,6 +12,7 @@ class DateFormatTest {
     fun datumGiltInDerZeitzoneDesGeraets() {
         assertEquals("12.01.2027", DateFormat.day(lateEvening, ZoneId.of("Europe/Zurich")))
         assertEquals("2027-01-12", DateFormat.fileDay(lateEvening, ZoneId.of("Europe/Zurich")))
+        assertEquals("12. Januar, 00:30", DateFormat.namedMinute(lateEvening, ZoneId.of("Europe/Zurich")))
         assertEquals("11.01.2027", DateFormat.day(lateEvening, ZoneId.of("UTC")))
     }
 }

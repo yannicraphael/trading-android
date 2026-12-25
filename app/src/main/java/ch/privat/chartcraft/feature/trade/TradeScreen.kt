@@ -210,6 +210,7 @@ class TradeActions(
     val onAddLine: (price: Double) -> Unit,
     /** Schliesst den Anteil der Position, 1 ist alles. */
     val onClosePosition: (positionId: String, share: Double) -> Unit,
+    val onOpenReview: () -> Unit,
     /** Ohne Rückfrage schliesst schon der erste Tipp. */
     val asksToClose: Boolean = true,
 )
@@ -221,6 +222,7 @@ fun TradeRoot(
     onOpenAccount: () -> Unit,
     onOpenJournal: (positionId: String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenReview: () -> Unit,
     viewModel: TradeViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -231,7 +233,8 @@ fun TradeRoot(
     }
     // Eine Meldung gehört zu ihrem Bereich und soll im nächsten keinen Platz mehr brauchen.
     DisposableEffect(viewModel) { onDispose(viewModel::dismissNotice) }
-    val actions = remember(viewModel, onOpenChapter, onOpenAccount, onOpenJournal, onOpenSettings, options.asksToClose) {
+    val keys = arrayOf(onOpenChapter, onOpenAccount, onOpenJournal, onOpenSettings, onOpenReview, options.asksToClose)
+    val actions = remember(viewModel, *keys) {
         TradeActions(
             onSelectMode = viewModel::selectMode,
             onSelectInterval = viewModel::selectInterval,
@@ -279,6 +282,7 @@ fun TradeRoot(
             onRemoveAlert = viewModel::removeAlert,
             onAddLine = viewModel::addLine,
             onClosePosition = { id, share -> viewModel.closePosition(viewModel.state.value.mode, id, share) },
+            onOpenReview = onOpenReview,
             asksToClose = options.asksToClose,
         )
     }
@@ -798,7 +802,10 @@ private fun Controls(state: TradeUiState, actions: TradeActions) {
 private fun TradeControls(state: TradeUiState, actions: TradeActions) = Column {
     var showNew by rememberSaveable { mutableStateOf(false) }
     RowDivider()
-    if (state.mode == AccountKind.REPLAY) ReplayBar(state.replay, actions, onNew = { showNew = true })
+    if (state.mode == AccountKind.REPLAY) {
+        // Nach einem Replay mit Trades kommt zuerst seine Bilanz.
+        ReplayBar(state.replay, actions, onNew = { if (state.hasReplayTrades) actions.onOpenReview() else showNew = true })
+    }
     PositionsRow(state, actions)
     val isHalted = state.isHalted(System.currentTimeMillis())
     if (isHalted) {
@@ -821,9 +828,8 @@ private fun TradeControls(state: TradeUiState, actions: TradeActions) = Column {
         }
     }
     if (showNew) {
-        val ledger = state.ledger
         NewReplayDialog(
-            hasOpenTrades = ledger != null && (ledger.open.isNotEmpty() || ledger.pending.isNotEmpty()),
+            hasOpenTrades = state.hasOpenTrades,
             startTimes = state.replay.startTimes,
             onStart = {
                 showNew = false

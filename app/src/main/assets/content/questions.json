@@ -4469,6 +4469,146 @@
       "rule": "Verlässt die Pause die Spanne nach unten, ist die Idee widerlegt."
     },
     {
+      "id": "wissen6-candle-rare-1",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-rare",
+      "prompt": "Ein Doji steht am rechten Rand allein unter den Kerzen links und rechts, mit einer Lücke auf beiden Seiten. Wie heisst das Muster?",
+      "chart": {
+        "path": {
+          "points": [
+            {"index": 0, "price": 126},
+            {"index": 12, "price": 117},
+            {"index": 17, "price": 120.5},
+            {"index": 33, "price": 105.4},
+            {"index": 36, "price": 105.4},
+            {"index": 46, "price": 116}
+          ],
+          "seed": 1421,
+          "noise": 1.0,
+          "shapes": [
+            {"index": 34, "open": 105.4, "high": 105.8, "low": 100, "close": 100.6},
+            {"index": 35, "open": 98.6, "high": 99.2, "low": 97.9, "close": 98.6},
+            {"index": 36, "open": 100.9, "high": 106, "low": 100.4, "close": 105.4}
+          ]
+        },
+        "visible": 37
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Harami",
+          "whyNot": "Dort liegt die kleine Kerze im Körper der grossen, nicht darunter."
+        },
+        {"id": "b", "label": "Abandoned Baby"},
+        {
+          "id": "c",
+          "label": "Three Outside Up",
+          "whyNot": "Das beginnt mit einem Engulfing und hat keine Lücken."
+        },
+        {
+          "id": "d",
+          "label": "Hammer",
+          "whyNot": "Er ist eine einzelne Kerze mit langem unterem Docht."
+        }
+      ],
+      "correctId": "b",
+      "rule": "Ein Doji mit einer Lücke auf beiden Seiten ist ein Abandoned Baby."
+    },
+    {
+      "id": "wissen6-candle-rare-2",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-rare",
+      "prompt": "Am rechten Rand steht ein Harami. Was macht daraus ein Three Inside Up?",
+      "chart": {
+        "path": {
+          "points": [
+            {"index": 0, "price": 126},
+            {"index": 12, "price": 117},
+            {"index": 17, "price": 120.5},
+            {"index": 33, "price": 105.4},
+            {"index": 35, "price": 102.8},
+            {"index": 45, "price": 113}
+          ],
+          "seed": 1422,
+          "noise": 1.0,
+          "shapes": [
+            {"index": 34, "open": 105.4, "high": 105.8, "low": 98.8, "close": 99.4},
+            {"index": 35, "open": 100.6, "high": 103.2, "low": 100.2, "close": 102.8}
+          ]
+        },
+        "visible": 36
+      },
+      "choices": [
+        {"id": "a", "label": "Eine dritte Kerze, die über der grossen schliesst"},
+        {
+          "id": "b",
+          "label": "Ein Doji unter dem Tief",
+          "whyNot": "Das wäre neue Schwäche und keine Bestätigung."
+        },
+        {
+          "id": "c",
+          "label": "Eine zweite kleine Kerze im Körper der grossen",
+          "whyNot": "Dann fehlt die Entscheidung noch immer."
+        },
+        {
+          "id": "d",
+          "label": "Eine Lücke nach unten",
+          "whyNot": "Sie spräche für einen weiteren Rückgang."
+        }
+      ],
+      "correctId": "a",
+      "rule": "Three Inside Up ist ein Harami, das die dritte Kerze mit einem höheren Schluss bestätigt."
+    },
+    {
+      "id": "wissen6-candle-rare-3",
+      "type": "PATTERN",
+      "topic": "CANDLESTICKS",
+      "cardId": "candle-rare",
+      "prompt": "Drei grüne Kerzen nacheinander: Die Körper werden kleiner, die Dochte oben länger. Was sagt dir das?",
+      "chart": {
+        "path": {
+          "points": [
+            {"index": 0, "price": 92},
+            {"index": 12, "price": 99},
+            {"index": 17, "price": 96.5},
+            {"index": 33, "price": 104},
+            {"index": 36, "price": 110.8},
+            {"index": 46, "price": 101}
+          ],
+          "seed": 1423,
+          "noise": 1.0,
+          "shapes": [
+            {"index": 34, "open": 104, "high": 108.4, "low": 103.8, "close": 108},
+            {"index": 35, "open": 107.2, "high": 111.4, "low": 106.8, "close": 110},
+            {"index": 36, "open": 109.4, "high": 113, "low": 109, "close": 110.8}
+          ]
+        },
+        "visible": 37
+      },
+      "choices": [
+        {
+          "id": "a",
+          "label": "Der Aufwärtstrend beschleunigt sich",
+          "whyNot": "Dann würden die Körper grösser und die Schlusskurse lägen nahe am Hoch."
+        },
+        {
+          "id": "b",
+          "label": "Es sind drei weisse Soldaten",
+          "whyNot": "Bei ihnen schliesst jede Kerze kräftig und nahe am Hoch."
+        },
+        {"id": "c", "label": "Die Käufer verlieren an Kraft"},
+        {
+          "id": "d",
+          "label": "Gar nichts, nur die Farbe zählt",
+          "whyNot": "Körper und Dochte zeigen, wer am Ende stärker war."
+        }
+      ],
+      "correctId": "c",
+      "rule": "Schrumpfende Körper mit längeren oberen Dochten heissen Advance Block und warnen vor einer Pause oder Wende."
+    },
+    {
       "id": "wissen6-elliott-variants-1",
       "type": "PATTERN",
       "topic": "ELLIOTT",

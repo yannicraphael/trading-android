@@ -53,6 +53,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEvent
 import ch.privat.chartcraft.data.user.AppSettings
+import ch.privat.chartcraft.data.user.TradeGroup
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.feature.book.ChapterRoot
 import ch.privat.chartcraft.feature.book.ContentsRoot
@@ -66,6 +67,7 @@ import ch.privat.chartcraft.feature.simulator.SimulatorViewModel
 import ch.privat.chartcraft.feature.trade.AccountRoot
 import ch.privat.chartcraft.feature.trade.JournalRoot
 import ch.privat.chartcraft.feature.trade.OverviewRoot
+import ch.privat.chartcraft.feature.trade.ReplayReviewRoot
 import ch.privat.chartcraft.feature.trade.SheetEnter
 import ch.privat.chartcraft.feature.trade.SheetExit
 import ch.privat.chartcraft.feature.trade.TradeRoot
@@ -150,6 +152,7 @@ fun ChartCraftApp(
                 onOpenAccount = { navigator.openIn(AppTab.OVERVIEW, AccountRoute) },
                 onOpenJournal = { navigator.open(JournalRoute(it, AppTab.CHART)) },
                 onOpenSettings = { navigator.open(SettingsRoute(AppTab.CHART)) },
+                onOpenReview = { navigator.open(ReplayReviewRoute) },
                 viewModel = tradeViewModel,
             )
         }
@@ -170,7 +173,14 @@ fun ChartCraftApp(
                 onBack = navigator::goBack,
                 onOpenChart = { navigator.openRoot(AppTab.CHART) },
                 onOpenJournal = { navigator.open(JournalRoute(it, AppTab.OVERVIEW)) },
-                onOpenTrades = { navigator.open(TradesRoute(it)) },
+                onOpenTrades = { navigator.open(TradesRoute(it, AppTab.OVERVIEW)) },
+                viewModel = tradeViewModel,
+            )
+        }
+        entry<ReplayReviewRoute> {
+            ReplayReviewRoot(
+                onBack = navigator::goBack,
+                onOpenTrades = { navigator.open(TradesRoute(TradeGroup.InReplay(it), AppTab.CHART)) },
                 viewModel = tradeViewModel,
             )
         }
@@ -178,8 +188,8 @@ fun ChartCraftApp(
             TradesRoot(
                 group = route.group,
                 onBack = navigator::goBack,
-                onOpenJournal = { navigator.open(JournalRoute(it, AppTab.OVERVIEW)) },
-                onOpenChapter = { navigator.open(ChapterRoute(it, AppTab.OVERVIEW)) },
+                onOpenJournal = { navigator.open(JournalRoute(it, route.tab)) },
+                onOpenChapter = { navigator.open(ChapterRoute(it, route.tab)) },
                 viewModel = tradeViewModel,
             )
         }

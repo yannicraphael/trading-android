@@ -17,6 +17,7 @@ import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.SimRepository
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.UserDatabase
+import ch.privat.chartcraft.data.user.backup.BackupFolder
 import ch.privat.chartcraft.data.user.backup.BackupRepository
 import ch.privat.chartcraft.data.user.backup.LastBackup
 import ch.privat.chartcraft.data.user.buildUserDatabase
@@ -60,4 +61,5 @@ class AppContainer(application: Application) {
     val mood = MoodRepository()
     val backup = BackupRepository(database.backup())
     val lastBackup = LastBackup(devicePreferences)
+    val backupFolder = BackupFolder(application.contentResolver, devicePreferences)
 }

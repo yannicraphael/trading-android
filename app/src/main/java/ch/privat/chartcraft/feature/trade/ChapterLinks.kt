@@ -11,10 +11,12 @@ internal const val ORDER_CHAPTER = "order-types"
 internal const val STOP_CHAPTER = "stop-loss"
 internal const val LEVERAGE_CHAPTER = "leverage"
 
-internal val TradeGroup.chapterId: String
+/** null, wenn kein Kapitel zur ganzen Gruppe passt. */
+internal val TradeGroup.chapterId: String?
     get() = when (this) {
         is TradeGroup.ByMistake -> mistake.chapterId
         is TradeGroup.BySetup -> setup.chapterId
+        is TradeGroup.InReplay -> null
     }
 
 internal val Mistake.chapterId: String

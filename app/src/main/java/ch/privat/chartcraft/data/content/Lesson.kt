@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.data.content
 
+import ch.privat.chartcraft.domain.CandleShape
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -34,6 +35,11 @@ sealed interface LessonBlock {
     @Serializable
     @SerialName("CHART")
     data class Chart(val chart: CardChart, val caption: String) : LessonBlock
+
+    /** Ein Kerzenmuster als kleines Bild neben seiner Beschreibung. */
+    @Serializable
+    @SerialName("PATTERN")
+    data class Pattern(val name: String, val candles: List<CandleShape>, val text: String) : LessonBlock
 }
 
 @Serializable

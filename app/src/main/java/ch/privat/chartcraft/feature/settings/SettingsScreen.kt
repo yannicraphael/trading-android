@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,6 +42,7 @@ import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.ScreenHeader
 import ch.privat.chartcraft.ui.components.SecondaryButton
+import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -173,13 +175,14 @@ internal fun MessageRow(message: SettingsMessage) {
     Row(
         modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             painter = painterResource(if (message.isError) R.drawable.ic_warning else R.drawable.ic_check),
             contentDescription = null,
-            tint = if (message.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            tint = if (message.isError) MaterialTheme.colorScheme.error else ChartCraftTheme.trading.bullish,
         )
-        Text(stringResource(message.textRes), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(message.textRes), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

@@ -508,6 +508,13 @@ class TradeViewModel(
         }
     }
 
+    /** Bilanz des laufenden Replays bis zur letzten aufgedeckten Kerze. */
+    internal fun review(): ReplayReview? {
+        val candles = archive ?: return null
+        val replay = session ?: return null
+        return _state.value.ledgerOf(AccountKind.REPLAY)?.review(replay, candles)
+    }
+
     /** Schliesst alles, was in einem Replay noch offen ist, zu dessen letztem Kurs. */
     private fun Ledger.settled(replay: ReplaySession, candles: CandleArchive): LedgerChange {
         val cursor = candles.indexAt(replay.currentTime)
@@ -547,7 +554,7 @@ class TradeViewModel(
 
     fun selectSpeed(speed: ReplaySpeed) = updateReplay { it.copy(speed = speed) }
 
-    private fun pausePlaying() {
+    fun pausePlaying() {
         playJob?.cancel()
         updateReplay { it.copy(isPlaying = false) }
     }

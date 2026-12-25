@@ -116,6 +116,12 @@ data class TradeUiState(
     /** Wert eines Dollars in der Währung des gewählten Kontos. */
     val rate: Double get() = if (mode == AccountKind.LIVE) live.price?.francs ?: 1.0 else 1.0
 
+    val hasOpenTrades: Boolean get() = ledger?.let { it.open.isNotEmpty() || it.pending.isNotEmpty() } == true
+
+    /** Ohne Trade gibt es im Replay nichts zu bilanzieren. */
+    val hasReplayTrades: Boolean
+        get() = replay.id != null && ledgerOf(AccountKind.REPLAY)?.positions?.any { it.replayId == replay.id } == true
+
     /** Gehandelt wird nur mit einem aktuellen Kurs. */
     val canTrade: Boolean
         get() = ledger != null && price != null && (mode == AccountKind.REPLAY || live.problem == null)

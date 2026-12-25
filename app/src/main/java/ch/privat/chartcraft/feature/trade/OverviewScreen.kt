@@ -47,12 +47,10 @@ import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
-import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.feature.book.BookViewModel
 import ch.privat.chartcraft.feature.book.Chapter
 import ch.privat.chartcraft.ui.components.DirectionLabel
-import ch.privat.chartcraft.ui.components.LabeledValue
 import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.MoneyChange
@@ -65,7 +63,6 @@ import ch.privat.chartcraft.ui.components.TonalButton
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
-import java.time.ZoneOffset
 
 /** Mehr offene Positionen stehen im Konto. */
 private const val SHOWN_POSITIONS = 3
@@ -168,19 +165,29 @@ fun OverviewScreen(state: TradeUiState, chapter: Chapter?, actions: OverviewActi
                     }
                 }
             }
+            if (chapter != null) ChapterCard(chapter) { actions.onOpenChapter(chapter.id) }
             Card { MoodRows(state.mood, actions.onRetryMood, actions.onOpenChapter) }
             Card { EventRows(remember { System.currentTimeMillis() }) }
-            if (chapter != null) {
-                Card {
-                    CardText(stringResource(R.string.overview_chapter))
-                    Text(
-                        text = stringResource(R.string.chapter_title, chapter.number, chapter.card.title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    TonalButton(stringResource(R.string.overview_read_on), { actions.onOpenChapter(chapter.id) })
-                }
-            }
         }
+    }
+}
+
+@Composable
+private fun ChapterCard(chapter: Chapter, onOpen: () -> Unit) = Card(
+    Modifier.clickable(role = Role.Button, onClick = onOpen),
+) {
+    CardText(stringResource(R.string.overview_chapter))
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(R.string.chapter_title, chapter.number, chapter.card.title),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = stringResource(R.string.overview_read_on),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
@@ -197,7 +204,7 @@ private fun BackupReminder(actions: OverviewActions) = Card {
             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.dismiss))
         }
     }
-    TonalButton(stringResource(R.string.backup_export), actions.onOpenBackup)
+    TonalButton(stringResource(R.string.backup_open), actions.onOpenBackup)
 }
 
 /** Der Kurs, wie ihn der Live-Chart zuletzt gezeigt hat, mit seinem Verlauf. */
@@ -268,34 +275,14 @@ private fun AccountCard(kind: AccountKind, ledger: Ledger, state: TradeUiState, 
         ledger.open.take(SHOWN_POSITIONS).forEach { PositionLine(it, price, ledger.currency) }
         val hidden = ledger.open.size - SHOWN_POSITIONS
         if (hidden > 0) CardText(stringResource(R.string.overview_more_positions, hidden))
-        val change = equity - ledger.capital
-        if (change != 0.0) {
-            LabeledValue(stringResource(R.string.overview_result), Modifier.fillMaxWidth()) {
-                MoneyChange(change, ledger.currency)
-            }
-        }
         val waiting = ledger.pending.size
-        val facts = listOfNotNull(
-            stringResource(R.string.overview_no_position).takeIf { ledger.open.isEmpty() },
-            if (waiting > 0) pluralStringResource(R.plurals.order_count, waiting, waiting) else null,
-            if (isLive) null else state.replay.place(),
-        )
-        if (facts.isNotEmpty()) CardText(facts.joinToString(" · "))
-        val action = when {
-            isLive -> R.string.overview_open_live
-            state.replay.series != null -> R.string.overview_continue
-            else -> R.string.overview_begin
+        if (waiting > 0) CardText(pluralStringResource(R.plurals.order_count, waiting, waiting))
+        // Zum Live-Chart führt schon der Kurs zuoberst.
+        if (!isLive) {
+            val action = if (state.replay.series != null) R.string.overview_continue else R.string.overview_begin
+            TonalButton(stringResource(action), { actions.onOpenChart(kind) })
         }
-        TonalButton(stringResource(action), { actions.onOpenChart(kind) })
     }
-}
-
-/** Wo das Replay steht. null, solange keines läuft. */
-@Composable
-private fun ReplayState.place(): String? {
-    val at = time ?: return null
-    if (isHidden) return stringResource(R.string.overview_date_hidden)
-    return stringResource(R.string.overview_at, DateFormat.minute(at, ZoneOffset.UTC))
 }
 
 @Composable

@@ -1,6 +1,5 @@
 package ch.privat.chartcraft.data.market
 
-import ch.privat.chartcraft.domain.PriceSpan
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -17,32 +16,22 @@ class MarketTest {
     }
 
     @Test
-    fun coinGeckoLiefertKursUndVerlauf() = runBlocking {
+    fun coinGeckoLiefertKurs() = runBlocking {
         val market = CoinGecko(
             answering(
                 "simple/price" to """{"bitcoin":{"usd":80000.0,"chf":64000.0,"last_updated_at":1766600000,"neu":1}}""",
-                "market_chart" to """{"prices":[[1000,10.0],[2000,11]],"market_caps":[],"total_volumes":[]}""",
             ),
         )
         assertEquals(LivePrice(80000.0, 1_766_600_000_000, francs = 0.8), market.price())
-        assertEquals(listOf(PriceSpan(2000, 11.0)), market.spans(since = 1000, now = 3000))
         assertTrue(requests.all { (url, headers) -> "usd" in url && headers.isEmpty() })
-        assertTrue(requests.last().first.endsWith("days=1"))
     }
 
     @Test
-    fun bitpandaLiefertKursUndVerlauf() = runBlocking {
-        val bars = """[
-            {"timestamp":1766600060,"open":2,"high":4,"low":1,"close":3,"volume":0.5},
-            {"timestamp":1766600000,"open":1,"high":3,"low":1,"close":2,"volume":10}
-        ]"""
+    fun bitpandaLiefertKurs() = runBlocking {
         val ticker = """[{"pair":"BTC-USD","price":"61500.00","high":"62000.00","low":"60000.00","volume":"25"}]"""
         val pairs = """[{"pair":"BTC-USD"}]"""
-        val market = BitpandaFusion("geheim", answering("pairs" to pairs, "tickers" to ticker, "candles" to bars, rate)) { 5 }
+        val market = BitpandaFusion("geheim", answering("pairs" to pairs, "tickers" to ticker, rate)) { 5 }
         assertEquals(LivePrice(61500.0, 5, francs = 0.8), market.price())
-        val spans = market.spans(since = 1_766_600_030_000, now = 1_766_600_090_000)
-        assertEquals(listOf(PriceSpan(1_766_600_060_000, 1.0, 4.0, 3.0)), spans)
-        assertTrue("interval=1m" in requests.last().first)
         assertTrue(requests.all { (url, headers) -> ("bitpanda" in url) == (headers["x-api-key"] == "geheim") && "geheim" !in url })
         assertEquals("Paar und Wechselkurs nur einmal", 2, requests.count { "pairs" in it.first || "coingecko" in it.first })
     }
@@ -54,24 +43,11 @@ class MarketTest {
             answering(
                 "pairs?pair=BTC-USD" to "[]",
                 "tickers?pair=BTC-CHF" to """[{"pair":"BTC-CHF","price":"48000"}]""",
-                "candles/BTC-CHF" to """[{"timestamp":1766600060,"open":8,"high":16,"low":4,"close":8,"volume":1}]""",
                 rate,
             ),
         ) { 5 }
         assertEquals(LivePrice(60000.0, 5, francs = 0.8, isConverted = true), market.price())
-        val span = market.spans(since = 1_766_600_000_000, now = 1_766_600_090_000).single()
-        assertEquals(PriceSpan(1_766_600_060_000, 5.0, 20.0, 10.0), span)
         assertTrue(requests.all { (url, headers) -> "coingecko" !in url || headers.isEmpty() })
-    }
-
-    @Test
-    fun langerVerlaufPasstInEinenAbruf() = runBlocking {
-        val market = BitpandaFusion("k", answering("pairs" to """[{"pair":"BTC-USD"}]""", "candles" to "[]"))
-        val day = 86_400_000L
-        market.spans(since = 0, now = 30 * day)
-        assertTrue(requests.last().first, "interval=1h&limit=721" in requests.last().first)
-        market.spans(since = 0, now = 5000 * day)
-        assertTrue(requests.last().first, "interval=1d&limit=1440" in requests.last().first)
     }
 
     @Test

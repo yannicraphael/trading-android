@@ -1,7 +1,5 @@
 package ch.privat.chartcraft.data.market
 
-import ch.privat.chartcraft.domain.PriceSpan
-
 /**
  * Bitcoin-Kurs in Dollar. [francs] ist der Wert eines Dollars in Franken, mit ihm rechnet das Live-Konto.
  * [isConverted]: Der Anbieter nennt nur einen Kurs in Franken, der Dollar-Kurs ist umgerechnet.
@@ -27,7 +25,4 @@ interface MarketData {
     val source: MarketSource
 
     suspend fun price(): LivePrice
-
-    /** Kursspannen seit [since], so fein wie die Quelle sie liefert. */
-    suspend fun spans(since: Long, now: Long): List<PriceSpan>
 }

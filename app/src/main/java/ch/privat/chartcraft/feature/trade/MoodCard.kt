@@ -13,7 +13,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -37,7 +43,7 @@ import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
-private val SkeletonHeight = 200.dp
+private val SkeletonHeight = 144.dp
 private val ScaleHeight = 12.dp
 private val TrackHeight = 4.dp
 
@@ -51,7 +57,7 @@ internal fun nameOfSentiment(value: Int): Int = when {
     else -> R.string.sentiment_extreme_greed
 }
 
-/** Stimmung, Funding, offene Positionen und Dominanz. Jede Zeile führt zu ihrem Kapitel. */
+/** Stimmung und Funding, auf Wunsch mehr. Jede Zeile führt zu ihrem Kapitel. */
 @Composable
 internal fun ColumnScope.MoodRows(mood: LoadState<MarketMood>, onRetry: () -> Unit, onRead: (chapterId: String) -> Unit) {
     Text(
@@ -70,37 +76,43 @@ internal fun ColumnScope.MoodRows(mood: LoadState<MarketMood>, onRetry: () -> Un
             )
         },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            SentimentRow(it.sentiment, onRead)
-            FundingRow(it.derivatives, onRead)
-            MoodRow(
-                labelRes = R.string.mood_open_interest,
-                value = NumberFormat.billions(it.derivatives?.openInterest),
-                note = stringResource(R.string.mood_open_interest_note),
-            ) { onRead("on-balance-volume") }
-            MoodRow(
-                labelRes = R.string.mood_dominance,
-                value = NumberFormat.percent(it.dominance),
-                note = stringResource(R.string.mood_dominance_note),
-            ) { onRead("relative-strength") }
-            Note(stringResource(R.string.mood_source))
+        var showsAll by rememberSaveable { mutableStateOf(false) }
+        Column {
+            SentimentRow(it.sentiment, showsAll, onRead)
+            FundingRow(it.derivatives, showsAll, onRead)
+            if (showsAll) {
+                MoodRow(
+                    labelRes = R.string.mood_open_interest,
+                    value = NumberFormat.billions(it.derivatives?.openInterest),
+                    note = stringResource(R.string.mood_open_interest_note),
+                ) { onRead("on-balance-volume") }
+                MoodRow(
+                    labelRes = R.string.mood_dominance,
+                    value = NumberFormat.percent(it.dominance),
+                    note = stringResource(R.string.mood_dominance_note),
+                ) { onRead("relative-strength") }
+                Note(stringResource(R.string.mood_source), Modifier.padding(top = Spacing.s))
+            }
+            TextButton(onClick = { showsAll = !showsAll }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(if (showsAll) R.string.show_less else R.string.show_more))
+            }
         }
     }
 }
 
 @Composable
-private fun SentimentRow(sentiment: Sentiment?, onRead: (String) -> Unit) {
+private fun SentimentRow(sentiment: Sentiment?, showsNote: Boolean, onRead: (String) -> Unit) {
     val yesterday = sentiment?.yesterday?.let { stringResource(R.string.sentiment_yesterday, it) }
     MoodRow(
         labelRes = R.string.mood_sentiment,
         value = sentiment?.today?.let { "$it, ${stringResource(nameOfSentiment(it))}" } ?: NumberFormat.MISSING,
-        note = listOfNotNull(yesterday, stringResource(R.string.sentiment_source)).joinToString(" "),
+        note = listOfNotNull(yesterday, stringResource(R.string.sentiment_source)).joinToString(" ").takeIf { showsNote },
         below = { if (sentiment != null) Scale(sentiment.today / 100f) },
     ) { onRead("sentiment") }
 }
 
 @Composable
-private fun FundingRow(derivatives: Derivatives?, onRead: (String) -> Unit) = MoodRow(
+private fun FundingRow(derivatives: Derivatives?, showsNote: Boolean, onRead: (String) -> Unit) = MoodRow(
     labelRes = R.string.mood_funding,
     value = NumberFormat.funding(derivatives?.funding),
     note = stringResource(
@@ -109,7 +121,7 @@ private fun FundingRow(derivatives: Derivatives?, onRead: (String) -> Unit) = Mo
             derivatives.funding >= 0 -> R.string.mood_funding_long
             else -> R.string.mood_funding_short
         },
-    ),
+    ).takeIf { showsNote },
 ) { onRead("leverage") }
 
 /** Links Angst, rechts Gier. Bewusst ohne Rot und Grün, denn beides ist kein Signal zum Handeln. */
@@ -133,7 +145,7 @@ private fun Scale(share: Float) {
 private fun MoodRow(
     @StringRes labelRes: Int,
     value: String,
-    note: String,
+    note: String?,
     below: @Composable () -> Unit = {},
     onRead: () -> Unit,
 ) = Column(
@@ -141,8 +153,8 @@ private fun MoodRow(
         .fillMaxWidth()
         .clickable(onClickLabel = stringResource(R.string.read_chapter), role = Role.Button, onClick = onRead)
         .heightIn(min = Sizes.touchTarget)
-        .padding(vertical = Spacing.xs),
-    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        .padding(vertical = Spacing.s),
+    verticalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterVertically),
 ) {
     // Bei grosser Schrift rutscht der Wert auf eine eigene Zeile.
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -150,5 +162,5 @@ private fun MoodRow(
         NumberText(value, style = ChartCraftTheme.numbers.medium)
     }
     below()
-    Note(note)
+    if (note != null) Note(note)
 }
