@@ -201,7 +201,7 @@ private fun PageTurner(open: OpenChapter, onOpenChapter: (String) -> Unit) {
 
 @Composable
 internal fun SchemaChart(chart: CardChart) {
-    val data = remember(chart) { ChartData(chart.path.candles(), chart.drawings, chart.indicators) }
+    val data = remember(chart) { chart.toData() }
     var viewport by rememberChartViewport(data.candles.size, key = chart)
     CandleChart(
         data = data,
@@ -213,6 +213,14 @@ internal fun SchemaChart(chart: CardChart) {
             .height(SchemaHeight),
     )
 }
+
+private fun CardChart.toData() = ChartData(
+    candles = path.candles(),
+    drawings = drawings,
+    indicators = indicators,
+    form = form,
+    logarithmic = logarithmic,
+)
 
 @Composable
 private fun ChapterSkeleton() {

@@ -36,6 +36,8 @@
     <string name="replay_step">Eine Kerze weiter</string>
     <string name="replay_end">Die Kursgeschichte endet hier. Beginne ein neues Replay.</string>
 
+    <string name="read_about">%1$s nachlesen</string>
+    <string name="order_types">Auftragsarten</string>
     <string name="order_market">Markt</string>
     <string name="order_limit">Limit</string>
     <string name="order_stop">Stop</string>
@@ -56,7 +58,7 @@
     <string name="order_cancel">Löschen</string>
     <string name="order_capped">Für dieses Risiko reicht das freie Geld nicht. Die Position fällt kleiner aus. Mit mehr Hebel braucht sie weniger Margin.</string>
     <string name="order_no_stop">Ohne Stop-Loss kann der ganze Einsatz verloren gehen.</string>
-    <string name="leverage_high">Bei diesem Hebel genügt eine Bewegung von wenigen Prozent bis zur Liquidation. Das kommt bei Bitcoin fast jeden Tag vor.</string>
+    <string name="leverage_high">Bei diesem Hebel genügen höchstens 3.5&#160;% bis zur Liquidation. So weit fällt Bitcoin im Schnitt an jedem fünften Tag.</string>
     <string name="leverage_needs_key">Live gibt es Hebel nur mit den Kursen von Bitpanda, weil die von CoinGecko dafür zu grob sind. Den Schlüssel gibst du in den Einstellungen ein. Im Replay geht es immer.</string>
 
     <string name="position_edit">Marken anpassen</string>
@@ -150,6 +152,7 @@
     <string name="about">Über die App</string>
     <string name="live_price_source">Live-Kurse: CoinGecko (coingecko.com) oder, mit eigenem Schlüssel, Bitpanda Fusion. Sie werden nicht gespeichert.</string>
 
+    <string name="topic_basics">Grundlagen</string>
     <string name="topic_formations">Formationen</string>
     <string name="topic_candlesticks">Candlesticks</string>
     <string name="topic_trend_volume">Trend und Volumen</string>

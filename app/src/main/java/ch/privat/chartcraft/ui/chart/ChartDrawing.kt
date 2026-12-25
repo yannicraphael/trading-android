@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -16,6 +17,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.FibLevel
 import ch.privat.chartcraft.domain.NumberFormat
@@ -50,9 +52,9 @@ internal class Plot(val area: Rect, val viewport: ChartViewport, val range: Pric
     /** Mitte der Kerze [index]. */
     fun x(index: Number): Float = area.left + (index.toFloat() - viewport.firstIndex + 0.5f) * candleWidth
 
-    fun y(price: Double): Float = area.top + ((range.high - price) / range.size).toFloat() * area.height
+    fun y(price: Double): Float = area.top + range.fractionOf(price).toFloat() * area.height
 
-    fun price(y: Float): Double = range.high - (y - area.top) / area.height * range.size
+    fun price(y: Float): Double = range.priceAt(((y - area.top) / area.height).toDouble())
 
     fun point(anchor: Anchor) = Offset(x(anchor.index), y(anchor.price))
 
@@ -74,7 +76,7 @@ internal fun Density.chartPlot(
     val bottom = size.height - timeAxisHeight(data) - lowerAreaHeight(data, size) - 4.dp.toPx()
     val area = Rect(0f, 0f, size.width - axisWidth, bottom)
     val range = manualRange
-        ?: priceRange(data.candles.subList(first, last), data.drawings, data.lines, data.isWorkspace)
+        ?: priceRange(data.candles.subList(first, last), data.drawings, data.lines, data.isWorkspace, data.logarithmic)
     return Plot(area, viewport, range, first until last)
 }
 
@@ -121,7 +123,11 @@ internal fun DrawScope.drawChart(
             drawVolume(visible, first, plot, bottom, lowerHeight, style)
         }
         data.drawings.filterIsInstance<Drawing.Zone>().forEach { drawZone(it, plot, style) }
-        visible.forEachIndexed { offset, candle -> drawCandle(candle, first + offset, plot, style) }
+        when (data.form) {
+            ChartForm.CANDLES -> visible.forEachIndexed { offset, it -> drawCandle(it, first + offset, plot, style) }
+            ChartForm.BARS -> visible.forEachIndexed { offset, it -> drawBar(it, first + offset, plot, style) }
+            ChartForm.LINE -> drawCloses(visible, first, plot, style)
+        }
     }
     clipRect(right = area.right, bottom = area.bottom) {
         data.indicators.filterNot { it.ownPane }.forEach { indicator ->
@@ -210,6 +216,25 @@ private fun DrawScope.drawCandle(candle: Candle, index: Int, plot: Plot, style: 
     } else {
         drawRect(color, Offset(x - width / 2, top), Size(width, bottom - top))
     }
+}
+
+/** Die Eröffnung zeigt nach links, der Schluss nach rechts. */
+private fun DrawScope.drawBar(candle: Candle, index: Int, plot: Plot, style: ChartStyle) {
+    val color = if (candle.isRising) style.trading.bullish else style.trading.bearish
+    val x = plot.x(index)
+    val stroke = 1.5.dp.toPx().coerceAtMost(plot.candleWidth / 3)
+    val arm = plot.candleWidth * BODY_SHARE / 2
+    val open = plot.y(candle.open)
+    val close = plot.y(candle.close)
+    drawLine(color, Offset(x, plot.y(candle.high)), Offset(x, plot.y(candle.low)), stroke)
+    drawLine(color, Offset(x - arm, open), Offset(x, open), stroke)
+    drawLine(color, Offset(x, close), Offset(x + arm, close), stroke)
+}
+
+/** Verbindet nur die Schlusskurse. */
+private fun DrawScope.drawCloses(visible: List<Candle>, first: Int, plot: Plot, style: ChartStyle) {
+    val points = visible.mapIndexed { offset, candle -> Offset(plot.x(first + offset), plot.y(candle.close)) }
+    points.zipWithNext().forEach { (a, b) -> drawLine(style.colors.onSurface, a, b, 2.dp.toPx(), StrokeCap.Round) }
 }
 
 private fun DrawScope.drawVolume(

@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.IndicatorValues
@@ -69,6 +70,8 @@ data class ChartData(
     val room: Int = 0,
     /** Arbeits-Chart: Kursmarke, Massstab von Hand, Zeichnungen ohne Einfluss auf den Massstab. */
     val isWorkspace: Boolean = false,
+    val form: ChartForm = ChartForm.CANDLES,
+    val logarithmic: Boolean = false,
 ) {
     /** Einmal berechnet, damit Verschieben und Zoomen flüssig bleiben. */
     val indicatorValues: Map<Indicator, IndicatorValues> by lazy { indicators.associateWith { it.valuesFor(candles) } }

@@ -5,6 +5,7 @@ import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.fibLevels
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.ln
 import kotlin.math.log10
 import kotlin.math.pow
 
@@ -19,16 +20,24 @@ private const val MAX_FIB_STRETCH = 0.35
 /** Weiter entfernte Marken liegen ausserhalb des Ausschnitts. */
 private const val MAX_LINE_STRETCH = 0.6
 
-data class PriceRange(val low: Double, val high: Double) {
+/** [logarithmic] setzt gleiche Prozente auf gleiche Abstände, dafür muss [low] über 0 liegen. */
+data class PriceRange(val low: Double, val high: Double, val logarithmic: Boolean = false) {
     val size: Double get() = high - low
 
     /** Streckt oder staucht um die Mitte. */
     fun scaledBy(factor: Double): PriceRange {
         val middle = (low + high) / 2
-        return PriceRange(middle - size * factor / 2, middle + size * factor / 2)
+        return copy(low = middle - size * factor / 2, high = middle + size * factor / 2)
     }
 
-    fun movedBy(distance: Double) = PriceRange(low + distance, high + distance)
+    fun movedBy(distance: Double) = copy(low = low + distance, high = high + distance)
+
+    /** Lage von [price] als Anteil der Höhe, 0 ist oben. */
+    fun fractionOf(price: Double): Double =
+        if (logarithmic) ln(high / price) / ln(high / low) else (high - price) / size
+
+    fun priceAt(fraction: Double): Double =
+        if (logarithmic) high * (low / high).pow(fraction) else high - fraction * size
 }
 
 /** Preisbereich der sichtbaren Kerzen und Zeichnungen mit etwas Rand. */
@@ -37,6 +46,7 @@ internal fun priceRange(
     drawings: List<Drawing>,
     lines: List<PriceLine> = emptyList(),
     isWorkspace: Boolean = false,
+    logarithmic: Boolean = false,
 ): PriceRange {
     if (isWorkspace) return workspaceRange(visible, lines)
     val anchors = drawings.flatMap { it.anchorPrices() } + lines.map { it.price }
@@ -48,6 +58,10 @@ internal fun priceRange(
     val top = maxOf(high, levels.maxOrNull() ?: high)
     // Bewegt sich der Kurs gar nicht, braucht der Chart trotzdem eine Höhe.
     val share = if (drawings.any { it is Drawing.Mark }) PADDING_WITH_MARKS else PADDING
+    if (logarithmic && bottom > 0 && top > bottom) {
+        val factor = (top / bottom).pow(share)
+        return PriceRange(bottom / factor, top * factor, logarithmic = true)
+    }
     val padding = if (top > bottom) (top - bottom) * share else 1.0
     return PriceRange(bottom - padding, top + padding)
 }

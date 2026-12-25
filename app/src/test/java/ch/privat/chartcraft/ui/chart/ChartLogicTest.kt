@@ -39,6 +39,18 @@ class ChartLogicTest {
     }
 
     @Test
+    fun logarithmischeAchseSetztGleicheProzenteAufGleicheAbstaende() {
+        val candles = listOf(Candle(100.0, 1600.0, 100.0, 400.0, 1))
+        val range = priceRange(candles, emptyList(), logarithmic = true)
+        assertTrue(range.low > 0 && range.low < 100.0 && range.high > 1600.0)
+        val first = range.fractionOf(100.0) - range.fractionOf(200.0)
+        assertEquals(first, range.fractionOf(800.0) - range.fractionOf(1600.0), 1e-9)
+        assertEquals(400.0, range.priceAt(range.fractionOf(400.0)), 1e-6)
+        val linear = priceRange(candles, emptyList())
+        assertEquals(400.0, linear.priceAt(linear.fractionOf(400.0)), 1e-6)
+    }
+
+    @Test
     fun achseHatRundeWerte() {
         assertEquals(listOf(100.0, 110.0, 120.0, 130.0), axisSteps(PriceRange(98.0, 133.0), 5))
         assertEquals(listOf(0.5, 1.0), axisSteps(PriceRange(0.3, 1.2), 2))
