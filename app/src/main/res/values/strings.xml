@@ -45,6 +45,7 @@
     <string name="order_risk">Risiko</string>
     <string name="order_stake">Einsatz</string>
     <string name="order_leverage">Hebel</string>
+    <string name="leverage_lower">Hebel auf %1$dx senken</string>
     <string name="leverage_value">%1$dx</string>
     <string name="order_quantity">Grösse</string>
     <string name="order_margin">Margin</string>
@@ -64,6 +65,7 @@
     <string name="position_edit">Marken anpassen</string>
     <string name="position_edit_action">Anpassen</string>
     <string name="position_close">Schliessen</string>
+    <string name="position_close_ask">Wirklich schliessen?</string>
     <string name="marks_save">Marken speichern</string>
     <string name="marks_saved">Die neuen Marken gelten ab jetzt.</string>
     <string name="marks_hint">Ziehe die Marken im Chart oder tippe einen Kurs ein. Ein leeres Feld löscht die Marke.</string>

@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
@@ -55,6 +56,8 @@ fun <T> TextTabs(
                 text = label(option),
                 isSelected = option == selected,
                 enabled = isEnabled(option),
+                // Bei vielen gleich breiten Reitern zählt jeder Punkt Breite.
+                padding = if (equalWidth) Spacing.xs else Spacing.m,
                 modifier = if (equalWidth) Modifier.weight(1f) else Modifier,
                 onClick = { onSelect(option) },
             )
@@ -67,6 +70,7 @@ private fun Tab(
     text: String,
     isSelected: Boolean,
     enabled: Boolean,
+    padding: Dp,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -97,7 +101,7 @@ private fun Tab(
                 style = MaterialTheme.typography.labelLarge,
                 color = color,
                 maxLines = 1,
-                modifier = Modifier.padding(horizontal = Spacing.m),
+                modifier = Modifier.padding(horizontal = padding),
             )
         }
     }

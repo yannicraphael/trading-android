@@ -54,6 +54,15 @@ class TicketTest {
     }
 
     @Test
+    fun zuHoherHebelNenntDenPassenden() {
+        assertNull(ticket.check(ledger, 100.0).fittingLeverage)
+        val high = ticket.copy(leverage = 100)
+        val fitting = checkNotNull(high.check(ledger, 100.0).fittingLeverage)
+        assertNull(high.copy(leverage = fitting).check(ledger, 100.0).stopError)
+        assertTrue(fitting < 100)
+    }
+
+    @Test
     fun fehlerStehenBeimRichtigenFeld() {
         fun errors(ticket: Ticket) = ticket.check(ledger, 100.0).also { assertNull(it.request) }
         assertEquals(R.string.stop_error_long, errors(ticket.copy(stopLoss = "101")).stopError)

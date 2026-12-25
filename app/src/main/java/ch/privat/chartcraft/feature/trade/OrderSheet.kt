@@ -25,6 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import ch.privat.chartcraft.R
@@ -43,6 +46,7 @@ import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PrimaryButton
+import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.TextTabs
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
@@ -102,6 +106,7 @@ internal fun OrderSheet(
     ) {
         if (ticket.type != OrderType.MARKET) {
             MarkField(R.string.order_trigger, ticket.trigger, { onChange(ticket.copy(trigger = it)) }, check.entryError)
+            check.entryError?.let { FieldError(it) }
         }
         Marks(
             stopLoss = ticket.stopLoss,
@@ -110,13 +115,21 @@ internal fun OrderSheet(
             targetError = check.targetError,
             onChange = { stop, target -> onChange(ticket.copy(stopLoss = stop, takeProfit = target)) },
         )
+        check.fittingLeverage?.let { leverage ->
+            SecondaryButton(onClick = { onChange(ticket.copy(leverage = leverage)) }) {
+                Text(stringResource(R.string.leverage_lower, leverage))
+            }
+        }
+        if (!check.hasStop) Warning(R.string.order_no_stop)
         if (check.hasStop) {
             Shares(R.string.order_risk, RISK_SHARES, ticket.riskShare) { onChange(ticket.copy(riskShare = it)) }
         } else {
             Shares(R.string.order_stake, MARGIN_SHARES, ticket.marginShare) { onChange(ticket.copy(marginShare = it)) }
         }
-        Choice(R.string.order_leverage) {
+        Column {
+            Caption(R.string.order_leverage)
             TextTabs(
+                equalWidth = true,
                 options = LEVERAGES,
                 selected = ticket.leverage,
                 onSelect = { onChange(ticket.copy(leverage = it)) },
@@ -124,16 +137,12 @@ internal fun OrderSheet(
                 isEnabled = { it == 1 || canUseLeverage },
             )
         }
+        when {
+            !canUseLeverage -> Note(stringResource(R.string.leverage_needs_key))
+            ticket.leverage >= HIGH_LEVERAGE -> Warning(R.string.leverage_high)
+        }
         Summary(ticket, check, ledger.currency)
-        Hint(
-            when {
-                !canUseLeverage -> R.string.leverage_needs_key
-                ticket.leverage >= HIGH_LEVERAGE -> R.string.leverage_high
-                !check.hasStop -> R.string.order_no_stop
-                check.isCapped -> R.string.order_capped
-                else -> null
-            },
-        )
+        if (check.isCapped) Note(stringResource(R.string.order_capped))
         FlowRow {
             ReadButton(R.string.order_types, ORDER_CHAPTER, onOpenChapter)
             ReadButton(R.string.stop_loss, STOP_CHAPTER, onOpenChapter)
@@ -190,7 +199,7 @@ internal fun EditSheet(
             targetError = targetError,
             onChange = { stop, target -> onChange(edit.copy(stopLoss = stop, takeProfit = target)) },
         )
-        Hint(R.string.marks_hint)
+        Note(stringResource(R.string.marks_hint))
     }
 }
 
@@ -232,6 +241,7 @@ private fun Marks(
     @StringRes targetError: Int?,
     onChange: (stopLoss: String, takeProfit: String) -> Unit,
 ) {
+    // Unter dem schmalen Feld bräche eine Fehlermeldung in viele Zeilen um, darum steht sie über die ganze Breite.
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         MarkField(R.string.stop_loss, stopLoss, { onChange(it, takeProfit) }, stopError, Modifier.weight(1f))
         MarkField(
@@ -243,7 +253,16 @@ private fun Marks(
             imeAction = ImeAction.Done,
         )
     }
+    listOfNotNull(stopError, targetError).distinct().forEach { FieldError(it) }
 }
+
+@Composable
+private fun FieldError(@StringRes textRes: Int) = Text(
+    text = stringResource(textRes),
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.error,
+    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+)
 
 @Composable
 private fun MarkField(
@@ -260,7 +279,6 @@ private fun MarkField(
         modifier = modifier.fillMaxWidth(),
         textStyle = ChartCraftTheme.numbers.medium,
         label = { Text(stringResource(labelRes), maxLines = 1) },
-        supportingText = errorRes?.let { { Text(stringResource(it)) } },
         isError = errorRes != null,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         singleLine = true,
@@ -276,12 +294,7 @@ private fun Shares(@StringRes labelRes: Int, options: List<Double>, selected: Do
 @Composable
 private fun Choice(@StringRes labelRes: Int, options: @Composable () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(labelRes),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(end = Spacing.s),
-        )
+        Caption(labelRes, Modifier.padding(end = Spacing.s))
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -296,8 +309,8 @@ private fun Summary(ticket: Ticket, check: TicketCheck, currency: Currency) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(check.quantity)) }
-        Value(R.string.order_margin) { Compact(NumberFormat.money(check.margin, currency)) }
+        Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(check.quantity.takeIf { it > 0 })) }
+        Value(R.string.order_margin) { Compact(NumberFormat.money(check.margin.takeIf { it > 0 }, currency)) }
         Value(if (check.hasStop) R.string.stake_loss else R.string.order_loss_max) {
             MoneyChange(check.loss, currency, style = ChartCraftTheme.numbers.compact)
         }
@@ -315,19 +328,27 @@ private fun Summary(ticket: Ticket, check: TicketCheck, currency: Currency) {
 @Composable
 internal fun Value(@StringRes labelRes: Int, value: @Composable () -> Unit) {
     Column {
-        Text(
-            text = stringResource(labelRes),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Caption(labelRes)
         value()
     }
 }
 
 @Composable
-internal fun Compact(text: String) = NumberText(text, style = ChartCraftTheme.numbers.compact)
+private fun Caption(@StringRes labelRes: Int, modifier: Modifier = Modifier) = Text(
+    text = stringResource(labelRes),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = modifier,
+)
 
 @Composable
-private fun Hint(@StringRes textRes: Int?) {
-    if (textRes != null) Note(stringResource(textRes))
+internal fun Compact(text: String) = NumberText(text, style = ChartCraftTheme.numbers.compact)
+
+/** Hinweis, der Geld kosten kann. Das Symbol trägt die Bedeutung auch ohne Farbe. */
+@Composable
+private fun Warning(@StringRes textRes: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = ChartCraftTheme.trading.fibonacci)
+        Text(stringResource(textRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+    }
 }

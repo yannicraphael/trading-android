@@ -119,7 +119,7 @@ private fun IndicatorRow(
                 .weight(1f)
                 .toggleable(isSelected, role = Role.Checkbox) { onToggle() }
                 .heightIn(min = Sizes.row)
-                .padding(start = Spacing.l),
+                .padding(start = Spacing.l, top = Spacing.xs, bottom = Spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {

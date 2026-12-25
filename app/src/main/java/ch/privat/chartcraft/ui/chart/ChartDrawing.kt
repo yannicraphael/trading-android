@@ -36,6 +36,8 @@ private val TimeLabelDistance = 72.dp
 private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
 private const val ZONE_ALPHA = 0.18f
+private const val VOLUME_PERCENTILE = 0.95f
+private const val VOLUME_HEADROOM = 1.5f
 private const val VOLUME_ALPHA = 0.55f
 /** Reihenfolge, in der die Niveaus ihre Beschriftung bekommen. */
 private val IMPORTANT_RATIOS = listOf(0.618, 0.382, 0.5, 1.0, 1.618)
@@ -256,6 +258,13 @@ private fun DrawScope.drawCloses(visible: List<Candle>, first: Int, plot: Plot, 
     points.zipWithNext().forEach { (a, b) -> drawLine(style.colors.onSurface, a, b, 2.dp.toPx(), StrokeCap.Round) }
 }
 
+/** Höchster Wert der Skala. Ein einzelner Ausreisser wird oben gekappt, sonst drückt er alle anderen Balken flach. */
+internal fun volumeScale(volumes: List<Long>): Float {
+    val sorted = volumes.sorted()
+    val typical = sorted[(sorted.lastIndex * VOLUME_PERCENTILE).toInt()]
+    return minOf(sorted.last(), (typical * VOLUME_HEADROOM).toLong()).coerceAtLeast(1).toFloat()
+}
+
 private fun DrawScope.drawVolume(
     visible: List<Candle>,
     first: Int,
@@ -264,10 +273,10 @@ private fun DrawScope.drawVolume(
     maxHeight: Float,
     style: ChartStyle,
 ) {
-    val max = visible.maxOf { it.volume }.coerceAtLeast(1)
+    val max = volumeScale(visible.map { it.volume })
     val width = plot.candleWidth * BODY_SHARE
     visible.forEachIndexed { offset, candle ->
-        val height = maxHeight * candle.volume / max
+        val height = maxHeight * (candle.volume / max).coerceAtMost(1f)
         drawRect(
             color = style.colors.outline.copy(alpha = VOLUME_ALPHA),
             topLeft = Offset(plot.x(first + offset) - width / 2, bottom - height),
