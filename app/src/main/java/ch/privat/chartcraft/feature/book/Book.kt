@@ -65,6 +65,7 @@ internal fun bookOf(cards: List<TheoryCard>, questions: List<QuizQuestion>): Boo
 @get:StringRes
 val Topic.labelRes: Int
     get() = when (this) {
+        Topic.BASICS -> R.string.topic_basics
         Topic.TREND_VOLUME -> R.string.topic_trend_volume
         Topic.FORMATIONS -> R.string.topic_formations
         Topic.CANDLESTICKS -> R.string.topic_candlesticks

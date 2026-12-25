@@ -2078,6 +2078,1199 @@
       ],
       "correctId": "describe",
       "rule": "Beschreibe zuerst, deute danach. So bleibst du offen für das, was gegen deine Idee spricht."
+    },
+    {
+      "id": "basics-q-euphoria",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "market-psychology",
+      "prompt": "Der Anstieg wird seit Monaten steiler, und plötzlich reden alle davon. Wo steht der Markt vermutlich?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 14, "price": 106}, {"index": 20, "price": 104}, {"index": 32, "price": 115}, {"index": 37, "price": 112}, {"index": 48, "price": 134}, {"index": 62, "price": 108}], "seed": 721, "noise": 1.2},
+        "visible": 48
+      },
+      "choices": [
+        {"id": "late", "label": "Spät im Zyklus, nahe an der Euphorie"},
+        {"id": "early", "label": "Ganz am Anfang des Anstiegs", "whyNot": "Am Anfang glaubt kaum jemand daran, und der Anstieg ist flach."},
+        {"id": "bottom", "label": "Am Tief nach einer Panik", "whyNot": "Am Tief sind die Kurse gefallen und die meisten wollen nichts mehr davon hören."},
+        {"id": "safe", "label": "In einer Phase ohne Risiko", "whyNot": "Gerade wenn sich alle sicher fühlen, ist das Risiko am grössten."}
+      ],
+      "correctId": "late",
+      "rule": "Steiler Anstieg und breite Begeisterung sind typisch für das Ende. Der genaue Zeitpunkt bleibt trotzdem offen."
+    },
+    {
+      "id": "basics-q-return",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "market-psychology",
+      "prompt": "Der Kurs war nach oben aus dem Kanal ausgebrochen. Was ist gerade passiert?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 9, "price": 112}, {"index": 17, "price": 105}, {"index": 27, "price": 121}, {"index": 36, "price": 114}, {"index": 46, "price": 131}, {"index": 53, "price": 124.5}, {"index": 62, "price": 151}, {"index": 72, "price": 131}, {"index": 86, "price": 112}], "seed": 722, "noise": 1.35},
+        "visible": 73,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 72, "price": 129}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 9, "price": 112}, "b": {"index": 72, "price": 142}}
+        ]
+      },
+      "choices": [
+        {"id": "back", "label": "Er ist in den Kanal zurückgefallen, ein Warnsignal"},
+        {"id": "break", "label": "Er ist nach oben ausgebrochen, ein Kaufsignal", "whyNot": "Der Ausbruch liegt schon einige Kerzen zurück. Jetzt steht der Kurs wieder im Kanal."},
+        {"id": "bottom", "label": "Er hat die untere Linie gebrochen", "whyNot": "Die untere Linie liegt noch tiefer. Sie wäre das nächste Ziel."},
+        {"id": "nothing", "label": "Nichts Besonderes, das passiert ständig", "whyNot": "Die Rückkehr nach einer Übertreibung ist ein seltenes und starkes Signal."}
+      ],
+      "correctId": "back",
+      "rule": "Die Rückkehr in den Kanal zeigt, dass die Begeisterung kippt. Das erste Ziel ist die untere Linie des Kanals."
+    },
+    {
+      "id": "basics-q-goodnews",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "market-psychology",
+      "prompt": "Es kommt die erwartete gute Nachricht, und der Kurs fällt. Was ist die einfachste Erklärung?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 108}, {"index": 18, "price": 105}, {"index": 34, "price": 121}, {"index": 41, "price": 115}, {"index": 54, "price": 107}], "seed": 723, "noise": 1.2},
+        "visible": 42,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 34, "price": 121}, "label": "Nachricht", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "priced", "label": "Sie war erwartet und schon im Kurs enthalten"},
+        {"id": "wrong", "label": "Die Nachricht muss falsch sein", "whyNot": "Dafür gibt der Chart keinen Hinweis. Es reicht, dass neue Käufer fehlen."},
+        {"id": "manip", "label": "Der Kurs wird sicher manipuliert", "whyNot": "Das ist möglich, aber fast nie die einfachste Erklärung."},
+        {"id": "buy", "label": "Der Markt irrt sich, also sofort nachkaufen", "whyNot": "Auf den eigenen Standpunkt zu beharren, wird schnell teuer. Der Kurs entscheidet."}
+      ],
+      "correctId": "priced",
+      "rule": "Gehandelt werden Erwartungen. Haben alle schon gekauft, fehlen nach der Nachricht die Käufer."
+    },
+    {
+      "id": "basics-q-odds",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "chart-premises",
+      "prompt": "Nach einem Muster stieg der Kurs in 28 von 40 Fällen. Nun fiel er. Wie hoch ist die Quote jetzt?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 112}, {"index": 12, "price": 100.4}, {"index": 20, "price": 108}, {"index": 29, "price": 100.8}, {"index": 36, "price": 107}, {"index": 40, "price": 103}, {"index": 56, "price": 92}], "seed": 724, "noise": 1.05},
+        "visible": 42
+      },
+      "choices": [
+        {"id": "68", "label": "68.3\u00a0%"},
+        {"id": "70", "label": "70.0\u00a0%", "whyNot": "Das war die Quote vorher. Der neue Fall zählt mit, also 41 Fälle."},
+        {"id": "0", "label": "0\u00a0%, das Muster taugt nichts", "whyNot": "Ein einzelner Fehlschlag widerlegt keine Quote. Drei von zehn gingen schon vorher daneben."},
+        {"id": "72", "label": "70.7\u00a0%", "whyNot": "Das wären 29 von 41. Der letzte Fall war aber kein Treffer."}
+      ],
+      "correctId": "68",
+      "rule": "28 Treffer geteilt durch 41 Fälle ergibt 68.3\u00a0%. Die Methode bleibt brauchbar, sicher war sie nie."
+    },
+    {
+      "id": "basics-q-first",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "chart-premises",
+      "prompt": "Was untersuchst du bei diesem Chart zuerst?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 113}, {"index": 17, "price": 107}, {"index": 28, "price": 122}, {"index": 35, "price": 115}, {"index": 47, "price": 132}, {"index": 52, "price": 126}, {"index": 66, "price": 142}], "seed": 725, "noise": 1.2},
+        "visible": 53,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 17, "price": 107}, "label": "Tief", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 35, "price": 115}, "label": "höheres Tief", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 52, "price": 126}, "label": "höheres Tief", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "trend", "label": "Den Trend und seine Hochs und Tiefs"},
+        {"id": "last", "label": "Die letzte Kerze", "whyNot": "Eine einzelne Kerze sagt ohne den Trend wenig aus."},
+        {"id": "rsi", "label": "Den RSI", "whyNot": "Indikatoren ergänzen das Bild. Sie kommen nach Trend und Zonen."},
+        {"id": "news", "label": "Die Nachrichten von heute", "whyNot": "Die Chartanalyse geht davon aus, dass Bekanntes schon im Kurs steckt."}
+      ],
+      "correctId": "trend",
+      "rule": "Zuerst kommt der Trend. Erst danach beurteilst du Zonen, Muster und Kerzen."
+    },
+    {
+      "id": "basics-q-unconfirmed",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "chart-premises",
+      "prompt": "Du vermutest einen Ausbruch über 112.00. Der Kurs steht bei 110.50. Was gilt?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 111.8}, {"index": 20, "price": 105}, {"index": 30, "price": 111.9}, {"index": 37, "price": 106.5}, {"index": 43, "price": 110.5}, {"index": 48, "price": 108}, {"index": 58, "price": 98}], "seed": 726, "noise": 0.9},
+        "visible": 44,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 112}
+        ]
+      },
+      "choices": [
+        {"id": "wait", "label": "Die Vermutung ist nicht bestätigt, also warten"},
+        {"id": "buy", "label": "Kaufen, der Ausbruch kommt sicher", "whyNot": "Sicher ist nichts. Hier drehte der Kurs vor der Linie."},
+        {"id": "short", "label": "Short gehen, weil er noch nicht darüber ist", "whyNot": "Auch dafür fehlt eine Bestätigung."},
+        {"id": "move", "label": "Die Linie tiefer zeichnen, dann ist er schon darüber", "whyNot": "So passt du den Chart deiner Meinung an. Die Linie folgt den Hochs."}
+      ],
+      "correctId": "wait",
+      "rule": "Annahme, Bestätigung, Handlung: Ohne Schluss über 112.00 gibt es keinen Trade."
+    },
+    {
+      "id": "basics-q-log",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "chart-types",
+      "prompt": "Ein Kurs steigt von 100 auf 200 und später von 400 auf 800. Wie sehen die Strecken auf der logarithmischen Achse aus?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 200}, {"index": 18, "price": 170}, {"index": 28, "price": 400}, {"index": 33, "price": 330}, {"index": 46, "price": 800}, {"index": 58, "price": 690}], "seed": 727, "noise": 4.5},
+        "visible": 47,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 12, "price": 200}, "label": "200", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 400}, "label": "400", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 46, "price": 800}, "label": "800", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "same", "label": "Beide sind gleich hoch"},
+        {"id": "second", "label": "Die zweite ist viermal so hoch", "whyNot": "Das gilt für die lineare Achse wie in diesem Chart. Logarithmisch zählen Prozente."},
+        {"id": "first", "label": "Die erste ist höher", "whyNot": "Beide sind eine Verdoppelung, also gleich hoch."},
+        {"id": "none", "label": "Man sieht keinen Unterschied zur linearen Achse", "whyNot": "Bei so grossen Bewegungen ist der Unterschied sehr deutlich."}
+      ],
+      "correctId": "same",
+      "rule": "Beides ist ein Anstieg um 100\u00a0%. Auf der logarithmischen Achse sind gleiche Prozente gleich hoch."
+    },
+    {
+      "id": "basics-q-wick",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "chart-types",
+      "prompt": "Der letzte Docht reicht über 115.00, der Schluss liegt bei 113.50. Was zeigt ein Linienchart davon?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 114.8}, {"index": 21, "price": 107}, {"index": 31, "price": 114.9}, {"index": 38, "price": 109}, {"index": 44, "price": 113.5}, {"index": 58, "price": 102}], "seed": 728, "noise": 0.9, "shapes": [{"index": 44, "open": 112.4, "high": 117.2, "low": 112.0, "close": 113.5}]},
+        "visible": 45,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 115}
+        ]
+      },
+      "choices": [
+        {"id": "no", "label": "Den Docht nicht, nur den Schluss bei 113.50"},
+        {"id": "yes", "label": "Den Docht bis 117.20", "whyNot": "Ein Linienchart verbindet nur Schlusskurse. Hoch und Tief fehlen."},
+        {"id": "break", "label": "Einen Ausbruch über 115.00", "whyNot": "Der Schluss liegt unter 115.00. Es gab keinen bestätigten Ausbruch."},
+        {"id": "gap", "label": "Ein Gap", "whyNot": "Ein Gap ist eine Lücke zwischen zwei Kerzen. Hier gibt es keine."}
+      ],
+      "correctId": "no",
+      "rule": "Der Linienchart zeigt nur den Schluss. Hier hilft das: Der Docht über die Linie war kein Ausbruch."
+    },
+    {
+      "id": "basics-q-form",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "chart-types",
+      "prompt": "Du willst zuerst den Trend der letzten zehn Jahre bei Bitcoin beurteilen. Welche Darstellung passt?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 190}, {"index": 15, "price": 140}, {"index": 27, "price": 420}, {"index": 33, "price": 270}, {"index": 46, "price": 1050}, {"index": 52, "price": 760}, {"index": 62, "price": 1300}], "seed": 729, "noise": 6.0},
+        "visible": 53
+      },
+      "choices": [
+        {"id": "logline", "label": "Linie auf logarithmischer Achse"},
+        {"id": "lincandle", "label": "Tageskerzen auf linearer Achse", "whyNot": "Über 3000 Kerzen sind unlesbar, und die frühen Jahre werden flach gedrückt."},
+        {"id": "minute", "label": "Minutenkerzen", "whyNot": "Sie zeigen nur einen winzigen Ausschnitt."},
+        {"id": "volume", "label": "Nur das Volumen", "whyNot": "Ohne Kurs lässt sich kein Trend bestimmen."}
+      ],
+      "correctId": "logline",
+      "rule": "Für lange Zeiträume zählt der grobe Verlauf in Prozent. Die Linie ist ruhig, die logarithmische Achse gerecht."
+    },
+    {
+      "id": "basics-q-failure",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "dow-theory",
+      "prompt": "A ist das Hoch, C das zweite Hoch. Der Kurs hat gerade unter B geschlossen. Was gilt nach Dow?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 97}, {"index": 15, "price": 124}, {"index": 24, "price": 113}, {"index": 34, "price": 120}, {"index": 43, "price": 109.5}, {"index": 47, "price": 112}, {"index": 60, "price": 99}], "seed": 730, "noise": 1.2},
+        "visible": 44,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 113},
+          {"type": "MARK", "id": "d2", "at": {"index": 15, "price": 124}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 24, "price": 113}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 34, "price": 120}, "label": "C", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "turned", "label": "Der Aufwärtstrend ist beendet"},
+        {"id": "intact", "label": "Der Aufwärtstrend ist intakt", "whyNot": "Dafür müssten Hochs und Tiefs steigen. Hier sind beide gefallen."},
+        {"id": "early", "label": "Es ist erst eine Warnung", "whyNot": "Das gilt, wenn C höher als A liegt. Hier ist auch das Hoch schon tiefer."},
+        {"id": "wick", "label": "Es zählt erst ein Docht darunter", "whyNot": "Ein Schluss ist stärker als ein Docht, und den gibt es bereits."}
+      ],
+      "correctId": "turned",
+      "rule": "Tieferes Hoch bei C und tieferes Tief unter B: Beide Bedingungen sind erfüllt."
+    },
+    {
+      "id": "basics-q-nonfailure",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "dow-theory",
+      "prompt": "C liegt über A, und der Kurs hat unter B geschlossen. Worauf warten Vorsichtige noch?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 97}, {"index": 12, "price": 117}, {"index": 20, "price": 109}, {"index": 32, "price": 125}, {"index": 43, "price": 106}, {"index": 51, "price": 113.5}, {"index": 62, "price": 100}], "seed": 731, "noise": 1.2},
+        "visible": 43,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 109},
+          {"type": "MARK", "id": "d2", "at": {"index": 12, "price": 117}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 20, "price": 109}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 32, "price": 125}, "label": "C", "above": true}
+        ],
+        "solution": [
+          {"type": "MARK", "id": "d5", "at": {"index": 51, "price": 113.5}, "label": "tieferes Hoch", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "second", "label": "Auf ein tieferes Hoch und ein weiteres tieferes Tief"},
+        {"id": "higher", "label": "Auf ein neues Hoch über C", "whyNot": "Das wäre die Fortsetzung des Aufwärtstrends und kein Verkaufssignal."},
+        {"id": "volume", "label": "Nur auf mehr Volumen", "whyNot": "Volumen bestätigt ein Signal, es ersetzt die Struktur nicht."},
+        {"id": "month", "label": "Auf das Ende des Monats", "whyNot": "Der Kalender spielt keine Rolle. Es zählen Hochs und Tiefs."}
+      ],
+      "correctId": "second",
+      "rule": "Bisher ist erst das Tief tiefer. Mit einem tieferen Hoch und dem Bruch des nächsten Tiefs ist die Wende vollständig."
+    },
+    {
+      "id": "basics-q-half",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "dow-theory",
+      "prompt": "Der letzte Schub lief von 100.00 auf 124.00. Wo endet eine typische mittlere Korrektur nach Dow?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 8, "price": 100}, {"index": 28, "price": 124}, {"index": 38, "price": 112.2}, {"index": 54, "price": 131}], "seed": 732, "noise": 1.05},
+        "visible": 31,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 8, "price": 100}, "label": "100.00", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 28, "price": 124}, "label": "124.00", "above": true}
+        ],
+        "solution": [
+          {"type": "ZONE", "id": "d3", "low": 108, "high": 116, "label": "Drittel bis zwei Drittel"},
+          {"type": "HORIZONTAL_LINE", "id": "d4", "price": 112}
+        ]
+      },
+      "choices": [
+        {"id": "112", "label": "Bei rund 112.00, der Hälfte"},
+        {"id": "122", "label": "Bei 122.00", "whyNot": "Das wäre weniger als ein Zehntel. Dow nannte ein Drittel bis zwei Drittel."},
+        {"id": "100", "label": "Bei 100.00", "whyNot": "Dann wäre der ganze Schub verloren, und der Trend stünde in Frage."},
+        {"id": "90", "label": "Bei 90.00", "whyNot": "Das läge unter dem Start. Der Aufwärtstrend wäre gebrochen."}
+      ],
+      "correctId": "112",
+      "rule": "Die Hälfte von 24.00 ist 12.00, also 112.00. Der übliche Bereich liegt zwischen 116.00 und 108.00."
+    },
+    {
+      "id": "basics-q-accumulation",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "market-phases",
+      "prompt": "Nach einem langen Rückgang läuft der Kurs seitwärts. Das Volumen ist hoch, neue Tiefs bleiben aus. Was vermutest du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 118}, {"index": 16, "price": 91}, {"index": 22, "price": 96.5}, {"index": 28, "price": 90.6}, {"index": 35, "price": 97}, {"index": 41, "price": 91.2}, {"index": 47, "price": 95.5}, {"index": 54, "price": 101}, {"index": 66, "price": 113}], "seed": 733, "noise": 1.2, "volumes": [{"from": 15, "to": 48, "factor": 1.8}, {"from": 51, "to": 56, "factor": 2.4}]},
+        "visible": 48,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 97},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 90.6}
+        ]
+      },
+      "choices": [
+        {"id": "acc", "label": "Akkumulation, noch unbestätigt"},
+        {"id": "dist", "label": "Distribution", "whyNot": "Distribution findet nach einem langen Anstieg statt, nicht nach einem Rückgang."},
+        {"id": "trend", "label": "Einen laufenden Aufwärtstrend", "whyNot": "Dafür fehlen höhere Hochs. Der Kurs steckt noch in der Spanne."},
+        {"id": "flag", "label": "Eine Flagge", "whyNot": "Eine Flagge ist kurz und hat wenig Volumen."}
+      ],
+      "correctId": "acc",
+      "rule": "Viel Volumen ohne neues Tief: Jemand nimmt das Angebot auf. Bestätigt wird es durch den Schluss über der Spanne."
+    },
+    {
+      "id": "basics-q-distribution",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "market-phases",
+      "prompt": "Sehr gute Nachrichten, hohes Volumen, aber kein neues Hoch mehr. Wie nennt man diese Phase?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 92}, {"index": 18, "price": 119}, {"index": 24, "price": 112.5}, {"index": 30, "price": 120}, {"index": 36, "price": 113}, {"index": 42, "price": 119.5}, {"index": 48, "price": 113.5}, {"index": 54, "price": 107}, {"index": 66, "price": 97}], "seed": 734, "noise": 1.2, "volumes": [{"from": 17, "to": 49, "factor": 1.8}, {"from": 51, "to": 56, "factor": 2.2}]},
+        "visible": 49,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 120},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 112.5}
+        ]
+      },
+      "choices": [
+        {"id": "dist", "label": "Distribution"},
+        {"id": "acc", "label": "Akkumulation", "whyNot": "Akkumulation findet am Boden nach einem Rückgang statt."},
+        {"id": "public", "label": "Phase, in der die Mehrheit einsteigt", "whyNot": "In dieser Phase steigt der Kurs zügig. Hier kommt er nicht mehr voran."},
+        {"id": "gap", "label": "Fortsetzungs-Gap", "whyNot": "Das ist eine Kurslücke im Trend und keine Seitwärtsphase."}
+      ],
+      "correctId": "dist",
+      "rule": "Die Käufer sind da, aber jemand verkauft ihnen gleich viel. Ein Schluss unter der Spanne bestätigt den Gipfel."
+    },
+    {
+      "id": "basics-q-range-target",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "market-phases",
+      "prompt": "Der Kurs schliesst über der Spanne von 80.00 bis 88.00. Wo liegt das erste Ziel?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 105}, {"index": 13, "price": 80.3}, {"index": 19, "price": 87.6}, {"index": 26, "price": 80.2}, {"index": 33, "price": 87.7}, {"index": 39, "price": 82.5}, {"index": 46, "price": 90}, {"index": 50, "price": 88.5}, {"index": 60, "price": 97}], "seed": 735, "noise": 0.9, "volumes": [{"from": 42, "to": 47, "factor": 2.2}]},
+        "visible": 47,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 80},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 88}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 96}
+        ]
+      },
+      "choices": [
+        {"id": "96", "label": "96.00"},
+        {"id": "92", "label": "92.00", "whyNot": "Das wäre nur die halbe Höhe der Spanne."},
+        {"id": "88", "label": "88.00", "whyNot": "Das ist die überwundene Linie. Dort beginnt die Messung."},
+        {"id": "104", "label": "104.00", "whyNot": "Dafür müsste die Höhe doppelt gerechnet werden."}
+      ],
+      "correctId": "96",
+      "rule": "Die Spanne ist 8.00 Punkte hoch. Ab 88.00 nach oben abgetragen ergibt das 96.00."
+    },
+    {
+      "id": "basics-q-priority",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "time-frames",
+      "prompt": "Der Wochenchart steigt klar. Im Tageschart fällt der Kurs seit zwei Wochen in diese Zone. Was ist am sinnvollsten?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 133}, {"index": 8, "price": 124}, {"index": 13, "price": 127.5}, {"index": 22, "price": 117}, {"index": 27, "price": 120.5}, {"index": 36, "price": 112.6}, {"index": 41, "price": 116}, {"index": 56, "price": 130}], "seed": 736, "noise": 1.05},
+        "visible": 37,
+        "drawings": [
+          {"type": "ZONE", "id": "d1", "low": 111.5, "high": 114.5, "label": "Zone aus dem Wochenchart"}
+        ],
+        "solution": [
+          {"type": "MARK", "id": "d2", "at": {"index": 36, "price": 112.6}, "label": "Wende", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "wait", "label": "Auf ein Kaufsignal an der Zone warten"},
+        {"id": "short", "label": "Short gehen, der Tageschart fällt", "whyNot": "Damit stellst du dich gegen den grösseren Trend."},
+        {"id": "now", "label": "Sofort kaufen, der Wochenchart steigt", "whyNot": "Die Richtung stimmt, aber ohne Signal kann der Kurs durch die Zone fallen."},
+        {"id": "ignore", "label": "Den Wochenchart ignorieren", "whyNot": "Die grössere Ebene hat Vorrang."}
+      ],
+      "correctId": "wait",
+      "rule": "Der grosse Trend gibt die Richtung vor, die kleine Ebene den Zeitpunkt."
+    },
+    {
+      "id": "basics-q-rr",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "time-frames",
+      "prompt": "Einstieg im Tageschart 121.00, Stop-Loss 117.00, Ziel 136.00. Wie gross ist das R:R?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 136}, {"index": 9, "price": 126}, {"index": 14, "price": 129.5}, {"index": 27, "price": 117.8}, {"index": 33, "price": 121}, {"index": 50, "price": 136}], "seed": 737, "noise": 0.9},
+        "visible": 34,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 121},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 117},
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 136},
+          {"type": "MARK", "id": "d4", "at": {"index": 4, "price": 121}, "label": "Einstieg", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 4, "price": 117}, "label": "Stop-Loss", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 20, "price": 136}, "label": "Ziel", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "3.8", "label": "1:3.8"},
+        {"id": "0.3", "label": "1:0.3", "whyNot": "Hier sind Chance und Risiko vertauscht."},
+        {"id": "1.2", "label": "1:1.2", "whyNot": "Das wäre fast der Vergleich der Kurse. Es zählen die Abstände zum Einstieg."},
+        {"id": "15", "label": "1:15.0", "whyNot": "15.00 ist die Chance in Punkten. Sie muss noch durch das Risiko geteilt werden."}
+      ],
+      "correctId": "3.8",
+      "rule": "Chance 15.00, Risiko 4.00. Das ergibt gerundet 1:3.8."
+    },
+    {
+      "id": "basics-q-horizon",
+      "type": "PATTERN",
+      "topic": "BASICS",
+      "cardId": "time-frames",
+      "prompt": "Am Tief erscheint im Tageschart ein Hammer. Wie weit reicht seine Aussage ungefähr?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 122}, {"index": 16, "price": 109}, {"index": 22, "price": 113}, {"index": 33, "price": 102.5}, {"index": 36, "price": 106}, {"index": 48, "price": 113}], "seed": 738, "noise": 1.05, "shapes": [{"index": 33, "open": 103.8, "high": 104.4, "low": 99.8, "close": 104.2}]},
+        "visible": 34,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 33, "price": 99.8}, "label": "Hammer", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "days", "label": "Einige Tage"},
+        {"id": "year", "label": "Rund ein Jahr", "whyNot": "So weit reicht keine einzelne Tageskerze."},
+        {"id": "month", "label": "Mehrere Monate", "whyNot": "Das gilt eher für eine Monatskerze."},
+        {"id": "minutes", "label": "Einige Minuten", "whyNot": "Eine Tageskerze fasst einen ganzen Tag zusammen. Ihre Wirkung hält länger."}
+      ],
+      "correctId": "days",
+      "rule": "Als Richtwert gelten bei Tageskerzen 1 bis 6 Tage. Nach einem langen Rückgang darf es etwas mehr sein."
+    },
+    {
+      "id": "trend2-q-channel-target",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-channel",
+      "prompt": "Der Kanal ist 10.00 Punkte hoch, der Kurs bricht bei 114.00 nach unten. Wo liegt das Ziel?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 113}, {"index": 18, "price": 105.4}, {"index": 29, "price": 118.7}, {"index": 38, "price": 111.4}, {"index": 45, "price": 117}, {"index": 52, "price": 111.5}, {"index": 68, "price": 103}], "seed": 751, "noise": 1.05},
+        "visible": 52,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100.0}, "b": {"index": 51, "price": 115.3}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 0, "price": 110.0}, "b": {"index": 51, "price": 125.3}}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 104}
+        ]
+      },
+      "choices": [
+        {"id": "104", "label": "104.00"},
+        {"id": "109", "label": "109.00", "whyNot": "Das wäre nur die halbe Breite des Kanals."},
+        {"id": "100", "label": "100.00", "whyNot": "Das ist der Start der Trendlinie. Er spielt für die Messung keine Rolle."},
+        {"id": "124", "label": "124.00", "whyNot": "Dort läge das Ziel bei einem Ausbruch nach oben."}
+      ],
+      "correctId": "104",
+      "rule": "Die Breite des Kanals wird ab der Bruchstelle abgetragen: 114.00 minus 10.00 ergibt 104.00."
+    },
+    {
+      "id": "trend2-q-channel-miss",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-channel",
+      "prompt": "Der Kurs hat gedreht, ohne die obere Linie zu erreichen. Was sagt dir das?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 113.3}, {"index": 20, "price": 106}, {"index": 31, "price": 119.3}, {"index": 40, "price": 112}, {"index": 48, "price": 118.5}, {"index": 56, "price": 112}, {"index": 68, "price": 103}], "seed": 752, "noise": 1.05},
+        "visible": 51,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100.0}, "b": {"index": 50, "price": 115.0}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 0, "price": 110.0}, "b": {"index": 50, "price": 125.0}}
+        ]
+      },
+      "choices": [
+        {"id": "weak", "label": "Der Trend verliert Kraft"},
+        {"id": "strong", "label": "Der Trend beschleunigt sich", "whyNot": "Dafür müsste der Kurs über die obere Linie steigen."},
+        {"id": "broken", "label": "Der Kanal ist bereits gebrochen", "whyNot": "Der Kurs steht noch zwischen beiden Linien. Es ist erst eine Warnung."},
+        {"id": "nothing", "label": "Nichts, nur die untere Linie zählt", "whyNot": "Die untere Linie ist wichtiger, aber ein ausbleibendes Hoch warnt früher."}
+      ],
+      "correctId": "weak",
+      "rule": "Die Käufer schaffen den Weg zur Rückkehrlinie nicht mehr. Das erhöht das Risiko, dass die Trendlinie bricht."
+    },
+    {
+      "id": "trend2-q-channel-down",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-channel",
+      "prompt": "Der Kurs erreicht im Abwärtstrend die untere Kanallinie. Was tust du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 130}, {"index": 10, "price": 117}, {"index": 18, "price": 124.6}, {"index": 30, "price": 111}, {"index": 38, "price": 118.6}, {"index": 48, "price": 105.7}, {"index": 62, "price": 92}], "seed": 753, "noise": 1.05},
+        "visible": 49,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 130}, "b": {"index": 48, "price": 115.6}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 0, "price": 120}, "b": {"index": 48, "price": 105.6}}
+        ]
+      },
+      "choices": [
+        {"id": "wait", "label": "Nicht kaufen, auf eine Bodenbildung warten"},
+        {"id": "buy", "label": "Sofort kaufen, dort dreht er immer", "whyNot": "Du würdest gegen den Trend handeln. Bricht die Linie, folgt oft Panik."},
+        {"id": "double", "label": "Doppelt so viel kaufen, weil es billig ist", "whyNot": "Billig ist kein Signal. Der Trend zeigt weiter nach unten."},
+        {"id": "ignore", "label": "Die Linie löschen", "whyNot": "Sie ist nützlich, etwa um bei einer Short-Position Gewinne zu sichern."}
+      ],
+      "correctId": "wait",
+      "rule": "Im Abwärtstrend ist die untere Linie ein Ort für Gewinne von Short-Positionen und nicht für Käufe."
+    },
+    {
+      "id": "trend2-q-fan-third",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-fan",
+      "prompt": "Zwei Fächerlinien sind gebrochen. Was fehlt noch für das Signal zur Wende?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 8, "price": 117}, {"index": 13, "price": 112}, {"index": 25, "price": 136}, {"index": 32, "price": 123}, {"index": 39, "price": 132}, {"index": 48, "price": 122.5}, {"index": 54, "price": 129}, {"index": 70, "price": 110}], "seed": 754, "noise": 1.2},
+        "visible": 55,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 36, "price": 133.2}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 0, "price": 100}, "b": {"index": 50, "price": 135.9}},
+          {"type": "TREND_LINE", "id": "d3", "a": {"index": 0, "price": 100}, "b": {"index": 54, "price": 125.3}},
+          {"type": "MARK", "id": "d4", "at": {"index": 29, "price": 126.8}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 43, "price": 130.9}, "label": "2", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "third", "label": "Der Schluss unter der dritten Linie"},
+        {"id": "nothing", "label": "Nichts, der Trend ist beendet", "whyNot": "Die dritte Linie hält noch. Erst ihr Bruch gilt als Signal."},
+        {"id": "first", "label": "Die Rückkehr über die erste Linie", "whyNot": "Das würde eher für den alten Trend sprechen."},
+        {"id": "fourth", "label": "Eine vierte Linie", "whyNot": "Die Regel verwendet drei Linien."}
+      ],
+      "correctId": "third",
+      "rule": "Erst der Bruch der dritten Linie spricht für eine Wende. Bis dahin wirst du vorsichtiger."
+    },
+    {
+      "id": "trend2-q-fan-steep",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-fan",
+      "prompt": "Eine sehr steile Trendlinie bricht. Was passiert am häufigsten?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 6, "price": 104}, {"index": 10, "price": 102.5}, {"index": 20, "price": 122}, {"index": 24, "price": 119}, {"index": 32, "price": 138}, {"index": 40, "price": 125}, {"index": 47, "price": 132}, {"index": 52, "price": 128.5}, {"index": 68, "price": 146}], "seed": 755, "noise": 1.2},
+        "visible": 41,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 10, "price": 102.5}, "b": {"index": 40, "price": 137.9}}
+        ],
+        "solution": [
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 10, "price": 102.5}, "b": {"index": 68, "price": 138.4}}
+        ]
+      },
+      "choices": [
+        {"id": "slower", "label": "Der Trend geht langsamer weiter"},
+        {"id": "crash", "label": "Der Kurs fällt sofort auf den Start zurück", "whyNot": "Das kommt vor, ist aber nicht der Normalfall."},
+        {"id": "faster", "label": "Der Trend wird noch schneller", "whyNot": "Dafür müsste sich der Kurs nach oben von der Linie entfernen."},
+        {"id": "side", "label": "Es gibt nie mehr einen Trend", "whyNot": "Ein Bruch der steilen Linie beendet nur das hohe Tempo."}
+      ],
+      "correctId": "slower",
+      "rule": "Sehr steile Trends lassen sich nicht durchhalten. Oft stellt sich danach eine flachere Trendlinie ein."
+    },
+    {
+      "id": "trend2-q-fan-thirds",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "trend-fan",
+      "prompt": "Ein Anstieg lief von 100.00 auf 130.00. Durch welche Preise unter dem Hoch zeichnest du die beiden Drittel-Linien?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 113}, {"index": 17, "price": 109}, {"index": 32, "price": 130}, {"index": 42, "price": 124}, {"index": 47, "price": 126}, {"index": 62, "price": 140}], "seed": 756, "noise": 1.05},
+        "visible": 36,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "100.00", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 32, "price": 130}, "label": "130.00", "above": true}
+        ],
+        "solution": [
+          {"type": "TREND_LINE", "id": "d3", "a": {"index": 0, "price": 100}, "b": {"index": 62, "price": 138.75}},
+          {"type": "TREND_LINE", "id": "d4", "a": {"index": 0, "price": 100}, "b": {"index": 62, "price": 119.38}}
+        ]
+      },
+      "choices": [
+        {"id": "ok", "label": "120.00 und 110.00"},
+        {"id": "half", "label": "115.00 und 107.50", "whyNot": "Das wären die Hälfte und ein Viertel."},
+        {"id": "fib", "label": "118.50 und 111.50", "whyNot": "Das sind Fibonacci-Niveaus. Hier teilst du in drei gleiche Teile."},
+        {"id": "low", "label": "130.00 und 100.00", "whyNot": "Das sind Hoch und Start. Dazwischen liegen die Drittel."}
+      ],
+      "correctId": "ok",
+      "rule": "Der Anstieg ist 30.00 Punkte lang, ein Drittel sind 10.00. Die Linien laufen vom Start durch 120.00 und 110.00."
+    },
+    {
+      "id": "trend2-q-day-top",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "reversal-day",
+      "prompt": "Was zeigt die letzte Kerze?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 15, "price": 112}, {"index": 23, "price": 107}, {"index": 41, "price": 125}, {"index": 42, "price": 122.8}, {"index": 58, "price": 110}], "seed": 757, "noise": 0.9, "volumes": [{"from": 42, "to": 42, "factor": 2.8}], "shapes": [{"index": 42, "open": 125.4, "high": 127.8, "low": 122.2, "close": 122.8}]},
+        "visible": 43,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 42, "price": 127.8}, "label": "Umkehrtag", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "rev", "label": "Einen oberen Umkehrtag"},
+        {"id": "cont", "label": "Eine starke Fortsetzung", "whyNot": "Bei einer Fortsetzung läge der Schluss nahe beim Hoch."},
+        {"id": "climax", "label": "Einen Ausverkauf", "whyNot": "Ein Ausverkauf kommt nach einem langen Rückgang vor."},
+        {"id": "doji", "label": "Einen Doji", "whyNot": "Beim Doji liegen Eröffnung und Schluss fast gleich. Hier ist der Körper gross."}
+      ],
+      "correctId": "rev",
+      "rule": "Neues Hoch, Schluss unter dem Vortag und sehr hohes Volumen: Das sind die Merkmale eines oberen Umkehrtags."
+    },
+    {
+      "id": "trend2-q-day-climax",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "reversal-day",
+      "prompt": "Nach langem Rückgang stürzt der Kurs mit Rekordvolumen ab und schliesst nahe beim Tageshoch. Was ist wahrscheinlich?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 132}, {"index": 13, "price": 119}, {"index": 19, "price": 123}, {"index": 38, "price": 103}, {"index": 39, "price": 106.5}, {"index": 56, "price": 118}], "seed": 758, "noise": 0.9, "volumes": [{"from": 32, "to": 38, "factor": 1.5}, {"from": 39, "to": 39, "factor": 3.2}], "shapes": [{"index": 39, "open": 102.5, "high": 107, "low": 96, "close": 106.5}]},
+        "visible": 40,
+        "solution": [
+          {"type": "MARK", "id": "d1", "at": {"index": 39, "price": 96}, "label": "Ausverkauf", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "bounce", "label": "Eine kräftige Erholung"},
+        {"id": "more", "label": "Ein ungebremster weiterer Absturz", "whyNot": "Der hohe Schluss zeigt, dass die Käufer das ganze Angebot aufgenommen haben."},
+        {"id": "never", "label": "Das endgültige Tief, ganz sicher", "whyNot": "Oft kommt der Kurs später noch einmal zurück. Sicher ist nichts."},
+        {"id": "side", "label": "Gar keine Bewegung mehr", "whyNot": "Nach einem Ausverkauf fehlen Verkäufer. Der Kurs bewegt sich meist schnell."}
+      ],
+      "correctId": "bounce",
+      "rule": "Die Letzten haben aufgegeben, danach fehlen die Verkäufer. Das Tief wird später oft noch einmal getestet."
+    },
+    {
+      "id": "trend2-q-day-weak",
+      "type": "PATTERN",
+      "topic": "TREND_VOLUME",
+      "cardId": "reversal-day",
+      "prompt": "Mitten in einer Seitwärtsphase schliesst der Kurs nach einem höheren Hoch unter dem Vortag, bei normalem Volumen. Was machst du daraus?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 104}, {"index": 8, "price": 109}, {"index": 16, "price": 100.5}, {"index": 24, "price": 108.4}, {"index": 32, "price": 101}, {"index": 38, "price": 106}, {"index": 41, "price": 104.4}, {"index": 47, "price": 107}, {"index": 56, "price": 101}], "seed": 759, "noise": 1.2, "shapes": [{"index": 41, "open": 105.6, "high": 107.4, "low": 104.0, "close": 104.4}]},
+        "visible": 42,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 108.7},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 100.5}
+        ]
+      },
+      "choices": [
+        {"id": "nothing", "label": "Wenig, Trend und Volumen fehlen"},
+        {"id": "short", "label": "Sofort short gehen", "whyNot": "Ohne reifen Trend gibt es nichts umzukehren."},
+        {"id": "long", "label": "Sofort long gehen", "whyNot": "Auch dafür gibt die Kerze keinen Grund."},
+        {"id": "target", "label": "Ein Ziel in Höhe der Spanne messen", "whyNot": "Das machst du erst nach einem Ausbruch aus der Spanne."}
+      ],
+      "correctId": "nothing",
+      "rule": "Ein Umkehrtag braucht einen reifen Trend, eine wichtige Zone und viel Volumen. Hier fehlt alles drei."
+    },
+    {
+      "id": "form2-q-triple-signal",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "triple-top",
+      "prompt": "Der Kurs ist dreimal bei 130.00 gescheitert. Was fehlt zur Bestätigung des Dreifachtops?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 102}, {"index": 13, "price": 130}, {"index": 20, "price": 120.2}, {"index": 27, "price": 129.6}, {"index": 34, "price": 120}, {"index": 41, "price": 129.8}, {"index": 45, "price": 124}, {"index": 51, "price": 116}, {"index": 62, "price": 110}], "seed": 821, "noise": 0.9},
+        "visible": 46,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 130},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 120}
+        ]
+      },
+      "choices": [
+        {"id": "close", "label": "Ein Schluss unter 120.00"},
+        {"id": "fourth", "label": "Ein viertes Hoch bei 130.00", "whyNot": "Ein weiterer Anlauf gelingt häufig. Er würde das Top eher in Frage stellen."},
+        {"id": "nothing", "label": "Nichts, drei Hochs genügen", "whyNot": "Solange die Tiefs halten, ist es nur eine Seitwärtsphase."},
+        {"id": "above", "label": "Ein Schluss über 130.00", "whyNot": "Damit wäre die Idee vom Top erledigt."}
+      ],
+      "correctId": "close",
+      "rule": "Erst der Schluss unter beiden Zwischentiefs macht aus drei Hochs eine Umkehrformation."
+    },
+    {
+      "id": "form2-q-triple-target",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "triple-top",
+      "prompt": "Die Hochs liegen bei 130.00, der Kurs bricht die Linie bei 120.00. Wo liegt das Ziel?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 102}, {"index": 13, "price": 130}, {"index": 20, "price": 120.2}, {"index": 27, "price": 129.6}, {"index": 34, "price": 120}, {"index": 41, "price": 129.8}, {"index": 49, "price": 118}, {"index": 54, "price": 119.6}, {"index": 65, "price": 109.5}], "seed": 822, "noise": 0.9},
+        "visible": 50,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 130},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 120}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 110}
+        ]
+      },
+      "choices": [
+        {"id": "110", "label": "110.00"},
+        {"id": "115", "label": "115.00", "whyNot": "Das wäre nur die halbe Höhe."},
+        {"id": "100", "label": "100.00", "whyNot": "Das wäre die doppelte Höhe."},
+        {"id": "102", "label": "102.00", "whyNot": "Der Start des Trends spielt für diese Messung keine Rolle."}
+      ],
+      "correctId": "110",
+      "rule": "Die Höhe beträgt 10.00 Punkte. Ab der Bruchstelle bei 120.00 ergibt das 110.00."
+    },
+    {
+      "id": "form2-q-triple-early",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "triple-top",
+      "prompt": "Der Kurs prallt zum ersten Mal am alten Hoch ab. Was ist am wahrscheinlichsten?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 15, "price": 125}, {"index": 23, "price": 115}, {"index": 32, "price": 124.6}, {"index": 38, "price": 119}, {"index": 53, "price": 138}], "seed": 823, "noise": 1.05},
+        "visible": 36,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 125},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 115}
+        ]
+      },
+      "choices": [
+        {"id": "pause", "label": "Eine normale Pause im Trend"},
+        {"id": "double", "label": "Ein bestätigtes Doppeltop", "whyNot": "Dafür müsste der Kurs unter dem Zwischentief schliessen."},
+        {"id": "crash", "label": "Ein Absturz auf den Start", "whyNot": "Dafür gibt es kein Zeichen. Der Trend ist intakt."},
+        {"id": "triple", "label": "Ein Dreifachtop", "whyNot": "Dafür bräuchte es drei Hochs und den Bruch der Tiefs."}
+      ],
+      "correctId": "pause",
+      "rule": "Ein Abprall am alten Hoch ist normal. Solange das Zwischentief hält, gilt der Aufwärtstrend."
+    },
+    {
+      "id": "form2-q-sks-trend",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "sks-variants",
+      "prompt": "Du siehst diese Form mitten in einem Aufwärtstrend. Wie nennst du sie?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 94}, {"index": 14, "price": 122}, {"index": 20, "price": 114.5}, {"index": 26, "price": 121.8}, {"index": 34, "price": 108}, {"index": 42, "price": 121.9}, {"index": 49, "price": 114.8}, {"index": 57, "price": 125}, {"index": 70, "price": 136}], "seed": 824, "noise": 1.05, "volumes": [{"from": 54, "to": 58, "factor": 2}]},
+        "visible": 58,
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 122},
+          {"type": "MARK", "id": "d2", "at": {"index": 20, "price": 114.5}, "label": "S", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 34, "price": 108}, "label": "K", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 49, "price": 114.8}, "label": "S", "above": false}
+        ]
+      },
+      "choices": [
+        {"id": "cont", "label": "Schulter-Kopf-Schulter als Pause im Trend"},
+        {"id": "top", "label": "Schulter-Kopf-Schulter als Top", "whyNot": "Bei einem Top ragt das mittlere Hoch nach oben, und der Kurs bricht nach unten."},
+        {"id": "triple", "label": "Dreifachboden", "whyNot": "Beim Dreifachboden liegen alle drei Tiefs ähnlich hoch. Hier ist das mittlere klar tiefer."},
+        {"id": "wedge", "label": "Keil", "whyNot": "Bei einem Keil laufen zwei Linien in dieselbe Richtung zusammen."}
+      ],
+      "correctId": "cont",
+      "rule": "Das mittlere Tief ragt nach unten, der Trend davor zeigt nach oben. Mit dem Schluss über der Nackenlinie geht er weiter."
+    },
+    {
+      "id": "form2-q-sks-failed",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "sks-variants",
+      "prompt": "Der Kurs brach die Nackenlinie und steht nun über der rechten Schulter. Was heisst das?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 98}, {"index": 14, "price": 120}, {"index": 21, "price": 112.3}, {"index": 30, "price": 129}, {"index": 39, "price": 112.5}, {"index": 47, "price": 119.6}, {"index": 53, "price": 109.8}, {"index": 61, "price": 122}, {"index": 74, "price": 138}], "seed": 825, "noise": 1.05},
+        "visible": 62,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 21, "price": 112.3}, "b": {"index": 61, "price": 113.1}},
+          {"type": "MARK", "id": "d2", "at": {"index": 47, "price": 119.6}, "label": "S", "above": true}
+        ]
+      },
+      "choices": [
+        {"id": "failed", "label": "Die Formation ist gescheitert, der Aufwärtstrend lebt"},
+        {"id": "pullback", "label": "Es ist nur der übliche Rücklauf", "whyNot": "Ein Rücklauf endet an der Nackenlinie. Der Kurs ist weit darüber."},
+        {"id": "target", "label": "Das Ziel nach unten gilt weiter", "whyNot": "Mit dem Anstieg über die rechte Schulter ist es hinfällig."},
+        {"id": "newhead", "label": "Es entsteht sicher ein zweiter Kopf", "whyNot": "Das ist möglich, aber dafür gibt es noch kein Signal."}
+      ],
+      "correctId": "failed",
+      "rule": "Eine gescheiterte Formation ist auch ein Signal. Wer short war, muss zurückkaufen, und das treibt den Kurs an."
+    },
+    {
+      "id": "form2-q-sks-inverse",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "sks-variants",
+      "prompt": "Kopf bei 100.00, Nackenlinie bei 118.00. Wo liegt das Ziel nach dem Ausbruch nach oben?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 136}, {"index": 12, "price": 110}, {"index": 20, "price": 118}, {"index": 30, "price": 100}, {"index": 41, "price": 117.8}, {"index": 49, "price": 109}, {"index": 57, "price": 121}, {"index": 62, "price": 118.8}, {"index": 75, "price": 136}], "seed": 826, "noise": 1.05, "volumes": [{"from": 54, "to": 58, "factor": 2.2}]},
+        "visible": 59,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 118},
+          {"type": "MARK", "id": "d2", "at": {"index": 30, "price": 100}, "label": "100.00", "above": false}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 136}
+        ]
+      },
+      "choices": [
+        {"id": "136", "label": "136.00"},
+        {"id": "127", "label": "127.00", "whyNot": "Das wäre nur die halbe Höhe."},
+        {"id": "118", "label": "118.00", "whyNot": "Das ist die Nackenlinie selbst."},
+        {"id": "154", "label": "154.00", "whyNot": "Das wäre die doppelte Höhe."}
+      ],
+      "correctId": "136",
+      "rule": "Von 100.00 bis 118.00 sind es 18.00 Punkte. Ab der Nackenlinie ergibt das 136.00."
+    },
+    {
+      "id": "form2-q-wedge-name",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "wedge",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 94}, {"index": 10, "price": 118}, {"index": 17, "price": 111}, {"index": 25, "price": 124}, {"index": 33, "price": 120.6}, {"index": 40, "price": 130}, {"index": 46, "price": 128.5}, {"index": 52, "price": 121}, {"index": 66, "price": 110}], "seed": 827, "noise": 0.75, "volumes": [{"from": 15, "to": 45, "factor": 0.7}]},
+        "visible": 47,
+        "solution": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 10, "price": 118}, "b": {"index": 46, "price": 132.4}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 17, "price": 111}, "b": {"index": 46, "price": 128.4}}
+        ]
+      },
+      "choices": [
+        {"id": "rising", "label": "Steigender Keil"},
+        {"id": "channel", "label": "Trendkanal", "whyNot": "Im Trendkanal bleibt der Abstand der Linien gleich. Hier wird er kleiner."},
+        {"id": "symmetric", "label": "Symmetrisches Dreieck", "whyNot": "Dort fällt die obere Linie. Hier steigen beide."},
+        {"id": "flag", "label": "Flagge", "whyNot": "Eine Flagge neigt sich gegen den Trend und hat parallele Linien."}
+      ],
+      "correctId": "rising",
+      "rule": "Beide Linien steigen und laufen zusammen. Die Käufer kommen mit jeder Welle weniger weit."
+    },
+    {
+      "id": "form2-q-wedge-break",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "wedge",
+      "prompt": "In einem Aufwärtstrend entsteht ein fallender Keil. Wohin bricht der Kurs eher aus?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 14, "price": 128}, {"index": 20, "price": 117.5}, {"index": 26, "price": 123}, {"index": 32, "price": 114.5}, {"index": 38, "price": 118}, {"index": 44, "price": 111.6}, {"index": 51, "price": 116.5}, {"index": 66, "price": 131}], "seed": 828, "noise": 0.75, "volumes": [{"from": 15, "to": 44, "factor": 0.7}, {"from": 47, "to": 52, "factor": 1.9}]},
+        "visible": 45,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 14, "price": 128}, "b": {"index": 44, "price": 115.5}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 20, "price": 117.5}, "b": {"index": 44, "price": 111.5}}
+        ]
+      },
+      "choices": [
+        {"id": "up", "label": "Nach oben"},
+        {"id": "down", "label": "Nach unten", "whyNot": "Das wäre in Richtung der Neigung. Es kommt vor, ist aber seltener."},
+        {"id": "side", "label": "Seitwärts bis in die Spitze", "whyNot": "Dann wäre der Keil wertlos."},
+        {"id": "none", "label": "Das lässt sich gar nicht einschätzen", "whyNot": "Sicher ist es nicht, aber der Trend und die Neigung sprechen für eine Seite."}
+      ],
+      "correctId": "up",
+      "rule": "Ein Keil, der sich gegen den Trend neigt, ist meistens eine Pause. Du wartest trotzdem auf den Schluss jenseits der Linie."
+    },
+    {
+      "id": "form2-q-wedge-false",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "wedge",
+      "prompt": "Nach langem Rückgang fällt der Kurs unten aus dem Keil und kehrt sofort zurück. Was heisst das?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 140}, {"index": 12, "price": 116}, {"index": 18, "price": 124}, {"index": 26, "price": 111}, {"index": 33, "price": 117}, {"index": 40, "price": 106.5}, {"index": 44, "price": 110.5}, {"index": 48, "price": 101}, {"index": 52, "price": 108.5}, {"index": 66, "price": 124}], "seed": 829, "noise": 0.75},
+        "visible": 53,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 18, "price": 124}, "b": {"index": 52, "price": 107}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 12, "price": 116}, "b": {"index": 52, "price": 104.4}}
+        ]
+      },
+      "choices": [
+        {"id": "trap", "label": "Ein Fehlausbruch, eher ein Zeichen für steigende Kurse"},
+        {"id": "short", "label": "Ein bestätigtes Verkaufssignal", "whyNot": "Dafür müsste der Kurs unter der Linie bleiben."},
+        {"id": "noise", "label": "Es hat keine Bedeutung", "whyNot": "Ein Fehlausbruch ist eine wertvolle Information über fehlende Verkäufer."},
+        {"id": "channel", "label": "Der Keil wird zum Trendkanal", "whyNot": "Die Linien laufen weiterhin zusammen."}
+      ],
+      "correctId": "trap",
+      "rule": "Die letzten Verkäufer sind draussen, und der Kurs fällt trotzdem nicht weiter. Das spricht für die andere Richtung."
+    },
+    {
+      "id": "form2-q-v-entry",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "v-reversal",
+      "prompt": "Nach dem Absturz und der schnellen Erholung läuft der Kurs eng seitwärts. Wann steigst du ein?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 138}, {"index": 14, "price": 124}, {"index": 19, "price": 127}, {"index": 27, "price": 97}, {"index": 36, "price": 116.6}, {"index": 40, "price": 114.8}, {"index": 44, "price": 116.6}, {"index": 48, "price": 115}, {"index": 53, "price": 121}, {"index": 66, "price": 135}], "seed": 830, "noise": 0.9, "volumes": [{"from": 23, "to": 29, "factor": 2.4}]},
+        "visible": 49,
+        "drawings": [
+          {"type": "ZONE", "id": "d1", "low": 114, "high": 117.4, "label": "Plattform"}
+        ]
+      },
+      "choices": [
+        {"id": "break", "label": "Beim Schluss über der Plattform"},
+        {"id": "low", "label": "Ich warte auf 97.00", "whyNot": "Bei einer echten V-Wende kommt der Kurs meist nicht mehr so tief."},
+        {"id": "now", "label": "Sofort, mitten in der Plattform", "whyNot": "Noch ist offen, auf welcher Seite der Kurs ausbricht."},
+        {"id": "short", "label": "Short, weil der Trend fällt", "whyNot": "Die starke Erholung mit hohem Volumen spricht dagegen."}
+      ],
+      "correctId": "break",
+      "rule": "Der Ausbruch aus der Plattform gibt dir ein klares Signal und einen nahen Stop-Loss."
+    },
+    {
+      "id": "form2-q-v-target",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "v-reversal",
+      "prompt": "Tief bei 100.00, Mitte der Plattform bei 118.00, Ausbruch bei 120.00. Wo liegt das Ziel?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 140}, {"index": 14, "price": 127}, {"index": 19, "price": 129}, {"index": 27, "price": 100.5}, {"index": 36, "price": 119}, {"index": 40, "price": 117}, {"index": 44, "price": 119}, {"index": 48, "price": 117}, {"index": 52, "price": 121.5}, {"index": 67, "price": 138}], "seed": 831, "noise": 0.9, "volumes": [{"from": 23, "to": 29, "factor": 2.4}]},
+        "visible": 53,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 100},
+          {"type": "ZONE", "id": "d2", "low": 116.6, "high": 119.6, "label": "Plattform"}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 138}
+        ]
+      },
+      "choices": [
+        {"id": "138", "label": "138.00"},
+        {"id": "136", "label": "136.00", "whyNot": "Du hast ab der Mitte der Plattform statt ab dem Ausbruch gemessen."},
+        {"id": "129", "label": "129.00", "whyNot": "Das wäre nur die halbe Strecke."},
+        {"id": "158", "label": "158.00", "whyNot": "Hier hast du das Kursniveau und die Strecke vermischt."}
+      ],
+      "correctId": "138",
+      "rule": "Vom Tief bis zur Mitte der Plattform sind es 18.00 Punkte. Ab 120.00 ergibt das 138.00."
+    },
+    {
+      "id": "form2-q-v-why",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "v-reversal",
+      "prompt": "Weshalb kann der Kurs nach einem Panikverkauf so schnell steigen?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 134}, {"index": 14, "price": 122}, {"index": 19, "price": 124}, {"index": 27, "price": 96}, {"index": 36, "price": 116}, {"index": 44, "price": 114}, {"index": 56, "price": 126}], "seed": 832, "noise": 0.9, "volumes": [{"from": 23, "to": 29, "factor": 2.4}]},
+        "visible": 33
+      },
+      "choices": [
+        {"id": "empty", "label": "Fast alle Verkäufer sind schon draussen"},
+        {"id": "good", "label": "Es gibt sicher eine gute Nachricht", "whyNot": "Oft fehlt eine Nachricht. Es ist eine Übertreibung der Stimmung."},
+        {"id": "law", "label": "Jeder Absturz wird sofort aufgeholt", "whyNot": "Nein. Viele Erholungen sind nur eine Pause im Abwärtstrend."},
+        {"id": "low", "label": "Die Umsätze sind sehr klein", "whyNot": "Im Gegenteil: An der Spitze ist das Volumen meist sehr hoch."}
+      ],
+      "correctId": "empty",
+      "rule": "Wer in Panik verkaufen wollte, hat verkauft. Danach genügt wenig Nachfrage für einen schnellen Anstieg."
+    },
+    {
+      "id": "form2-q-round-name",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "rounding",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 130}, {"index": 7, "price": 118}, {"index": 15, "price": 109.5}, {"index": 24, "price": 104.5}, {"index": 32, "price": 103.2}, {"index": 40, "price": 104.8}, {"index": 48, "price": 109.5}, {"index": 56, "price": 117.5}, {"index": 60, "price": 115.7}, {"index": 64, "price": 117.6}, {"index": 75, "price": 131}], "seed": 833, "noise": 0.68, "volumes": [{"from": 0, "to": 8, "factor": 1.3}, {"from": 18, "to": 42, "factor": 0.5}, {"from": 48, "to": 56, "factor": 1.3}]},
+        "visible": 65,
+        "solution": [
+          {"type": "ZONE", "id": "d1", "low": 115.2, "high": 118, "label": "Henkel"}
+        ]
+      },
+      "choices": [
+        {"id": "saucer", "label": "Untertasse mit Henkel"},
+        {"id": "vee", "label": "V-Formation", "whyNot": "Die V-Formation dreht innert weniger Kerzen. Hier dauert die Wende sehr lange."},
+        {"id": "double", "label": "Doppelboden", "whyNot": "Dafür bräuchte es zwei getrennte Tiefs mit einem Hoch dazwischen."},
+        {"id": "triangle", "label": "Symmetrisches Dreieck", "whyNot": "Es gibt keine zwei zusammenlaufenden Linien."}
+      ],
+      "correctId": "saucer",
+      "rule": "Der Kurs dreht langsam, das Volumen ist in der Mitte am kleinsten. Rechts entsteht der Henkel."
+    },
+    {
+      "id": "form2-q-round-volume",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "rounding",
+      "prompt": "Wie verhält sich das Volumen in einer Untertasse?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 128}, {"index": 7, "price": 117}, {"index": 15, "price": 109}, {"index": 24, "price": 104.5}, {"index": 32, "price": 103.4}, {"index": 40, "price": 105}, {"index": 48, "price": 110}, {"index": 56, "price": 118}, {"index": 66, "price": 128}], "seed": 834, "noise": 0.68, "volumes": [{"from": 0, "to": 8, "factor": 1.3}, {"from": 18, "to": 42, "factor": 0.5}, {"from": 48, "to": 60, "factor": 1.4}]},
+        "visible": 34
+      },
+      "choices": [
+        {"id": "bowl", "label": "Es sinkt bis zur Mitte und steigt danach"},
+        {"id": "peak", "label": "Es ist in der Mitte am höchsten", "whyNot": "Das passt zu einem Panikverkauf und nicht zu einer langsamen Wende."},
+        {"id": "rise", "label": "Es steigt von Anfang an", "whyNot": "Am Anfang verlieren die Leute zuerst das Interesse."},
+        {"id": "same", "label": "Es bleibt immer gleich", "whyNot": "Gerade die Veränderung zeigt, dass das Interesse zurückkommt."}
+      ],
+      "correctId": "bowl",
+      "rule": "Das Volumen bildet ungefähr dieselbe Schale wie der Kurs."
+    },
+    {
+      "id": "form2-q-round-target",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "rounding",
+      "prompt": "Tief bei 104.00, Ausbruch aus dem Henkel bei 118.00. Wo liegt das Ziel?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 130}, {"index": 7, "price": 118.5}, {"index": 15, "price": 110}, {"index": 24, "price": 105.3}, {"index": 32, "price": 104.2}, {"index": 40, "price": 105.8}, {"index": 48, "price": 110}, {"index": 56, "price": 117.4}, {"index": 60, "price": 115.8}, {"index": 64, "price": 117.6}, {"index": 67, "price": 119.5}, {"index": 78, "price": 132}], "seed": 835, "noise": 0.68, "volumes": [{"from": 18, "to": 42, "factor": 0.5}, {"from": 65, "to": 70, "factor": 2}]},
+        "visible": 68,
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 104},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 118}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 132}
+        ]
+      },
+      "choices": [
+        {"id": "132", "label": "132.00"},
+        {"id": "125", "label": "125.00", "whyNot": "Das wäre nur die halbe Tiefe."},
+        {"id": "120", "label": "120.00", "whyNot": "Das wäre nur die Höhe des Henkels."},
+        {"id": "146", "label": "146.00", "whyNot": "Das wäre die doppelte Tiefe."}
+      ],
+      "correctId": "132",
+      "rule": "Die Schale ist 14.00 Punkte tief. Ab dem Ausbruch bei 118.00 ergibt das 132.00."
+    },
+    {
+      "id": "form2-q-broad-name",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "broadening",
+      "prompt": "Welche Formation siehst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 95}, {"index": 12, "price": 119}, {"index": 19, "price": 112}, {"index": 28, "price": 124.2}, {"index": 36, "price": 107.6}, {"index": 46, "price": 130}, {"index": 56, "price": 105.5}, {"index": 68, "price": 97}], "seed": 836, "noise": 1.05, "volumes": [{"from": 24, "to": 36, "factor": 1.4}, {"from": 37, "to": 56, "factor": 2}]},
+        "visible": 51,
+        "solution": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 12, "price": 119}, "b": {"index": 50, "price": 131.3}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 19, "price": 112}, "b": {"index": 56, "price": 102.4}}
+        ]
+      },
+      "choices": [
+        {"id": "broad", "label": "Verbreiterung"},
+        {"id": "symmetric", "label": "Symmetrisches Dreieck", "whyNot": "Dort werden die Ausschläge kleiner. Hier werden sie grösser."},
+        {"id": "sks", "label": "Schulter-Kopf-Schulter", "whyNot": "Das dritte Hoch müsste tiefer liegen als das zweite."},
+        {"id": "rectangle", "label": "Rechteck", "whyNot": "Beim Rechteck liegen Hochs und Tiefs auf waagrechten Linien."}
+      ],
+      "correctId": "broad",
+      "rule": "Die Hochs steigen, die Tiefs fallen, und das Volumen wächst mit. Der Markt ist sehr nervös."
+    },
+    {
+      "id": "form2-q-broad-do",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "broadening",
+      "prompt": "In einer Verbreiterung steigt der Kurs gerade auf ein neues Hoch. Was tust du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 97}, {"index": 12, "price": 121}, {"index": 19, "price": 114}, {"index": 28, "price": 126.2}, {"index": 36, "price": 109.6}, {"index": 45, "price": 131}, {"index": 56, "price": 107}, {"index": 68, "price": 98}], "seed": 837, "noise": 1.05, "volumes": [{"from": 24, "to": 36, "factor": 1.4}, {"from": 37, "to": 56, "factor": 2}]},
+        "visible": 46,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 12, "price": 121}, "b": {"index": 45, "price": 131.7}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 19, "price": 114}, "b": {"index": 45, "price": 105.3}}
+        ]
+      },
+      "choices": [
+        {"id": "wait", "label": "Nicht kaufen und abwarten"},
+        {"id": "buy", "label": "Den Ausbruch sofort kaufen", "whyNot": "Schon das letzte neue Hoch hatte keine Fortsetzung."},
+        {"id": "big", "label": "Mit doppelter Position kaufen", "whyNot": "Bei grossen Ausschlägen muss die Position kleiner werden."},
+        {"id": "tight", "label": "Kaufen mit sehr engem Stop-Loss", "whyNot": "Bei diesen Ausschlägen wäre er sofort ausgelöst."}
+      ],
+      "correctId": "wait",
+      "rule": "Neue Hochs und Tiefs laufen in dieser Form immer wieder ins Leere. Oft ist Nichtstun die beste Entscheidung."
+    },
+    {
+      "id": "form2-q-broad-diamond",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "broadening",
+      "prompt": "Auf eine Verbreiterung folgt ein symmetrisches Dreieck. Was handelst du?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 120}, {"index": 15, "price": 116}, {"index": 22, "price": 124.4}, {"index": 29, "price": 112.6}, {"index": 37, "price": 130}, {"index": 44, "price": 109.2}, {"index": 51, "price": 124.4}, {"index": 57, "price": 114}, {"index": 60, "price": 117}, {"index": 66, "price": 109}, {"index": 76, "price": 98}], "seed": 838, "noise": 0.9},
+        "visible": 61,
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 37, "price": 130}, "b": {"index": 60, "price": 120.8}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 44, "price": 109}, "b": {"index": 60, "price": 114.9}}
+        ]
+      },
+      "choices": [
+        {"id": "triangle", "label": "Den Ausbruch aus dem Dreieck rechts"},
+        {"id": "left", "label": "Die linke Seite, sobald ich sie erkenne", "whyNot": "Dort gibt es viele Fehlsignale."},
+        {"id": "name", "label": "Nichts, bis der Name feststeht", "whyNot": "Der Name ist nicht wichtig. Das Dreieck gibt dir Signal und Stop-Loss."},
+        {"id": "middle", "label": "Den Kauf in der Mitte", "whyNot": "In der Mitte gibt es weder Signal noch nahen Stop-Loss."}
+      ],
+      "correctId": "triangle",
+      "rule": "Die Raute heisst Diamant. Das Signal kommt vom Dreieck auf der rechten Seite."
+    },
+    {
+      "id": "form2-q-move-target",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "measured-move",
+      "prompt": "A bei 100.00, B bei 128.00, C bei 117.00. Wo liegt das Ziel D?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 17, "price": 128}, {"index": 27, "price": 117}, {"index": 44, "price": 145}, {"index": 52, "price": 138}], "seed": 839, "noise": 1.05},
+        "visible": 31,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 17, "price": 128}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 27, "price": 117}, "label": "C", "above": false}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d4", "price": 145}
+        ]
+      },
+      "choices": [
+        {"id": "145", "label": "145.00"},
+        {"id": "156", "label": "156.00", "whyNot": "Du hast ab B gemessen. Gemessen wird ab dem Ende der Korrektur."},
+        {"id": "134", "label": "134.00", "whyNot": "Hier hast du das Risiko oder nur einen Teil der Strecke abgetragen."},
+        {"id": "128", "label": "128.00", "whyNot": "Das ist das alte Hoch und nur ein Zwischenziel."}
+      ],
+      "correctId": "145",
+      "rule": "Von A nach B sind es 28.00 Punkte. Ab C bei 117.00 ergibt das 145.00."
+    },
+    {
+      "id": "form2-q-move-invalid",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "measured-move",
+      "prompt": "Wann ist die Messung im Aufwärtstrend ungültig?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 102}, {"index": 17, "price": 130}, {"index": 27, "price": 119}, {"index": 36, "price": 127}, {"index": 46, "price": 116}, {"index": 58, "price": 108}], "seed": 840, "noise": 1.05},
+        "visible": 37,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 102}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 17, "price": 130}, "label": "B", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 27, "price": 119}, "label": "C", "above": false}
+        ],
+        "solution": [
+          {"type": "HORIZONTAL_LINE", "id": "d4", "price": 119}
+        ]
+      },
+      "choices": [
+        {"id": "c", "label": "Wenn der Kurs unter C fällt"},
+        {"id": "b", "label": "Wenn der Kurs B übersteigt", "whyNot": "Das ist genau das, was du erwartest."},
+        {"id": "pause", "label": "Wenn der Kurs eine Kerze lang fällt", "whyNot": "Kleine Rücksetzer gehören dazu."},
+        {"id": "never", "label": "Nie, das Ziel gilt immer", "whyNot": "Jede Messung ist nur eine Schätzung mit einer klaren Grenze."}
+      ],
+      "correctId": "c",
+      "rule": "Fällt der Kurs unter C, ist die Korrektur nicht beendet. Dann fehlt der Startpunkt für die zweite Etappe."
+    },
+    {
+      "id": "form2-q-move-size",
+      "type": "PATTERN",
+      "topic": "FORMATIONS",
+      "cardId": "measured-move",
+      "prompt": "Der Kurs stieg von 100.00 auf 130.00. Welche Korrektur passt am besten zur gemessenen Bewegung?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 32, "price": 130}, {"index": 42, "price": 117}, {"index": 66, "price": 147}], "seed": 841, "noise": 1.05},
+        "visible": 33,
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 32, "price": 130}, "label": "B", "above": true}
+        ],
+        "solution": [
+          {"type": "ZONE", "id": "d3", "low": 115, "high": 120, "label": "üblich"},
+          {"type": "HORIZONTAL_LINE", "id": "d4", "price": 147}
+        ]
+      },
+      "choices": [
+        {"id": "40", "label": "Rückgang auf 117.00"},
+        {"id": "90", "label": "Rückgang auf 103.00", "whyNot": "Das sind 90\u00a0% der Strecke. Der Trend wäre stark in Frage gestellt."},
+        {"id": "5", "label": "Rückgang auf 128.50", "whyNot": "Das sind nur 5\u00a0%. Eine richtige Pause fehlt."},
+        {"id": "110", "label": "Rückgang auf 97.00", "whyNot": "Damit wäre die ganze erste Etappe verloren."}
+      ],
+      "correctId": "40",
+      "rule": "Üblich ist ein Drittel bis die Hälfte, also ein Rückgang auf 120.00 bis 115.00."
+    },
+    {
+      "id": "hebel-q-distance",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "leverage",
+      "prompt": "Du gehst mit 10x long. Wie weit darf der Kurs ungefähr fallen, bis du liquidiert wirst?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 98}, {"index": 14, "price": 110}, {"index": 22, "price": 104}, {"index": 34, "price": 115}, {"index": 42, "price": 110}, {"index": 56, "price": 122}], "seed": 911, "noise": 0.9},
+        "visible": 35
+      },
+      "choices": [
+        {"id": "95", "label": "Rund 9.5\u00a0%"},
+        {"id": "100", "label": "100\u00a0%", "whyNot": "So weit wäre es ohne Hebel. Mit 10x hinterlegst du nur ein Zehntel der Position."},
+        {"id": "1", "label": "Rund 1\u00a0%", "whyNot": "Das wäre fast bei 100x der Fall."},
+        {"id": "50", "label": "Rund 50\u00a0%", "whyNot": "Das entspricht ungefähr 2x."}
+      ],
+      "correctId": "95",
+      "rule": "100\u00a0% geteilt durch 10 ergibt 10\u00a0%. Davon gehen 0.5\u00a0% als letzte Sicherheit weg."
+    },
+    {
+      "id": "hebel-q-order",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "leverage",
+      "prompt": "Der Stop-Loss liegt 5\u00a0% unter dem Einstieg. Welcher Hebel ist zu hoch?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 94}, {"index": 14, "price": 108}, {"index": 24, "price": 101.5}, {"index": 34, "price": 107}, {"index": 48, "price": 117}], "seed": 912, "noise": 0.9},
+        "visible": 35
+      },
+      "choices": [
+        {"id": "25", "label": "25x"},
+        {"id": "2", "label": "2x", "whyNot": "Die Liquidation liegt hier fast 50\u00a0% entfernt."},
+        {"id": "5", "label": "5x", "whyNot": "Die Liquidation liegt hier 19.5\u00a0% entfernt, also weit hinter dem Stop-Loss."},
+        {"id": "10", "label": "10x", "whyNot": "Die Liquidation liegt hier 9.5\u00a0% entfernt. Das reicht noch."}
+      ],
+      "correctId": "25",
+      "rule": "Mit 25x wirst du schon nach 3.5\u00a0% liquidiert. Der Stop-Loss bei 5\u00a0% käme nie zum Zug."
+    },
+    {
+      "id": "hebel-q-same",
+      "type": "PATTERN",
+      "topic": "RISK",
+      "cardId": "leverage",
+      "prompt": "Du berechnest die Stückzahl aus dem Risiko und erhöhst dann den Hebel von 2x auf 5x. Was ändert sich?",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 12, "price": 112}, {"index": 20, "price": 106}, {"index": 34, "price": 118}, {"index": 42, "price": 113}, {"index": 56, "price": 126}], "seed": 913, "noise": 0.9},
+        "visible": 35
+      },
+      "choices": [
+        {"id": "margin", "label": "Die Margin wird kleiner, der Verlust am Stop-Loss bleibt gleich"},
+        {"id": "loss", "label": "Der Verlust am Stop-Loss wird grösser", "whyNot": "Die Stückzahl ist dieselbe, also auch der Verlust."},
+        {"id": "gain", "label": "Der Gewinn am Ziel wird grösser", "whyNot": "Auch der Gewinn hängt nur von der Stückzahl ab."},
+        {"id": "nothing", "label": "Gar nichts", "whyNot": "Die Liquidation rückt näher, und es ist weniger Geld gebunden."}
+      ],
+      "correctId": "margin",
+      "rule": "Der Hebel bestimmt die gebundene Margin und den Abstand zur Liquidation. Die Stückzahl bestimmt Gewinn und Verlust."
     }
   ]
 }

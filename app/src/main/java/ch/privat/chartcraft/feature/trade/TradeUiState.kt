@@ -1,0 +1,161 @@
+package ch.privat.chartcraft.feature.trade
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.LivePrice
+import ch.privat.chartcraft.data.market.MarketProblem
+import ch.privat.chartcraft.data.market.MarketSource
+import ch.privat.chartcraft.data.user.Ledger
+import ch.privat.chartcraft.data.user.LedgerChange
+import ch.privat.chartcraft.data.user.SavedDrawing
+import ch.privat.chartcraft.data.user.result
+import ch.privat.chartcraft.data.user.toDrawing
+import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.Anchor
+import ch.privat.chartcraft.domain.Currency
+import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.ExitReason
+import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.PriceSeries
+import ch.privat.chartcraft.domain.currency
+import ch.privat.chartcraft.feature.simulator.Sketch
+import ch.privat.chartcraft.feature.simulator.labelRes
+import ch.privat.chartcraft.ui.chart.ChartData
+import ch.privat.chartcraft.ui.chart.TimeAxis
+import ch.privat.chartcraft.ui.components.LoadState
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+/** Freier Platz rechts von der letzten Kerze. */
+private const val ROOM = 15
+
+/** Ein Chart für Live und Replay. Gewechselt werden nur Kurse und Konto. */
+data class TradeUiState(
+    val mode: AccountKind = AccountKind.LIVE,
+    val ledgers: LoadState<Map<AccountKind, Ledger>> = LoadState.Loading,
+    val live: LiveState,
+    val replay: ReplayState = ReplayState(),
+    val indicators: List<Indicator> = emptyList(),
+    /** Zeichnungen des gewählten Charts. */
+    val drawings: List<SavedDrawing> = emptyList(),
+    val sketch: Sketch? = null,
+    val ticket: Ticket? = null,
+    val edit: PositionEdit? = null,
+    val notice: TradeNotice? = null,
+) {
+    val ledger: Ledger? get() = ledgerOf(mode)
+
+    fun ledgerOf(kind: AccountKind): Ledger? = (ledgers as? LoadState.Ready)?.data?.get(kind)
+
+    /** Letzter bekannter Kurs einer Art, live der abgefragte und im Replay der Schluss der neuesten Kerze. */
+    fun priceOf(kind: AccountKind): Double? = when (kind) {
+        AccountKind.LIVE -> live.price?.price
+        AccountKind.REPLAY -> replay.series?.candles?.lastOrNull()?.close
+    }
+
+    val price: Double? get() = priceOf(mode)
+
+    /** Gehandelt wird nur mit einem aktuellen Kurs. */
+    val canTrade: Boolean
+        get() = ledger != null && price != null && (mode == AccountKind.REPLAY || live.problem == null)
+
+    val series: PriceSeries?
+        get() = if (mode == AccountKind.LIVE) (live.series as? LoadState.Ready)?.data else replay.series
+
+    /** Ohne Bitpanda ist der Kurs bis zu einer Minute alt. Für Hebel ist das zu grob. */
+    val canUseLeverage: Boolean get() = mode == AccountKind.REPLAY || live.source == MarketSource.BITPANDA
+}
+
+data class LiveState(
+    val source: MarketSource,
+    /** Der Bitpanda-Schlüssel ist nicht mehr lesbar, darum kommen die Kurse von CoinGecko. */
+    val keyLost: Boolean = false,
+    val price: LivePrice? = null,
+    /** Letzter Fehler beim Abfragen des Kurses. [price] kann dabei noch ein älterer Kurs sein. */
+    val problem: MarketProblem? = null,
+    val range: ChartRange = ChartRange.MONTH,
+    val series: LoadState<PriceSeries> = LoadState.Loading,
+)
+
+/** [time] und [series] sind null, solange kein Replay läuft. */
+data class ReplayState(
+    val status: LoadState<Unit> = LoadState.Loading,
+    val id: String? = null,
+    val zoom: Timeframe = Timeframe.H4,
+    val series: PriceSeries? = null,
+    /** Zeitpunkt, bis zu dem der Verlauf aufgedeckt ist. */
+    val time: Long? = null,
+    val isHidden: Boolean = false,
+    val isPlaying: Boolean = false,
+    val speed: ReplaySpeed = ReplaySpeed.NORMAL,
+    val isAtEnd: Boolean = false,
+    /** Frühester und spätester wählbarer Beginn. */
+    val startTimes: LongRange? = null,
+)
+
+/** Was gerade passiert ist. */
+sealed interface TradeNotice {
+    data class Text(@StringRes val textRes: Int) : TradeNotice
+
+    /** Ergebnis der letzten Bewegung. [closed] ist die Summe aller dabei geschlossenen Positionen. */
+    data class Events(
+        val filled: Int,
+        val rejected: Int,
+        val reason: ExitReason?,
+        val closed: Double?,
+        val currency: Currency,
+        val isAmbiguous: Boolean,
+    ) : TradeNotice
+}
+
+/** null, wenn sich nur der Zeitpunkt der Prüfung geändert hat. */
+internal fun LedgerChange.notice(kind: AccountKind): TradeNotice? {
+    if (!isEvent) return null
+    val exits = closed
+    return TradeNotice.Events(
+        filled = filled.size,
+        rejected = rejected.size,
+        // Bei mehreren Gründen zählt die Liquidation, sie ist die schlechteste Nachricht.
+        reason = exits.map { it.exitReason }.let { all -> ExitReason.LIQUIDATION.takeIf { it in all } ?: all.firstOrNull() },
+        closed = exits.mapNotNull { it.result }.takeIf { it.isNotEmpty() }?.sum(),
+        currency = kind.currency,
+        isAmbiguous = exits.any { it.ambiguous },
+    )
+}
+
+@Composable
+internal fun TradeNotice.text(): String = when (this) {
+    is TradeNotice.Text -> stringResource(textRes)
+    is TradeNotice.Events -> listOfNotNull(
+        if (filled > 0) stringResource(R.string.notice_filled) else null,
+        if (rejected > 0) stringResource(R.string.notice_rejected) else null,
+        reason?.let { "${stringResource(it.labelRes)}: ${NumberFormat.signedMoney(closed, currency)}" },
+        if (isAmbiguous) stringResource(R.string.notice_ambiguous) else null,
+    ).joinToString(" ")
+}
+
+/** Zeitachse des gewählten Charts oder null, wenn im Replay das Datum verdeckt ist. */
+internal fun TradeUiState.axis(series: PriceSeries): TimeAxis {
+    val zone = if (mode == AccountKind.LIVE) ZoneId.systemDefault() else ZoneOffset.UTC
+    return TimeAxis(series.times, series.stepMs, zone)
+}
+
+internal fun TradeUiState.chart(series: PriceSeries): ChartData {
+    val axis = axis(series)
+    val points = sketch?.points.orEmpty().mapIndexed { index, at: Anchor ->
+        Drawing.Mark("point-$index", at, "${index + 1}", above = true)
+    }
+    return ChartData(
+        candles = series.candles,
+        drawings = drawings.mapNotNull { it.toDrawing(axis::indexAt) } + points,
+        indicators = indicators,
+        lines = priceLines(),
+        axis = axis.takeUnless { mode == AccountKind.REPLAY && replay.isHidden },
+        room = ROOM,
+        isWorkspace = true,
+    )
+}

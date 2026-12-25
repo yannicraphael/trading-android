@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.data.content
 
+import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.ChartPath
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.Drawing
@@ -32,6 +33,9 @@ data class CardChart(
     val path: ChartPath,
     val drawings: List<Drawing> = emptyList(),
     val indicators: List<Indicator> = emptyList(),
+    val form: ChartForm = ChartForm.CANDLES,
+    /** Gleiche Prozente ergeben gleiche Abstände, statt gleiche Beträge. */
+    val logarithmic: Boolean = false,
 )
 
 @Serializable

@@ -1,0 +1,210 @@
+package ch.privat.chartcraft.data.user
+
+import android.content.SharedPreferences
+import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.FEE_RATE
+import ch.privat.chartcraft.domain.LEVERAGES
+import ch.privat.chartcraft.domain.MARGIN_SHARES
+import ch.privat.chartcraft.domain.RISK_SHARES
+import ch.privat.chartcraft.domain.currency
+import ch.privat.chartcraft.domain.sizeForRisk
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+const val START_BALANCE = 10_000.0
+
+/** Gilt, bis das erste Konto gespeichert ist. Ohne Zeitpunkt, damit es auf jedem Gerät gleich ist. */
+private fun firstAccount(kind: AccountKind) = newAccount(kind, number = 1, at = 0)
+
+private fun newAccount(kind: AccountKind, number: Int, at: Long) =
+    Account(accountId(kind, number), kind, number, kind.currency, START_BALANCE, openedAt = at, updatedAt = at)
+
+/** Lesen und Speichern können mit `android.database.SQLException` fehlschlagen. */
+class AccountRepository(
+    private val dao: AccountDao,
+    private val now: () -> Long = System::currentTimeMillis,
+    private val newId: () -> String = { UUID.randomUUID().toString() },
+) {
+    /** Stand des jüngsten Kontos dieser Art. */
+    fun ledger(kind: AccountKind): Flow<Ledger> = combine(
+        dao.observeAccounts(),
+        dao.observeDeposits(),
+        dao.observeOrders(),
+        dao.observePositions(),
+    ) { accounts, deposits, orders, positions ->
+        val current = accounts.lastOrNull { it.kind == kind } ?: firstAccount(kind)
+        Ledger(
+            account = current,
+            deposits = deposits.filter { it.accountId == current.id },
+            orders = orders.filter { it.accountId == current.id },
+            positions = positions.filter { it.accountId == current.id },
+        )
+    }
+
+    /** Buchungen aus Übungen über alle Konten, nach der ID ihres [SimTrade]. */
+    val exercisePositions: Flow<Map<String, Position>> = dao.observePositions().map { positions ->
+        positions.filter { it.isExercise }.associateBy { it.id }
+    }
+
+    /** Speichert den Auftrag beim Kurs [price]. false, wenn er nicht gültig ist oder das Geld fehlt. */
+    suspend fun place(
+        ledger: Ledger,
+        request: OrderRequest,
+        price: Double,
+        at: Long = now(),
+        replayId: String? = null,
+    ): Boolean {
+        val change = ledger.place(request, price, at, newId(), replayId) ?: return false
+        save(ledger, change)
+        return true
+    }
+
+    /** Speichert eine Veränderung und mit [replay] zugleich dessen Stand. */
+    suspend fun save(ledger: Ledger, change: LedgerChange, replay: ReplaySession? = null) {
+        val at = now()
+        dao.save(
+            account = ledger.account,
+            replay = replay?.copy(updatedAt = at),
+            orders = change.orders.map { it.copy(updatedAt = at) },
+            positions = change.positions.map { it.copy(updatedAt = at) },
+        )
+    }
+
+    suspend fun deposit(ledger: Ledger, amount: Double) {
+        require(amount > 0) { "Betrag muss positiv sein" }
+        val at = now()
+        dao.deposit(ledger.account, AccountDeposit(newId(), ledger.account.id, amount, at, updatedAt = at))
+    }
+
+    /** Das laufende Replay dieses Kontos, damit es nach einem Neustart der App weitergeht. */
+    suspend fun openReplay(ledger: Ledger): ReplaySession? = dao.openReplay(ledger.account.id)
+
+    /** Beginnt ein Replay und beendet zugleich [previous] mit [change], alles oder nichts. */
+    suspend fun startReplay(
+        ledger: Ledger,
+        dataset: String,
+        timeframe: String,
+        time: Long,
+        hidden: Boolean,
+        previous: ReplaySession?,
+        change: LedgerChange,
+    ): ReplaySession {
+        val at = now()
+        val next = ReplaySession(
+            id = newId(),
+            accountId = ledger.account.id,
+            dataset = dataset,
+            timeframe = timeframe,
+            startTime = time,
+            currentTime = time,
+            hidden = hidden,
+            startedAt = at,
+            finishedAt = null,
+            updatedAt = at,
+        )
+        dao.switchReplay(
+            account = ledger.account,
+            previous = previous?.copy(finishedAt = at, updatedAt = at),
+            next = next,
+            orders = change.orders.map { it.copy(updatedAt = at) },
+            positions = change.positions.map { it.copy(updatedAt = at) },
+        )
+        return next
+    }
+
+    /** Zeichnungen eines Replays oder mit null jene am Live-Markt, die älteste zuerst. */
+    suspend fun drawings(replayId: String?): List<SavedDrawing> = dao.drawings(replayId)
+
+    suspend fun draw(replayId: String?, tool: DrawingTool, points: List<TimePoint>): SavedDrawing {
+        val drawing = SavedDrawing(newId(), replayId, tool.name, points.toJson(), now())
+        dao.addDrawing(drawing)
+        return drawing
+    }
+
+    suspend fun removeDrawing(id: String) = dao.removeDrawing(id)
+
+    /** Beginnt neu mit dem Startbetrag. Das bisherige Konto bleibt gespeichert. */
+    suspend fun restart(ledger: Ledger) {
+        dao.addAccount(ledger.account)
+        dao.addAccount(newAccount(ledger.account.kind, ledger.account.number + 1, now()))
+    }
+
+    /**
+     * Buchung zu einem Trade aus einer Übung, gespeichert wird sie zusammen mit der Übung. Die Stückzahl steht
+     * seit dem Einstieg fest. null, solange der Auftrag wartet.
+     */
+    suspend fun bookingFor(trade: SimTrade, scenarioId: String, riskShare: Double): Position? {
+        val entry = trade.entry ?: return null
+        val at = now()
+        return (dao.position(trade.id) ?: newBooking(trade, entry, scenarioId, riskShare, at)).copy(
+            exit = trade.exit,
+            exitReason = trade.exitReason,
+            ambiguous = trade.ambiguous,
+            closedAt = if (trade.exit == null) null else at,
+            updatedAt = at,
+        )
+    }
+
+    /** Übungen handeln immer ohne Hebel und mit dem ganzen Kontostand. */
+    private suspend fun newBooking(
+        trade: SimTrade,
+        entry: Double,
+        scenarioId: String,
+        riskShare: Double,
+        at: Long,
+    ): Position {
+        val current = ledger(AccountKind.REPLAY).first()
+        dao.addAccount(current.account)
+        val quantity = sizeForRisk(current.balance * riskShare, entry, trade.stopLoss, current.balance)
+        return Position(
+            id = trade.id,
+            accountId = current.account.id,
+            replayId = null,
+            market = scenarioId,
+            direction = trade.direction,
+            quantity = quantity,
+            entry = entry,
+            leverage = 1,
+            margin = quantity * entry,
+            feeRate = FEE_RATE,
+            liquidationPrice = null,
+            stopLoss = trade.stopLoss,
+            takeProfit = trade.takeProfit,
+            openedAt = at,
+            checkedUntil = at,
+            exit = null,
+            exitReason = null,
+            ambiguous = false,
+            closedAt = null,
+            updatedAt = at,
+        )
+    }
+}
+
+private const val RISK = "demoRisk"
+private const val MARGIN = "marginShare"
+private const val LEVERAGE = "leverage"
+
+/** Merkt sich die zuletzt gewählte Grösse und den Hebel auf diesem Gerät. */
+class AccountSettings(private val preferences: SharedPreferences) {
+    var riskShare: Double
+        get() = preferences.getString(RISK, null)?.toDoubleOrNull()?.takeIf { it in RISK_SHARES } ?: DEFAULT_RISK
+        set(value) = preferences.edit().putString(RISK, value.toString()).apply()
+
+    var marginShare: Double
+        get() = preferences.getString(MARGIN, null)?.toDoubleOrNull()?.takeIf { it in MARGIN_SHARES } ?: DEFAULT_MARGIN
+        set(value) = preferences.edit().putString(MARGIN, value.toString()).apply()
+
+    var leverage: Int
+        get() = preferences.getInt(LEVERAGE, 1).takeIf { it in LEVERAGES } ?: 1
+        set(value) = preferences.edit().putInt(LEVERAGE, value).apply()
+
+    private companion object {
+        const val DEFAULT_RISK = 0.01
+        const val DEFAULT_MARGIN = 0.1
+    }
+}

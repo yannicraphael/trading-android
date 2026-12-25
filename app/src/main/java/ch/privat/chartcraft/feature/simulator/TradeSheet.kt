@@ -28,17 +28,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.FEE_RATE
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.RISK_SHARES
 import ch.privat.chartcraft.domain.TradePlan
-import ch.privat.chartcraft.domain.fee
-import ch.privat.chartcraft.domain.positionSize
 import ch.privat.chartcraft.domain.profit
+import ch.privat.chartcraft.domain.sizeForRisk
 import ch.privat.chartcraft.domain.suggestPlan
 import ch.privat.chartcraft.ui.components.ChecklistItem
 import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LabeledValue
+import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PriceField
@@ -59,13 +61,12 @@ internal val CheckItem.textRes: Int
         CheckItem.COUNTER_SCENARIO -> R.string.check_counter_scenario
     }
 
-/** Geld hinter einem Trade im Demokonto. [isLive] wird sofort ausgeführt statt zur nächsten Eröffnung. */
+/** Geld hinter einem Trade im Replay-Konto. */
 class TradeStake(
     val balance: Double,
     val available: Double,
     val riskShare: Double,
     val onSelectRisk: (Double) -> Unit,
-    val isLive: Boolean,
 )
 
 /** Vorgeschlagen sind SL und TP, darum genügt im einfachsten Fall ein Tipp. */
@@ -78,12 +79,10 @@ internal fun TradeSheet(
     onOrder: (TradePlan, Set<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // Kommt inzwischen ein neuer Kurs, bleibt der Vorschlag stehen.
     val suggestion = remember(direction) { suggestPlan(direction, visible) }
     var stopText by rememberSaveable { mutableStateOf(NumberFormat.price(suggestion.stopLoss)) }
     var targetText by rememberSaveable { mutableStateOf(NumberFormat.price(suggestion.takeProfit)) }
     var checked by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    val isLive = stake?.isLive == true
     val draft = TradeDraft(direction, visible.last().close, stopText, targetText)
 
     ModalBottomSheet(
@@ -101,7 +100,7 @@ internal fun TradeSheet(
                 SectionTitle(stringResource(R.string.trade_plan))
                 DirectionLabel(direction)
             }
-            LabeledValue(stringResource(if (isLive) R.string.current_price else R.string.last_close), Modifier.fillMaxWidth()) {
+            LabeledValue(stringResource(R.string.last_close), Modifier.fillMaxWidth()) {
                 NumberText(NumberFormat.price(draft.close))
             }
             PriceField(
@@ -131,10 +130,8 @@ internal fun TradeSheet(
                 }
             }
             stake?.let { Stake(it, draft) }
-            if (!isLive) {
-                Checklist(checked, onToggle = { checked = if (it in checked) checked - it else checked + it })
-            }
-            Note(stringResource(if (isLive) R.string.trade_execution_live else R.string.trade_execution))
+            Checklist(checked, onToggle = { checked = if (it in checked) checked - it else checked + it })
+            Note(stringResource(R.string.trade_execution))
         }
         Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) {
             PrimaryButton(
@@ -154,7 +151,7 @@ internal fun TradeSheet(
     }
 }
 
-/** Risiko wählen und sehen, was der Trade in Franken bedeutet. */
+/** Risiko wählen und sehen, was der Trade in Geld bedeutet. */
 @Composable
 private fun Stake(stake: TradeStake, draft: TradeDraft) {
     SectionTitle(stringResource(R.string.stake_title))
@@ -173,17 +170,17 @@ private fun Stake(stake: TradeStake, draft: TradeDraft) {
         }
     }
     val plan = draft.plan ?: return
-    val quantity = positionSize(plan, draft.close, stake.balance, stake.riskShare, stake.available)
+    val quantity = sizeForRisk(stake.balance * stake.riskShare, draft.close, plan.stopLoss, stake.available)
     fun resultAt(price: Double) =
-        profit(plan.direction, quantity, draft.close, price) - fee(quantity, draft.close) - fee(quantity, price)
+        profit(plan.direction, quantity, draft.close, price) - quantity * (draft.close + price) * FEE_RATE
     LabeledValue(stringResource(R.string.stake_amount), Modifier.fillMaxWidth()) {
-        NumberText(NumberFormat.money(quantity * draft.close))
+        NumberText(NumberFormat.money(quantity * draft.close, Currency.USD))
     }
     LabeledValue(stringResource(R.string.stake_loss), Modifier.fillMaxWidth()) {
-        SignedValue(resultAt(plan.stopLoss), NumberFormat::signedMoney)
+        MoneyChange(resultAt(plan.stopLoss), Currency.USD)
     }
     LabeledValue(stringResource(R.string.stake_gain), Modifier.fillMaxWidth()) {
-        SignedValue(resultAt(plan.takeProfit), NumberFormat::signedMoney)
+        MoneyChange(resultAt(plan.takeProfit), Currency.USD)
     }
     Note(stringResource(R.string.stake_note))
 }

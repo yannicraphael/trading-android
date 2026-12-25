@@ -51,6 +51,7 @@ private val NumberWidth = 40.dp
 fun ContentsRoot(
     onOpenChapter: (String) -> Unit,
     onOpenReference: () -> Unit,
+    onOpenExercises: () -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: BookViewModel = viewModel(factory = BookViewModel.Factory),
 ) {
@@ -62,6 +63,7 @@ fun ContentsRoot(
         onSearch = viewModel::search,
         onOpenChapter = onOpenChapter,
         onOpenReference = onOpenReference,
+        onOpenExercises = onOpenExercises,
         onOpenSettings = onOpenSettings,
         onRetry = viewModel::load,
     )
@@ -75,6 +77,7 @@ fun ContentsScreen(
     onSearch: (String) -> Unit,
     onOpenChapter: (String) -> Unit,
     onOpenReference: () -> Unit,
+    onOpenExercises: () -> Unit,
     onOpenSettings: () -> Unit,
     onRetry: () -> Unit,
 ) {
@@ -84,7 +87,7 @@ fun ContentsScreen(
         }
         item(key = "search") { SearchField(query, onSearch) }
         if (book is LoadState.Ready) {
-            chapters(book.data.search(query), query.isBlank(), onSearch, onOpenChapter, onOpenReference)
+            chapters(book.data.search(query), query.isBlank(), onSearch, onOpenChapter, onOpenReference, onOpenExercises)
         } else {
             item(key = "state") {
                 StateContainer(state = book, onRetry = onRetry, skeleton = { ContentsSkeleton() }) {}
@@ -99,6 +102,7 @@ private fun LazyListScope.chapters(
     onSearch: (String) -> Unit,
     onOpenChapter: (String) -> Unit,
     onOpenReference: () -> Unit,
+    onOpenExercises: () -> Unit,
 ) {
     if (parts.isEmpty()) {
         item(key = "empty") {
@@ -118,6 +122,15 @@ private fun LazyListScope.chapters(
         }
     }
     if (isComplete) {
+        item(key = "practice") { PartTitle(stringResource(R.string.practice)) }
+        item(key = "exercises") {
+            EntryRow(
+                number = stringResource(R.string.practice_letter),
+                title = stringResource(R.string.exercises),
+                text = stringResource(R.string.exercises_summary),
+                onClick = onOpenExercises,
+            )
+        }
         item(key = "appendix") { PartTitle(stringResource(R.string.appendix)) }
         item(key = "reference") {
             EntryRow(

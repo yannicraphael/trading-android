@@ -10,18 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -40,6 +36,7 @@ import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.ScreenHeader
+import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
@@ -52,6 +49,8 @@ fun SettingsRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val source by viewModel.source.collectAsStateWithLifecycle()
+    val keyLost by viewModel.keyLost.collectAsStateWithLifecycle()
+    val connectedBooks by viewModel.connectedBooks.collectAsStateWithLifecycle()
     val backup by backupViewModel.state.collectAsStateWithLifecycle()
     val backupActions = rememberBackupActions(backupViewModel)
     Column(Modifier.fillMaxSize()) {
@@ -63,9 +62,9 @@ fun SettingsRoot(
                 .padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            PriceSource(source, state, onSave = viewModel::saveKey, onRemove = viewModel::removeKey)
+            PriceSource(source, keyLost, state, onSave = viewModel::saveKey, onRemove = viewModel::removeKey)
+            OwnBooks(connectedBooks, state.bookMessage, viewModel)
             BackupSection(backup, backupActions)
-            RestartAccount(state.accountMessage, onRestart = viewModel::restartAccount)
             AboutApp()
         }
     }
@@ -77,6 +76,7 @@ fun SettingsRoot(
 @Composable
 private fun PriceSource(
     source: MarketSource,
+    keyLost: Boolean,
     state: SettingsUiState,
     onSave: (String) -> Unit,
     onRemove: () -> Unit,
@@ -88,13 +88,14 @@ private fun PriceSource(
         if (source == MarketSource.BITPANDA) {
             Text(stringResource(R.string.key_active), style = MaterialTheme.typography.bodyLarge)
             state.keyMessage?.let { MessageRow(it) }
-            OutlinedButton(
+            SecondaryButton(
                 onClick = onRemove,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = Sizes.touchTarget),
             ) { Text(stringResource(R.string.key_remove)) }
         } else {
+            if (keyLost) MessageRow(SettingsMessage(R.string.key_lost, isError = true))
             Text(stringResource(R.string.key_intro), style = MaterialTheme.typography.bodyLarge)
             OutlinedTextField(
                 value = text,
@@ -113,39 +114,6 @@ private fun PriceSource(
             )
             Note(stringResource(R.string.key_note))
         }
-    }
-}
-
-@Composable
-private fun RestartAccount(message: SettingsMessage?, onRestart: () -> Unit) {
-    var confirm by rememberSaveable { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        SectionTitle(stringResource(R.string.demo_title))
-        message?.let { MessageRow(it) }
-        OutlinedButton(
-            onClick = { confirm = true },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = Sizes.touchTarget),
-        ) { Text(stringResource(R.string.restart_account)) }
-    }
-    if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.restart_title)) },
-            text = { Text(stringResource(R.string.restart_text)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirm = false
-                        onRestart()
-                    },
-                ) { Text(stringResource(R.string.restart_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
     }
 }
 

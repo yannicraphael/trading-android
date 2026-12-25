@@ -3,13 +3,16 @@ package ch.privat.chartcraft.feature.book
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -17,11 +20,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.books.startPages
 import ch.privat.chartcraft.data.content.Book as SourceBook
 import ch.privat.chartcraft.data.content.BookSource
 import ch.privat.chartcraft.data.content.Lesson
 import ch.privat.chartcraft.data.content.LessonBlock
 import ch.privat.chartcraft.ui.components.SectionTitle
+import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private const val TABULAR_NUMBERS = "tnum"
@@ -104,9 +109,13 @@ private fun TableRow(cells: List<String>, style: TextStyle) {
     }
 }
 
-/** Wo sich das Thema in den drei Büchern nachlesen lässt. */
+/** Wo sich das Thema in den drei Büchern nachlesen lässt. Bei [connected] Büchern öffnet jede Seitenangabe das PDF. */
 @Composable
-internal fun Sources(sources: List<BookSource>) {
+internal fun Sources(
+    sources: List<BookSource>,
+    connected: Set<SourceBook>,
+    onOpenPage: (SourceBook, page: Int) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         SectionTitle(stringResource(R.string.lesson_sources))
         sources.forEach { source ->
@@ -115,6 +124,16 @@ internal fun Sources(sources: List<BookSource>) {
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TABULAR_NUMBERS),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (source.book in connected) {
+                FlowRow {
+                    startPages(source.pages).forEach { (range, first) ->
+                        TextButton(
+                            onClick = { onOpenPage(source.book, first) },
+                            modifier = Modifier.heightIn(min = Sizes.touchTarget),
+                        ) { Text(stringResource(R.string.pdf_open, range)) }
+                    }
+                }
+            }
         }
     }
 }
@@ -123,9 +142,17 @@ internal fun Sources(sources: List<BookSource>) {
 private fun lessonText(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = TABULAR_NUMBERS)
 
 @get:StringRes
-private val SourceBook.titleRes: Int
+internal val SourceBook.titleRes: Int
     get() = when (this) {
         SourceBook.SALOMON -> R.string.book_salomon
         SourceBook.MURPHY -> R.string.book_murphy
         SourceBook.ROLLER -> R.string.book_roller
+    }
+
+@get:StringRes
+internal val SourceBook.shortTitleRes: Int
+    get() = when (this) {
+        SourceBook.SALOMON -> R.string.book_salomon_short
+        SourceBook.MURPHY -> R.string.book_murphy_short
+        SourceBook.ROLLER -> R.string.book_roller_short
     }

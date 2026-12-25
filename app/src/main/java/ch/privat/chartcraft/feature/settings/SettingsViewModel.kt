@@ -1,7 +1,6 @@
 package ch.privat.chartcraft.feature.settings
 
-import android.database.SQLException
-import android.util.Log
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -10,16 +9,16 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ch.privat.chartcraft.ChartCraftApplication
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.books.BookFiles
+import ch.privat.chartcraft.data.content.Book
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.market.MarketSource
-import ch.privat.chartcraft.data.user.DemoRepository
-import ch.privat.chartcraft.feature.demo.textRes
+import ch.privat.chartcraft.feature.trade.textRes
 import java.security.GeneralSecurityException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -27,14 +26,16 @@ data class SettingsUiState(
     /** Der Schlüssel wird gerade bei Bitpanda geprüft. */
     val checkingKey: Boolean = false,
     val keyMessage: SettingsMessage? = null,
-    val accountMessage: SettingsMessage? = null,
+    val bookMessage: SettingsMessage? = null,
 )
 
 data class SettingsMessage(@StringRes val textRes: Int, val isError: Boolean)
 
-class SettingsViewModel(private val market: MarketRepository, private val demo: DemoRepository) : ViewModel() {
+class SettingsViewModel(private val market: MarketRepository, private val books: BookFiles) : ViewModel() {
 
     val source: StateFlow<MarketSource> = market.source
+    val keyLost: StateFlow<Boolean> = market.keyLost
+    val connectedBooks: StateFlow<Set<Book>> = books.connected
 
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
@@ -67,24 +68,28 @@ class SettingsViewModel(private val market: MarketRepository, private val demo: 
         _state.update { it.copy(keyMessage = SettingsMessage(R.string.key_removed, isError = false)) }
     }
 
-    fun restartAccount() {
+    fun connectBook(book: Book, uri: Uri) {
         viewModelScope.launch {
-            val message = try {
-                demo.restart(demo.ledger.first())
-                SettingsMessage(R.string.restart_done, isError = false)
-            } catch (e: SQLException) {
-                Log.e("ChartCraft", "Demokonto nicht neu gestartet", e)
-                SettingsMessage(R.string.save_error, isError = true)
-            }
-            _state.update { it.copy(accountMessage = message) }
+            val isConnected = books.connect(book, uri)
+            showBookMessage(if (isConnected) R.string.pdf_connected else R.string.pdf_unreadable, isError = !isConnected)
         }
     }
+
+    fun disconnectBook(book: Book) {
+        books.disconnect(book)
+        showBookMessage(R.string.pdf_removed, isError = false)
+    }
+
+    fun showNoFilePicker() = showBookMessage(R.string.backup_no_picker, isError = true)
+
+    private fun showBookMessage(@StringRes textRes: Int, isError: Boolean) =
+        _state.update { it.copy(bookMessage = SettingsMessage(textRes, isError)) }
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
-                SettingsViewModel(container.market, container.demo)
+                SettingsViewModel(container.market, container.books)
             }
         }
     }

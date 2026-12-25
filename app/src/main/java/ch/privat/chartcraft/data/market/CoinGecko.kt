@@ -1,12 +1,15 @@
 package ch.privat.chartcraft.data.market
 
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.PriceSpan
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 private const val BASE = "https://api.coingecko.com/api/v3"
+private const val HALF_HOUR_MS = 1_800_000L
+private const val FOUR_HOURS_MS = 14_400_000L
 private const val DAY_MS = 86_400_000L
 private const val MAX_DAYS = 365L
 
@@ -31,17 +34,23 @@ class CoinGecko(private val get: HttpGet) : MarketData {
         return LivePrice(answer.chf, answer.updatedAt * 1000)
     }
 
-    override suspend fun candles(range: ChartRange): List<Candle> {
-        val days = when (range) {
-            ChartRange.DAY -> 1
-            ChartRange.WEEK -> 7
-            ChartRange.MONTH -> 30
-            ChartRange.YEAR -> 365
+    override suspend fun candles(range: ChartRange): PriceSeries {
+        val (days, stepMs) = when (range) {
+            ChartRange.DAY -> 1 to HALF_HOUR_MS
+            ChartRange.WEEK -> 7 to FOUR_HOURS_MS
+            ChartRange.MONTH -> 30 to FOUR_HOURS_MS
+            ChartRange.YEAR -> 365 to 4 * DAY_MS
         }
         return parse {
-            json.decodeFromString<List<List<Double>>>(
+            val rows = json.decodeFromString<List<List<Double>>>(
                 get("$BASE/coins/bitcoin/ohlc?vs_currency=chf&days=$days", emptyMap()),
-            ).map { (_, open, high, low, close) -> Candle(open, high, low, close, volume = 0) }
+            )
+            PriceSeries(
+                candles = rows.map { (_, open, high, low, close) -> Candle(open, high, low, close, volume = 0) },
+                // CoinGecko nennt laut Anleitung das Ende jeder Kerze.
+                times = rows.map { it.first().toLong() - stepMs },
+                stepMs = stepMs,
+            )
         }
     }
 
@@ -51,7 +60,7 @@ class CoinGecko(private val get: HttpGet) : MarketData {
         return parse {
             json.decodeFromString<ChartAnswer>(
                 get("$BASE/coins/bitcoin/market_chart?vs_currency=chf&days=$days", emptyMap()),
-            ).prices.map { (time, price) -> PriceSpan(time.toLong(), price, price) }
+            ).prices.map { (time, price) -> PriceSpan(time.toLong(), price) }
         }.filter { it.time > since }
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.content.Book as SourceBook
 import ch.privat.chartcraft.data.content.CardChart
 import ch.privat.chartcraft.data.content.TheoryCard
 import ch.privat.chartcraft.domain.candles
@@ -60,10 +61,14 @@ fun ChapterRoot(
     chapterId: String,
     onBack: () -> Unit,
     onOpenChapter: (String) -> Unit,
+    onOpenPage: (SourceBook, page: Int) -> Unit,
     viewModel: BookViewModel = viewModel(factory = BookViewModel.Factory),
 ) {
     val book by viewModel.book.collectAsStateWithLifecycle()
+    val connected by viewModel.connectedBooks.collectAsStateWithLifecycle()
     ChapterScreen(
+        connected = connected,
+        onOpenPage = onOpenPage,
         state = book.map { all -> all.chapter(chapterId)?.let { OpenChapter(it, all.before(it), all.after(it)) } },
         onBack = onBack,
         onOpenChapter = onOpenChapter,
@@ -75,6 +80,8 @@ fun ChapterRoot(
 @Composable
 fun ChapterScreen(
     state: LoadState<OpenChapter?>,
+    connected: Set<SourceBook>,
+    onOpenPage: (SourceBook, page: Int) -> Unit,
     onBack: () -> Unit,
     onOpenChapter: (String) -> Unit,
     onRetry: () -> Unit,
@@ -94,14 +101,19 @@ fun ChapterScreen(
                 )
             } else {
                 // Jedes Kapitel beginnt oben.
-                key(open.chapter.id) { ChapterContent(open, onOpenChapter) }
+                key(open.chapter.id) { ChapterContent(open, connected, onOpenPage, onOpenChapter) }
             }
         }
     }
 }
 
 @Composable
-private fun ChapterContent(open: OpenChapter, onOpenChapter: (String) -> Unit) {
+private fun ChapterContent(
+    open: OpenChapter,
+    connected: Set<SourceBook>,
+    onOpenPage: (SourceBook, page: Int) -> Unit,
+    onOpenChapter: (String) -> Unit,
+) {
     val card = open.chapter.card
     Column(
         modifier = Modifier
@@ -119,7 +131,7 @@ private fun ChapterContent(open: OpenChapter, onOpenChapter: (String) -> Unit) {
         }
         KeyPoints(card)
         if (open.chapter.questions.isNotEmpty()) ChapterQuiz(open.chapter.questions)
-        card.lesson?.let { Sources(it.sources) }
+        card.lesson?.let { Sources(it.sources, connected, onOpenPage) }
         PageTurner(open, onOpenChapter)
     }
 }
@@ -168,6 +180,7 @@ private fun PageTurner(open: OpenChapter, onOpenChapter: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         open.after?.let { next ->
             Button(
+                shape = MaterialTheme.shapes.medium,
                 onClick = { onOpenChapter(next.id) },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -200,7 +213,7 @@ private fun PageTurner(open: OpenChapter, onOpenChapter: (String) -> Unit) {
 
 @Composable
 internal fun SchemaChart(chart: CardChart) {
-    val data = remember(chart) { ChartData(chart.path.candles(), chart.drawings, chart.indicators) }
+    val data = remember(chart) { chart.toData() }
     var viewport by rememberChartViewport(data.candles.size, key = chart)
     CandleChart(
         data = data,
@@ -212,6 +225,14 @@ internal fun SchemaChart(chart: CardChart) {
             .height(SchemaHeight),
     )
 }
+
+private fun CardChart.toData() = ChartData(
+    candles = path.candles(),
+    drawings = drawings,
+    indicators = indicators,
+    form = form,
+    logarithmic = logarithmic,
+)
 
 @Composable
 private fun ChapterSkeleton() {

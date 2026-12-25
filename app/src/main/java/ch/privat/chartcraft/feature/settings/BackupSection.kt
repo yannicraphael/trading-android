@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import ch.privat.chartcraft.data.user.backup.BackupChanges
 import ch.privat.chartcraft.data.user.backup.Changes
 import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.ui.components.Note
+import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
@@ -74,6 +74,7 @@ fun BackupSection(state: BackupUiState, actions: BackupActions) {
             style = MaterialTheme.typography.bodyLarge,
         )
         Button(
+            shape = MaterialTheme.shapes.medium,
             onClick = actions.onExport,
             enabled = !state.busy,
             modifier = Modifier
@@ -82,7 +83,7 @@ fun BackupSection(state: BackupUiState, actions: BackupActions) {
         ) {
             Text(stringResource(if (state.busy) R.string.backup_busy else R.string.backup_export))
         }
-        OutlinedButton(
+        SecondaryButton(
             onClick = actions.onImport,
             enabled = !state.busy,
             modifier = Modifier
@@ -111,8 +112,12 @@ fun ImportDialog(changes: BackupChanges, onConfirm: () -> Unit, onDismiss: () ->
                 ChangesLine(R.plurals.sim_session_count, changes.simSessions)
                 ChangesLine(R.plurals.sim_trade_count, changes.simTrades)
                 ChangesLine(R.plurals.sim_drawing_count, changes.simDrawings)
-                ChangesLine(R.plurals.demo_account_count, changes.demoAccounts)
-                ChangesLine(R.plurals.demo_trade_count, changes.demoTrades)
+                ChangesLine(R.plurals.account_count, changes.accounts)
+                ChangesLine(R.plurals.deposit_count, changes.deposits)
+                ChangesLine(R.plurals.replay_count, changes.replays)
+                ChangesLine(R.plurals.order_count, changes.orders)
+                ChangesLine(R.plurals.position_count, changes.positions)
+                ChangesLine(R.plurals.chart_drawing_count, changes.drawings)
                 Text(stringResource(R.string.backup_preview_note), Modifier.padding(top = Spacing.s))
             }
         },

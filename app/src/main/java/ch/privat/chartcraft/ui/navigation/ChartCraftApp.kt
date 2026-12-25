@@ -1,10 +1,12 @@
 package ch.privat.chartcraft.ui.navigation
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -25,27 +27,43 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import ch.privat.chartcraft.feature.book.ChapterRoot
 import ch.privat.chartcraft.feature.book.ContentsRoot
+import ch.privat.chartcraft.feature.book.PdfRoot
 import ch.privat.chartcraft.feature.book.ReferenceRoot
-import ch.privat.chartcraft.feature.demo.DemoRoot
 import ch.privat.chartcraft.feature.settings.SettingsRoot
 import ch.privat.chartcraft.feature.simulator.SimulatorRoot
 import ch.privat.chartcraft.feature.simulator.SimulatorUiState
 import ch.privat.chartcraft.feature.simulator.SimulatorViewModel
+import ch.privat.chartcraft.feature.trade.AccountRoot
+import ch.privat.chartcraft.feature.trade.TradeRoot
+import ch.privat.chartcraft.feature.trade.TradeViewModel
+import ch.privat.chartcraft.feature.trade.isSheetOpen
 import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
+import ch.privat.chartcraft.ui.components.RowDivider
+import ch.privat.chartcraft.ui.theme.Elevations
 
 @Composable
-fun ChartCraftApp(simulatorViewModel: SimulatorViewModel = viewModel(factory = SimulatorViewModel.Factory)) {
+fun ChartCraftApp(
+    simulatorViewModel: SimulatorViewModel = viewModel(factory = SimulatorViewModel.Factory),
+    tradeViewModel: TradeViewModel = viewModel(factory = TradeViewModel.Factory),
+) {
     val navigator = rememberAppNavigator()
     val simulator by simulatorViewModel.state.collectAsStateWithLifecycle()
-    val simulatorRunning = (simulator as? LoadState.Ready)?.data is SimulatorUiState.Running
+    val trade by tradeViewModel.state.collectAsStateWithLifecycle()
+    // In der laufenden Übung und beim Auftragsblatt stört die Leiste und kostet Platz.
+    val hidesBar = when (navigator.currentRoute) {
+        SimulatorRoute -> (simulator as? LoadState.Ready)?.data is SimulatorUiState.Running
+        ChartRoute -> trade.isSheetOpen
+        else -> false
+    }
 
     val entryProvider = entryProvider<NavKey> {
         entry<ContentsRoute> {
             ContentsRoot(
                 onOpenChapter = { navigator.open(ChapterRoute(it)) },
                 onOpenReference = { navigator.open(ReferenceRoute) },
-                onOpenSettings = { navigator.open(SettingsRoute(AppTab.BOOK)) },
+                onOpenExercises = { navigator.open(SimulatorRoute) },
+                onOpenSettings = { navigator.open(SettingsRoute(AppTab.KNOWLEDGE)) },
             )
         }
         entry<ChapterRoute> { route ->
@@ -53,28 +71,42 @@ fun ChartCraftApp(simulatorViewModel: SimulatorViewModel = viewModel(factory = S
                 chapterId = route.cardId,
                 onBack = navigator::goBack,
                 onOpenChapter = { navigator.replace(ChapterRoute(it, route.tab)) },
+                onOpenPage = { book, page -> navigator.open(PdfRoute(book, page, route.tab)) },
             )
         }
+        entry<PdfRoute> { route -> PdfRoot(route.book, route.page, onBack = navigator::goBack) }
         entry<ReferenceRoute> {
             ReferenceRoot(onBack = navigator::goBack, onOpenChapter = { navigator.open(ChapterRoute(it)) })
         }
         entry<SimulatorRoute> {
             SimulatorRoot(
-                onOpenCard = { navigator.open(ChapterRoute(it, AppTab.SIMULATOR)) },
+                onOpenCard = { navigator.open(ChapterRoute(it)) },
+                onBack = navigator::goBack,
                 viewModel = simulatorViewModel,
             )
         }
-        entry<DemoRoute> { DemoRoot(onOpenSettings = { navigator.open(SettingsRoute(AppTab.DEMO)) }) }
+        entry<ChartRoute> {
+            TradeRoot(
+                onOpenChapter = { navigator.open(ChapterRoute(it, AppTab.CHART)) },
+                onOpenAccount = { navigator.openRoot(AppTab.ACCOUNT) },
+                onOpenSettings = { navigator.open(SettingsRoute(AppTab.CHART)) },
+                viewModel = tradeViewModel,
+            )
+        }
+        entry<AccountRoute> {
+            AccountRoot(
+                onOpenChart = { navigator.openRoot(AppTab.CHART) },
+                onOpenSettings = { navigator.open(SettingsRoute(AppTab.ACCOUNT)) },
+                viewModel = tradeViewModel,
+            )
+        }
         entry<SettingsRoute> { SettingsRoot(onBack = navigator::goBack) }
     }
 
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            // In der laufenden Übung stört die Leiste und kostet Platz.
-            if (navigator.currentRoute != SimulatorRoute || !simulatorRunning) {
-                AppNavigationBar(navigator.currentTab, navigator::selectTab)
-            }
+            if (!hidesBar) AppNavigationBar(navigator.currentTab, navigator::selectTab)
         },
     ) { innerPadding ->
         NavDisplay(
@@ -102,18 +134,21 @@ private fun AppNavigator.visibleEntries(entryProvider: (NavKey) -> NavEntry<NavK
 
 @Composable
 private fun AppNavigationBar(currentTab: AppTab, onSelect: (AppTab) -> Unit) {
-    NavigationBar {
-        AppTab.entries.forEach { tab ->
-            NavigationBarItem(
-                selected = tab == currentTab,
-                onClick = { onSelect(tab) },
-                icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
-                label = {
-                    LimitedFontScale {
-                        Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                },
-            )
+    Column {
+        RowDivider()
+        NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = Elevations.flat) {
+            AppTab.entries.forEach { tab ->
+                NavigationBarItem(
+                    selected = tab == currentTab,
+                    onClick = { onSelect(tab) },
+                    icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
+                    label = {
+                        LimitedFontScale {
+                            Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    },
+                )
+            }
         }
     }
 }

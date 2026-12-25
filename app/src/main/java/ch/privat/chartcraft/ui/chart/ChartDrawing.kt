@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -16,6 +17,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.FibLevel
 import ch.privat.chartcraft.domain.NumberFormat
@@ -26,7 +28,11 @@ import kotlin.math.ceil
 
 private const val VOLUME_SHARE = 0.18f
 /** Ein Indikator mit eigenem Feld ersetzt das Volumen und braucht mehr Höhe. */
-private const val PANE_SHARE = 0.32f
+private const val PANE_SHARE = 0.28f
+private const val TWO_PANES_SHARE = 0.42f
+private val TimeAxisHeight = 18.dp
+/** Kleinster Abstand zweier Zeiten auf der Achse. */
+private val TimeLabelDistance = 72.dp
 private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
 private const val ZONE_ALPHA = 0.18f
@@ -36,6 +42,8 @@ private val IMPORTANT_RATIOS = listOf(0.618, 0.382, 0.5, 1.0, 1.618)
 
 /** Rechts von den Fibonacci-Beschriftungen am linken Rand. */
 private const val LINE_LABEL_AT = 0.25f
+private const val LINE_LABEL_STEP = 0.33f
+private const val LINE_LABEL_COLUMNS = 2
 
 internal class ChartStyle(val colors: ColorScheme, val trading: TradingColors, val label: TextStyle)
 
@@ -46,9 +54,9 @@ internal class Plot(val area: Rect, val viewport: ChartViewport, val range: Pric
     /** Mitte der Kerze [index]. */
     fun x(index: Number): Float = area.left + (index.toFloat() - viewport.firstIndex + 0.5f) * candleWidth
 
-    fun y(price: Double): Float = area.top + ((range.high - price) / range.size).toFloat() * area.height
+    fun y(price: Double): Float = area.top + range.fractionOf(price).toFloat() * area.height
 
-    fun price(y: Float): Double = range.high - (y - area.top) / area.height * range.size
+    fun price(y: Float): Double = range.priceAt(((y - area.top) / area.height).toDouble())
 
     fun point(anchor: Anchor) = Offset(x(anchor.index), y(anchor.price))
 
@@ -58,16 +66,32 @@ internal class Plot(val area: Rect, val viewport: ChartViewport, val range: Pric
 }
 
 /** Zeichnen und Antippen rechnen mit demselben Feld, sonst läge ein Punkt neben dem Finger. */
-internal fun Density.chartPlot(data: ChartData, viewport: ChartViewport, size: Size, axisWidth: Float): Plot {
+internal fun Density.chartPlot(
+    data: ChartData,
+    viewport: ChartViewport,
+    size: Size,
+    axisWidth: Float,
+    manualRange: PriceRange? = null,
+): Plot {
     val first = viewport.firstIndex.toInt().coerceIn(0, data.candles.lastIndex)
     val last = ceil(viewport.lastIndex).toInt().coerceIn(first + 1, data.candles.size)
-    val area = Rect(0f, 0f, size.width - axisWidth, size.height - lowerAreaHeight(data, size) - 4.dp.toPx())
-    val range = priceRange(data.candles.subList(first, last), data.drawings, data.lines)
+    val bottom = size.height - timeAxisHeight(data) - lowerAreaHeight(data, size) - 4.dp.toPx()
+    val area = Rect(0f, 0f, size.width - axisWidth, bottom)
+    val range = manualRange
+        ?: priceRange(data.candles.subList(first, last), data.drawings, data.lines, data.isWorkspace, data.logarithmic)
     return Plot(area, viewport, range, first until last)
 }
 
-private fun lowerAreaHeight(data: ChartData, size: Size): Float =
-    size.height * if (data.indicators.none { it.ownPane }) VOLUME_SHARE else PANE_SHARE
+private fun Density.timeAxisHeight(data: ChartData): Float = if (data.axis == null) 0f else TimeAxisHeight.toPx()
+
+/** Höhe aller Felder unter dem Kurs. Im Arbeits-Chart liegt das Volumen hinter den Kerzen. */
+private fun lowerAreaHeight(data: ChartData, size: Size): Float = size.height * when (data.panes.size) {
+    0 -> if (data.isWorkspace || !data.hasVolume) 0f else VOLUME_SHARE
+    1 -> PANE_SHARE
+    else -> TWO_PANES_SHARE
+}
+
+private val ChartData.panes get() = indicators.filter { it.ownPane }
 
 /**
  * Gezeichnet wird nur der sichtbare Ausschnitt. Rechts bleibt [axisWidth] für die Preise frei.
@@ -76,25 +100,36 @@ private fun lowerAreaHeight(data: ChartData, size: Size): Float =
 internal fun DrawScope.drawChart(
     data: ChartData,
     viewport: ChartViewport,
+    manualRange: PriceRange?,
     crosshair: Offset?,
     axisWidth: Float,
     style: ChartStyle,
     measurer: TextMeasurer,
 ) {
     if (data.candles.isEmpty()) return
-    val plot = chartPlot(data, viewport, size, axisWidth)
+    val plot = chartPlot(data, viewport, size, axisWidth, manualRange)
     val area = plot.area
     val shown = plot.shown
     val first = shown.first
     val visible = data.candles.slice(shown)
-    val pane = data.indicators.firstOrNull { it.ownPane }
+    val panes = data.panes
     val lowerHeight = lowerAreaHeight(data, size)
+    val bottom = size.height - timeAxisHeight(data)
 
-    drawGrid(plot, style)
-    clipRect(right = area.right) {
-        if (pane == null) drawVolume(visible, first, plot, lowerHeight, style)
+    val times = data.axis?.labels(viewport, plot.candleWidth, TimeLabelDistance.toPx()).orEmpty()
+    drawGrid(plot, times, bottom, style)
+    clipRect(right = area.right, bottom = if (panes.isEmpty()) bottom else area.bottom) {
+        if (data.hasVolume && data.isWorkspace) {
+            drawVolume(visible, first, plot, area.bottom, area.height * VOLUME_SHARE, style)
+        } else if (data.hasVolume && panes.isEmpty()) {
+            drawVolume(visible, first, plot, bottom, lowerHeight, style)
+        }
         data.drawings.filterIsInstance<Drawing.Zone>().forEach { drawZone(it, plot, style) }
-        visible.forEachIndexed { offset, candle -> drawCandle(candle, first + offset, plot, style) }
+        when (data.form) {
+            ChartForm.CANDLES -> visible.forEachIndexed { offset, it -> drawCandle(it, first + offset, plot, style) }
+            ChartForm.BARS -> visible.forEachIndexed { offset, it -> drawBar(it, first + offset, plot, style) }
+            ChartForm.LINE -> drawCloses(visible, first, plot, style)
+        }
     }
     clipRect(right = area.right, bottom = area.bottom) {
         data.indicators.filterNot { it.ownPane }.forEach { indicator ->
@@ -102,18 +137,25 @@ internal fun DrawScope.drawChart(
         }
         data.drawings.forEach { drawDrawing(it, plot, style, measurer) }
         drawFibLevels(data.drawings, plot, style, measurer)
-        data.lines.forEach { drawPriceLine(it, plot, style, measurer) }
+        drawPriceLines(data.lines, plot, style, measurer)
     }
     drawAxisLabels(plot, style, measurer)
-    if (pane != null) {
-        val paneArea = Rect(0f, size.height - lowerHeight, area.right, size.height)
+    panes.forEachIndexed { index, pane ->
+        val height = lowerHeight / panes.size
+        val top = bottom - lowerHeight + index * height
         val values = data.indicatorValues.getValue(pane)
-        drawPane(pane, values, shown, paneArea, plot.candleWidth, plot::x, style, measurer)
+        drawPane(pane, values, shown, Rect(0f, top, area.right, top + height), plot.candleWidth, plot::x, style, measurer)
     }
-    if (crosshair != null) drawCrosshair(crosshair, plot, style, measurer)
+    times.forEach { (index, text) -> drawTime(text, plot.x(index), bottom, style.colors.onSurfaceVariant, style, measurer) }
+    if (data.isWorkspace) drawLastPrice(data.candles.last(), plot, style, measurer)
+    if (crosshair != null) drawCrosshair(crosshair, data, plot, bottom, style, measurer)
 }
 
-private fun DrawScope.drawGrid(plot: Plot, style: ChartStyle) {
+private fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bottom: Float, style: ChartStyle) {
+    times.forEach { (index, _) ->
+        val x = plot.x(index)
+        drawLine(style.trading.chartGrid, Offset(x, 0f), Offset(x, bottom), 1.dp.toPx())
+    }
     axisSteps(plot.range, GRID_LINES).forEach { price ->
         val y = plot.y(price)
         drawLine(style.trading.chartGrid, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
@@ -125,6 +167,33 @@ private fun DrawScope.drawAxisLabels(plot: Plot, style: ChartStyle, measurer: Te
         val color = style.colors.onSurfaceVariant
         drawLabel(NumberFormat.price(price), size.width, plot.y(price), color, style, measurer, 1f)
     }
+}
+
+private fun DrawScope.drawTime(
+    text: String,
+    x: Float,
+    top: Float,
+    color: Color,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+) {
+    val layout = measurer.measure(text, style.label)
+    val left = (x - layout.size.width / 2f).coerceIn(0f, (size.width - layout.size.width).coerceAtLeast(0f))
+    drawText(layout, color, Offset(left, top + 1.dp.toPx()))
+}
+
+/** Gepunktete Linie und Preis in der Farbe der letzten Kerze. Die Form unterscheidet sie von allen anderen Marken. */
+private fun DrawScope.drawLastPrice(candle: Candle, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val trading = style.trading
+    val y = plot.y(candle.close).coerceIn(plot.area.top, plot.area.bottom)
+    val dots = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
+    val line = if (candle.isRising) trading.bullish else trading.bearish
+    if (candle.close in plot.range.low..plot.range.high) {
+        drawLine(line, Offset(0f, y), Offset(plot.area.right, y), 1.dp.toPx(), pathEffect = dots)
+    }
+    val background = if (candle.isRising) trading.bullishContainer else trading.bearishContainer
+    val color = if (candle.isRising) trading.onBullishContainer else trading.onBearishContainer
+    drawLabel(NumberFormat.price(candle.close), size.width, y, color, style, measurer, 1f, background)
 }
 
 /** Steigend ist hohl, fallend gefüllt. So bleibt die Richtung auch ohne Farbe erkennbar. */
@@ -151,14 +220,40 @@ private fun DrawScope.drawCandle(candle: Candle, index: Int, plot: Plot, style: 
     }
 }
 
-private fun DrawScope.drawVolume(visible: List<Candle>, first: Int, plot: Plot, maxHeight: Float, style: ChartStyle) {
+/** Die Eröffnung zeigt nach links, der Schluss nach rechts. */
+private fun DrawScope.drawBar(candle: Candle, index: Int, plot: Plot, style: ChartStyle) {
+    val color = if (candle.isRising) style.trading.bullish else style.trading.bearish
+    val x = plot.x(index)
+    val stroke = 1.5.dp.toPx().coerceAtMost(plot.candleWidth / 3)
+    val arm = plot.candleWidth * BODY_SHARE / 2
+    val open = plot.y(candle.open)
+    val close = plot.y(candle.close)
+    drawLine(color, Offset(x, plot.y(candle.high)), Offset(x, plot.y(candle.low)), stroke)
+    drawLine(color, Offset(x - arm, open), Offset(x, open), stroke)
+    drawLine(color, Offset(x, close), Offset(x + arm, close), stroke)
+}
+
+/** Verbindet nur die Schlusskurse. */
+private fun DrawScope.drawCloses(visible: List<Candle>, first: Int, plot: Plot, style: ChartStyle) {
+    val points = visible.mapIndexed { offset, candle -> Offset(plot.x(first + offset), plot.y(candle.close)) }
+    points.zipWithNext().forEach { (a, b) -> drawLine(style.colors.onSurface, a, b, 2.dp.toPx(), StrokeCap.Round) }
+}
+
+private fun DrawScope.drawVolume(
+    visible: List<Candle>,
+    first: Int,
+    plot: Plot,
+    bottom: Float,
+    maxHeight: Float,
+    style: ChartStyle,
+) {
     val max = visible.maxOf { it.volume }.coerceAtLeast(1)
     val width = plot.candleWidth * BODY_SHARE
     visible.forEachIndexed { offset, candle ->
         val height = maxHeight * candle.volume / max
         drawRect(
             color = style.colors.outline.copy(alpha = VOLUME_ALPHA),
-            topLeft = Offset(plot.x(first + offset) - width / 2, size.height - height),
+            topLeft = Offset(plot.x(first + offset) - width / 2, bottom - height),
             size = Size(width, height),
         )
     }
@@ -177,13 +272,23 @@ private fun DrawScope.drawZone(zone: Drawing.Zone, plot: Plot, style: ChartStyle
 
 private fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
     val line = 2.dp.toPx()
-    val color = style.colors.primary
+    val color = style.trading.drawing
     when (drawing) {
         is Drawing.TrendLine -> drawLine(color, plot.point(drawing.a), plot.point(drawing.b), line)
         is Drawing.HorizontalLine -> {
             val y = plot.y(drawing.price)
             drawLine(color, Offset(0f, y), Offset(size.width, y), line)
         }
+        is Drawing.Ray -> drawRay(plot.point(drawing.a), plot.point(drawing.b), color)
+        is Drawing.Rectangle -> drawBox(plot.point(drawing.a), plot.point(drawing.b), color)
+        is Drawing.Channel -> {
+            val (a, b, c) = listOf(drawing.a, drawing.b, drawing.c).map(plot::point)
+            // Senkrecht gemessener Abstand der Parallelen an der Stelle des dritten Punkts.
+            val shift = Offset(0f, c.y - (a.y + (b.y - a.y) * (c.x - a.x) / (b.x - a.x)))
+            drawRay(a, b, color)
+            drawRay(a + shift, b + shift, color)
+        }
+        is Drawing.Measure -> drawMeasure(drawing, plot, style, measurer)
         is Drawing.FibRetracement -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
         is Drawing.FibExtension -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
         is Drawing.FibExpansion -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
@@ -201,18 +306,72 @@ private fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyl
     }
 }
 
+/** Läuft von [a] durch [b] bis zum rechten Rand. */
+private fun DrawScope.drawRay(a: Offset, b: Offset, color: Color) {
+    val (from, to) = if (a.x <= b.x) a to b else b to a
+    val end = Offset(size.width, from.y + (to.y - from.y) * (size.width - from.x) / (to.x - from.x))
+    drawLine(color, from, if (to.x >= size.width) to else end, 1.5.dp.toPx())
+}
+
+private fun DrawScope.drawBox(a: Offset, b: Offset, color: Color) {
+    val box = Rect(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y))
+    drawRect(color.copy(alpha = ZONE_ALPHA), box.topLeft, box.size)
+    drawRect(color, box.topLeft, box.size, style = Stroke(1.dp.toPx()))
+}
+
+private fun DrawScope.drawMeasure(measure: Drawing.Measure, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val from = plot.point(measure.a)
+    val to = plot.point(measure.b)
+    val change = measure.b.price - measure.a.price
+    val color = if (change < 0) style.trading.bearish else style.trading.bullish
+    drawBox(from, to, color)
+    val share = NumberFormat.signedPercent(if (measure.a.price == 0.0) null else change / measure.a.price)
+    val text = "$share  ${NumberFormat.signedPrice(change)}  ${abs(measure.b.index - measure.a.index)} Kerzen"
+    drawLabel(text, (from.x + to.x) / 2, to.y, color, style, measurer, 0.5f)
+}
+
 /** Der Text auf der Linie macht SL und TP auch ohne Farbe unterscheidbar. */
-private fun DrawScope.drawPriceLine(line: PriceLine, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+private fun DrawScope.drawPriceLines(lines: List<PriceLine>, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val visible = lines.filter { it.price in plot.range.low..plot.range.high }
+    val height = measurer.measure("0", style.label).size.height.toFloat()
+    val columns = labelColumns(visible.map { plot.y(it.price) }, height)
+    visible.forEachIndexed { index, line ->
+        drawPriceLine(line, LINE_LABEL_AT + columns[index] * LINE_LABEL_STEP, plot, style, measurer)
+    }
+}
+
+/** Spalte je Beschriftung: Liegen zwei Linien näher als [minDistance], rückt die zweite Beschriftung zur Seite. */
+internal fun labelColumns(heights: List<Float>, minDistance: Float): List<Int> {
+    val result = IntArray(heights.size)
+    val placed = mutableListOf<Int>()
+    heights.indices.sortedBy { heights[it] }.forEach { index ->
+        val taken = placed.filter { abs(heights[it] - heights[index]) < minDistance }.map { result[it] }
+        result[index] = (0 until LINE_LABEL_COLUMNS).firstOrNull { it !in taken } ?: 0
+        placed += index
+    }
+    return result.toList()
+}
+
+private fun DrawScope.drawPriceLine(
+    line: PriceLine,
+    labelAt: Float,
+    plot: Plot,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+) {
     val (color, name) = when (line.kind) {
         PriceLineKind.ENTRY -> style.colors.onSurface to "Einstieg"
         PriceLineKind.STOP_LOSS -> style.trading.bearish to "SL"
         PriceLineKind.TAKE_PROFIT -> style.trading.bullish to "TP"
+        PriceLineKind.LIQUIDATION -> style.trading.liquidation to "Liq."
+        PriceLineKind.ORDER -> style.colors.onSurfaceVariant to "Auftrag"
     }
     val y = plot.y(line.price)
     val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx()))
     drawLine(color, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), pathEffect = dash)
-    val text = "$name\u00A0${NumberFormat.price(line.price)}"
-    drawLabel(text, plot.area.width * LINE_LABEL_AT, y, color, style, measurer, 0f)
+    val handle = if (line.canDrag) "↕\u00A0" else ""
+    val text = "$handle$name\u00A0${NumberFormat.price(line.price)}"
+    drawLabel(text, plot.area.width * labelAt, y, color, style, measurer, 0f)
 }
 
 /** Gestrichelte Verbindung der gemessenen Punkte. */
@@ -245,13 +404,25 @@ internal fun readableLevels(levels: List<FibLevel>, minDistance: Float, y: (FibL
     return result
 }
 
-private fun DrawScope.drawCrosshair(at: Offset, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
-    val x = plot.x(plot.viewport.indexAt(at.x))
+private fun DrawScope.drawCrosshair(
+    at: Offset,
+    data: ChartData,
+    plot: Plot,
+    bottom: Float,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+) {
+    val index = plot.viewport.indexAt(at.x)
+    val x = plot.x(index)
     val y = (at.y * size.height).coerceIn(plot.area.top, plot.area.bottom)
     val color = style.colors.onSurface
-    drawLine(color, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+    drawLine(color, Offset(x, 0f), Offset(x, bottom), 1.dp.toPx())
     drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
     drawLabel(NumberFormat.price(plot.price(y)), size.width, y, color, style, measurer, 1f)
+    data.axis?.let {
+        val middle = (bottom + size.height) / 2
+        drawLabel(it.fullLabel(index), x, middle, color, style, measurer, 0.5f, style.colors.surfaceContainerHighest)
+    }
 }
 
 /**
@@ -266,6 +437,7 @@ internal fun DrawScope.drawLabel(
     style: ChartStyle,
     measurer: TextMeasurer,
     align: Float,
+    background: Color = style.colors.surface.copy(alpha = 0.85f),
 ) {
     val layout = measurer.measure(text, style.label)
     val padding = 3.dp.toPx()
@@ -273,7 +445,7 @@ internal fun DrawScope.drawLabel(
     val left = (x - width * align).coerceIn(0f, (size.width - width).coerceAtLeast(0f))
     val top = (y - layout.size.height / 2f).coerceIn(0f, (size.height - layout.size.height).coerceAtLeast(0f))
     drawRect(
-        color = style.colors.surface.copy(alpha = 0.85f),
+        color = background,
         topLeft = Offset(left, top),
         size = Size(width, layout.size.height.toFloat()),
     )

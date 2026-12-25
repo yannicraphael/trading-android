@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +31,7 @@ import ch.privat.chartcraft.ui.chart.ChartData
 import ch.privat.chartcraft.ui.chart.chartDescription
 import ch.privat.chartcraft.ui.chart.rememberChartViewport
 import ch.privat.chartcraft.ui.components.NumberText
+import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
@@ -112,12 +112,11 @@ private fun QuestionChart(question: QuizQuestion, answered: Boolean) {
 
 @Composable
 private fun QuizButton(label: String, onClick: () -> Unit) {
-    OutlinedButton(
+    SecondaryButton(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.touchTarget),
-        shape = MaterialTheme.shapes.medium,
     ) { Text(label) }
 }
 

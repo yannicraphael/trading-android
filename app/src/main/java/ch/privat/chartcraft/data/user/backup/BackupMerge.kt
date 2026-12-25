@@ -1,13 +1,17 @@
 package ch.privat.chartcraft.data.user.backup
 
+import ch.privat.chartcraft.data.user.Account
+import ch.privat.chartcraft.data.user.AccountDeposit
 import ch.privat.chartcraft.data.user.CardProgress
-import ch.privat.chartcraft.data.user.DemoAccount
-import ch.privat.chartcraft.data.user.DemoTrade
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
+import ch.privat.chartcraft.data.user.ReplaySession
+import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimDrawing
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeOrder
 
 /** Was ein Import in einer Tabelle ändert. Gelöscht wird nie etwas. */
 data class Changes<T>(val total: Int, val added: List<T>, val updated: List<T>) {
@@ -21,8 +25,12 @@ data class BackupChanges(
     val simSessions: Changes<SimSession>,
     val simTrades: Changes<SimTrade>,
     val simDrawings: Changes<SimDrawing>,
-    val demoAccounts: Changes<DemoAccount>,
-    val demoTrades: Changes<DemoTrade>,
+    val accounts: Changes<Account>,
+    val deposits: Changes<AccountDeposit>,
+    val replays: Changes<ReplaySession>,
+    val orders: Changes<TradeOrder>,
+    val positions: Changes<Position>,
+    val drawings: Changes<SavedDrawing>,
 ) {
     val isEmpty: Boolean
         get() = listOf(
@@ -32,8 +40,12 @@ data class BackupChanges(
             simSessions,
             simTrades,
             simDrawings,
-            demoAccounts,
-            demoTrades,
+            accounts,
+            deposits,
+            replays,
+            orders,
+            positions,
+            drawings,
         ).all { it.count == 0 }
 }
 
@@ -45,8 +57,12 @@ internal fun changesFor(existing: UserData, incoming: UserData) = BackupChanges(
     simSessions = changes(existing.simSessions, incoming.simSessions, { it.id }, { it.updatedAt }),
     simTrades = changes(existing.simTrades, incoming.simTrades, { it.id }, { it.updatedAt }),
     simDrawings = changes(existing.simDrawings, incoming.simDrawings, { it.id }, { it.updatedAt }),
-    demoAccounts = changes(existing.demoAccounts, incoming.demoAccounts, { it.number.toString() }, { it.updatedAt }),
-    demoTrades = changes(existing.demoTrades, incoming.demoTrades, { it.id }, { it.updatedAt }),
+    accounts = changes(existing.accounts, incoming.accounts, { it.id }, { it.updatedAt }),
+    deposits = changes(existing.deposits, incoming.deposits, { it.id }, { it.updatedAt }),
+    replays = changes(existing.replays, incoming.replays, { it.id }, { it.updatedAt }),
+    orders = changes(existing.orders, incoming.orders, { it.id }, { it.updatedAt }),
+    positions = changes(existing.positions, incoming.positions, { it.id }, { it.updatedAt }),
+    drawings = changes(existing.drawings, incoming.drawings, { it.id }, { it.updatedAt }),
 )
 
 private fun <T> changes(

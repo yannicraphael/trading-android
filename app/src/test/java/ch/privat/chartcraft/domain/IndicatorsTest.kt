@@ -72,8 +72,23 @@ class IndicatorsTest {
     fun auswahlBleibtLesbar() {
         val averages = listOf(Indicator.SMA_10).toggled(Indicator.SMA_20).toggled(Indicator.RSI)
         assertEquals(listOf(Indicator.SMA_10, Indicator.SMA_20, Indicator.RSI), averages)
-        assertEquals(listOf(Indicator.SMA_10, Indicator.SMA_20, Indicator.MACD), averages.toggled(Indicator.MACD))
-        assertEquals(listOf(Indicator.BOLLINGER, Indicator.RSI), averages.toggled(Indicator.BOLLINGER))
+        val two = averages.toggled(Indicator.MACD)
+        assertEquals(averages + Indicator.MACD, two)
+        val third = listOf(Indicator.SMA_10, Indicator.SMA_20, Indicator.STOCHASTIC, Indicator.MACD)
+        assertEquals("höchstens zwei Felder", third, two.toggled(Indicator.STOCHASTIC))
         assertEquals(listOf(Indicator.SMA_10, Indicator.SMA_20), averages.toggled(Indicator.RSI))
+    }
+
+    @Test
+    fun langeDurchschnitteBeginnenErstMitGenugKerzen() {
+        val candles = (1..250).map { Candle(it.toDouble(), it + 1.0, it - 1.0, it.toDouble(), 0) }
+        val simple = Indicator.SMA_200.valuesFor(candles).lines.single()
+        assertNull(simple[198])
+        assertEquals(100.5, checkNotNull(simple[199]), 1e-9)
+        assertEquals(150.5, checkNotNull(simple[249]), 1e-9)
+        val exponential = Indicator.EMA_50.valuesFor(candles).lines.single()
+        assertNull(exponential[48])
+        // Bei gleichmässigem Anstieg läuft auch der gewichtete Durchschnitt 24.5 Kerzen hinterher.
+        assertEquals(225.5, checkNotNull(exponential[249]), 1e-9)
     }
 }

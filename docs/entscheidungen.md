@@ -104,3 +104,26 @@
 - **Kein geschätztes Delta:** Die Kursdaten trennen Käufe und Verkäufe nicht. Eine Schätzung kommt nicht in die App.
 - **Kein Feinschliff vor Welle 2:** Bekannte Mängel an bestehenden Screens löst der Umbau.
 - **Keine USE-Analyse:** Der Begriff kam versehentlich in den Auftrag und gehört nicht zu dieser App.
+- **4-Stunden-Kerzen ab 2013:** Im Jahr 2012 gab es in jeder achten Kerze gar keinen Handel. Veröffentlichte Kerzen ändern nie, neue kommen nur am Ende dazu, sonst passen gespeicherte Replays nicht mehr. Ein Test wacht darüber.
+- **Bitpanda:** Der Kurs ist ein Mittelkurs ohne Zeitangabe, die App schreibt darum «abgefragt». Ein nicht mehr lesbarer Schlüssel wird gemeldet, statt still zu CoinGecko zu wechseln.
+- **Datenbank Version 3, Sicherung Version 3:** Aus jedem Demokonto wird ein Live-Konto (Franken) und ein Replay-Konto (Dollar), aus jedem Trade eine Position. Beträge werden nicht umgerechnet, darum bleibt jedes Ergebnis gleich. Das Update vergleicht vor dem Löschen der alten Tabellen die Anzahl Zeilen und bricht sonst ab. Sicherungen der Versionen 1 und 2 bleiben lesbar.
+- **Zeichnungen schon in Version 3:** Die Tabelle für Zeichnungen im freien Chart kommt gleich mit, weil alles im selben Pull Request ausgeliefert wird. So gibt es nur einen Umbau der Datenbank statt zwei.
+- **Übungen im Replay-Konto:** Ihr Ergebnis zählt, solange sie laufen binden sie aber kein Geld. Sie bleiben ohne Hebel.
+- **Neues Aussehen:** Bedienelemente sind grau, Farbe trägt nur noch Bedeutung (Long, Short, Fibonacci, Liquidation, eigene Zeichnung, Indikator). Kleine Radien, flache Zeilen mit Trennlinie statt Karten, Textreiter statt Pillen. Gewählt von Claude nach dem Audit, Kapitel 3.9.
+- **Liquidation in Violett:** Sie hat eine eigene Farbe und immer den Text «Liq.», damit man sie nicht mit dem Stop-Loss verwechselt.
+- **Zwei Felder unter dem Kurs:** RSI, MACD und Stochastik gleichzeitig wären auf dem Handy zu niedrig. Durchschnitte sind frei kombinierbar.
+
+## 2026-12-25: Umbau über Nacht in einem Pull Request (Welle 2 und Teile von Welle 3)
+
+Yannic hat gebeten, ohne einzelne Merges weiterzubauen. Alles liegt in einem Pull Request, mit einem Commit pro Schritt. Die folgenden Gestaltungsfragen hat Claude nach dem Audit entschieden. Yannic kann jede davon ändern.
+
+- **Drei Bereiche:** Die App startet im Chart, daneben liegen Konto und Wissen. Die geführten Übungen stehen im Bereich «Wissen», weil sie eine Auflösung haben und zum Lernen gehören.
+- **Live und Replay:** Ein Umschalter oben gilt für Chart und Konto zugleich. So passt das angezeigte Konto immer zum Chart.
+- **Replay rechnet in 4-Stunden-Kerzen:** Auch im Tageschart. Das Ergebnis hängt damit nicht von der Ansicht ab. Wird eine Marke erreicht, hält das Replay mitten im Tag an.
+- **Zufälliger Start verdeckt das Datum:** Sonst verrät die Erinnerung an bekannte Hochs den Verlauf. Das Datum lässt sich jederzeit einblenden. Auch der Verlauf im Konto zeigt es so lange nicht.
+- **Neues Replay beendet das alte:** Offene Positionen werden zum letzten Kurs geschlossen, wartende Aufträge gelöscht. Der Kontostand bleibt. Vorher fragt die App nach.
+- **Auftragsblatt statt Dialog:** Es liegt unter dem Chart, damit sich Einstieg, Stop-Loss und Take-Profit dort ziehen lassen. Zuerst kommt das Risiko, dann der Hebel.
+- **Hebel live nur mit Bitpanda:** Der Kurs von CoinGecko ist bis zu einer Minute alt. Eine Liquidation liesse sich damit nicht ehrlich berechnen. Im Replay geht Hebel immer.
+- **Zurücksetzen gilt pro Konto:** Das andere Konto bleibt unberührt. Die alten Daten bleiben gespeichert und in der Sicherung.
+- **Kapitel zu Hebel und Liquidation:** Dieses Kapitel stützt sich auf Murphys Angaben zur Margin und auf eigene Zählungen in der Bitcoin-Geschichte der App (Tage seit 2020).
+- **Eigene PDFs:** Gespeichert sind nur der Verweis und die Seitenverschiebung, beides auf dem Gerät. Weil jede Ausgabe anders viele Seiten vor der Seite 1 hat, lässt sich die Seitenzahl einmal pro Buch korrigieren.

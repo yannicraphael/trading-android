@@ -4,7 +4,7 @@ import ch.privat.chartcraft.data.content.PriceHistory
 import ch.privat.chartcraft.data.content.Scenario
 import ch.privat.chartcraft.data.content.ScenarioSolution
 import ch.privat.chartcraft.data.content.trendAt
-import ch.privat.chartcraft.data.user.DemoTrade
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.SimRun
 import ch.privat.chartcraft.data.user.SimTrade
 import ch.privat.chartcraft.data.user.checkedIds
@@ -39,7 +39,7 @@ sealed interface SimulatorUiState {
     data class Running(
         val sessionId: String,
         val name: ExerciseName,
-        /** Der Verlauf ist schon bekannt, darum zählt das Ergebnis nicht fürs Demokonto. */
+        /** Der Verlauf ist schon bekannt, darum zählt das Ergebnis nicht fürs Replay-Konto. */
         val isRepeat: Boolean,
         val visible: List<Candle>,
         val total: Int,
@@ -64,7 +64,7 @@ sealed interface SimulatorUiState {
         /** Aufträge, die nie ausgeführt wurden. */
         val expired: Int,
         val sum: Double?,
-        /** Ergebnis im Demokonto, null ohne gebuchten Trade. */
+        /** Ergebnis im Replay-Konto, null ohne gebuchten Trade. */
         val money: Double?,
     ) : SimulatorUiState
 }
@@ -127,7 +127,7 @@ data class TradeReview(
     val exitReason: ExitReason,
     val ambiguous: Boolean,
     val result: Double,
-    /** Gebuchtes Ergebnis im Demokonto. */
+    /** Gebuchtes Ergebnis im Replay-Konto. */
     val money: Double?,
     /** Geschätzt mit dem letzten Schluss vor dem Entscheid. */
     val riskReward: Double?,
@@ -180,10 +180,10 @@ internal fun ActiveExercise.stopsAfter(step: NextStep): Boolean =
 internal fun SimRun.replacing(trade: SimTrade): SimRun =
     copy(trades = trades.filterNot { it.id == trade.id } + trade)
 
-/** [booked] sind die Buchungen im Demokonto, nach der ID des Trades. */
+/** [booked] sind die Buchungen im Replay-Konto, nach der ID des Trades. */
 internal fun ActiveExercise.toUiState(
     indicators: List<Indicator> = emptyList(),
-    booked: Map<String, DemoTrade> = emptyMap(),
+    booked: Map<String, Position> = emptyMap(),
 ): SimulatorUiState.Running {
     val shown = visible
     return SimulatorUiState.Running(
@@ -210,7 +210,7 @@ internal fun ActiveExercise.toUiState(
 internal fun overviewOf(
     scenarios: List<Scenario>,
     runs: List<SimRun>,
-    booked: Map<String, DemoTrade> = emptyMap(),
+    booked: Map<String, Position> = emptyMap(),
 ) = SimulatorUiState.Overview(
     scenarios.map { scenario ->
         val own = runs.filter { it.session.scenarioId == scenario.id }
@@ -235,7 +235,7 @@ internal fun reviewOf(
     run: SimRun,
     drawings: List<Drawing>,
     cards: List<CardLink>,
-    booked: Map<String, DemoTrade> = emptyMap(),
+    booked: Map<String, Position> = emptyMap(),
 ) = SimulatorUiState.Review(
     scenarioId = scenario.id,
     name = scenario.name,
@@ -252,7 +252,7 @@ internal fun reviewOf(
 )
 
 /** Summe der gebuchten Ergebnisse oder null, wenn keines gebucht ist. */
-private fun List<SimTrade>.moneyIn(booked: Map<String, DemoTrade>): Double? =
+private fun List<SimTrade>.moneyIn(booked: Map<String, Position>): Double? =
     mapNotNull { booked[it.id]?.result }.takeIf { it.isNotEmpty() }?.sum()
 
 internal fun SimTrade.review(scenario: Scenario, candles: List<Candle>, money: Double?): TradeReview? {
@@ -284,7 +284,7 @@ private fun SimTrade.exitIndex(candles: List<Candle>, exit: Double, reason: Exit
     return when (reason) {
         ExitReason.END_OF_DATA -> candles.lastIndex
         ExitReason.MANUAL -> later.drop(1).firstOrNull { candles[it].open == exit }
-        ExitReason.STOP_LOSS, ExitReason.TAKE_PROFIT ->
+        ExitReason.STOP_LOSS, ExitReason.TAKE_PROFIT, ExitReason.LIQUIDATION ->
             later.firstOrNull { plan.checkExit(candles[it]) != null }
     } ?: candles.lastIndex
 }

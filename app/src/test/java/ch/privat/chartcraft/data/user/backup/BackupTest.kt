@@ -1,20 +1,27 @@
 package ch.privat.chartcraft.data.user.backup
 
 import androidx.room3.Room
+import ch.privat.chartcraft.data.user.Account
+import ch.privat.chartcraft.data.user.AccountDeposit
 import ch.privat.chartcraft.data.user.CardProgress
-import ch.privat.chartcraft.data.user.DemoAccount
-import ch.privat.chartcraft.data.user.DemoTrade
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
+import ch.privat.chartcraft.data.user.ReplaySession
+import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimDrawing
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
-import ch.privat.chartcraft.data.user.TradeSource
+import ch.privat.chartcraft.data.user.TradeOrder
 import ch.privat.chartcraft.data.user.UserDatabase
 import ch.privat.chartcraft.data.user.buildUserDatabase
 import ch.privat.chartcraft.data.user.closed
+import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
+import ch.privat.chartcraft.domain.OrderStatus
+import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.Topic
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -46,16 +53,30 @@ class BackupTest {
             SimTrade("t2", "s1", Direction.SHORT, 105.0, 90.0, 62, null, null, null, false, "[]", 5),
         ),
         simDrawings = listOf(SimDrawing("d1", "s1", "TREND_LINE", "[]", 5)),
-        demoAccounts = listOf(DemoAccount(1, 10_000.0, 0, 0)),
-        demoTrades = listOf(
-            demoTrade("t1", TradeSource.SIMULATOR).closed(95.0, ExitReason.STOP_LOSS, 9),
-            demoTrade("l1", TradeSource.LIVE),
+        accounts = listOf(
+            Account("LIVE-1", AccountKind.LIVE, 1, Currency.CHF, 10_000.0, 0, 0),
+            Account("REPLAY-1", AccountKind.REPLAY, 1, Currency.USD, 10_000.0, 0, 0),
         ),
+        deposits = listOf(AccountDeposit("e1", "LIVE-1", 500.0, 3, 3)),
+        replays = listOf(ReplaySession("r1", "REPLAY-1", "btcusd-4h", "4h", 100, 200, true, 1, null, 2)),
+        orders = listOf(
+            TradeOrder(
+                "o1", "REPLAY-1", "r1", "BTC", OrderType.LIMIT, Direction.LONG, 0.5, 10, 5.05, 100.0, null, null,
+                OrderStatus.PENDING, placedAt = 1, checkedUntil = 1, doneAt = null, updatedAt = 1,
+            ),
+        ),
+        positions = listOf(
+            position("t1", "REPLAY-1").closed(95.0, ExitReason.STOP_LOSS, 9),
+            position("l1", "LIVE-1").copy(leverage = 25, liquidationPrice = 96.5, stopLoss = null),
+            position("p1", "REPLAY-1").copy(replayId = "r1"),
+        ),
+        drawings = listOf(SavedDrawing("z1", "r1", "TREND_LINE", "[]", 5), SavedDrawing("z2", null, "ZONE", "[]", 5)),
     )
 
-    private fun demoTrade(id: String, source: TradeSource) = DemoTrade(
-        id, account = 1, source, "BTC", Direction.LONG, stopLoss = 95.0, takeProfit = 110.0, quantity = 0.5,
-        entry = 100.0, openedAt = 1, checkedUntil = 1, exit = null, exitReason = null, closedAt = null, updatedAt = 1,
+    private fun position(id: String, account: String) = Position(
+        id, account, replayId = null, "BTC", Direction.LONG, quantity = 0.5, entry = 100.0, leverage = 1, margin = 50.0,
+        feeRate = 0.001, liquidationPrice = null, stopLoss = 95.0, takeProfit = 110.0, openedAt = 1, checkedUntil = 1,
+        exit = null, exitReason = null, ambiguous = false, closedAt = null, updatedAt = 1,
     )
 
     @Test
@@ -133,18 +154,23 @@ class BackupTest {
         val notBackups = listOf(
             "", "Hallo", "[]", "{}", """{"app":[],"formatVersion":1}""", valid.dropLast(20),
             valid.replace("chartcraft", "andere-app"), valid.replace("\"understood\"", "\"x\""), orphan, duplicate,
+            encodeBackup(UserData(positions = data.positions), 1),
+            encodeBackup(data.copy(replays = emptyList()), 1),
+            encodeBackup(UserData(accounts = data.accounts.map { it.copy(number = 7) }), 1),
         )
         notBackups.forEach { assertEquals(it, BackupProblem.NOT_A_BACKUP, problemOf(it)) }
-        val newer = valid.replace("\"formatVersion\":2", "\"formatVersion\":3,\"neu\":true")
+        val newer = valid.replace("\"formatVersion\":3", "\"formatVersion\":4,\"neu\":true")
         assertEquals(BackupProblem.NEWER_APP_VERSION, problemOf(newer))
     }
 
     /** Sicherungen aus der Zeit vor dem Demokonto enthalten dessen Tabellen nicht. */
     @Test
     fun sicherungAusVersionEinsBleibtLesbar() {
-        val old = data.copy(demoAccounts = emptyList(), demoTrades = emptyList())
-        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":2", "\"formatVersion\":1")
-        assertFalse("demo" in text)
+        val old = UserData(
+            data.cards, data.quizSessions, data.quizAnswers, data.simSessions, data.simTrades, data.simDrawings,
+        )
+        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":3", "\"formatVersion\":1")
+        assertFalse("accounts" in text)
         assertEquals(old, decodeBackup(text))
     }
 

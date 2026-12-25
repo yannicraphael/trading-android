@@ -9,6 +9,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ch.privat.chartcraft.ChartCraftApplication
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.books.BookFiles
+import ch.privat.chartcraft.data.content.Book as SourceBook
 import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.UiMessage
@@ -21,10 +23,17 @@ import kotlinx.coroutines.launch
 private const val QUERY = "bookQuery"
 
 /** Gehört zur Activity. Inhaltsverzeichnis, Kapitel und Anhang teilen sich dasselbe geladene Buch. */
-class BookViewModel(private val content: ContentRepository, private val savedState: SavedStateHandle) : ViewModel() {
+class BookViewModel(
+    private val content: ContentRepository,
+    private val savedState: SavedStateHandle,
+    files: BookFiles,
+) : ViewModel() {
 
     private val _book = MutableStateFlow<LoadState<Book>>(LoadState.Loading)
     val book: StateFlow<LoadState<Book>> = _book.asStateFlow()
+
+    /** Bücher, die es als eigenes PDF auf diesem Gerät gibt. */
+    val connectedBooks: StateFlow<Set<SourceBook>> = files.connected
 
     /** Text im Suchfeld. */
     val query: StateFlow<String> = savedState.getStateFlow(QUERY, "")
@@ -57,7 +66,7 @@ class BookViewModel(private val content: ContentRepository, private val savedSta
         val Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication
-                BookViewModel(app.container.content, createSavedStateHandle())
+                BookViewModel(app.container.content, createSavedStateHandle(), app.container.books)
             }
         }
     }

@@ -9,15 +9,14 @@ Diese Datei gilt für jede Sitzung in diesem Repository. Für ein neues Projekt 
 ## 1. Projekt-Steckbrief (pro App anpassen)
 
 - **App:** ChartCraft (`ch.privat.chartcraft`, Debug-Build mit eigener App-ID `ch.privat.chartcraft.debug`)
-- **Stack:** Android, Kotlin, Jetpack Compose (Material 3), Room, Coroutines/`StateFlow` (Room und `StateFlow` sind noch nicht eingebunden, sie folgen mit den ersten Funktionen)
-- **Zielgruppe:** Persönlicher Lern- und Simulationstrainer für Chartanalyse, Single-User, ruhige Typografie, hohe Informationsdichte, Dark und Light Mode
+- **Stack:** Android, Kotlin, Jetpack Compose (Material 3), Room, Coroutines/`StateFlow`
+- **Zielgruppe:** Persönliche Trading-Plattform zum Üben: Chartanalyse, Replay, Demokonto und Theorie-Bibliothek. Single-User, ruhige Typografie, hohe Informationsdichte, Dark und Light Mode
 - **Sprache:** Deutsch mit Schweizer Rechtschreibung («ss», nie «ß»); Kurs-, Risiko- und Prozentwerte mit `tnum`
-- **Daten:** Nur lokal auf dem Gerät, kein Cloud-Sync, kein Login; lokaler Export/Backup des Lernfortschritts
-- **Kernfunktionen (v1):**
-  - Theorie- und Regelkarten: JSON-Seed-Daten (mitgelieferte Startinhalte) zu Salomon, Murphy, Roller und Elliott-Wellen-Grundlagen, ohne Buch-Volltexte
-  - Pattern- und Fibonacci-Quiz
-  - Bar-by-Bar Chart-Simulator mit Zeichen-/Fib-Tools und Auswertung
-  - Kurz-Referenz und Fortschritt
+- **Daten:** Nutzerdaten nur lokal auf dem Gerät, kein Cloud-Sync, kein Login, lokaler Export. Internet nur für Live-Kurse. Der API-Schlüssel liegt verschlüsselt auf dem Gerät und kommt nie in Repo, Sicherung oder Chat
+- **Kernfunktionen (Ziel des Redesigns, Stand siehe `docs/backlog.md`):**
+  - Chart: ein gemeinsamer Chart für Live-Kurse und Replay, mit Zeichen- und Fibonacci-Werkzeugen und Indikatoren
+  - Konto: Spielgeld mit Hebel, Replay und Live getrennt, nie echte Aufträge
+  - Wissen: Theorie-Bibliothek nach Salomon, Murphy und Roller in eigenen Worten und eigenen Grafiken, Fragen am Kapitelende
 - **Build:** Keine lokale IDE. GitHub Actions baut und signiert die APK (GitHub Releases); `versionCode` = Anzahl Commits auf `main`
 
 ### Befehle
@@ -32,7 +31,7 @@ Geprüft am 2026-12-24 mit dem echten Repo: Alle Befehle liefen in GitHub Action
 Diese Regeln gelten nur für diese App. Bei einer neuen App ersetzt oder streicht du sie.
 - **Was hier als persönlich gilt (Regel 1):** `[ASSUMPTION]` Echter Lernfortschritt und Quiz-Ergebnisse, Export-/Backup-Dateien, private Notizen sowie echte Depot-, Konto- und Handelsdaten.
 - **Datenbank:** Room. Jede Schemaänderung braucht eine Migration (`Migration`-Klasse), einen Migrationstest und den Ablauf Export → Neuinstallation → Import als Prüfung (Regel 3).
-- **Urheberrecht:** Keine urheberrechtlich geschützten Volltexte, weder in der App noch in den JSON-Seed-Daten oder im Repo.
+- **Urheberrecht:** Keine urheberrechtlich geschützten Volltexte oder Abbildungen im Repo, im Build, in den JSON-Seed-Daten oder in der Sicherung. Ausnahme: Yannic kann eigene PDF-Dateien auf dem Gerät auswählen und in der App öffnen. Die App liest sie nur zur Anzeige, kopiert sie nicht und speichert nur den Verweis und Seitenzahlen, beides nur auf dem Gerät.
 - **UI:** Folgt `docs/ui-standards.md`: Touch-Targets mindestens `48.dp`, Thumb-Zone, definierte Lade-, Leer- und Fehlerzustände.
 - **Zahlen:** Kurs-, Risiko- und Prozentwerte immer mit `tnum`.
 - **Farbsemantik:** Semantische Farben immer kombiniert mit Vorzeichen, Icon oder Text.

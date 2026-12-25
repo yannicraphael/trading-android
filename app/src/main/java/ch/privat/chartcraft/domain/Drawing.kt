@@ -39,6 +39,26 @@ sealed interface Drawing {
     @SerialName("FIB_EXPANSION")
     data class FibExpansion(override val id: String, val start: Anchor, val end: Anchor) : Drawing
 
+    /** Linie, die über den zweiten Punkt hinaus weiterläuft. */
+    @Serializable
+    @SerialName("RAY")
+    data class Ray(override val id: String, val a: Anchor, val b: Anchor) : Drawing
+
+    /** Rechteck zwischen zwei gegenüberliegenden Ecken, zum Beispiel eine Unterstützungszone. */
+    @Serializable
+    @SerialName("RECTANGLE")
+    data class Rectangle(override val id: String, val a: Anchor, val b: Anchor) : Drawing
+
+    /** Trendlinie von [a] nach [b] und die Parallele dazu durch [c]. */
+    @Serializable
+    @SerialName("CHANNEL")
+    data class Channel(override val id: String, val a: Anchor, val b: Anchor, val c: Anchor) : Drawing
+
+    /** Abstand in Prozent, Preis und Kerzen. */
+    @Serializable
+    @SerialName("MEASURE")
+    data class Measure(override val id: String, val a: Anchor, val b: Anchor) : Drawing
+
     /** Beschrifteter Preisbereich, zum Beispiel ein Cluster. */
     @Serializable
     @SerialName("ZONE")

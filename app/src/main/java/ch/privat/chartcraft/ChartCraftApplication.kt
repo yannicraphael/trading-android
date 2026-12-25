@@ -4,11 +4,12 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.room3.Room
+import ch.privat.chartcraft.data.books.BookFiles
 import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.market.ApiKeyStore
 import ch.privat.chartcraft.data.market.MarketRepository
-import ch.privat.chartcraft.data.user.DemoRepository
-import ch.privat.chartcraft.data.user.DemoSettings
+import ch.privat.chartcraft.data.user.AccountRepository
+import ch.privat.chartcraft.data.user.AccountSettings
 import ch.privat.chartcraft.data.user.SimRepository
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.UserDatabase
@@ -45,8 +46,9 @@ class AppContainer(application: Application) {
     val content = ContentRepository(application.assets::open)
     val simulator = SimRepository(database.simulator())
     val simulatorSettings = SimulatorSettings(devicePreferences)
-    val demo = DemoRepository(database.demo())
-    val demoSettings = DemoSettings(devicePreferences)
+    val accounts = AccountRepository(database.accounts())
+    val accountSettings = AccountSettings(devicePreferences)
+    val books = BookFiles(application.contentResolver, devicePreferences)
     val market = MarketRepository(ApiKeyStore(devicePreferences))
     val backup = BackupRepository(database.backup())
     val lastBackup = LastBackup(devicePreferences)

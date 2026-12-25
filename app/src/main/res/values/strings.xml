@@ -2,13 +2,99 @@
 <resources>
     <string name="app_name">ChartCraft</string>
 
-    <string name="tab_simulator">Simulator</string>
+    <string name="tab_chart">Chart</string>
+    <string name="tab_account">Konto</string>
+    <string name="tab_knowledge">Wissen</string>
+    <string name="mode_live">Live</string>
+    <string name="mode_replay">Replay</string>
+    <string name="market_pair">BTC/%1$s</string>
+    <string name="range_day">24h</string>
+    <string name="range_week">7T</string>
+    <string name="range_month">30T</string>
+    <string name="range_year">1J</string>
+    <string name="price_time">Stand %1$s</string>
+    <string name="chart_latest">Zur neuesten Kerze</string>
+    <string name="retry_short">Nochmals</string>
 
-    <string name="tab_book">Buch</string>
-    <string name="tab_demo">Demokonto</string>
+    <string name="practice">Üben</string>
+    <string name="practice_letter">Ü</string>
+    <string name="exercises_summary">Kurze Charts mit Auflösung: aufdecken, zeichnen, Trade planen und mit der Lösung vergleichen.</string>
+
+    <string name="replay_intro">Im Replay läuft die echte Bitcoin-Geschichte Kerze für Kerze ab. Du siehst nie, was danach kommt, und handelst mit einem eigenen Konto in US-Dollar.</string>
+    <string name="replay_error">Die Kursgeschichte konnte nicht geladen werden. Dein Konto ist unverändert.</string>
+    <string name="replay_new">Neues Replay</string>
+    <string name="replay_new_text">Das laufende Replay endet hier. Dein Kontostand bleibt.</string>
+    <string name="replay_new_open">Das laufende Replay endet hier. Offene Positionen werden zum jetzigen Kurs geschlossen und wartende Aufträge gelöscht.</string>
+    <string name="replay_random">Zufällige Stelle, Datum verdeckt</string>
+    <string name="replay_date">Datum wählen</string>
+    <string name="replay_begin">Starten</string>
+    <string name="replay_show_date">Datum zeigen</string>
+    <string name="replay_speed">%1$d/s</string>
+    <string name="replay_speed_spoken">Tempo: %1$d Kerzen pro Sekunde. Tippen wechselt.</string>
+    <string name="replay_play">Abspielen</string>
+    <string name="replay_pause">Anhalten</string>
+    <string name="replay_step">Eine Kerze weiter</string>
+    <string name="replay_end">Die Kursgeschichte endet hier. Beginne ein neues Replay.</string>
+
+    <string name="read_about">%1$s nachlesen</string>
+    <string name="order_types">Auftragsarten</string>
+    <string name="order_market">Markt</string>
+    <string name="order_limit">Limit</string>
+    <string name="order_stop">Stop</string>
+    <string name="order_trigger">Auslösen bei</string>
+    <string name="order_risk">Risiko</string>
+    <string name="order_stake">Einsatz</string>
+    <string name="order_leverage">Hebel</string>
+    <string name="leverage_value">%1$dx</string>
+    <string name="order_quantity">Grösse</string>
+    <string name="order_margin">Margin</string>
+    <string name="order_loss_max">Grösster Verlust</string>
+    <string name="order_liquidation">Liquidation</string>
+    <string name="order_submit_market">%1$s eröffnen</string>
+    <string name="order_submit_waiting">%1$s mit %2$s aufgeben</string>
+    <string name="order_waiting">Der Auftrag wartet auf seinen Kurs. Du findest ihn im Konto.</string>
+    <string name="order_cancelled">Der Auftrag ist gelöscht.</string>
+    <string name="order_gone">Dieser Auftrag wartet nicht mehr.</string>
+    <string name="order_cancel">Löschen</string>
+    <string name="order_capped">Für dieses Risiko reicht das freie Geld nicht. Die Position fällt kleiner aus. Mit mehr Hebel braucht sie weniger Margin.</string>
+    <string name="order_no_stop">Ohne Stop-Loss kann der ganze Einsatz verloren gehen.</string>
+    <string name="leverage_high">Bei diesem Hebel liegt die Liquidation höchstens 3.5&#160;% vom Einstieg entfernt. So weit fällt Bitcoin im Schnitt an jedem fünften Tag.</string>
+    <string name="leverage_needs_key">Live gibt es Hebel nur mit den Kursen von Bitpanda, weil die von CoinGecko dafür zu grob sind. Den Schlüssel gibst du in den Einstellungen ein. Im Replay geht es immer.</string>
+
+    <string name="position_edit">Marken anpassen</string>
+    <string name="position_edit_action">Anpassen</string>
+    <string name="position_close">Schliessen</string>
+    <string name="marks_save">Marken speichern</string>
+    <string name="marks_saved">Die neuen Marken gelten ab jetzt.</string>
+    <string name="marks_hint">Ziehe die Marken im Chart oder tippe einen Kurs ein. Ein leeres Feld löscht die Marke.</string>
+    <string name="notice_filled">Ein Auftrag wurde ausgeführt.</string>
+    <string name="notice_rejected">Ein Auftrag wurde abgelehnt, weil das Geld fehlte oder der Kurs über seine Marken sprang.</string>
+    <string name="notice_ambiguous">In derselben Kerze lagen zwei Marken. Die Reihenfolge ist unbekannt, darum zählt die schlechtere.</string>
+
+    <string name="account_error">Das Konto konnte nicht geladen werden. Es wurde nichts gelöscht.</string>
+    <string name="account_capital">Eingezahlt</string>
+    <string name="account_margin">Gebunden</string>
+    <string name="account_available">Frei</string>
+    <string name="account_note">Du handelst mit Spielgeld, es wird nie ein echter Auftrag ausgelöst. Als Gebühr sind 0.1&#160;% pro Kauf und Verkauf angenommen. Liquidiert wird, wenn von der Position nur noch 0.5&#160;% als Sicherheit übrig sind. Live prüft die App Marken und Aufträge, sobald du sie öffnest, und holt dafür den Verlauf nach.</string>
+    <string name="positions_open">Offene Positionen</string>
+    <string name="orders_pending">Wartende Aufträge</string>
+    <string name="positions_closed">Verlauf</string>
+    <string name="history_exercise">Übung</string>
+    <string name="none_now">Zurzeit keine.</string>
+    <string name="deposit">Aufladen</string>
+    <string name="deposit_title">Konto aufladen</string>
+    <string name="deposit_text">Spielgeld in %1$s. Es zählt nicht als Gewinn.</string>
+    <string name="deposit_done">Das Spielgeld ist auf dem Konto.</string>
+    <string name="restart">Zurücksetzen</string>
+    <string name="restart_title">Dieses Konto zurücksetzen?</string>
+    <string name="restart_text">Du beginnst wieder mit %1$s. Offene Positionen, Aufträge und der Verlauf dieses Kontos werden nicht mehr angezeigt, bleiben aber gespeichert und in der Sicherung. Das andere Konto ändert sich nicht.</string>
+    <string name="restart_done">Das Konto beginnt neu.</string>
+
+    <string name="exercises">Geführte Übungen</string>
+
     <string name="settings">Einstellungen</string>
     <string name="dismiss">Meldung schliessen</string>
-    <string name="book_title">Chartanalyse</string>
+    <string name="book_title">Wissen</string>
     <string name="book_error">Das Buch konnte nicht geladen werden. Deine Trades sind nicht betroffen.</string>
     <string name="search_hint">Im Buch suchen</string>
     <string name="search_clear">Suche löschen</string>
@@ -28,22 +114,6 @@
     <string name="quiz_finish">Abschliessen</string>
     <string name="quiz_finished">Das waren alle Fragen zu diesem Kapitel.</string>
     <string name="quiz_again">Nochmals von vorn</string>
-    <string name="demo_title">Demokonto</string>
-    <string name="demo_error">Das Demokonto konnte nicht geladen werden. Es wurde nichts gelöscht.</string>
-    <string name="demo_total">Gewinn oder Verlust seit dem Start</string>
-    <string name="demo_available">Verfügbar</string>
-    <string name="demo_market">Bitcoin</string>
-    <string name="demo_price_time">Stand %1$s</string>
-    <string name="demo_positions">Offene Positionen</string>
-    <string name="demo_no_positions">Zurzeit keine.</string>
-    <string name="demo_close">Zum aktuellen Kurs schliessen</string>
-    <string name="demo_history">Abgeschlossene Trades</string>
-    <string name="demo_note">Du handelst mit Spielgeld, es wird nie ein echter Auftrag ausgelöst. Als Gebühren sind 0.1 % pro Kauf und Verkauf angenommen. Ob Stop-Loss oder Take-Profit erreicht wurde, prüft die App, sobald du das Demokonto öffnest, auch für die Zeit dazwischen.</string>
-    <string name="range_day">1 Tag</string>
-    <string name="range_week">1 Woche</string>
-    <string name="range_month">1 Monat</string>
-    <string name="range_year">1 Jahr</string>
-    <string name="source_live">Live</string>
     <string name="source_coingecko">Powered by CoinGecko</string>
     <string name="source_bitpanda">Kurse von Bitpanda Fusion</string>
     <string name="market_offline">Keine Verbindung zum Kursanbieter. Prüfe dein Internet.</string>
@@ -53,19 +123,15 @@
     <string name="market_pair_missing">Der Kursanbieter liefert Bitcoin zurzeit nicht in Franken.</string>
     <string name="market_unreadable">Der Kursanbieter hat eine unerwartete Antwort geschickt. Versuche es später nochmals.</string>
     <string name="order_done">Die Position ist eröffnet.</string>
-    <string name="order_closed">Die Position ist geschlossen.</string>
-    <string name="order_already_closed">Die Position war schon geschlossen, weil Stop-Loss oder Take-Profit erreicht wurde.</string>
-    <string name="order_exit_reached">Eine Position wurde geschlossen: Stop-Loss oder Take-Profit wurde erreicht.</string>
+    <string name="order_already_closed">Diese Position ist schon geschlossen.</string>
     <string name="order_no_price">Es ist kein aktueller Kurs da. Dein Konto ist unverändert.</string>
-    <string name="order_price_moved">Der Kurs hat sich bewegt und liegt jetzt jenseits von Stop-Loss oder Take-Profit. Es wurde nichts eröffnet.</string>
-    <string name="order_no_money">Dafür ist kein Geld mehr verfügbar. Schliesse zuerst eine Position.</string>
+    <string name="order_price_moved">Der Kurs hat sich bewegt und passt nicht mehr zu diesen Werten. Es wurde nichts geändert.</string>
+    <string name="order_no_money">Dafür ist nicht genug Geld frei. Schliesse eine Position oder lade das Konto auf.</string>
     <string name="stake_title">Risiko pro Trade</string>
     <string name="stake_amount">Einsatz</string>
-    <string name="stake_loss">Beim Stop-Loss</string>
-    <string name="stake_gain">Beim Take-Profit</string>
+    <string name="stake_loss">Verlust am Stop-Loss</string>
+    <string name="stake_gain">Gewinn am Take-Profit</string>
     <string name="stake_note">Anteil am Kontostand. Daraus ergibt sich der Einsatz, höchstens so viel, wie verfügbar ist.</string>
-    <string name="current_price">Aktueller Kurs</string>
-    <string name="trade_execution_live">Ausgeführt wird sofort zum aktuellen Kurs. Stop-Loss und Take-Profit bleiben danach fest.</string>
     <string name="trade_result_in_r">Im Verhältnis zum Risiko</string>
     <string name="stats_title">Auswertung</string>
     <string name="stats_count">Abgeschlossene Trades</string>
@@ -80,16 +146,13 @@
     <string name="key_remove">Schlüssel entfernen</string>
     <string name="key_saved">Der Schlüssel funktioniert und ist gespeichert.</string>
     <string name="key_removed">Der Schlüssel ist entfernt. Die Kurse kommen wieder von CoinGecko.</string>
+    <string name="key_lost">Dein gespeicherter Bitpanda-Schlüssel ist auf diesem Gerät nicht mehr lesbar. Die Kurse kommen darum von CoinGecko. Gib den Schlüssel in den Einstellungen neu ein.</string>
     <string name="key_invalid">Das sieht nicht nach einem Schlüssel aus. Kopiere ihn nochmals vollständig.</string>
     <string name="key_not_stored">Dieses Gerät konnte den Schlüssel nicht sicher speichern. Er wurde nicht übernommen.</string>
-    <string name="restart_account">Demokonto neu starten</string>
-    <string name="restart_title">Demokonto neu starten?</string>
-    <string name="restart_text">Du beginnst wieder mit 10\'000 Franken. Das bisherige Konto bleibt gespeichert, wird aber nicht mehr angezeigt. Offene Positionen laufen nicht weiter.</string>
-    <string name="restart_confirm">Neu starten</string>
-    <string name="restart_done">Das neue Demokonto ist bereit.</string>
     <string name="about">Über die App</string>
     <string name="live_price_source">Live-Kurse: CoinGecko (coingecko.com) oder, mit eigenem Schlüssel, Bitpanda Fusion. Sie werden nicht gespeichert.</string>
 
+    <string name="topic_basics">Grundlagen</string>
     <string name="topic_formations">Formationen</string>
     <string name="topic_candlesticks">Candlesticks</string>
     <string name="topic_trend_volume">Trend und Volumen</string>
@@ -106,6 +169,25 @@
     <string name="book_salomon">Salomon, Das grosse Lehrbuch der Chartanalyse</string>
     <string name="book_murphy">Murphy, Technische Analyse der Finanzmärkte</string>
     <string name="book_roller">Roller, Kursziele bestimmen mit Fibonacci</string>
+    <string name="book_salomon_short">Salomon</string>
+    <string name="book_murphy_short">Murphy</string>
+    <string name="book_roller_short">Roller</string>
+    <string name="own_books">Eigene Bücher als PDF</string>
+    <string name="own_books_note">Wähle deine PDF-Dateien aus, dann öffnen die Seitenangaben am Ende eines Kapitels die richtige Stelle. Die Dateien bleiben, wo sie sind: Die App kopiert sie nicht und nimmt sie nicht in die Sicherung.</string>
+    <string name="pdf_choose">PDF wählen</string>
+    <string name="pdf_remove">Trennen</string>
+    <string name="pdf_connected">Das Buch ist verknüpft.</string>
+    <string name="pdf_removed">Die Verknüpfung ist gelöst. Die Datei selbst ist unverändert.</string>
+    <string name="pdf_unreadable">Diese Datei lässt sich nicht als PDF öffnen.</string>
+    <string name="pdf_error">Das PDF lässt sich nicht mehr öffnen. Vielleicht wurde die Datei verschoben. Wähle sie in den Einstellungen neu aus.</string>
+    <string name="pdf_open">S. %1$s öffnen</string>
+    <string name="pdf_page">Seite %1$d</string>
+    <string name="pdf_page_check">Seite %1$d. Stimmt nicht?</string>
+    <string name="pdf_previous">Vorherige Seite</string>
+    <string name="pdf_next">Nächste Seite</string>
+    <string name="pdf_correct_title">Seitenzahl korrigieren</string>
+    <string name="pdf_correct_text">Welche Seitenzahl ist auf der gezeigten Seite gedruckt? Danach stimmen alle Sprünge in dieses Buch.</string>
+    <string name="pdf_correct_label">Gedruckte Seitenzahl</string>
     <string name="checklist_count">%1$d / %2$d</string>
     <string name="checklist_count_spoken">%1$d von %2$d erfüllt</string>
     <string name="back">Zurück</string>
@@ -114,7 +196,7 @@
         <item quantity="other">%1$d Karten</item>
     </plurals>
 
-    <string name="simulator_intro">Decke einen Chart Kerze für Kerze auf, zeichne Linien und plane Trades mit Stop-Loss und Take-Profit. Der erste Durchgang jeder Übung zählt im Demokonto.</string>
+    <string name="simulator_intro">Decke einen Chart Kerze für Kerze auf, zeichne Linien und plane Trades mit Stop-Loss und Take-Profit. Der erste Durchgang jeder Übung zählt im Replay-Konto.</string>
     <string name="simulator_all_done">Du hast alle Übungen gemacht. Tippe eine an, um die Auswertung zu sehen oder sie zu wiederholen.</string>
     <string name="simulator_error">Die Übungen konnten nicht geladen werden. Deine Trades wurden nicht gelöscht.</string>
     <string name="simulator_new">Neue Übung</string>
@@ -162,12 +244,18 @@
     <string name="price_error">Bitte gib einen Kurs ein.</string>
     <string name="stop_error_long">Bei Long muss der Stop-Loss unter dem Kurs liegen.</string>
     <string name="stop_error_short">Bei Short muss der Stop-Loss über dem Kurs liegen.</string>
+    <string name="stop_error_liquidation">Der Stop-Loss liegt hinter der Liquidation. Wähle weniger Hebel oder setze ihn näher.</string>
+    <string name="limit_error_long">Ein Limit für Long wartet auf einen tieferen Kurs. Nimm sonst Stop oder Markt.</string>
+    <string name="limit_error_short">Ein Limit für Short wartet auf einen höheren Kurs. Nimm sonst Stop oder Markt.</string>
+    <string name="stop_order_error_long">Ein Stop für Long wartet auf einen höheren Kurs. Nimm sonst Limit oder Markt.</string>
+    <string name="stop_order_error_short">Ein Stop für Short wartet auf einen tieferen Kurs. Nimm sonst Limit oder Markt.</string>
     <string name="target_error_long">Bei Long muss der Take-Profit über dem Kurs liegen.</string>
     <string name="target_error_short">Bei Short muss der Take-Profit unter dem Kurs liegen.</string>
     <string name="exit_stop_loss">Stop-Loss erreicht</string>
     <string name="exit_take_profit">Take-Profit erreicht</string>
     <string name="exit_manual">Selbst geschlossen</string>
-    <string name="exit_end_of_data">Ende der Übung</string>
+    <string name="exit_end_of_data">Am Ende geschlossen</string>
+    <string name="exit_liquidation">Liquidiert</string>
 
     <string name="check_trend">Trend: Ich handle in Richtung des Trends</string>
     <string name="check_support_resistance">Unterstützung und Widerstand: Der Stop-Loss liegt hinter einer Marke</string>
@@ -178,9 +266,13 @@
     <string name="check_not_met">Nicht erfüllt</string>
 
     <string name="indicators">Indikatoren</string>
-    <string name="indicators_note">Pro Chart gibt es ein eigenes Feld unter dem Kurs. Bollinger-Bänder ersetzen die Durchschnitte, weil ihre Mitte schon einer ist.</string>
+    <string name="indicators_note">Unter dem Kurs haben zwei eigene Felder Platz. Kommt ein drittes dazu, weicht das oberste.</string>
     <string name="indicator_sma_10">SMA 10: Durchschnitt der letzten 10 Schlusskurse</string>
     <string name="indicator_sma_20">SMA 20: Durchschnitt der letzten 20 Schlusskurse</string>
+    <string name="indicator_ema_50">EMA 50: Durchschnitt von 50 Kerzen, neue zählen mehr</string>
+    <string name="indicator_ema_200">EMA 200: langer Durchschnitt, neue Kerzen zählen mehr</string>
+    <string name="indicator_sma_50">SMA 50: Durchschnitt der letzten 50 Schlusskurse</string>
+    <string name="indicator_sma_200">SMA 200: Durchschnitt der letzten 200 Schlusskurse</string>
     <string name="indicator_bollinger">Bollinger-Bänder: übliche Schwankung um den SMA 20</string>
     <string name="indicator_rsi">RSI: Stärke der letzten 14 Kerzen, eigenes Feld</string>
     <string name="indicator_stochastic">Stochastik: Lage in der Spanne von 14 Kerzen, eigenes Feld</string>
@@ -194,6 +286,9 @@
     <string name="draw_next_point">%1$s: Tippe %2$s an.</string>
     <string name="point_first">den ersten Punkt</string>
     <string name="point_second">den zweiten Punkt</string>
+    <string name="point_corner">die erste Ecke</string>
+    <string name="point_other_corner">die gegenüberliegende Ecke</string>
+    <string name="point_parallel">einen Punkt für die Parallele</string>
     <string name="point_price">den gewünschten Kurs</string>
     <string name="point_swing_start">den Anfang der Bewegung</string>
     <string name="point_swing_end">das Ende der Bewegung</string>
@@ -202,6 +297,14 @@
     <string name="tool_trend_line_text">Verbindet zwei Tiefs oder zwei Hochs.</string>
     <string name="tool_horizontal_line">Waagrechte Linie</string>
     <string name="tool_horizontal_line_text">Unterstützung oder Widerstand, ein Punkt.</string>
+    <string name="tool_ray">Verlängerte Linie</string>
+    <string name="tool_ray_text">Trendlinie, die nach rechts weiterläuft, zwei Punkte.</string>
+    <string name="tool_channel">Trendkanal</string>
+    <string name="tool_channel_text">Trendlinie und eine Parallele dazu, drei Punkte.</string>
+    <string name="tool_rectangle">Zone</string>
+    <string name="tool_rectangle_text">Rechteck für einen Preisbereich, zwei Ecken.</string>
+    <string name="tool_measure">Messen</string>
+    <string name="tool_measure_text">Abstand in Prozent, Preis und Kerzen, zwei Punkte.</string>
     <string name="tool_fib_retracement">Fibonacci-Retracement</string>
     <string name="tool_fib_retracement_text">Wie weit korrigiert der Kurs? Zwei Punkte.</string>
     <string name="tool_fib_extension">Fibonacci-Extension</string>
@@ -212,7 +315,7 @@
     <string name="tool_fib_expansion_text">Kursziel ab dem Ende der Bewegung, zwei Punkte.</string>
 
     <string name="review_sum">Ergebnis</string>
-    <string name="review_repeat">Wiederholung: Dieses Ergebnis zählt nicht im Demokonto.</string>
+    <string name="review_repeat">Wiederholung: Dieses Ergebnis zählt nicht im Replay-Konto.</string>
     <string name="review_repeat_action">Übung wiederholen</string>
     <string name="review_solution">Auflösung</string>
     <string name="review_own_drawings">Meine Zeichnungen</string>
@@ -265,7 +368,7 @@
     <string name="backup_export">Sicherung erstellen</string>
     <string name="backup_import">Sicherung einspielen</string>
     <string name="backup_busy">Bitte warten …</string>
-    <string name="backup_unencrypted">Die Datei enthält deine Übungen und dein Demokonto und ist nicht verschlüsselt. Lade sie nie auf GitHub hoch.</string>
+    <string name="backup_unencrypted">Die Datei enthält deine Übungen, Konten und Zeichnungen und ist nicht verschlüsselt. Lade sie nie auf GitHub hoch.</string>
     <string name="backup_saved">Gesichert. Die Datei wurde zur Kontrolle nochmals gelesen.</string>
     <string name="backup_imported">Die Sicherung ist eingespielt.</string>
     <string name="backup_nothing_new">Alles aus dieser Sicherung ist schon vorhanden. Es wurde nichts geändert.</string>
@@ -301,7 +404,7 @@
     </plurals>
 
     <string name="version_label">Version %1$s</string>
-    <string name="price_source">Bitcoin-Kurse der Börse Bitstamp, umgerechnet und zu Tageskerzen zusammengefasst. Quelle bis 7. Januar 2025: Zielak (mczielinski), Bitcoin Historical Data, Kaggle. Danach: Bitstamp BTC/USD minute data, github.com/ff137/bitstamp-btcusd-minute-data. Lizenz: CC BY-SA 4.0, creativecommons.org/licenses/by-sa/4.0.</string>
+    <string name="price_source">Bitcoin-Kurse der Börse Bitstamp, zu 4-Stunden- und Tageskerzen zusammengefasst und in den Übungen umgerechnet. Quelle bis 7. Januar 2025: Zielak (mczielinski), Bitcoin Historical Data, Kaggle. Danach: Bitstamp BTC/USD minute data, github.com/ff137/bitstamp-btcusd-minute-data. Lizenz: CC BY-SA 4.0, creativecommons.org/licenses/by-sa/4.0.</string>
     <string name="disclaimer">Lern-App, keine Anlageberatung.</string>
 
     <string name="direction_long">Long</string>
@@ -315,12 +418,28 @@
     <string name="retry">Nochmals versuchen</string>
     <string name="show_details">Technische Details anzeigen</string>
     <string name="hide_details">Technische Details ausblenden</string>
-    <plurals name="demo_account_count">
-        <item quantity="one">%1$d Demokonto</item>
-        <item quantity="other">%1$d Demokonten</item>
+    <plurals name="account_count">
+        <item quantity="one">%1$d Konto mit Spielgeld</item>
+        <item quantity="other">%1$d Konten mit Spielgeld</item>
     </plurals>
-    <plurals name="demo_trade_count">
-        <item quantity="one">%1$d Trade im Demokonto</item>
-        <item quantity="other">%1$d Trades im Demokonto</item>
+    <plurals name="deposit_count">
+        <item quantity="one">%1$d Einzahlung</item>
+        <item quantity="other">%1$d Einzahlungen</item>
+    </plurals>
+    <plurals name="replay_count">
+        <item quantity="one">%1$d Replay</item>
+        <item quantity="other">%1$d Replays</item>
+    </plurals>
+    <plurals name="order_count">
+        <item quantity="one">%1$d Auftrag</item>
+        <item quantity="other">%1$d Aufträge</item>
+    </plurals>
+    <plurals name="position_count">
+        <item quantity="one">%1$d Position</item>
+        <item quantity="other">%1$d Positionen</item>
+    </plurals>
+    <plurals name="chart_drawing_count">
+        <item quantity="one">%1$d Zeichnung im freien Chart</item>
+        <item quantity="other">%1$d Zeichnungen im freien Chart</item>
     </plurals>
 </resources>

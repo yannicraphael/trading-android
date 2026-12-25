@@ -2,25 +2,21 @@ package ch.privat.chartcraft.feature.simulator
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,19 +24,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Anchor
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.ui.components.LoadState
+import ch.privat.chartcraft.ui.components.MoneyChange
+import ch.privat.chartcraft.ui.components.Note
+import ch.privat.chartcraft.ui.components.PrimaryButton
+import ch.privat.chartcraft.ui.components.RowDivider
 import ch.privat.chartcraft.ui.components.SaveError
+import ch.privat.chartcraft.ui.components.ScreenHeader
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SignedValue
 import ch.privat.chartcraft.ui.components.SkeletonBlock
@@ -75,7 +76,7 @@ class SimulatorActions(
 )
 
 @Composable
-fun SimulatorRoot(onOpenCard: (String) -> Unit, viewModel: SimulatorViewModel) {
+fun SimulatorRoot(onOpenCard: (String) -> Unit, onBack: () -> Unit, viewModel: SimulatorViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val stake by viewModel.stake.collectAsStateWithLifecycle()
     val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
@@ -100,6 +101,7 @@ fun SimulatorRoot(onOpenCard: (String) -> Unit, viewModel: SimulatorViewModel) {
             onOpenCard = onOpenCard,
             onRetry = viewModel::load,
         ),
+        onBack = onBack,
     )
 }
 
@@ -109,6 +111,7 @@ fun SimulatorScreen(
     stake: Stake?,
     saveFailed: Boolean,
     actions: SimulatorActions,
+    onBack: () -> Unit,
 ) {
     StateContainer(
         state = state,
@@ -119,7 +122,7 @@ fun SimulatorScreen(
         Column {
             if (saveFailed) SaveError()
             when (simulator) {
-                is SimulatorUiState.Overview -> ExerciseList(simulator, actions)
+                is SimulatorUiState.Overview -> ExerciseList(simulator, actions, onBack)
                 is SimulatorUiState.Running -> {
                     BackHandler(onBack = actions.onLeave)
                     RunningExercise(simulator, stake, actions)
@@ -134,30 +137,16 @@ fun SimulatorScreen(
 }
 
 @Composable
-private fun ExerciseList(overview: SimulatorUiState.Overview, actions: SimulatorActions) {
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(
-            contentPadding = PaddingValues(
-                start = Spacing.l,
-                top = Spacing.l,
-                end = Spacing.l,
-                bottom = Sizes.fabListPadding,
-            ),
-            verticalArrangement = Arrangement.spacedBy(Spacing.s),
-        ) {
-            item(key = "title") {
-                Text(
-                    text = stringResource(R.string.tab_simulator),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
+private fun ExerciseList(overview: SimulatorUiState.Overview, actions: SimulatorActions, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader(stringResource(R.string.exercises), onBack = onBack)
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = Spacing.l)) {
             item(key = "intro") {
-                Text(
+                Note(
                     text = stringResource(
                         if (overview.next == null) R.string.simulator_all_done else R.string.simulator_intro,
                     ),
-                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
                 )
             }
             val (bitcoin, artificial) = overview.exercises.partition { it.name.isBitcoin }
@@ -165,20 +154,13 @@ private fun ExerciseList(overview: SimulatorUiState.Overview, actions: Simulator
             exerciseGroup(R.string.simulator_artificial, R.string.simulator_artificial_note, artificial, actions.onOpen)
         }
         overview.next?.let { next ->
-            ExtendedFloatingActionButton(
+            PrimaryButton(
+                label = stringResource(
+                    if (next.status == ExerciseStatus.New) R.string.simulator_new else R.string.simulator_resume,
+                ),
                 onClick = { actions.onOpen(next.scenarioId) },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(Spacing.l),
-            ) {
-                Icon(painterResource(R.drawable.ic_play), contentDescription = null)
-                Spacer(Modifier.width(Spacing.s))
-                Text(
-                    stringResource(
-                        if (next.status == ExerciseStatus.New) R.string.simulator_new else R.string.simulator_resume,
-                    ),
-                )
-            }
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+            )
         }
     }
 }
@@ -190,7 +172,7 @@ private fun LazyListScope.exerciseGroup(
     onOpen: (scenarioId: String) -> Unit,
 ) {
     item(key = title) {
-        Column {
+        Column(Modifier.padding(start = Spacing.l, top = Spacing.l, end = Spacing.l, bottom = Spacing.s)) {
             SectionTitle(stringResource(title))
             Text(
                 text = stringResource(note),
@@ -206,30 +188,26 @@ private fun LazyListScope.exerciseGroup(
 
 @Composable
 private fun ExerciseRow(exercise: ExerciseItem, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
+    RowDivider()
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.touchTarget),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = Sizes.row)
+            .padding(horizontal = Spacing.l, vertical = Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(exerciseName(exercise.name), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = statusText(exercise.status),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            (exercise.status as? ExerciseStatus.Done)?.let { TradeResult(it.sum, it.money) }
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+        Column(Modifier.weight(1f)) {
+            Text(exerciseName(exercise.name), style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = statusText(exercise.status),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        (exercise.status as? ExerciseStatus.Done)?.let { TradeResult(it.sum, it.money) }
+        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
     }
 }
 
@@ -243,11 +221,11 @@ private fun statusText(status: ExerciseStatus): String = when (status) {
     }
 }
 
-/** Franken, wenn der Trade im Demokonto steht, sonst R. Ohne Trade bleibt der Platz leer. */
+/** Dollar, wenn der Trade im Replay-Konto steht, sonst R. Ohne Trade bleibt der Platz leer. */
 @Composable
 internal fun TradeResult(inR: Double?, money: Double?, style: TextStyle = ChartCraftTheme.numbers.medium) {
     when {
-        money != null -> SignedValue(money, NumberFormat::signedMoney, style = style)
+        money != null -> MoneyChange(money, Currency.USD, style = style)
         inR != null -> SignedValue(inR, NumberFormat::resultInR, style = style)
     }
 }

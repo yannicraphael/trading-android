@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,6 +55,7 @@ import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LabeledValue
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PrimaryButton
+import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -178,7 +178,7 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, stake: Stake?, 
             direction = direction,
             visible = exercise.visible,
             stake = stake?.takeUnless { exercise.isRepeat }?.let {
-                TradeStake(it.balance, it.balance, it.riskShare, actions.onSelectRisk, isLive = false)
+                TradeStake(it.balance, it.balance, it.riskShare, actions.onSelectRisk)
             },
             onOrder = { plan, checked ->
                 planning = null
@@ -287,7 +287,7 @@ private fun ToolRow(
     onResetView: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(
+        SecondaryButton(
             onClick = onDraw,
             modifier = Modifier
                 .weight(1f)
@@ -356,7 +356,7 @@ private fun TradeButtons(trade: TradeState, onPlan: (Direction) -> Unit, actions
     when (trade) {
         TradeState.None -> Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Direction.entries.forEach { direction ->
-                OutlinedButton(
+                SecondaryButton(
                     onClick = { onPlan(direction) },
                     modifier = Modifier
                         .weight(1f)
@@ -364,7 +364,7 @@ private fun TradeButtons(trade: TradeState, onPlan: (Direction) -> Unit, actions
                 ) { DirectionLabel(direction) }
             }
         }
-        is TradeState.Open -> OutlinedButton(
+        is TradeState.Open -> SecondaryButton(
             onClick = actions.onCloseTrade,
             modifier = Modifier
                 .fillMaxWidth()
@@ -387,7 +387,7 @@ private fun NextButton(trade: TradeState, actions: SimulatorActions) {
         return
     }
     Row(Modifier.padding(bottom = Spacing.s), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        OutlinedButton(
+        SecondaryButton(
             onClick = actions.onRevealMany,
             modifier = Modifier
                 .weight(1f)

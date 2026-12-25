@@ -26,8 +26,10 @@ class MarketTest {
             ),
         )
         assertEquals(LivePrice(70000.5, 1_766_600_000_000), market.price())
-        assertEquals(listOf(Candle(1.0, 4.0, 0.5, 3.0, 0), Candle(3.0, 5.0, 2.0, 2.5, 0)), market.candles(ChartRange.DAY))
-        assertEquals(listOf(PriceSpan(2000, 11.0, 11.0)), market.spans(since = 1000, now = 3000))
+        val series = market.candles(ChartRange.DAY)
+        assertEquals(listOf(Candle(1.0, 4.0, 0.5, 3.0, 0), Candle(3.0, 5.0, 2.0, 2.5, 0)), series.candles)
+        assertEquals("Beginn der Kerze", listOf(1_766_598_200_000, 1_766_600_000_000), series.times)
+        assertEquals(listOf(PriceSpan(2000, 11.0)), market.spans(since = 1000, now = 3000))
         assertTrue(requests.all { (url, headers) -> "chf" in url && headers.isEmpty() })
         assertTrue(requests.last().first.endsWith("days=1"))
     }
@@ -41,9 +43,11 @@ class MarketTest {
         val ticker = """[{"pair":"BTC-CHF","price":"61500.00","high":"62000.00","low":"60000.00","volume":"25"}]"""
         val market = BitpandaFusion("geheim", answering("tickers" to ticker, "candles" to bars))
         assertEquals(61500.0, market.price().price, 0.0)
-        assertEquals(listOf(Candle(1.0, 3.0, 1.0, 2.0, 20), Candle(2.0, 4.0, 1.0, 3.0, 2)), market.candles(ChartRange.WEEK))
+        val series = market.candles(ChartRange.WEEK)
+        assertEquals(listOf(Candle(1.0, 3.0, 1.0, 2.0, 20), Candle(2.0, 4.0, 1.0, 3.0, 2)), series.candles)
+        assertEquals(listOf(1_766_600_000_000, 1_766_600_060_000), series.times)
         val spans = market.spans(since = 1_766_600_030_000, now = 1_766_600_090_000)
-        assertEquals(listOf(PriceSpan(1_766_600_060_000, 1.0, 4.0)), spans)
+        assertEquals(listOf(PriceSpan(1_766_600_060_000, 1.0, 4.0, 3.0)), spans)
         assertTrue("interval=1m" in requests.last().first)
         assertTrue(requests.all { (url, headers) -> headers["x-api-key"] == "geheim" && "geheim" !in url })
     }
@@ -67,6 +71,14 @@ class MarketTest {
         assertEquals(MarketProblem.PAIR_MISSING, problem { BitpandaFusion("k", answering("" to "[]")).price() })
         assertEquals(MarketProblem.TOO_MANY_REQUESTS, problemOf(429))
         assertEquals(MarketProblem.KEY_REJECTED, problemOf(401))
+    }
+
+    @Test
+    fun paarWirdVorDemSpeichernGeprueft() = runBlocking {
+        BitpandaFusion("geheim", answering("pairs?pair=BTC-CHF" to """[{"pair":"BTC-CHF","quoteAsset":"CHF"}]""")).checkPair()
+        assertEquals("geheim", requests.single().second["x-api-key"])
+        assertEquals(MarketProblem.PAIR_MISSING, problem { BitpandaFusion("k", answering("" to "[]")).checkPair() })
+        assertEquals(MarketProblem.UNREADABLE, problem { BitpandaFusion("k", answering("" to "{}")).checkPair() })
     }
 
     private fun problem(block: suspend () -> Unit): MarketProblem? =

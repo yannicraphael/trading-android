@@ -1,6 +1,6 @@
 # Quellen der Kursdaten
 
-Diese Angaben gehören zur Lizenz und müssen im Repo und in der App bleiben (Fortschritt, ganz unten).
+Diese Angaben gehören zur Lizenz und müssen im Repo und in der App bleiben (Einstellungen, ganz unten).
 
 ## Bitcoin
 
@@ -10,6 +10,7 @@ Diese Angaben gehören zur Lizenz und müssen im Repo und in der App bleiben (Fo
 - **Danach:** «Bitstamp BTC/USD minute data, github.com/ff137/bitstamp-btcusd-minute-data», Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Änderungen durch ChartCraft:** Minuten zu Tageskerzen (UTC) zusammengefasst, Abschnitte ausgewählt, Kurse so umgerechnet, dass der erste Schlusskurs 100 ist, auf zwei Stellen gerundet, Volumen auf ganze Bitcoin gerundet.
 - **Lizenz der Kerzen in diesen Dateien:** CC BY-SA 4.0. Wer sie weitergibt, muss die Quelle nennen und dieselbe Lizenz verwenden.
+- **4-Stunden-Kerzen:** `app/src/main/assets/market/btcusd-4h.csv`, 1. Januar 2013 bis 23. Dezember 2026, aus denselben Minutendaten, Stand der Quelle `812b245` vom 2026-12-24. Änderungen durch ChartCraft: Minuten zu 4-Stunden-Kerzen (UTC) zusammengefasst, das Jahr 2012 wegen vieler Kerzen ohne Handel und die unvollständige letzte Kerze weggelassen. Kurse in US-Dollar, nicht umgerechnet, Volumen in Bitcoin auf zwei Stellen gerundet. Die Datei enthält Daten aus beiden Teilen und steht darum als Ganzes unter CC BY-SA 4.0. Sie lässt sich mit `werkzeuge/kerzen_4h.sh` neu erstellen.
 - Weder Bitstamp noch die Ersteller der Datensätze haben etwas mit ChartCraft zu tun.
 
 ## Geprüft und nicht verwendet
