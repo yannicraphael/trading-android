@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.trade
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -143,6 +144,7 @@ private val LineTagWidth = 56.dp
 /** Ist die Tastatur offen, bleibt darunter kein Platz für Chart und Auftragsblatt zugleich. */
 private val MinHeightForBoth = 440.dp
 private const val SHEET_SHARE = 0.6f
+private const val LARGE_FONT = 1.3f
 
 /** Unter den Kurswerten und dem Knopf für den Massstab. */
 
@@ -579,6 +581,8 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 onTapPosition = actions.onEditPosition,
                 onResetTime = { camera.moveTo(ChartViewport.latest(total, START_CANDLES), RESET_MS) },
                 scaleKey = key,
+                // Bei grosser Schrift bliebe neben dem Auftragsblatt sonst kein Platz für die Kerzen.
+                showsLegend = !state.isSheetOpen || LocalDensity.current.fontScale <= LARGE_FONT,
             )
             Column(
                 modifier = Modifier

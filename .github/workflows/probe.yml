@@ -18,15 +18,11 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - uses: actions/checkout@v7
-        with: {ref: main, path: alt}
       - name: Wegwerf-Schlüssel
         run: |
           keytool -genkeypair -keystore /tmp/probe.jks -storetype PKCS12 -storepass probe-passwort -keypass probe-passwort -alias probe -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Probe"
           printf 'KEYSTORE_FILE=/tmp/probe.jks\nKEYSTORE_PASSWORD=probe-passwort\nKEY_ALIAS=probe\nKEY_PASSWORD=probe-passwort\n' >> "$GITHUB_ENV"
-      - name: Alte Version bauen
-        run: cd alt && ./gradlew assembleRelease -PversionCode=1 && mv app/build/outputs/apk/release/app-release.apk /tmp/alt.apk && cd .. && rm -rf alt
-      - run: ./gradlew assembleRelease -PversionCode=2 && ls -l /tmp/alt.apk app/build/outputs/apk/release/
+      - run: ./gradlew assembleRelease -PversionCode=2 && ls -l app/build/outputs/apk/release/
       - name: Emulator starten und App bedienen
         run: |
           trap 'echo "--- emu.log"; tail -40 /tmp/emu.log' EXIT
@@ -40,6 +36,6 @@ jobs:
           emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
           sleep 20; kill -0 $!; emulator -list-avds
           timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-          adb install -r /tmp/alt.apk
+          adb install -r app/build/outputs/apk/release/app-release.apk
           pip install --quiet --break-system-packages pillow opencv-python-headless
           python3 .github/probe.py

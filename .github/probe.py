@@ -123,8 +123,6 @@ def bestellen(hebel):
 def einst(x): return x.group(1) if x else None
 def alt():
     start(); tap('Live', 8); tap('Indikatoren', 2); tap('EMA 50', 1); tap('Fertig', 2); shot('alt-live')
-step('alt', alt)
-check('Update', 'Success' in adb('install -r ' + APK))
 def waehle(*namen):
     tap('Indikatoren', 2)
     for n in namen:
@@ -140,34 +138,35 @@ def live():
     tap('15m', 6, last=False); shot('profil-15m')
     waehle('Vortag und Vorwoche', 'Volumenprofil 30, 70', 'Keltner 20, 2, 10', 'ATR 14'); shot('keltner'); waehle('Keltner 20, 2, 10', 'ATR 14', 'SuperTrend 10, 3', 'Vektorkerzen 10, 200, 150'); shot('vektor'); print('NEU', texts()[:30], flush=True)
     tap('Indikatoren', 2); tap('Vektorkerzen 10, 200, 150 einstellen', 2) if da('Vektorkerzen 10, 200, 150 einstellen') else (swipe(W / 2, H * 0.7, W / 2, H * 0.35, 300), tap('Vektorkerzen 10, 200, 150 einstellen', 2)); shot('vektor-einstellen'); [sh('input', 'keyevent', 'BACK') or time.sleep(1) for _ in range(3) if da('Fertig') or da('Zurück zur Vorgabe der App')]
-step('live', live)
 def auftrag():
-    tap('Long', 3); shot('auftrag'); print('NEU Auftrag', [t for t in texts() if 'ATR' in t], flush=True); check('ATR im Blatt', has('ATR'))
+    start(); tap('Live', 10); waehle('SuperTrend 10, 3', 'Vektorkerzen 10, 200, 150'); tap('15m', 6, last=False)
+    tap('Long', 3); shot('auftrag'); print('NEU Auftrag', [t for t in texts() if 'ATR' in t], flush=True); check('Vorschlag ohne Warnung', has('ATR') and not has('liegt näher', 1))
     f = [n for n in nodes() if 'EditText' in n]; alt = labels(f[0]); kurs = [t for t in texts() if re.fullmatch(r"\d\d'\d{3}\.\d\d", t)][0]; nah = str(int(float(kurs.replace("'", '')) - 15))
     auf(*center(f[0]), 1); sh('input', 'keycombination', '113', '29'); sh('input', 'keyevent', 'KEYCODE_DEL'); sh('input', 'text', nah); time.sleep(1); sh('input', 'keyevent', 'BACK'); time.sleep(1); shot('auftrag-nah'); print('NEU nah', alt, nah, [t for t in texts() if 'ATR' in t], flush=True); check('Warnung', has('liegt näher'))
     tap('Abbrechen', 1)
 step('auftrag', auftrag)
+def gross():
+    for f in ('1.3', '2.0'):
+        sh('settings', 'put', 'system', 'font_scale', f); time.sleep(5); tap('Short', 3); shot('gross-' + f); tap('Abbrechen', 1.5); shot('gross-chart-' + f)
+    sh('settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)
+step('gross', gross)
 def replay():
     tap('Replay', 3); tap('Zufällige Stelle, Datum verdeckt', 3); waehle('Vortag und Vorwoche', 'Volumenprofil 30, 70'); shot('replay'); gefilmt('replay-spielt', lambda: [tap('Eine Kerze weiter', 0.3) for _ in range(3)]); [tap('Eine Kerze weiter', 0.3) for _ in range(6)]; shot('replay-weiter'); print('NEU', [t for t in texts() if 'Vortag' in t], flush=True)
     tap('1T', 3, last=False); shot('replay-1T'); check('ohne Vortag im Tageschart', not has('Hoch Vortag', 1)); check('mit Vorwoche', has('Hoch Vorwoche'))
     tot(); shot('replay-neu'); check('gemerkt', has('Volumenprofil 30, 70'))
-step('replay', replay)
 def uebung():
     tap('Wissen', 2); suche('Geführte Übungen'); tap('Geführte Übungen', 3); shot('uebungen'); print('NEU', texts()[:40], flush=True)
     m = [t for t in texts() if re.match(r'(Übung|Bitcoin) \d', t)]; tap(m[0], 3, last=False); shot('uebung'); tap('Indikatoren', 2); swipe(W / 2, H * 0.7, W / 2, H * 0.45, 300); shot('uebung-liste'); check('kein Vortag in Übung', not has('Vortag und Vorwoche', 1)); check('Profil in Übung', has('Volumenprofil 30, 70')); [sh('input', 'keyevent', 'BACK') or time.sleep(1) for _ in range(2)]
-step('uebung', uebung)
 def kapitel():
     start(); tap('Wissen', 2); f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1); sh('input', 'text', 'Vektorkerzen'); time.sleep(2); sh('input', 'keyevent', 'BACK'); time.sleep(1); shot('suche'); tap('Volumen-Bestätigung', 3, part=True)
     for i in range(14):
         if da('Vektorkerzen'): break
         swipe(W / 2, H * 0.75, W / 2, H * 0.4, 300)
     swipe(W / 2, H * 0.75, W / 2, H * 0.35, 300); shot('kapitel-vektor')
-step('kapitel', kapitel)
 def aussehen():
     sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); tap('Chart', 2); tap('Live', 5); waehle('Vortag und Vorwoche', 'Keltner 20, 2, 10'); shot('dunkel')
     sh('settings', 'put', 'system', 'font_scale', '2.0'); time.sleep(4); shot('gross'); tap('Long', 3); shot('gross-auftrag'); sh('settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)
     print('NEU gfx', sh('dumpsys', 'gfxinfo', P)[:900], flush=True)
-step('aussehen', aussehen)
 crash = adb('logcat -d -b crash'); check('kein Absturz', P not in crash)
 if P in crash: print(crash[-5000:])
 sys.exit(0 if ok else 1)

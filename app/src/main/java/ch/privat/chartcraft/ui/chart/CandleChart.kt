@@ -136,6 +136,7 @@ fun CandleChart(
     onTapPosition: ((positionId: String) -> Unit)? = null,
     onResetTime: (() -> Unit)? = null,
     scaleKey: Any? = null,
+    showsLegend: Boolean = true,
 ) {
     val workspace = remember(scaleKey) { WorkspaceState() }
     var crosshair by remember(data.candles.size) { mutableStateOf<Offset?>(null) }
@@ -162,8 +163,10 @@ fun CandleChart(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         val chosen = workspace.crosshair?.let { it.index - data.origin } ?: crosshair?.let { viewport().indexAt(it.x) }
         val index = chosen?.takeIf { it in data.candles.indices } ?: data.candles.lastIndex
-        CandleValues(data.candles.getOrNull(index), data.candles.getOrNull(index - 1).takeIf { data.isWorkspace })
-        if (data.indicators.isNotEmpty()) IndicatorNames(data)
+        if (showsLegend) {
+            CandleValues(data.candles.getOrNull(index), data.candles.getOrNull(index - 1).takeIf { data.isWorkspace })
+            if (data.indicators.isNotEmpty()) IndicatorNames(data)
+        }
         if (data.isWorkspace) {
             WorkspaceChart(
                 data, viewport, onViewportChange, workspace, description, axisWidth, style, textMeasurer, editor, onDragLine,

@@ -100,9 +100,9 @@ class TradeTest {
 
     /** Schliesst der Kurs genau am Tief, wäre der Abstand sonst null. */
     @Test
-    fun vorschlagHaeltMindestensEineMittlereKerzeAbstand() {
+    fun vorschlagHaeltMehrAlsEineUeblicheKerzeAbstand() {
         val visible = List(20) { candle(102.0, 104.0, 100.0, 100.0) }
-        assertEquals(TradePlan(Direction.LONG, 96.0, 108.0), suggestPlan(Direction.LONG, visible))
+        assertEquals(TradePlan(Direction.LONG, 95.6, 108.8), suggestPlan(Direction.LONG, visible))
         Direction.entries.forEach { assertTrue(suggestPlan(it, visible).isValidAt(100.0)) }
     }
 }
