@@ -12,4 +12,4 @@
 10. Erledigt: siehe Punkt 6.
 11. Bitpanda Fusion läuft auf dem Handy mit echtem Schlüssel, Bitcoin gibt es dort in Franken (Bild vom 25. Dezember 2026). Offen: Der letzte Volumenbalken ist viel zu gross, siehe Audit, Punkt B1b.
 12. Redesign v2 gemäss `docs/brief-redesign-v2.md`. Erledigt: Welle 1 (Datenbasis), Welle 2 (drei Bereiche, Replay, Auftragsblatt, Margin, Liquidation, Konto) und aus Welle 3 der Sprung vom Chart ins Kapitel sowie die eigenen PDFs. Offen: die Prüfung jedes Kapitels auf Regel, Ausnahme, Fehlsignal und Gegenbeispiel.
-13. Audit `docs/audit-state-of-the-art-2026-12.md`: Zeichnen, Bedienung, Bewegung und neue Funktionen in 22 Schritten. Wartet auf Yannics Entscheide.
+13. Audit `docs/audit-state-of-the-art-2026-12.md`: Zeichnen, Bedienung, Bewegung und neue Funktionen in 22 Schritten. Reihenfolge siehe `docs/entscheidungen.md`. Offen: Wahl der Farbwelt.

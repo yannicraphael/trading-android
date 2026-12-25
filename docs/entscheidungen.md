@@ -127,3 +127,12 @@ Yannic hat gebeten, ohne einzelne Merges weiterzubauen. Alles liegt in einem Pul
 - **Zurücksetzen gilt pro Konto:** Das andere Konto bleibt unberührt. Die alten Daten bleiben gespeichert und in der Sicherung.
 - **Kapitel zu Hebel und Liquidation:** Dieses Kapitel stützt sich auf Murphys Angaben zur Margin und auf eigene Zählungen in der Bitcoin-Geschichte der App (Tage seit 2020).
 - **Eigene PDFs:** Gespeichert sind nur der Verweis und die Seitenverschiebung, beides auf dem Gerät. Weil jede Ausgabe anders viele Seiten vor der Seite 1 hat, lässt sich die Seitenzahl einmal pro Buch korrigieren.
+
+## 2026-12-25: Entscheide nach dem Audit «State of the Art»
+
+Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-art-2026-12.md`.
+
+- **Reihenfolge:** Zuerst die fehlenden Buchkapitel, dann das Zeichnen in zwei Pull Requests statt acht, danach das Trade-Journal.
+- **Datenbank:** Claude darf sie jederzeit erweitern, ohne vorher zu fragen. Migration, Migrationstest und der Erhalt aller Daten bleiben Pflicht.
+- **Zeichnen:** Farbe, Stil, Sperre und Sichtbarkeit werden gespeichert. Beim Setzen hilft eine Lupe über dem Finger, kein versetzter Zeiger.
+- **Anspruch:** Die App soll sich hochwertig anfühlen. Farbwelt, Reiter, Icons und Einstellungen werden dafür überarbeitet.

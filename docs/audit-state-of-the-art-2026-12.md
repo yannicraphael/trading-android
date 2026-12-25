@@ -377,7 +377,53 @@ Jede Zeile ist ein Pull Request. Jeder lässt sich einzeln testen und ausliefern
 
 ---
 
-## 7. Testliste fürs Handy
+## 7. Farben, Design, Reiter, Icons und Einstellungen
+
+Ergänzt auf Yannics Wunsch vom 25. Dezember. Die Varianten sind Entwürfe als Bild, noch kein Code.
+
+### 7.1 Was heute nicht hochwertig wirkt
+
+| Thema | Befund | Vorschlag |
+|---|---|---|
+| Farbwelt | Neutrales Grau ohne eigenen Charakter [Geschmack]. Das App-Icon ist nachtblau mit Türkis, in der App kommt beides nicht vor [Code] | Drei Varianten, siehe 7.2 |
+| Grün und Rot | Knöpfe in dunklem Weinrot und Waldgrün, Kerzen in hellem Rot und Grün. Dieselbe Bedeutung hat zwei Farbtöne [Code] | Ein Grün und ein Rot für Kerzen, Knöpfe und Zahlen |
+| Reiter | Live und Replay, Zeitraum, Auftragsart, Risiko und Hebel sehen gleich aus: Text mit Strich darunter (`TextTabs`) [Code]. Man erkennt nicht, was den ganzen Bereich umschaltet und was nur die Ansicht [Fach] | **Umschalter** mit Fläche für Live und Replay, Auftragsart, Risiko, Hebel. **Auswahl** mit leichter Hinterlegung für den Zeitraum |
+| Untere Leiste | Drei Bereiche passen. Die graue Pille ist der auffälligste Teil des Screens [Foto] | 64 statt 80 dp hoch, ohne Pille. Der aktive Bereich hat Akzentfarbe, dickeren Strich und fetten Text |
+| Icons | Strich 2 dp mit eckigen Formen. Schieberegler steht für Einstellungen, eine Linie im Achsenkreuz für Indikatoren und sieht aus wie «Chart» [Foto]. Die zehn Zeichenwerkzeuge haben keine Icons [Code] | Ein Satz mit 1.6 dp und runden Enden. Zahnrad für Einstellungen, Welle für Indikatoren, eigenes Icon pro Werkzeug |
+| Schrift | Standardschrift des Geräts, Zahlen ohne eigene Wirkung [Code] | Inter, freie Lizenz, liegt der App bei. Kurs 26 sp. Preis: rund 0.5 bis 1 MB grössere App `[ASSUMPTION]` |
+| Radien | 2 bis 8 dp, wirkt streng und technisch [Geschmack] | Knöpfe und Felder 12 dp, Leisten 16 dp, Blätter 20 dp |
+| Akzentfarbe | Es gibt keine [Code] | Sparsam: aktiver Bereich, aktives Werkzeug, ausgewählte Zeichnung, Schalter. Nie für Kurse |
+
+### 7.2 Drei Farbwelten
+
+| Variante | Dunkel | Akzent | Urteil |
+|---|---|---|---|
+| A Graphit | `#0E0F11` | Weiss | Nahe an heute, sehr ruhig, wenig eigener Charakter |
+| **B Nachtblau** | `#0A1020` | Türkis `#5CD3E6` | **Empfehlung.** Passt zum App-Icon, wirkt eigenständig, Auswahl ist klar zu sehen |
+| C Schwarz | `#000000` | Hellblau `#8AA5FF` | Stärkster Kontrast und auf OLED sparsam, Flächen heben sich weniger ab |
+
+In allen Varianten: Grün und Rot bleiben für Long und Short reserviert, Bernstein für Fibonacci, Violett für die Liquidation. Steigende Kerzen bleiben hohl, damit die Richtung auch ohne Farbe erkennbar ist. Hell hat bei allen einen weissen Grund.
+
+### 7.3 Einstellungen
+
+Heute gibt es nur Kurse, Bücher, Sicherung und «Über» [Code]. Vorschlag: vier Gruppen auf einer Seite, Details auf Unterseiten.
+
+| Gruppe | Einstellungen |
+|---|---|
+| Aussehen | Gerät, Hell oder Dunkel. Kerzenfarben Grün und Rot oder Blau und Orange. Bildschirm im Replay wach halten |
+| Chart und Zeichnen | Zeitraum beim Start, Gitter, Magnet, Werkzeuge der Favoritenleiste, Lupe |
+| Handeln | Risiko pro Trade, Hebel zu Beginn, Schliessen bestätigen, Vibration |
+| Daten | Live-Kurse, eigene Bücher, Sicherung, Über |
+
+**Bewusst weglassen:** freie Farbwahl für die Oberfläche, Schriftgrösse (gilt vom Gerät), wählbare App-Icons, Sprache. Sie machen die Liste lang und bringen beim Üben nichts.
+
+### 7.4 Einbau
+
+Farben, Schrift, Reiter und Icons kommen **zusammen mit dem ersten Zeichen-PR**, damit die neuen Leisten gleich im neuen Aussehen entstehen. Die Einstellungen folgen mit den Funktionen, zu denen sie gehören. Ein Schalter ohne Wirkung wird nie eingebaut.
+
+---
+
+## 8. Testliste fürs Handy
 
 Rund zehn Minuten, mit Version 0.1.133. Die Antworten zeigen, wo es wirklich hakt.
 
