@@ -51,8 +51,8 @@ val DrawingTool.ratios: List<Double>
         else -> emptyList()
     }
 
-/** Die Farbe von «Messen» zeigt Gewinn oder Verlust und lässt sich darum nicht wählen. */
-val DrawingTool.hasStyle: Boolean get() = this != DrawingTool.MEASURE
+/** Bei «Messen» und beim Trade-Plan zeigt die Farbe Gewinn oder Verlust, darum lässt sie sich nicht wählen. */
+val DrawingTool.hasStyle: Boolean get() = this != DrawingTool.MEASURE && this != DrawingTool.PLAN
 val DrawingTool.hasFill: Boolean get() = this == DrawingTool.RECTANGLE || this == DrawingTool.CHANNEL
 val DrawingTool.hasExtension: Boolean get() = this == DrawingTool.TREND_LINE
 val DrawingTool.hasLabel: Boolean

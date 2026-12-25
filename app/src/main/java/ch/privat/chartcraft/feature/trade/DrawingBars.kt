@@ -20,6 +20,7 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -183,6 +184,11 @@ private fun SelectionBar(drawing: SavedDrawing, actions: TradeActions, onStyle: 
         )
         if (DrawingTool.entries.find { it.name == drawing.tool }?.hasStyle == true) {
             BarButton(R.drawable.ic_style, R.string.style, onClick = onStyle)
+        }
+        if (drawing.tool == DrawingTool.PLAN.name) {
+            TextButton(onClick = { actions.onOpenPlan(drawing.id) }) {
+                LimitedFontScale { Text(stringResource(R.string.plan_order), maxLines = 1) }
+            }
         }
         BarButton(R.drawable.ic_copy, R.string.duplicate) { actions.onDuplicateDrawing(drawing.id) }
         BarButton(

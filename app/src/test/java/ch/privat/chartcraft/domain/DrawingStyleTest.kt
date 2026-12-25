@@ -28,7 +28,7 @@ class DrawingStyleTest {
     fun jedesFibonacciWerkzeugKenntSeineNiveaus() {
         val points = listOf(Anchor(1, 100.0), Anchor(5, 200.0), Anchor(7, 150.0))
         DrawingTool.entries.forEach { tool ->
-            val drawing = checkNotNull(tool.create("x", points.take(tool.points)))
+            val drawing = checkNotNull(tool.create("x", tool.completed(points.take(tool.taps))))
             assertEquals(tool.name, tool.ratios, drawing.fibLevels().map { it.ratio })
         }
     }

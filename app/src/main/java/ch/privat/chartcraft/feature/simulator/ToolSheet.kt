@@ -46,6 +46,7 @@ internal val DrawingTool.labelRes: Int
         DrawingTool.FIB_EXTENSION -> R.string.tool_fib_extension
         DrawingTool.FIB_PROJECTION -> R.string.tool_fib_projection
         DrawingTool.FIB_EXPANSION -> R.string.tool_fib_expansion
+        DrawingTool.PLAN -> R.string.tool_plan
     }
 
 @get:DrawableRes
@@ -61,6 +62,7 @@ internal val DrawingTool.iconRes: Int
         DrawingTool.FIB_EXTENSION -> R.drawable.ic_tool_fib_extension
         DrawingTool.FIB_PROJECTION -> R.drawable.ic_tool_fib_projection
         DrawingTool.FIB_EXPANSION -> R.drawable.ic_tool_fib_expansion
+        DrawingTool.PLAN -> R.drawable.ic_tool_plan
     }
 
 @get:StringRes
@@ -76,6 +78,7 @@ private val DrawingTool.textRes: Int
         DrawingTool.FIB_EXTENSION -> R.string.tool_fib_extension_text
         DrawingTool.FIB_PROJECTION -> R.string.tool_fib_projection_text
         DrawingTool.FIB_EXPANSION -> R.string.tool_fib_expansion_text
+        DrawingTool.PLAN -> R.string.tool_plan_text
     }
 
 /** Was der jeweilige Punkt bedeutet, in der Reihenfolge des Antippens. */
@@ -90,6 +93,7 @@ internal val DrawingTool.hints: List<Int>
             listOf(R.string.point_swing_start, R.string.point_swing_end, R.string.point_correction_end)
         DrawingTool.FIB_RETRACEMENT, DrawingTool.FIB_EXTENSION, DrawingTool.FIB_EXPANSION ->
             listOf(R.string.point_swing_start, R.string.point_swing_end)
+        DrawingTool.PLAN -> listOf(R.string.point_entry, R.string.point_stop)
     }
 
 /**
@@ -120,7 +124,8 @@ internal fun ToolSheet(
                     modifier = Modifier.padding(horizontal = Spacing.l),
                 )
             }
-            DrawingTool.entries.forEach { tool ->
+            // In den Übungen gibt es kein Auftragsblatt, zu dem ein Plan führen könnte.
+            DrawingTool.entries.filter { bar != null || it != DrawingTool.PLAN }.forEach { tool ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ToolText(tool, onSelect, Modifier.weight(1f))
                     if (bar != null) FavoriteButton(tool, bar, onChangeBar)

@@ -154,7 +154,8 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
             drawOverlay(indicator, data.indicatorValues.getValue(indicator), shown, plot::x, plot::y, style)
         }
     }
-    drawAxisLabels(plot, style, measurer)
+    val last = if (data.isWorkspace) plot.lastPriceY(data.candles.last()) else null
+    drawAxisLabels(plot, style, measurer, keepFree = last)
     panes.forEachIndexed { index, pane ->
         val height = lowerHeight / panes.size
         val top = bottom - lowerHeight + index * height
@@ -191,8 +192,16 @@ internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bott
     }
 }
 
-internal fun DrawScope.drawAxisLabels(plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+/** Um [keepFree] steht der aktuelle Kurs. Eine Beschriftung darunter schaute nur halb hervor. */
+internal fun DrawScope.drawAxisLabels(
+    plot: Plot,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+    keepFree: Float? = null,
+) {
+    val height = measurer.measure("0", style.label).size.height
     axisSteps(plot.range, GRID_LINES).forEach { price ->
+        if (keepFree != null && abs(plot.y(price) - keepFree) < height) return@forEach
         val color = style.colors.onSurfaceVariant
         drawLabel(NumberFormat.price(price), size.width, plot.y(price), color, style, measurer, 1f)
     }
@@ -211,10 +220,12 @@ private fun DrawScope.drawTime(
     drawText(layout, color, Offset(left, top + 1.dp.toPx()))
 }
 
+private fun Plot.lastPriceY(candle: Candle): Float = y(candle.close).coerceIn(area.top, area.bottom)
+
 /** Gepunktete Linie und Preis in der Farbe der letzten Kerze. Die Form unterscheidet sie von allen anderen Marken. */
 private fun DrawScope.drawLastPrice(candle: Candle, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
     val trading = style.trading
-    val y = plot.y(candle.close).coerceIn(plot.area.top, plot.area.bottom)
+    val y = plot.lastPriceY(candle)
     val dots = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
     val line = if (candle.isRising) trading.bullish else trading.bearish
     if (candle.close in plot.range.low..plot.range.high) {
@@ -383,6 +394,7 @@ internal fun DrawScope.drawDrawing(
             drawSegment(parallel, pen)
         }
         is Drawing.Measure -> drawMeasure(drawing, plot, style, measurer)
+        is Drawing.Plan -> drawPlan(drawing, plot, style, measurer)
         is Drawing.FibRetracement -> drawSwing(listOf(drawing.start, drawing.end), plot, swing)
         is Drawing.FibExtension -> drawSwing(listOf(drawing.start, drawing.end), plot, swing)
         is Drawing.FibExpansion -> drawSwing(listOf(drawing.start, drawing.end), plot, swing)
@@ -423,6 +435,25 @@ private fun DrawScope.drawMeasure(measure: Drawing.Measure, plot: Plot, style: C
     val share = NumberFormat.signedPercent(if (measure.a.price == 0.0) null else change / measure.a.price)
     val text = "$share  ${NumberFormat.signedPrice(change)}  ${abs(measure.b.index - measure.a.index)} Kerzen"
     drawLabel(text, (from.x + to.x) / 2, to.y, color, style, measurer, 0.5f)
+}
+
+/** Gewinn und Verlust als zwei Flächen. SL und TP stehen dabei, damit es auch ohne Farbe verständlich ist. */
+private fun DrawScope.drawPlan(plan: Drawing.Plan, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val left = plot.x(plan.entry.index)
+    val right = plot.x(plan.end)
+    val entry = plot.y(plan.entry.price)
+    fun side(price: Double, name: String, color: Color, extra: String) {
+        val y = plot.y(price)
+        drawBox(box(Offset(left, entry), Offset(right, y)), pen(null, color, style))
+        val share = NumberFormat.signedPercent(plan.direction.sign * (price / plan.entry.price - 1))
+        val text = "$name\u00A0${NumberFormat.price(price)}  $share$extra"
+        val gap = LabelGap.toPx()
+        // Bündig mit der Fläche, aber nie auf der Preisachse.
+        drawLabel(text, minOf(right, plot.area.right), if (y < entry) y - gap else y + gap, color, style, measurer, 1f)
+    }
+    side(plan.target.price, "TP", style.trading.bullish, "  ${NumberFormat.riskReward(plan.riskReward)}")
+    side(plan.stop.price, "SL", style.trading.bearish, "")
+    drawLine(style.colors.onSurface, Offset(left, entry), Offset(right, entry), 2.dp.toPx())
 }
 
 /** Der Text auf der Linie macht SL und TP auch ohne Farbe unterscheidbar. */

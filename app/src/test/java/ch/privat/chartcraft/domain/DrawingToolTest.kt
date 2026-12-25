@@ -18,9 +18,25 @@ class DrawingToolTest {
     fun jedesWerkzeugErgibtMitSeinenPunktenEineZeichnung() {
         val points = listOf(Anchor(0, 100.0), Anchor(2, 106.0), Anchor(4, 103.0))
         DrawingTool.entries.forEach { tool ->
-            assertEquals("x", tool.create("x", points.take(tool.points))?.id)
+            assertEquals("x", tool.create("x", tool.completed(points.take(tool.taps)))?.id)
             assertNull(tool.create("x", points.take(tool.points - 1)))
         }
+    }
+
+    @Test
+    fun planSchlaegtDoppelteChanceVorUndKipptNie() {
+        fun plan(entry: Double, stop: Double): Drawing.Plan {
+            val points = DrawingTool.PLAN.completed(listOf(Anchor(5, entry), Anchor(2, stop)))
+            return DrawingTool.PLAN.create("x", points) as Drawing.Plan
+        }
+        val long = plan(100.0, 98.0)
+        assertEquals(Direction.LONG to 104.0, long.direction to long.target.price)
+        assertEquals(2.0, long.riskReward, 1e-9)
+        assertEquals(Direction.SHORT to 96.0, plan(100.0, 102.0).let { it.direction to it.target.price })
+        assertTrue(plan(100.0, 190.0).target.price > 0)
+        assertNull("Stop-Loss über dem Einstieg", long.withPoint(1, Anchor(5, 101.0)))
+        assertNull("Ziel unter dem Einstieg", long.withPoint(2, Anchor(20, 99.0)))
+        assertTrue((long.withPoint(2, Anchor(1, 110.0)) as Drawing.Plan).end > 5)
     }
 
     @Test
@@ -58,7 +74,7 @@ class DrawingToolTest {
     fun jedeZeichnungLaesstSichAnIhrenPunktenVerschieben() {
         val at = listOf(Anchor(1, 100.0), Anchor(2, 106.0), Anchor(4, 103.0))
         DrawingTool.entries.forEach { tool ->
-            val drawing = checkNotNull(tool.create("x", at.take(tool.points)))
+            val drawing = checkNotNull(tool.create("x", tool.completed(at.take(tool.taps))))
             assertEquals(tool, drawing.tool)
             assertEquals(drawing, drawing.withPoints(drawing.points))
             val moved = checkNotNull(drawing.movedBy(candles = 2, price = 5.0, total = 20))

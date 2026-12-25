@@ -34,4 +34,5 @@ internal val DrawingTool.chapterId: String
         DrawingTool.FIB_EXTENSION -> "fib-overshoot"
         DrawingTool.FIB_PROJECTION -> "fib-extension"
         DrawingTool.FIB_EXPANSION -> "fib-expansion"
+        DrawingTool.PLAN -> "risk-reward"
     }

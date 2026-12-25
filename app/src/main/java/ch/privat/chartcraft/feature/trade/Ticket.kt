@@ -5,6 +5,7 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.OrderRequest
 import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.FEE_RATE
 import ch.privat.chartcraft.domain.LEVERAGES
 import ch.privat.chartcraft.domain.Marks
@@ -25,6 +26,9 @@ private const val NOTICEABLE = 0.999
 /** Abstand des vorgeschlagenen Auslösers vom Kurs. */
 private const val TRIGGER_DISTANCE = 0.01
 
+/** Näher am Kurs lohnt sich kein wartender Auftrag. */
+private const val AT_PRICE = 0.001
+
 /** Offenes Auftragsblatt mit den Texten, wie sie in den Feldern stehen. Leere Marken sind erlaubt. */
 data class Ticket(
     val direction: Direction,
@@ -43,6 +47,25 @@ data class Ticket(
 internal fun leverageFor(direction: Direction, entry: Double, stopLoss: Double, limit: Int): Int = LEVERAGES.lastOrNull {
     it <= limit && markError(direction, stopLoss, entry, liquidationPrice(direction, entry, it), isStop = true) == null
 } ?: 1
+
+/** Auftrag zum Plan beim Kurs [price]. Liegt der Einstieg praktisch beim Kurs, wird sofort gehandelt. */
+internal fun Drawing.Plan.ticket(price: Double, leverage: Int, riskShare: Double, marginShare: Double): Ticket {
+    val type = when {
+        abs(entry.price / price - 1) < AT_PRICE -> OrderType.MARKET
+        (entry.price < price) == (direction == Direction.LONG) -> OrderType.LIMIT
+        else -> OrderType.STOP
+    }
+    return Ticket(
+        direction = direction,
+        type = type,
+        trigger = if (type == OrderType.MARKET) "" else NumberFormat.price(entry.price),
+        stopLoss = NumberFormat.price(stop.price),
+        takeProfit = NumberFormat.price(target.price),
+        leverage = leverageFor(direction, entry.price, stop.price, leverage),
+        riskShare = riskShare,
+        marginShare = marginShare,
+    )
+}
 
 /** Vorschlag, der zu [type] passt: Ein Limit wartet auf einen besseren Kurs, ein Stop auf einen schlechteren. */
 internal fun suggestTrigger(type: OrderType, direction: Direction, price: Double): Double {

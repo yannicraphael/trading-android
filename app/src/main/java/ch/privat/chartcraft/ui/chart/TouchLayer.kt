@@ -36,7 +36,7 @@ internal fun DrawScope.drawTouchLayer(
 ) = clipRect(right = plot.area.right, bottom = plot.area.bottom) {
     if (editor == null) return@clipRect
     val set = editor.points + listOfNotNull(newPoint)
-    val preview = editor.tool?.create("preview", set)
+    val preview = editor.tool?.let { it.create("preview", it.completed(set)) }
     if (preview != null) {
         drawDrawing(preview, editor.look, plot, style, measurer)
         preview.shownLevels(editor.look).forEach { level ->
