@@ -4,6 +4,11 @@
     <!-- Nur für die Live-Kurse im Demokonto. Nutzerdaten verlassen das Gerät nie. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Kursalarme: Netz abwarten, nach einem Neustart weiterlaufen und die Meldung zeigen. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Daten bleiben auf dem Gerät: kein automatisches Backup in die Google-Cloud. -->
     <application
         android:name=".ChartCraftApplication"
@@ -22,6 +27,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".alert.AlertJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 
 </manifest>

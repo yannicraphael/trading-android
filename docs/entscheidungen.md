@@ -301,3 +301,18 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Vortag und Vorwoche:** Es gilt die Weltzeit, die Woche beginnt am Montag. Fehlen Tage, zeigt die App keine Marke statt einer falschen. In Übungen gibt es sie nicht, weil dort die Zeit verdeckt ist.
 - **Volumenprofil:** Es gilt für den sichtbaren Ausschnitt. Weil Kerzen nicht verraten, zu welchem Preis gehandelt wurde, verteilt die App das Volumen gleichmässig über die Spanne der Kerze.
 - **Vorlagen:** Das freie Projekt ta4j (Lizenz MIT) kennt ähnliche Werkzeuge. Die Berechnungen sind eigener Code, es ist nichts daraus übernommen.
+
+## 2026-12-25: Termine und Kursalarme
+
+- **Alarme auch bei geschlossener App:** Früher galt «Ein Alarm, auf den kein Verlass ist, wäre schlechter als keiner». Neu prüft Android den Kurs im Hintergrund etwa alle 15 Minuten, häufiger erlaubt es das System nicht. Was dazwischen geschah, holt die App aus den Kerzen nach. Der Hinweis auf die Verspätung steht direkt beim Alarm.
+- **Ohne wartenden Alarm läuft nichts im Hintergrund.** Jeder Alarm meldet sich einmal und lässt sich danach neu setzen.
+- **Der Kurs dafür kommt von Bitstamp:** Er kann leicht vom angezeigten Kurs von Bitpanda oder CoinGecko abweichen.
+- **Termine nur aus amtlichen Quellen:** Zinsentscheide der US-Notenbank und US-Inflation. Sie stehen fest in der App, neue Jahre kommen mit einem Update. Sie erscheinen in der Übersicht und im Live-Chart, nicht im Replay.
+- **Datenbank Version 9, Sicherung Format 9:** Eine neue Tabelle für Alarme, alles Bestehende bleibt. Ältere Sicherungen bleiben lesbar.
+
+## 2026-12-25: Handeln und Bedienung
+
+- **Teilweise schliessen:** 25, 50 oder 75 Prozent. Der geschlossene Teil wird ein eigener Eintrag, in der Auswertung zählen alle Teile zusammen als ein Trade. Das Journal gehört zum ganzen Trade.
+- **Halt nach Verlusten:** 2, 3 oder 5 Verluste am Tag, in der Vorgabe aus. Es gilt der heutige Tag auf dem Handy, auch im Replay, weil es um die eigene Disziplin geht. Jedes Konto zählt für sich, Übungen zählen nicht. Schliessen und Anpassen bleiben immer möglich, wartende Aufträge laufen weiter.
+- **Linie statt Kerzen:** Der Chart zeigt 15 bis 500 Kerzen. Sind sie schmaler als 1.5 dp, erscheint die Linie der Schlusskurse. Das Audit schlug 3 dp vor, dann verschwänden die Kerzen aber schon im bisherigen Zoom.
+- **Tempo im Replay:** Ein Tipp öffnet alle vier Stufen. Das Audit schlug langes Drücken vor, das findet man schlechter.

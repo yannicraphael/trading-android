@@ -6,22 +6,25 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.market.LiveInterval
-import ch.privat.chartcraft.data.market.MarketMood
 import ch.privat.chartcraft.data.market.LivePrice
+import ch.privat.chartcraft.data.market.MarketMood
 import ch.privat.chartcraft.data.market.MarketProblem
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
 import ch.privat.chartcraft.data.user.Position
+import ch.privat.chartcraft.data.user.PriceAlert
 import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.TradeOrder
 import ch.privat.chartcraft.data.user.look
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.toDrawing
+import ch.privat.chartcraft.data.user.tradeId
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DrawingStyle
+import ch.privat.chartcraft.domain.EconomicEvents
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.IndicatorSettings
@@ -38,6 +41,7 @@ import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.chart.ChartData
 import ch.privat.chartcraft.ui.chart.TimeAxis
 import ch.privat.chartcraft.ui.components.LoadState
+import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -72,7 +76,14 @@ data class TradeUiState(
     val isBackupDue: Boolean = false,
     /** Stimmung und Funding für die Übersicht. */
     val mood: LoadState<MarketMood> = LoadState.Loading,
+    /** Kursalarme, der höchste zuerst. */
+    val alerts: List<PriceAlert> = emptyList(),
+    /** Nach so vielen Verlusten am Tag nimmt die App keine Aufträge mehr an. 0 heisst ohne Grenze. */
+    val lossLimit: Int = 0,
 ) {
+    /** Die selbst gewählte Grenze an Verlusten ist heute erreicht. */
+    internal fun isHalted(now: Long): Boolean = ledger?.isHalted(lossLimit, now) == true
+
     /** Ohne Trades gibt es nichts, was eine Sicherung bräuchte. */
     val needsBackup: Boolean
         get() = isBackupDue && (ledgers as? LoadState.Ready)?.data.orEmpty().values.any { it.positions.isNotEmpty() }
@@ -119,6 +130,12 @@ data class TradeUiState(
 
     /** Ohne Bitpanda ist der Kurs bis zu einer Minute alt. Für Hebel ist das zu grob. */
     val canUseLeverage: Boolean get() = mode == AccountKind.REPLAY || live.source == MarketSource.BITPANDA
+}
+
+/** Zählt in beiden Konten der heutige Tag auf dem Gerät, auch wenn das Replay in der Vergangenheit spielt. */
+internal fun Ledger.isHalted(limit: Int, now: Long): Boolean {
+    val zone = ZoneId.systemDefault()
+    return limit > 0 && lossesOn(Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), zone) >= limit
 }
 
 /** Übliche Spanne [value] einer Kerze im gezeigten Chart. [interval] ist deren Länge, zum Beispiel `1h`. */
@@ -183,6 +200,9 @@ sealed interface TradeNotice {
     /** Das Replay steht, weil der Kurs diese Linie berührt. */
     data class Halted(val label: String?, val tool: String, val price: Double) : TradeNotice
 
+    /** Der Kurs hat einen Alarm ausgelöst, während die App offen ist. */
+    data class Alerted(val price: Double, val above: Boolean) : TradeNotice
+
     /** Ergebnis der letzten Bewegung. [closed] ist die Summe aller dabei geschlossenen Positionen. */
     data class Events(
         val filled: Int,
@@ -207,7 +227,7 @@ internal fun LedgerChange.notice(kind: AccountKind): TradeNotice? {
         closed = exits.mapNotNull { it.result }.takeIf { it.isNotEmpty() }?.sum(),
         currency = kind.currency,
         isAmbiguous = exits.any { it.ambiguous },
-        positionId = exits.singleOrNull()?.id,
+        positionId = exits.singleOrNull()?.tradeId,
     )
 }
 
@@ -220,6 +240,7 @@ internal val TradeNotice.haptic: HapticFeedbackType?
             else -> HapticFeedbackType.Confirm.takeIf { filled > 0 }
         }
         is TradeNotice.Done -> HapticFeedbackType.Confirm.takeIf { positionId != null }
+        is TradeNotice.Alerted -> HapticFeedbackType.Confirm
         is TradeNotice.Text, is TradeNotice.Cancelled, is TradeNotice.Halted -> null
     }
 
@@ -229,6 +250,8 @@ internal fun TradeNotice.text(): String = when (this) {
     is TradeNotice.Done -> stringResource(textRes)
     is TradeNotice.Cancelled -> stringResource(R.string.order_cancelled)
     is TradeNotice.Halted -> stringResource(R.string.notice_halted, drawingName(label, tool), NumberFormat.price(price))
+    is TradeNotice.Alerted ->
+        stringResource(if (above) R.string.alert_rose else R.string.alert_fell, NumberFormat.price(price))
     is TradeNotice.Events -> listOfNotNull(
         if (filled > 0) stringResource(R.string.notice_filled) else null,
         if (rejected > 0) stringResource(R.string.notice_rejected) else null,
@@ -262,6 +285,7 @@ internal fun TradeUiState.chart(series: PriceSeries): ChartData {
         indicatorSettings = indicatorSettings,
         keyLevels = keyLevels(series.stepMs),
         lines = priceLines(),
+        events = if (mode == AccountKind.LIVE) EconomicEvents else emptyList(),
         axis = axis.takeUnless { mode == AccountKind.REPLAY && replay.isHidden },
         origin = series.times.firstOrNull()?.let { (it / series.stepMs).toInt() } ?: 0,
         room = ROOM,

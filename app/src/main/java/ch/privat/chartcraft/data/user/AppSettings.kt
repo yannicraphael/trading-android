@@ -14,6 +14,7 @@ private const val KEEPS_AWAKE = "keepsAwake"
 private const val INTERVAL = "liveInterval"
 private const val SHOWS_GRID = "showsGrid"
 private const val SHOWS_LOUPE = "showsLoupe"
+private const val SHOWS_EVENTS = "showsEvents"
 private const val ASKS_TO_CLOSE = "asksToClose"
 private const val VIBRATES = "vibrates"
 private const val PLACE_TAB = "placeTab"
@@ -41,6 +42,8 @@ data class AppOptions(
     val showsGrid: Boolean = true,
     /** Vergrössert beim Zeichnen die Stelle unter dem Finger. */
     val showsLoupe: Boolean = true,
+    /** Zinsentscheide und Inflationszahlen im Live-Chart. */
+    val showsEvents: Boolean = true,
     /** Eine Position schliesst erst nach dem zweiten Tipp. */
     val asksToClose: Boolean = true,
     val vibrates: Boolean = true,
@@ -63,6 +66,7 @@ class AppSettings(private val preferences: SharedPreferences) {
             keepsAwake = preferences.getBoolean(KEEPS_AWAKE, true),
             showsGrid = preferences.getBoolean(SHOWS_GRID, true),
             showsLoupe = preferences.getBoolean(SHOWS_LOUPE, true),
+            showsEvents = preferences.getBoolean(SHOWS_EVENTS, true),
             asksToClose = preferences.getBoolean(ASKS_TO_CLOSE, true),
             vibrates = preferences.getBoolean(VIBRATES, true),
         ),
@@ -82,6 +86,7 @@ class AppSettings(private val preferences: SharedPreferences) {
             .putBoolean(KEEPS_AWAKE, options.keepsAwake)
             .putBoolean(SHOWS_GRID, options.showsGrid)
             .putBoolean(SHOWS_LOUPE, options.showsLoupe)
+            .putBoolean(SHOWS_EVENTS, options.showsEvents)
             .putBoolean(ASKS_TO_CLOSE, options.asksToClose)
             .putBoolean(VIBRATES, options.vibrates)
             .apply()

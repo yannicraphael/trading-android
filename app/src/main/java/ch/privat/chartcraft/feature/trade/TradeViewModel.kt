@@ -20,6 +20,7 @@ import ch.privat.chartcraft.data.market.MoodRepository
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
+import ch.privat.chartcraft.data.user.AlertRepository
 import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.JournalEntry
@@ -106,6 +107,9 @@ class TradeViewModel(
     private val appSettings: AppSettings,
     private val lastBackup: LastBackup,
     private val moods: MoodRepository,
+    private val alerts: AlertRepository,
+    /** Startet oder beendet die Prüfung im Hintergrund. */
+    private val scheduleAlerts: (isNeeded: Boolean) -> Unit,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -151,6 +155,10 @@ class TradeViewModel(
 
     init {
         loadLedgers()
+        watchAlerts()
+        viewModelScope.launch {
+            settings.defaults.collect { defaults -> _state.update { it.copy(lossLimit = defaults.lossLimit) } }
+        }
         if (_state.value.mode == AccountKind.REPLAY) loadReplay()
         viewModelScope.launch {
             market.source.drop(1).collect { source ->
@@ -277,10 +285,57 @@ class TradeViewModel(
             val price = loadPrice()
             // Die Kerzen kommen aus einer anderen Quelle und zeigen den Chart auch ohne aktuellen Kurs.
             loadCandles()
-            if (price != null) checkLive(price)
+            if (price != null) {
+                checkLive(price)
+                checkAlerts(price)
+            }
         } catch (e: SQLException) {
             Log.e("ChartCraft", "Konto nicht gespeichert", e)
             show(R.string.save_error)
+        }
+    }
+
+    // Alarme
+
+    private fun watchAlerts() = viewModelScope.launch {
+        try {
+            alerts.alerts.collect { all ->
+                _state.update { it.copy(alerts = all) }
+                scheduleAlerts(all.any { it.firedAt == null })
+            }
+        } catch (e: SQLException) {
+            Log.e("ChartCraft", "Alarme nicht gelesen", e)
+            show(R.string.alerts_error)
+        }
+    }
+
+    private suspend fun checkAlerts(price: Double) {
+        val fired = alerts.check(price).maxByOrNull { it.firedAt ?: 0 } ?: return
+        _state.update { it.copy(notice = TradeNotice.Alerted(fired.price, fired.above)) }
+    }
+
+    /** [id] ist null bei einem neuen Alarm. */
+    fun saveAlert(id: String?, price: Double) = changeAlerts {
+        val current = _state.value.live.price?.price
+        if (current == null) {
+            show(R.string.order_no_price)
+        } else {
+            val alert = _state.value.alerts.find { it.id == id }
+            if (alert == null) alerts.add(price, current) else alerts.change(alert, price, current)
+            _state.update { it.copy(notice = TradeNotice.Done(R.string.alert_saved)) }
+        }
+    }
+
+    fun removeAlert(id: String) = changeAlerts { alerts.remove(id) }
+
+    private fun changeAlerts(change: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                change()
+            } catch (e: SQLException) {
+                Log.e("ChartCraft", "Alarm nicht gespeichert", e)
+                show(R.string.save_error)
+            }
         }
     }
 
@@ -484,9 +539,7 @@ class TradeViewModel(
         if (_state.value.replay.isPlaying) pausePlaying() else play()
     }
 
-    fun nextSpeed() = updateReplay {
-        it.copy(speed = ReplaySpeed.entries[(it.speed.ordinal + 1) % ReplaySpeed.entries.size])
-    }
+    fun selectSpeed(speed: ReplaySpeed) = updateReplay { it.copy(speed = speed) }
 
     private fun pausePlaying() {
         playJob?.cancel()
@@ -563,6 +616,7 @@ class TradeViewModel(
         val current = _state.value
         val candles = current.series?.candles?.takeIf { it.isNotEmpty() } ?: return
         if (!current.canTrade) return
+        if (current.isHalted(now())) return show(R.string.loss_halt_short)
         pausePlaying()
         val plan = suggestPlan(direction, candles)
         val defaults = settings.defaults.value
@@ -587,6 +641,7 @@ class TradeViewModel(
         val current = _state.value
         val price = current.price ?: return
         if (!current.canTrade) return show(R.string.order_no_price)
+        if (current.isHalted(now())) return show(R.string.loss_halt_short)
         val axis = current.axis(current.series ?: return)
         val plan = current.drawings.find { it.id == drawingId }?.toDrawing(axis::indexAt) as? Drawing.Plan ?: return
         pausePlaying()
@@ -613,6 +668,8 @@ class TradeViewModel(
         val price = if (mode == AccountKind.LIVE) freshPrice() else _state.value.price
         if (price == null) return@act TradeNotice.Text(R.string.order_no_price)
         val ledger = accounts.ledger(mode).first()
+        // Während das Blatt offen war, kann eine andere Position mit Verlust geschlossen haben.
+        if (ledger.isHalted(_state.value.lossLimit, now())) return@act TradeNotice.Text(R.string.loss_halt_short)
         // Der Kurs kann sich seit der letzten Anzeige bewegt haben.
         val rate = _state.value.rate
         val request = ticket.check(ledger, price, rate).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
@@ -644,7 +701,8 @@ class TradeViewModel(
     }
 
     /** Schliesst zum aktuellen Kurs. Live zählt vorher, ob inzwischen eine Marke erreicht wurde. */
-    fun closePosition(kind: AccountKind, positionId: String) = act {
+    /** Schliesst die Position oder mit [share] unter 1 nur einen Teil davon. */
+    fun closePosition(kind: AccountKind, positionId: String, share: Double = 1.0) = act {
         val price = if (kind == AccountKind.LIVE) freshPrice() else _state.value.priceOf(kind)
         if (price == null || (kind == AccountKind.LIVE && !checkLive(price))) {
             return@act TradeNotice.Text(R.string.order_no_price)
@@ -652,7 +710,11 @@ class TradeViewModel(
         val ledger = accounts.ledger(kind).first()
         val position = ledger.open.find { it.id == positionId } ?: return@act TradeNotice.Text(R.string.order_already_closed)
         val at = timeOf(kind) ?: return@act null
-        val change = LedgerChange(positions = listOf(position.closed(price, ExitReason.MANUAL, at)))
+        val change = if (share < 1) {
+            ledger.closePart(position, share, price, at)
+        } else {
+            LedgerChange(positions = listOf(position.closed(price, ExitReason.MANUAL, at)))
+        }
         accounts.save(ledger, change)
         _state.update { it.copy(edit = null) }
         change.notice(kind)
@@ -701,14 +763,14 @@ class TradeViewModel(
                     PriceLineKind.ENTRY -> it.copy(trigger = text)
                     PriceLineKind.STOP_LOSS -> it.copy(stopLoss = text)
                     PriceLineKind.TAKE_PROFIT -> it.copy(takeProfit = text)
-                    PriceLineKind.LIQUIDATION, PriceLineKind.ORDER -> it
+                    PriceLineKind.LIQUIDATION, PriceLineKind.ORDER, PriceLineKind.ALERT -> it
                 }
             }
             val edit = current.edit?.let {
                 when (kind) {
                     PriceLineKind.STOP_LOSS -> it.copy(stopLoss = text)
                     PriceLineKind.TAKE_PROFIT -> it.copy(takeProfit = text)
-                    PriceLineKind.ENTRY, PriceLineKind.LIQUIDATION, PriceLineKind.ORDER -> it
+                    PriceLineKind.ENTRY, PriceLineKind.LIQUIDATION, PriceLineKind.ORDER, PriceLineKind.ALERT -> it
                 }
             }
             current.copy(ticket = ticket, edit = edit)
@@ -825,6 +887,14 @@ class TradeViewModel(
                 it.copy(sketch = null, selectedDrawing = drawing.id)
             }
         }
+    }
+
+    /** Zieht eine waagrechte Linie bei einem eingetippten Kurs. So geht Zeichnen auch ohne Finger im Chart. */
+    fun addLine(price: Double) {
+        val time = _state.value.series?.times?.lastOrNull() ?: return
+        val tool = DrawingTool.HORIZONTAL_LINE
+        val drawing = accounts.newDrawing(drawingKey(), tool, listOf(TimePoint(time, price)), chartSettings.styleOf(tool))
+        change(DrawingStep(before = null, after = drawing))
     }
 
     fun removeLastPoint() = _state.update { state ->
@@ -972,6 +1042,8 @@ class TradeViewModel(
                     container.appSettings,
                     container.lastBackup,
                     container.mood,
+                    container.alerts,
+                    container.scheduleAlerts,
                 )
             }
         }

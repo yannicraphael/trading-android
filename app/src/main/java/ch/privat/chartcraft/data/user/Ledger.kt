@@ -26,6 +26,9 @@ import ch.privat.chartcraft.domain.profit
 import ch.privat.chartcraft.domain.resultsBy
 import ch.privat.chartcraft.domain.riskStats
 import ch.privat.chartcraft.domain.tradeStats
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.math.abs
 
 const val BITCOIN = "BTC"
@@ -38,6 +41,14 @@ val Position.isExercise: Boolean get() = market != BITCOIN
 
 /** Ein Live-Trade von vor der Umstellung auf Dollar. Seine Kurse stehen in Franken. */
 val Position.isInFrancs: Boolean get() = rate == null && replayId == null && !isExercise
+
+/** Trennt in der ID eines teilweise geschlossenen Trades seine ID von der Nummer des Teils. */
+private const val PART = "-teil-"
+
+/** Teilweise geschlossene Trades bestehen aus mehreren Positionen, die diese ID teilen. */
+val Position.tradeId: String get() = id.substringBefore(PART)
+
+val Position.isPart: Boolean get() = PART in id
 
 val Position.isOpen: Boolean get() = closedAt == null
 
@@ -66,6 +77,10 @@ val Position.result: Double? get() = exit?.let { resultAt(it, exitReason) }
 /** Von der letzten Kerze zählt nur der Ausstieg. Ob ihr Hoch oder Tief davor oder danach kam, ist nicht bekannt. */
 fun Position.closed(price: Double, reason: ExitReason, at: Long, ambiguous: Boolean = false): Position =
     seen(price, price).funded(price, at).copy(exit = price, exitReason = reason, ambiguous = ambiguous, closedAt = at, checkedUntil = at)
+
+/** Derselbe Trade mit nur einem Anteil von Stückzahl, Margin und bisherigem Funding. */
+private fun Position.scaled(share: Double): Position =
+    copy(quantity = quantity * share, margin = margin * share, funding = funding * share)
 
 /** Verbucht das Funding seit der letzten Prüfung. */
 private fun Position.funded(price: Double, until: Long): Position =
@@ -107,6 +122,12 @@ data class LedgerChange(val orders: List<TradeOrder> = emptyList(), val position
     val isEvent: Boolean get() = closed.isNotEmpty() || orders.any { it.status != OrderStatus.PENDING }
 }
 
+/** Ergebnis aller geschlossenen Teile eines Trades. */
+private val List<Position>.result: Double get() = sumOf { it.result ?: 0.0 }
+
+/** Wann der Trade wirklich endete. Im Replay liegt [Position.closedAt] in der Kursgeschichte. */
+private val Position.handledAt: Long get() = if (replayId == null) closedAt ?: updatedAt else updatedAt
+
 /** Stand des aktuellen Kontos einer Art. */
 data class Ledger(
     val account: Account,
@@ -141,19 +162,22 @@ data class Ledger(
     /** Geld für neue Aufträge. */
     val available: Double = (balance - usedMargin - reserved - paidFunding).coerceAtLeast(0.0)
 
+    /** Abgeschlossene Trades. Teile desselben Trades zählen zusammen als einer. */
+    private val trades: List<List<Position>> = closed.groupBy { it.tradeId }.values.toList()
+
     /** Einzahlungen zählen nicht mit, sonst sähen sie wie Gewinne aus. */
-    val stats: TradeStats? = tradeStats(account.startBalance, closed.mapNotNull { it.result })
+    val stats: TradeStats? = tradeStats(account.startBalance, trades.map { it.result })
 
     /** null, solange noch kein Trade mit Stop-Loss abgeschlossen ist. */
     val riskStats: RiskStats? = riskStats(
-        closed.mapNotNull {
-            val risk = it.risk ?: return@mapNotNull null
-            RiskResult((it.result ?: return@mapNotNull null) / risk, (it.best ?: 0.0) / risk, (it.worst ?: 0.0) / risk)
+        trades.mapNotNull { parts ->
+            val risk = parts.sumOf { it.risk ?: return@mapNotNull null }
+            RiskResult(parts.result / risk, parts.sumOf { it.best ?: 0.0 } / risk, parts.sumOf { it.worst ?: 0.0 } / risk)
         },
     )
 
     private val noted: List<Pair<JournalEntry, Double>> =
-        closed.mapNotNull { position -> journal[position.id]?.let { entry -> position.result?.let { entry to it } } }
+        trades.mapNotNull { parts -> journal[parts.first().tradeId]?.let { it to parts.result } }
 
     val setups: List<ResultGroup<Setup>> =
         resultsBy(noted.mapNotNull { (entry, result) -> entry.setup?.let { it to result } })
@@ -161,6 +185,21 @@ data class Ledger(
     /** Ein Trade mit mehreren Fehlern zählt bei jedem davon. */
     val mistakes: List<ResultGroup<Mistake>> =
         resultsBy(noted.flatMap { (entry, result) -> entry.mistakes.map { it to result } })
+
+    /** Trades, die am Tag [day] mit Verlust endeten. Übungen zählen nicht. */
+    fun lossesOn(day: LocalDate, zone: ZoneId): Int = trades.count { parts ->
+        parts.none { it.isExercise } && parts.result < 0 &&
+            Instant.ofEpochMilli(parts.maxOf { it.handledAt }).atZone(zone).toLocalDate() == day
+    }
+
+    /** Schliesst den Anteil [share] der Position beim Kurs [price]. Er wird ein eigener Eintrag, der Rest läuft weiter. */
+    fun closePart(position: Position, share: Double, price: Double, at: Long): LedgerChange {
+        require(share > 0 && share < 1) { "Anteil muss zwischen 0 und 1 liegen" }
+        val number = positions.count { it.isPart && it.tradeId == position.id } + 1
+        val current = position.funded(price, at).copy(checkedUntil = at)
+        val part = current.scaled(share).copy(id = "${position.id}$PART$number").closed(price, ExitReason.MANUAL, at)
+        return LedgerChange(positions = listOf(part, current.scaled(1 - share).seen(price, price)))
+    }
 
     fun position(id: String): Position? = positions.find { it.id == id }
 

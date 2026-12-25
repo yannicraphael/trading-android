@@ -1,7 +1,5 @@
 package ch.privat.chartcraft.feature.trade
 
-import androidx.compose.material3.IconButton
-import ch.privat.chartcraft.data.user.resultAt
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +44,7 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.Position
+import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DateFormat
@@ -168,6 +169,7 @@ fun OverviewScreen(state: TradeUiState, chapter: Chapter?, actions: OverviewActi
                 }
             }
             Card { MoodRows(state.mood, actions.onRetryMood, actions.onOpenChapter) }
+            Card { EventRows(remember { System.currentTimeMillis() }) }
             if (chapter != null) {
                 Card {
                     CardText(stringResource(R.string.overview_chapter))

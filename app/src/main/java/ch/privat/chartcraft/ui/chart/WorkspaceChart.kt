@@ -7,6 +7,8 @@ import androidx.compose.animation.splineBasedDecay
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -40,10 +43,12 @@ import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Magnet
+import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.movedBy
 import ch.privat.chartcraft.domain.points
 import ch.privat.chartcraft.domain.snapped
 import ch.privat.chartcraft.domain.withPoint
+import ch.privat.chartcraft.ui.theme.Spacing
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -122,7 +127,7 @@ internal class WorkspaceState {
 /**
  * Drei Schichten übereinander: Kerzen, Zeichnungen, Finger. Beim Zeichnen ändert nur die oberste.
  * [onDragLine] meldet den neuen Preis einer gezogenen Marke, [onTapPosition] den Trade einer angetippten.
- * [onResetTime] folgt auf einen Doppeltipp auf die Zeitachse.
+ * [onResetTime] folgt auf einen Doppeltipp auf die Zeitachse, [onAddAlert] auf den Knopf neben dem Fadenkreuz.
  */
 @Composable
 internal fun WorkspaceChart(
@@ -138,6 +143,7 @@ internal fun WorkspaceChart(
     onDragLine: ((PriceLineKind, Double) -> Unit)?,
     onTapPosition: ((positionId: String) -> Unit)?,
     onResetTime: (() -> Unit)?,
+    onAddAlert: ((price: Double) -> Unit)?,
     modifier: Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -159,7 +165,12 @@ internal fun WorkspaceChart(
             if (data.candles.isEmpty()) return@Canvas
             drawBase(data, chartPlot(data, viewport(), size, axisWidth, state.manualRange), style, measurer)
         }
-        Canvas(Modifier.fillMaxSize()) {
+        // Viele Schilder in einem niedrigen Chart dürfen nicht über den Text darunter laufen.
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .clipToBounds(),
+        ) {
             if (data.candles.isEmpty()) return@Canvas
             val plot = chartPlot(data, viewport(), size, axisWidth, state.manualRange)
             drawMarks(data, state.shown(data.drawings), plot, style, measurer)
@@ -183,6 +194,20 @@ internal fun WorkspaceChart(
                     }
                 }
             }
+        }
+        val marked = state.crosshair?.price?.takeIf { it > 0 }
+        if (onAddAlert != null && marked != null) {
+            // Der Finger trifft keinen Rappen genau, darum gilt der Kurs, den die Preisspalte zeigt.
+            val price = marked.roundToInt().toDouble()
+            FilledTonalButton(
+                onClick = {
+                    state.crosshair = null
+                    onAddAlert(price)
+                },
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(Spacing.s),
+            ) { Text(stringResource(R.string.alert_at, NumberFormat.axisPrice(price))) }
         }
         if (state.manualRange != null) {
             TextButton(

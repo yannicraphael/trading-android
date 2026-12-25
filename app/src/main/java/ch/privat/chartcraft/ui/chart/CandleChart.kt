@@ -38,6 +38,7 @@ import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingLook
+import ch.privat.chartcraft.domain.EconomicEvent
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.IndicatorField
 import ch.privat.chartcraft.domain.IndicatorSettings
@@ -57,7 +58,7 @@ private val AxisPadding = 8.dp
 
 private const val LAST_CANDLE = 0.999f
 
-enum class PriceLineKind { ENTRY, STOP_LOSS, TAKE_PROFIT, LIQUIDATION, ORDER }
+enum class PriceLineKind { ENTRY, STOP_LOSS, TAKE_PROFIT, LIQUIDATION, ORDER, ALERT }
 
 /** Waagrechte Marke eines Trades. Mit [canDrag] folgt sie dem Finger, mit [positionId] lässt sie sich antippen. */
 data class PriceLine(
@@ -77,6 +78,8 @@ data class ChartData(
     val indicatorSettings: Map<Indicator, IndicatorSettings> = emptyMap(),
     val keyLevels: KeyLevels = KeyLevels(),
     val lines: List<PriceLine> = emptyList(),
+    /** Termine auf der Zeitachse. Sie brauchen [axis]. */
+    val events: List<EconomicEvent> = emptyList(),
     /** null ohne Zeitachse, zum Beispiel in Übungen, wo die Zeit nichts verraten darf. */
     val axis: TimeAxis? = null,
     /** Nummer der ersten Kerze in der ganzen Kursgeschichte. Links fallen beim Abspielen Kerzen weg. */
@@ -137,6 +140,7 @@ fun CandleChart(
     onResetTime: (() -> Unit)? = null,
     scaleKey: Any? = null,
     showsLegend: Boolean = true,
+    onAddAlert: ((price: Double) -> Unit)? = null,
 ) {
     val workspace = remember(scaleKey) { WorkspaceState() }
     var crosshair by remember(data.candles.size) { mutableStateOf<Offset?>(null) }
@@ -170,7 +174,7 @@ fun CandleChart(
         if (data.isWorkspace) {
             WorkspaceChart(
                 data, viewport, onViewportChange, workspace, description, axisWidth, style, textMeasurer, editor, onDragLine,
-                onTapPosition, onResetTime,
+                onTapPosition, onResetTime, onAddAlert,
                 Modifier
                     .fillMaxWidth()
                     .weight(1f),

@@ -21,7 +21,8 @@ class ChartLogicTest {
         assertEquals(ChartViewport(70f, 70f), zoomed)
         assertEquals(zoomed, zoomed.panBy(500f, 140))
         assertEquals(0f, zoomed.panBy(-500f, 140).firstIndex)
-        assertEquals(30f, start.zoomBy(100f, 0.5f, 140).visibleCount)
+        assertEquals(15f, start.zoomBy(100f, 0.5f, 140).visibleCount)
+        assertEquals("bis 500 Kerzen", 500f, ChartViewport.latest(900).zoomBy(0.01f, 0.5f, 900).visibleCount)
         assertEquals(start, zoomed.zoomBy(0.01f, 0.5f, 140))
         assertEquals(ChartViewport(0f, 12f), ChartViewport.latest(12).zoomBy(3f, 0.5f, 12))
     }

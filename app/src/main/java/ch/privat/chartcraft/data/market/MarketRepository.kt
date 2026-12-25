@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.asStateFlow
 
 private const val DAYS_PER_WEEK = 7
 
+/** Alle Längen, die Bitstamp selbst anbietet. */
+private val ALERT_STEPS = listOf(LiveInterval.M1, LiveInterval.M5, LiveInterval.M30, LiveInterval.H4)
+
 /** [close] ist der Schlusskurs des Vortags. null, wenn er fehlt. */
 data class PastDays(val close: Double? = null, val levels: KeyLevels = KeyLevels())
 
@@ -63,6 +66,17 @@ class MarketRepository(
     /** Kerzen rund um einen vergangenen Zeitraum. */
     suspend fun candlesBetween(interval: LiveInterval, from: Long, to: Long): PriceSeries =
         candles.between(interval, from, to)
+
+    /**
+     * Kerzen ab [since], so fein wie in einem Abruf möglich. Sie zeigen auch einen Kurs, der nur kurz erreicht wurde.
+     */
+    suspend fun candlesSince(since: Long): PriceSeries {
+        val passed = now() - since
+        val step = ALERT_STEPS.firstOrNull { passed / it.stepMs < BITSTAMP_PAGE - 1 } ?: ALERT_STEPS.last()
+        val count = (passed / step.stepMs + 2).coerceIn(2, BITSTAMP_PAGE.toLong()).toInt()
+        val found = bitstamp.candles(step.stepMs, count)
+        return PriceSeries(found.map { it.candle }, found.map { it.time }, step.stepMs)
+    }
 
     /** Vortag und Vorwoche (UTC). Während eines Tages ändern sie nicht mehr. */
     suspend fun pastDays(): PastDays {

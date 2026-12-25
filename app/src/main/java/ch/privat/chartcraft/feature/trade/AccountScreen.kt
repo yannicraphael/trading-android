@@ -1,10 +1,9 @@
 package ch.privat.chartcraft.feature.trade
 
-import ch.privat.chartcraft.ui.components.MoreMenu
-import ch.privat.chartcraft.data.user.AppSettings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,13 +37,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.JournalEntry
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.TradeOrder
 import ch.privat.chartcraft.data.user.isExercise
+import ch.privat.chartcraft.data.user.isPart
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.resultAt
+import ch.privat.chartcraft.data.user.tradeId
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DateFormat
@@ -53,6 +55,7 @@ import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.MoneyChange
+import ch.privat.chartcraft.ui.components.MoreMenu
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.RowDivider
@@ -69,6 +72,9 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.delay
 
+/** Welche Anteile einer Position in Prozent sich einzeln schliessen lassen. */
+private val PART_SHARES = listOf(25, 50, 75)
+
 private val DEPOSITS = listOf(1_000.0, 5_000.0, 10_000.0)
 private val SkeletonHeight = 160.dp
 
@@ -81,7 +87,8 @@ private val SidePadding = Modifier.padding(horizontal = Spacing.l)
 class AccountActions(
     val onSelectKind: (AccountKind) -> Unit,
     val onEdit: (positionId: String) -> Unit,
-    val onClose: (positionId: String) -> Unit,
+    /** Schliesst den Anteil der Position, 1 ist alles. */
+    val onClose: (positionId: String, share: Double) -> Unit,
     val onCancelOrder: (orderId: String) -> Unit,
     val onRestoreOrder: () -> Unit,
     val onOpenJournal: (positionId: String) -> Unit,
@@ -119,7 +126,7 @@ fun AccountRoot(
                 viewModel.editPosition(state.mode, it)
                 onOpenChart()
             },
-            onClose = { viewModel.closePosition(state.mode, it) },
+            onClose = { id, share -> viewModel.closePosition(state.mode, id, share) },
             onCancelOrder = { viewModel.cancelOrder(state.mode, it) },
             onRestoreOrder = viewModel::restoreOrder,
             onOpenJournal = onOpenJournal,
@@ -185,7 +192,7 @@ private fun LedgerList(ledger: Ledger, state: TradeUiState, actions: AccountActi
         }
         if (history.isNotEmpty()) section("history", R.string.positions_closed, isEmpty = false)
         items(history, key = { it.id }) {
-            HistoryRow(it, ledger, state.hidesDate(it), onOpen = { actions.onOpenJournal(it.id) })
+            HistoryRow(it, ledger, state.hidesDate(it), onOpen = { actions.onOpenJournal(it.tradeId) })
         }
         item(key = "note") { Note(stringResource(R.string.account_note), SidePadding.padding(top = Spacing.xl)) }
     }
@@ -280,14 +287,20 @@ private fun RestartDialog(startBalance: String, onRestart: () -> Unit, onDismiss
 /** Richtung, Grösse und Hebel links, das Ergebnis rechts. */
 @Composable
 internal fun TradeTitle(position: Position, result: Double?, currency: Currency) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-        DirectionLabel(position.direction)
-        Text(
-            text = stringResource(R.string.leverage_value, position.leverage),
-            style = ChartCraftTheme.numbers.compact,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
+    // Bei grosser Schrift rückt der Betrag auf eine eigene Zeile.
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+            DirectionLabel(position.direction)
+            Text(
+                text = stringResource(R.string.leverage_value, position.leverage),
+                style = ChartCraftTheme.numbers.compact,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         MoneyChange(result, currency)
     }
 }
@@ -327,9 +340,35 @@ private fun PositionRow(
             RowButton(R.string.position_edit_action, Modifier.weight(1f), canTrade) { actions.onEdit(position.id) }
             val closeLabel = if (isAsking) R.string.position_close_ask else R.string.position_close
             RowButton(closeLabel, Modifier.weight(1f), canTrade) {
-                if (isAsking || !actions.asksToClose) actions.onClose(position.id)
+                if (isAsking || !actions.asksToClose) actions.onClose(position.id, 1.0)
                 isAsking = actions.asksToClose && !isAsking
             }
+        }
+        PartButtons(position, canTrade, actions)
+    }
+}
+
+/** Der Anteil steht erst nach einem Tipp da. Erst der zweite Tipp schliesst. */
+@Composable
+private fun PartButtons(position: Position, canTrade: Boolean, actions: AccountActions) {
+    var isOpen by rememberSaveable(position.id) { mutableStateOf(false) }
+    if (!isOpen) {
+        TextButton(onClick = { isOpen = true }, enabled = canTrade, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.position_part))
+        }
+        return
+    }
+    Note(stringResource(R.string.position_part_ask))
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        PART_SHARES.forEach { percent ->
+            SecondaryButton(
+                onClick = {
+                    isOpen = false
+                    actions.onClose(position.id, percent / 100.0)
+                },
+                modifier = Modifier.weight(1f),
+                enabled = canTrade,
+            ) { LimitedFontScale { Text("$percent %", maxLines = 1) } }
         }
     }
 }
@@ -398,7 +437,7 @@ private fun HistoryRow(position: Position, ledger: Ledger, hideDate: Boolean, on
         Column(Modifier.weight(1f)) {
             TradeTitle(position, position.result, ledger.currency)
             ExitLine(position, hideDate)
-            ledger.journal[position.id].summary()?.let {
+            ledger.journal[position.tradeId].summary()?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -411,6 +450,7 @@ private fun HistoryRow(position: Position, ledger: Ledger, hideDate: Boolean, on
 internal fun ExitLine(position: Position, hideDate: Boolean) {
     val parts = listOfNotNull(
         if (position.isExercise) stringResource(R.string.history_exercise) else null,
+        if (position.isPart) stringResource(R.string.history_part) else null,
         position.exitReason?.let { stringResource(it.labelRes) },
         position.closedAt?.takeUnless { hideDate }?.let {
             DateFormat.minute(it, if (position.replayId == null) ZoneId.systemDefault() else ZoneOffset.UTC)

@@ -24,3 +24,9 @@ Diese Angaben gehören zur Lizenz und müssen im Repo und in der App bleiben (Ei
 - **Kerzen:** Öffentliche Schnittstelle der Börse Bitstamp (`https://www.bitstamp.net/api/v2/ohlc/btcusd/`), ohne Schlüssel, am 2026-12-25 getestet. Die Kerzen bleiben nur im Arbeitsspeicher. `[VERIFY IN CODE]` Nutzungsbedingungen für Kursdaten noch prüfen.
 - **Aktueller Kurs:** CoinGecko («Powered by CoinGecko») oder Bitpanda Fusion mit eigenem Schlüssel.
 - **Marktlage:** Stimmung vom «Crypto Fear & Greed Index» von alternative.me, Funding, Open Interest und Dominanz von CoinGecko. Beide Quellen stehen in der App neben den Werten.
+
+## Termine
+
+- **Zinsentscheide:** Kalender der Federal Reserve, https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm und https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm. Der Entscheid kommt am zweiten Sitzungstag um 14:00 Uhr in Washington. Die Termine für 2027 und 2028 sind vorläufig.
+- **US-Inflation (CPI):** Kalender des Bureau of Labor Statistics, https://www.bls.gov/schedule/news_release/cpi.htm, jeweils 08:30 Uhr in Washington.
+- Beide gelesen am 2026-12-25. Die Daten stehen in `EconomicEvent.kt` und müssen spätestens Ende 2027 ergänzt werden.

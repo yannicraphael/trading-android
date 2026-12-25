@@ -1,12 +1,14 @@
 package ch.privat.chartcraft.feature.trade
 
-import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -67,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.alert.rememberNotificationAccess
 import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.DrawingBar
@@ -100,6 +104,7 @@ import ch.privat.chartcraft.ui.chart.chartDescription
 import ch.privat.chartcraft.ui.components.DirectionButton
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.MoneyChange
+import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.RowDivider
 import ch.privat.chartcraft.ui.components.SettingsButton
@@ -137,6 +142,11 @@ private const val FLASH_ALPHA = 0.25f
 /** Ab dieser Breite steht der Chart im Querformat neben der Bedienung. */
 private val SideBySideWidth = 560.dp
 private val SidePanelWidth = 320.dp
+
+/** Das Auftragsblatt fährt von unten hoch und wieder hinunter. */
+private const val SHEET_MS = 250
+internal val SheetEnter = expandVertically(tween(SHEET_MS), expandFrom = Alignment.Top)
+internal val SheetExit = shrinkVertically(tween(SHEET_MS), shrinkTowards = Alignment.Top)
 
 /** Platz für das breiteste Schild einer Linie am linken Rand, «Einstieg». */
 private val LineTagWidth = 56.dp
@@ -176,7 +186,7 @@ class TradeActions(
     val onEditPosition: (positionId: String) -> Unit,
     val onStartReplay: (time: Long?) -> Unit,
     val onToggleHidden: () -> Unit,
-    val onNextSpeed: () -> Unit,
+    val onSelectSpeed: (ReplaySpeed) -> Unit,
     val onTogglePlaying: () -> Unit,
     val onStep: () -> Unit,
     val onOpenTicket: (Direction) -> Unit,
@@ -193,6 +203,10 @@ class TradeActions(
     val onOpenJournal: (positionId: String) -> Unit,
     val onOpenSettings: () -> Unit,
     val onFullscreen: (Boolean) -> Unit,
+    /** Ohne ID entsteht ein neuer Alarm. */
+    val onSaveAlert: (id: String?, price: Double) -> Unit,
+    val onRemoveAlert: (id: String) -> Unit,
+    val onAddLine: (price: Double) -> Unit,
 )
 
 @Composable
@@ -237,7 +251,7 @@ fun TradeRoot(
             onEditPosition = { viewModel.editPosition(viewModel.state.value.mode, it) },
             onStartReplay = viewModel::startReplay,
             onToggleHidden = viewModel::toggleHidden,
-            onNextSpeed = viewModel::nextSpeed,
+            onSelectSpeed = viewModel::selectSpeed,
             onTogglePlaying = viewModel::togglePlaying,
             onStep = viewModel::step,
             onOpenTicket = viewModel::openTicket,
@@ -254,6 +268,9 @@ fun TradeRoot(
             onOpenJournal = onOpenJournal,
             onOpenSettings = onOpenSettings,
             onFullscreen = viewModel::setFullscreen,
+            onSaveAlert = viewModel::saveAlert,
+            onRemoveAlert = viewModel::removeAlert,
+            onAddLine = viewModel::addLine,
         )
     }
     BackHandler(enabled = state.isSheetOpen) { viewModel.closeSheet() }
@@ -309,7 +326,9 @@ fun TradeScreen(state: TradeUiState, actions: TradeActions) {
             Column {
                 if (!state.isSheetOpen || showsBoth) {
                     Header(state, actions)
-                    if (!state.isSheetOpen) Toolbar(state, actions)
+                    AnimatedVisibility(!state.isSheetOpen, enter = SheetEnter, exit = SheetExit) {
+                        Toolbar(state, actions)
+                    }
                     ChartArea(
                         state,
                         actions,
@@ -318,12 +337,14 @@ fun TradeScreen(state: TradeUiState, actions: TradeActions) {
                             .weight(1f),
                     )
                 }
-                if (state.isSheetOpen) {
-                    Messages(state, actions)
-                    SheetArea(state, actions, Modifier.heightIn(max = sheetHeight))
-                } else {
-                    Messages(state, actions)
-                    Controls(state, actions)
+                Messages(state, actions)
+                // Das Blatt wächst, während die Bedienung schrumpft. Der Chart darüber folgt der Summe.
+                AnimatedVisibility(!state.isSheetOpen, enter = SheetEnter, exit = SheetExit) { Controls(state, actions) }
+                // Beim Schliessen ist der Auftrag schon weg, das Blatt fährt aber noch hinunter.
+                val shown = remember { mutableStateOf(state) }
+                if (state.isSheetOpen) shown.value = state
+                AnimatedVisibility(state.isSheetOpen, enter = SheetEnter, exit = SheetExit) {
+                    SheetArea(shown.value, actions, Modifier.heightIn(max = sheetHeight))
                 }
             }
         }
@@ -434,6 +455,7 @@ internal fun ModeTabs(selected: AccountKind, onSelect: (AccountKind) -> Unit) =
 @Composable
 private fun Toolbar(state: TradeUiState, actions: TradeActions) {
     var showIndicators by rememberSaveable { mutableStateOf(false) }
+    var showAlerts by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.padding(horizontal = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             when (state.mode) {
@@ -441,6 +463,15 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
                     Intervals(state.live.interval, actions.onSelectInterval)
                 AccountKind.REPLAY ->
                     TextTabs(Timeframe.entries, state.replay.zoom, actions.onSelectZoom, { it.label })
+            }
+        }
+        if (state.mode == AccountKind.LIVE) {
+            val isWaiting = state.alerts.any { it.firedAt == null }
+            IconButton(onClick = { showAlerts = true }) {
+                Icon(
+                    painter = painterResource(if (isWaiting) R.drawable.ic_bell_filled else R.drawable.ic_bell),
+                    contentDescription = stringResource(R.string.alerts),
+                )
             }
         }
         IconButton(onClick = { showIndicators = true }) {
@@ -452,6 +483,7 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
             enabled = state.series != null,
         ) { Icon(painterResource(R.drawable.ic_draw), stringResource(R.string.draw)) }
     }
+    if (showAlerts) AlertSheet(state, actions, onDismiss = { showAlerts = false })
     if (showIndicators) {
         IndicatorSheet(
             selected = state.indicators,
@@ -546,6 +578,13 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
         onSelect = actions.onSelectDrawing,
         onChange = actions.onMoveDrawing,
     ).takeUnless { state.isSheetOpen }
+    val access = rememberNotificationAccess()
+    val addAlert = { price: Double ->
+        actions.onSaveAlert(null, price)
+        access.ask()
+    }
+    // Beim Zeichnen gehört der Platz am Rand der Auswahl.
+    val canAddAlert = state.mode == AccountKind.LIVE && editor != null && state.selectedDrawing == null
     val total by rememberUpdatedState(data.total)
     if (state.mode == AccountKind.LIVE && state.live.hasOlder) {
         val isNearStart by remember(camera, series) { derivedStateOf { camera.viewport.firstIndex < OLDER_AHEAD } }
@@ -572,7 +611,7 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 data = data,
                 viewport = { camera.viewport.panBy(0f, total) },
                 onViewportChange = camera::jumpTo,
-                description = chartDescription(data),
+                description = chartDescription(data) + state.spokenDrawings(),
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(start = Spacing.s),
@@ -583,6 +622,7 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 scaleKey = key,
                 // Bei grosser Schrift bliebe neben dem Auftragsblatt sonst kein Platz für die Kerzen.
                 showsLegend = !state.isSheetOpen || LocalDensity.current.fontScale <= LARGE_FONT,
+                onAddAlert = addAlert.takeIf { canAddAlert },
             )
             Column(
                 modifier = Modifier
@@ -751,6 +791,13 @@ private fun TradeControls(state: TradeUiState, actions: TradeActions) = Column {
     RowDivider()
     if (state.mode == AccountKind.REPLAY) ReplayBar(state.replay, actions, onNew = { showNew = true })
     PositionsRow(state, actions.onOpenAccount)
+    val isHalted = state.isHalted(System.currentTimeMillis())
+    if (isHalted) {
+        Note(
+            text = pluralStringResource(R.plurals.loss_halt, state.lossLimit, state.lossLimit),
+            modifier = Modifier.padding(horizontal = Spacing.l),
+        )
+    }
     Row(
         modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -759,7 +806,7 @@ private fun TradeControls(state: TradeUiState, actions: TradeActions) = Column {
             DirectionButton(
                 direction = direction,
                 onClick = { actions.onOpenTicket(direction) },
-                enabled = state.canTrade,
+                enabled = state.canTrade && !isHalted,
                 modifier = Modifier.weight(1f),
             )
         }

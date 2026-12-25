@@ -4,6 +4,7 @@ import ch.privat.chartcraft.data.user.Account
 import ch.privat.chartcraft.data.user.AccountDeposit
 import ch.privat.chartcraft.data.user.CardProgress
 import ch.privat.chartcraft.data.user.Position
+import ch.privat.chartcraft.data.user.PriceAlert
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
 import ch.privat.chartcraft.data.user.ReplaySession
@@ -25,7 +26,7 @@ import kotlinx.serialization.json.jsonPrimitive
 private const val APP_MARKER = "chartcraft"
 
 /** Erhöhen, sobald sich ein Feld in [UserData] ändert. Ältere Versionen müssen lesbar bleiben. */
-private const val FORMAT_VERSION = 8
+private const val FORMAT_VERSION = 9
 
 @Serializable
 private data class BackupFile(val app: String, val formatVersion: Int, val createdAt: Long, val data: UserData)
@@ -48,6 +49,8 @@ data class UserData(
     val drawings: List<SavedDrawing> = emptyList(),
     /** Seit Version 5. */
     val notes: List<TradeNote> = emptyList(),
+    /** Seit Version 9. */
+    val alerts: List<PriceAlert> = emptyList(),
 )
 
 enum class BackupProblem { NOT_A_BACKUP, NEWER_APP_VERSION }
@@ -98,6 +101,7 @@ private fun UserData.isConsistent(): Boolean {
         positions.map { it.id },
         drawings.map { it.id },
         notes.map { it.positionId },
+        alerts.map { it.id },
     )
     val quizIds = quizSessions.map { it.id }.toSet()
     val simIds = simSessions.map { it.id }.toSet()
