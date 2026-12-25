@@ -199,6 +199,7 @@ internal fun TradeUiState.chart(series: PriceSeries): ChartData {
         indicators = indicators,
         lines = priceLines(),
         axis = axis.takeUnless { mode == AccountKind.REPLAY && replay.isHidden },
+        origin = series.times.firstOrNull()?.let { (it / series.stepMs).toInt() } ?: 0,
         room = ROOM,
         isWorkspace = true,
     )

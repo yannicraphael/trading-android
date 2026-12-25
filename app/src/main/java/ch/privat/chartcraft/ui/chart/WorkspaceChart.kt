@@ -73,7 +73,10 @@ class DrawingEditor(
 internal class WorkspaceState {
     var manualRange by mutableStateOf<PriceRange?>(null)
 
-    /** Steht an seiner Kerze, bis jemand tippt. So lassen sich die Werte ohne Finger auf dem Chart lesen. */
+    /**
+     * Steht an seiner Kerze, bis jemand tippt. So lassen sich die Werte ohne Finger auf dem Chart lesen. Gezählt ab
+     * dem Beginn der Kursgeschichte, sonst rückte es beim Abspielen zur nächsten Kerze.
+     */
     var crosshair by mutableStateOf<Anchor?>(null)
 
     /** Lage des Fingers, solange er einen Punkt setzt oder verschiebt. */
@@ -151,7 +154,7 @@ internal fun WorkspaceChart(
             val drawings = state.shown(data.drawings)
             val finger = state.finger
             drawTouchLayer(drawings, data.looks, state.newPoint, editor, plot, style, measurer)
-            state.crosshair?.let { plot.fractionOf(it, size) }?.let { drawCrosshair(it, data, plot, style, measurer) }
+            state.crosshair?.let { plot.fractionOf(it.copy(index = it.index - data.origin), size) }?.let { drawCrosshair(it, data, plot, style, measurer) }
             if (finger != null) {
                 state.target?.let { drawFingerPrice(it.price, plot, style, measurer) }
                 drawLoupe(finger, plot, style) {
@@ -298,7 +301,7 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
             }
             Grab.Crosshair -> {
                 val index = now.viewport.indexAt(at.x / now.area.width).coerceIn(0, input.data.total - 1)
-                state.crosshair = Anchor(index, now.price(at.y.coerceIn(now.area.top, now.area.bottom)))
+                state.crosshair = Anchor(index + input.data.origin, now.price(at.y.coerceIn(now.area.top, now.area.bottom)))
             }
             is Grab.Line -> input.onDragLine?.invoke(grab.kind, now.price(at.y))
             is Grab.Handle -> {

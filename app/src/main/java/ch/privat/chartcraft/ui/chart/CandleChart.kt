@@ -69,6 +69,8 @@ data class ChartData(
     val lines: List<PriceLine> = emptyList(),
     /** null ohne Zeitachse, zum Beispiel in Übungen, wo die Zeit nichts verraten darf. */
     val axis: TimeAxis? = null,
+    /** Nummer der ersten Kerze in der ganzen Kursgeschichte. Links fallen beim Abspielen Kerzen weg. */
+    val origin: Int = 0,
     /** Freier Platz rechts in Kerzen, für Ziele und verlängerte Linien. */
     val room: Int = 0,
     /** Arbeits-Chart: Kursmarke, Massstab von Hand, Zeichnungen ohne Einfluss auf den Massstab. */
@@ -127,7 +129,7 @@ fun CandleChart(
     val total = data.total
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        val chosen = workspace.crosshair?.index ?: crosshair?.let { viewport.indexAt(it.x) }
+        val chosen = workspace.crosshair?.let { it.index - data.origin } ?: crosshair?.let { viewport.indexAt(it.x) }
         val index = chosen?.takeIf { it in data.candles.indices } ?: data.candles.lastIndex
         CandleValues(data.candles.getOrNull(index), data.candles.getOrNull(index - 1).takeIf { data.isWorkspace })
         if (data.indicators.isNotEmpty()) IndicatorNames(data)
