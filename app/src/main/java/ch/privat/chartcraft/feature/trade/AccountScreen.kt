@@ -1,0 +1,335 @@
+package ch.privat.chartcraft.feature.trade
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.user.Ledger
+import ch.privat.chartcraft.data.user.Position
+import ch.privat.chartcraft.data.user.TradeOrder
+import ch.privat.chartcraft.data.user.isExercise
+import ch.privat.chartcraft.data.user.result
+import ch.privat.chartcraft.data.user.resultAt
+import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.Currency
+import ch.privat.chartcraft.domain.DateFormat
+import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.feature.simulator.labelRes
+import ch.privat.chartcraft.ui.components.DirectionLabel
+import ch.privat.chartcraft.ui.components.MoneyChange
+import ch.privat.chartcraft.ui.components.Note
+import ch.privat.chartcraft.ui.components.NumberText
+import ch.privat.chartcraft.ui.components.RowDivider
+import ch.privat.chartcraft.ui.components.ScreenHeader
+import ch.privat.chartcraft.ui.components.SecondaryButton
+import ch.privat.chartcraft.ui.components.SectionTitle
+import ch.privat.chartcraft.ui.components.SettingsButton
+import ch.privat.chartcraft.ui.components.SkeletonBlock
+import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.components.TextTabs
+import ch.privat.chartcraft.ui.theme.ChartCraftTheme
+import ch.privat.chartcraft.ui.theme.Sizes
+import ch.privat.chartcraft.ui.theme.Spacing
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+private val DEPOSITS = listOf(1_000.0, 5_000.0, 10_000.0)
+private val SkeletonHeight = 160.dp
+private val SidePadding = Modifier.padding(horizontal = Spacing.l)
+
+/** Alles, was das Konto auslösen kann. */
+class AccountActions(
+    val onSelectKind: (AccountKind) -> Unit,
+    val onEdit: (positionId: String) -> Unit,
+    val onClose: (positionId: String) -> Unit,
+    val onCancelOrder: (orderId: String) -> Unit,
+    val onDeposit: (Double) -> Unit,
+    val onRestart: () -> Unit,
+    val onDismissNotice: () -> Unit,
+    val onRetryPrice: () -> Unit,
+    val onRetryLedgers: () -> Unit,
+    val onOpenSettings: () -> Unit,
+)
+
+@Composable
+fun AccountRoot(onOpenChart: () -> Unit, onOpenSettings: () -> Unit, viewModel: TradeViewModel) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleStartEffect(viewModel) {
+        viewModel.watch()
+        onStopOrDispose { viewModel.unwatch() }
+    }
+    AccountScreen(
+        state = state,
+        actions = AccountActions(
+            onSelectKind = viewModel::selectMode,
+            onEdit = {
+                viewModel.editPosition(state.mode, it)
+                onOpenChart()
+            },
+            onClose = { viewModel.closePosition(state.mode, it) },
+            onCancelOrder = { viewModel.cancelOrder(state.mode, it) },
+            onDeposit = { viewModel.deposit(state.mode, it) },
+            onRestart = { viewModel.restart(state.mode) },
+            onDismissNotice = viewModel::dismissNotice,
+            onRetryPrice = viewModel::retry,
+            onRetryLedgers = viewModel::loadLedgers,
+            onOpenSettings = onOpenSettings,
+        ),
+    )
+}
+
+/** Dieselbe Art wie im Chart: Wer hier Replay wählt, sieht auch dort das Replay. */
+@Composable
+fun AccountScreen(state: TradeUiState, actions: AccountActions) {
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader(stringResource(R.string.tab_account)) {
+            ModeTabs(state.mode, actions.onSelectKind)
+            SettingsButton(actions.onOpenSettings)
+        }
+        state.notice?.let { NoticeRow(it.text(), actions.onDismissNotice) }
+        if (state.mode == AccountKind.LIVE) {
+            state.live.problem?.let { ProblemRow(stringResource(it.textRes), actions.onRetryPrice) }
+        }
+        StateContainer(
+            state = state.ledgers,
+            onRetry = actions.onRetryLedgers,
+            skeleton = {
+                SkeletonBlock(
+                    Modifier
+                        .padding(Spacing.l)
+                        .fillMaxWidth()
+                        .height(SkeletonHeight),
+                )
+            },
+        ) { ledgers -> LedgerList(ledgers.getValue(state.mode), state, actions) }
+    }
+}
+
+@Composable
+private fun LedgerList(ledger: Ledger, state: TradeUiState, actions: AccountActions) {
+    val price = state.price
+    val history = remember(ledger) { ledger.closed.asReversed() }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl)) {
+        item(key = "balance") { Balance(ledger, price, actions) }
+        section("positions", R.string.positions_open, isEmpty = ledger.open.isEmpty())
+        items(ledger.open, key = { it.id }) {
+            PositionRow(it, price, ledger.currency, state.canTrade, { actions.onEdit(it.id) }, { actions.onClose(it.id) })
+        }
+        section("orders", R.string.orders_pending, isEmpty = ledger.pending.isEmpty())
+        items(ledger.pending, key = { it.id }) {
+            OrderRow(it, ledger.currency, onCancel = { actions.onCancelOrder(it.id) })
+        }
+        ledger.stats?.let {
+            item(key = "stats") { AccountStats(it, ledger.currency, SidePadding.padding(top = Spacing.xl)) }
+        }
+        if (history.isNotEmpty()) section("history", R.string.positions_closed, isEmpty = false)
+        items(history, key = { it.id }) {
+            // Das Datum würde sonst verraten, wo das laufende Replay spielt.
+            HistoryRow(it, ledger.currency, hideDate = state.replay.isHidden && it.replayId == state.replay.id)
+        }
+        item(key = "note") { Note(stringResource(R.string.account_note), SidePadding.padding(top = Spacing.xl)) }
+    }
+}
+
+private fun LazyListScope.section(key: String, titleRes: Int, isEmpty: Boolean) = item(key = key) {
+    Column(SidePadding.padding(top = Spacing.xl, bottom = Spacing.s)) {
+        SectionTitle(stringResource(titleRes))
+        if (isEmpty) Note(stringResource(R.string.none_now))
+    }
+}
+
+@Composable
+private fun Balance(ledger: Ledger, price: Double?, actions: AccountActions) {
+    var showDeposit by rememberSaveable { mutableStateOf(false) }
+    var showRestart by rememberSaveable { mutableStateOf(false) }
+    val currency = ledger.currency
+    val equity = ledger.equity(price)
+    Column(SidePadding.padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Column {
+            NumberText(NumberFormat.money(equity, currency), style = ChartCraftTheme.numbers.large)
+            MoneyChange(equity - ledger.capital, currency)
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
+            Value(R.string.account_capital) { Compact(NumberFormat.money(ledger.capital, currency)) }
+            Value(R.string.account_margin) { Compact(NumberFormat.money(ledger.usedMargin + ledger.reserved, currency)) }
+            Value(R.string.account_available) { Compact(NumberFormat.money(ledger.available, currency)) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            RowButton(R.string.deposit, Modifier.weight(1f)) { showDeposit = true }
+            RowButton(R.string.restart, Modifier.weight(1f)) { showRestart = true }
+        }
+    }
+    if (showDeposit) {
+        DepositDialog(
+            currency = currency,
+            onDeposit = {
+                showDeposit = false
+                actions.onDeposit(it)
+            },
+            onDismiss = { showDeposit = false },
+        )
+    }
+    if (showRestart) {
+        RestartDialog(
+            startBalance = NumberFormat.money(ledger.account.startBalance, currency),
+            onRestart = {
+                showRestart = false
+                actions.onRestart()
+            },
+            onDismiss = { showRestart = false },
+        )
+    }
+}
+
+@Composable
+private fun RowButton(labelRes: Int, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
+    SecondaryButton(onClick, modifier, enabled) { Text(stringResource(labelRes), maxLines = 1) }
+
+@Composable
+private fun DepositDialog(currency: Currency, onDeposit: (Double) -> Unit, onDismiss: () -> Unit) {
+    var amount by rememberSaveable { mutableStateOf(DEPOSITS.last()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.deposit_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text(stringResource(R.string.deposit_text, currency.name))
+                TextTabs(DEPOSITS, amount, { amount = it }, { NumberFormat.price(it) }, equalWidth = true)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onDeposit(amount) }) { Text(stringResource(R.string.deposit)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun RestartDialog(startBalance: String, onRestart: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.restart_title)) },
+        text = { Text(stringResource(R.string.restart_text, startBalance)) },
+        confirmButton = { TextButton(onClick = onRestart) { Text(stringResource(R.string.restart)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Richtung, Grösse und Hebel links, das Ergebnis rechts. */
+@Composable
+private fun TradeTitle(position: Position, result: Double?, currency: Currency) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+        DirectionLabel(position.direction)
+        Text(
+            text = stringResource(R.string.leverage_value, position.leverage),
+            style = ChartCraftTheme.numbers.compact,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        MoneyChange(result, currency)
+    }
+}
+
+@Composable
+private fun PositionRow(
+    position: Position,
+    price: Double?,
+    currency: Currency,
+    canTrade: Boolean,
+    onEdit: () -> Unit,
+    onClose: () -> Unit,
+) {
+    RowDivider()
+    Column(
+        SidePadding.padding(vertical = Spacing.m),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        TradeTitle(position, price?.let(position::resultAt), currency)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
+            Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(position.quantity)) }
+            Value(R.string.trade_entry) { Compact(NumberFormat.price(position.entry)) }
+            Value(R.string.order_margin) { Compact(NumberFormat.money(position.margin, currency)) }
+            Value(R.string.stop_loss) { Compact(NumberFormat.price(position.stopLoss)) }
+            Value(R.string.take_profit) { Compact(NumberFormat.price(position.takeProfit)) }
+            if (position.leverage > 1) {
+                Value(R.string.order_liquidation) { Compact(NumberFormat.price(position.liquidationPrice)) }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            RowButton(R.string.position_edit_action, Modifier.weight(1f), canTrade, onEdit)
+            RowButton(R.string.position_close, Modifier.weight(1f), canTrade, onClose)
+        }
+    }
+}
+
+@Composable
+private fun OrderRow(order: TradeOrder, currency: Currency, onCancel: () -> Unit) {
+    RowDivider()
+    Row(SidePadding.padding(vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+                DirectionLabel(order.direction)
+                Compact("${stringResource(order.type.labelRes)} ${NumberFormat.price(order.triggerPrice)}")
+            }
+            Compact(
+                listOf(
+                    NumberFormat.bitcoin(order.quantity),
+                    stringResource(R.string.leverage_value, order.leverage),
+                    NumberFormat.money(order.reserved, currency),
+                ).joinToString(" · "),
+            )
+        }
+        TextButton(onClick = onCancel, Modifier.heightIn(min = Sizes.touchTarget)) {
+            Text(stringResource(R.string.order_cancel))
+        }
+    }
+}
+
+@Composable
+private fun HistoryRow(position: Position, currency: Currency, hideDate: Boolean) {
+    RowDivider()
+    Column(
+        SidePadding
+            .fillMaxWidth()
+            .padding(vertical = Spacing.s)
+            .semantics(mergeDescendants = true) {},
+    ) {
+        TradeTitle(position, position.result, currency)
+        Text(
+            text = listOfNotNull(
+                if (position.isExercise) stringResource(R.string.history_exercise) else null,
+                position.exitReason?.let { stringResource(it.labelRes) },
+                position.closedAt?.takeUnless { hideDate }?.let {
+                    DateFormat.minute(it, if (position.replayId == null) ZoneId.systemDefault() else ZoneOffset.UTC)
+                },
+            ).joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

@@ -1,4 +1,4 @@
-package ch.privat.chartcraft.feature.demo
+package ch.privat.chartcraft.feature.trade
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +36,7 @@ private val CurveHeight = 96.dp
 /** Mit weniger Trades wäre der Verlauf nur ein einzelner Strich. */
 private const val MIN_CURVE_TRADES = 3
 
-/** Kennzahlen aller abgeschlossenen Trades, aus dem Simulator und vom Live-Markt. */
+/** Kennzahlen aller abgeschlossenen Trades eines Kontos. */
 @Composable
 internal fun AccountStats(stats: TradeStats, currency: Currency, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {

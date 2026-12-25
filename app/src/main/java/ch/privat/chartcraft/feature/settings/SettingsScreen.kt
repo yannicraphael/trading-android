@@ -10,17 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -66,7 +63,6 @@ fun SettingsRoot(
         ) {
             PriceSource(source, keyLost, state, onSave = viewModel::saveKey, onRemove = viewModel::removeKey)
             BackupSection(backup, backupActions)
-            RestartAccount(state.accountMessage, onRestart = viewModel::restartAccount)
             AboutApp()
         }
     }
@@ -116,39 +112,6 @@ private fun PriceSource(
             )
             Note(stringResource(R.string.key_note))
         }
-    }
-}
-
-@Composable
-private fun RestartAccount(message: SettingsMessage?, onRestart: () -> Unit) {
-    var confirm by rememberSaveable { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        SectionTitle(stringResource(R.string.demo_title))
-        message?.let { MessageRow(it) }
-        SecondaryButton(
-            onClick = { confirm = true },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = Sizes.touchTarget),
-        ) { Text(stringResource(R.string.restart_account)) }
-    }
-    if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.restart_title)) },
-            text = { Text(stringResource(R.string.restart_text)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirm = false
-                        onRestart()
-                    },
-                ) { Text(stringResource(R.string.restart_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
     }
 }
 

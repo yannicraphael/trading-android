@@ -1,0 +1,140 @@
+package ch.privat.chartcraft.feature.trade
+
+import androidx.annotation.StringRes
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.user.Ledger
+import ch.privat.chartcraft.data.user.OrderRequest
+import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.FEE_RATE
+import ch.privat.chartcraft.domain.Marks
+import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.OrderType
+import ch.privat.chartcraft.domain.affordable
+import ch.privat.chartcraft.domain.costOf
+import ch.privat.chartcraft.domain.isTriggerValid
+import ch.privat.chartcraft.domain.liquidationPrice
+import ch.privat.chartcraft.domain.margin
+import ch.privat.chartcraft.domain.profit
+import ch.privat.chartcraft.domain.sizeForRisk
+import kotlin.math.abs
+
+/** Kleiner Unterschied, ab dem der Einsatz als begrenzt gilt. */
+private const val NOTICEABLE = 0.999
+
+/** Offenes Auftragsblatt mit den Texten, wie sie in den Feldern stehen. Leere Marken sind erlaubt. */
+data class Ticket(
+    val direction: Direction,
+    val type: OrderType = OrderType.MARKET,
+    val trigger: String = "",
+    val stopLoss: String = "",
+    val takeProfit: String = "",
+    val leverage: Int = 1,
+    /** Verlust am Stop-Loss als Anteil am Kontostand. Gilt mit Stop-Loss. */
+    val riskShare: Double,
+    /** Margin als Anteil am freien Geld. Gilt ohne Stop-Loss. */
+    val marginShare: Double,
+)
+
+/** Geprüftes Auftragsblatt. [request] ist null, solange etwas fehlt oder nicht stimmt. */
+data class TicketCheck(
+    val entry: Double?,
+    val stopLoss: Double?,
+    val takeProfit: Double?,
+    val hasStop: Boolean,
+    val quantity: Double,
+    val margin: Double,
+    val liquidation: Double?,
+    val loss: Double?,
+    val gain: Double?,
+    val riskReward: Double?,
+    /** Das Geld reicht nicht für das ganze gewählte Risiko. */
+    val isCapped: Boolean,
+    @StringRes val entryError: Int?,
+    @StringRes val stopError: Int?,
+    @StringRes val targetError: Int?,
+    val request: OrderRequest?,
+)
+
+/** Rechnet das Blatt beim Kurs [price] durch. */
+fun Ticket.check(ledger: Ledger, price: Double): TicketCheck {
+    val triggerPrice = NumberFormat.parsePrice(trigger)?.takeIf { it > 0 }
+    val entry = if (type == OrderType.MARKET) price else triggerPrice
+    val stop = NumberFormat.parsePrice(stopLoss)
+    val target = NumberFormat.parsePrice(takeProfit)
+    val liquidation = entry?.let { liquidationPrice(direction, it, leverage) }
+
+    val entryError = when {
+        entry == null -> R.string.price_error
+        isTriggerValid(type, direction, entry, price) -> null
+        type == OrderType.LIMIT && direction == Direction.LONG -> R.string.limit_error_long
+        type == OrderType.LIMIT -> R.string.limit_error_short
+        direction == Direction.LONG -> R.string.stop_order_error_long
+        else -> R.string.stop_order_error_short
+    }
+    val stopError = if (stopLoss.isBlank()) null else markError(stop, entry, liquidation, isStop = true)
+    val targetError = if (takeProfit.isBlank()) null else markError(target, entry, liquidation, isStop = false)
+
+    val risk = ledger.balance * riskShare
+    val quantity = when {
+        entry == null || stopError != null -> 0.0
+        stop != null -> sizeForRisk(risk, entry, stop, ledger.available, leverage)
+        else -> affordable(ledger.available * marginShare, entry, leverage)
+    }
+    fun resultAt(exit: Double?): Double? =
+        if (entry == null || exit == null || quantity <= 0) {
+            null
+        } else {
+            profit(direction, quantity, entry, exit) - quantity * (entry + exit) * FEE_RATE
+        }
+    val waitingPrice = triggerPrice.takeIf { type != OrderType.MARKET }
+    val request = OrderRequest(type, direction, quantity, leverage, waitingPrice, stop, target)
+    val isComplete = entryError == null && stopError == null && targetError == null && quantity > 0
+    return TicketCheck(
+        entry = entry,
+        stopLoss = stop,
+        takeProfit = target,
+        hasStop = stopLoss.isNotBlank(),
+        quantity = quantity,
+        margin = if (entry == null) 0.0 else margin(quantity, entry, leverage),
+        liquidation = liquidation,
+        // Ohne Stop-Loss ist bei der Liquidation die ganze Margin samt Kaufgebühr weg.
+        loss = if (stop != null) resultAt(stop) else entry?.let { -costOf(quantity, it, leverage) },
+        gain = resultAt(target).takeIf { targetError == null },
+        riskReward = if (entry != null && stop != null && target != null && stopError == null && targetError == null) {
+            abs(target - entry) / abs(entry - stop)
+        } else {
+            null
+        },
+        isCapped = entry != null && stop != null && stopError == null &&
+            quantity * abs(entry - stop) < risk * NOTICEABLE,
+        entryError = entryError,
+        stopError = stopError,
+        targetError = targetError,
+        request = request.takeIf { isComplete },
+    )
+}
+
+private fun Ticket.markError(value: Double?, entry: Double?, liquidation: Double?, isStop: Boolean): Int? =
+    if (value == null) R.string.price_error else markError(direction, value, entry, liquidation, isStop)
+
+/** null, wenn die Marke passt oder sich noch nicht beurteilen lässt. */
+@StringRes
+internal fun markError(direction: Direction, value: Double, entry: Double?, liquidation: Double?, isStop: Boolean): Int? {
+    if (entry == null) return null
+    val marks = Marks(
+        direction = direction,
+        stopLoss = value.takeIf { isStop },
+        takeProfit = value.takeIf { !isStop },
+        liquidation = liquidation,
+    )
+    val isLong = direction == Direction.LONG
+    return when {
+        marks.isValidAt(entry) -> null
+        isStop && marks.copy(liquidation = null).isValidAt(entry) -> R.string.stop_error_liquidation
+        isStop -> if (isLong) R.string.stop_error_long else R.string.stop_error_short
+        else -> if (isLong) R.string.target_error_long else R.string.target_error_short
+    }
+}
+
+/** Neue Marken für eine offene Position. */
+data class PositionEdit(val positionId: String, val stopLoss: String, val takeProfit: String)

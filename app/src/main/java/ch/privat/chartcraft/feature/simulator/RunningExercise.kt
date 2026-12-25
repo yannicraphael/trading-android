@@ -178,7 +178,7 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, stake: Stake?, 
             direction = direction,
             visible = exercise.visible,
             stake = stake?.takeUnless { exercise.isRepeat }?.let {
-                TradeStake(it.balance, it.balance, it.riskShare, actions.onSelectRisk, isLive = false)
+                TradeStake(it.balance, it.balance, it.riskShare, actions.onSelectRisk)
             },
             onOrder = { plan, checked ->
                 planning = null

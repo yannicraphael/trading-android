@@ -1,0 +1,670 @@
+package ch.privat.chartcraft.feature.trade
+
+import android.database.SQLException
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import ch.privat.chartcraft.ChartCraftApplication
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.content.CandleArchive
+import ch.privat.chartcraft.data.content.ContentRepository
+import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.MarketException
+import ch.privat.chartcraft.data.market.MarketRepository
+import ch.privat.chartcraft.data.market.MarketSource
+import ch.privat.chartcraft.data.user.AccountRepository
+import ch.privat.chartcraft.data.user.AccountSettings
+import ch.privat.chartcraft.data.user.Ledger
+import ch.privat.chartcraft.data.user.LedgerChange
+import ch.privat.chartcraft.data.user.ReplaySession
+import ch.privat.chartcraft.data.user.SimulatorSettings
+import ch.privat.chartcraft.data.user.TimePoint
+import ch.privat.chartcraft.data.user.closed
+import ch.privat.chartcraft.data.user.follow
+import ch.privat.chartcraft.data.user.marks
+import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.Anchor
+import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.ExitReason
+import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.OrderStatus
+import ch.privat.chartcraft.domain.PriceSpan
+import ch.privat.chartcraft.domain.snapToExtreme
+import ch.privat.chartcraft.domain.suggestPlan
+import ch.privat.chartcraft.domain.toggled
+import ch.privat.chartcraft.feature.simulator.Sketch
+import ch.privat.chartcraft.ui.chart.PriceLineKind
+import ch.privat.chartcraft.ui.components.LoadState
+import ch.privat.chartcraft.ui.components.UiMessage
+import java.io.IOException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** CoinGecko erlaubt ohne Schlüssel nur rund fünf Abrufe pro Minute. */
+private const val COINGECKO_PAUSE_MS = 60_000L
+private const val BITPANDA_PAUSE_MS = 10_000L
+
+/** Mit einem älteren Kurs wird nicht gehandelt. */
+private const val MAX_PRICE_AGE_MS = 90_000L
+
+/** Nach einer kurzen Pause genügt der aktuelle Kurs, danach wird der Verlauf nachgeladen. */
+private const val GAP_MS = 2 * 60_000L
+
+private const val SECOND_MS = 1_000L
+
+/** Gehört zur Activity, weil Chart und Konto denselben Stand zeigen. */
+class TradeViewModel(
+    private val market: MarketRepository,
+    private val content: ContentRepository,
+    private val accounts: AccountRepository,
+    private val settings: AccountSettings,
+    private val chartSettings: SimulatorSettings,
+    private val now: () -> Long = System::currentTimeMillis,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(
+        TradeUiState(
+            live = LiveState(source = market.source.value, keyLost = market.keyLost.value),
+            indicators = chartSettings.indicators,
+        ),
+    )
+    val state: StateFlow<TradeUiState> = _state.asStateFlow()
+
+    private var ledgerJob: Job? = null
+    private var watchJob: Job? = null
+    private var candlesJob: Job? = null
+    private var playJob: Job? = null
+
+    /** Anzahl sichtbarer Screens, die den Live-Kurs brauchen. */
+    private var watchers = 0
+
+    /** Zeitpunkt, zu dem der Live-Kurs zuletzt abgefragt wurde. */
+    private var pricedAt = 0L
+
+    private var archive: CandleArchive? = null
+    private var session: ReplaySession? = null
+
+    /** Sperrt weitere Aktionen, solange gespeichert wird. So zählt ein Doppeltipp nur einmal. */
+    private var busy = false
+
+    init {
+        loadLedgers()
+        viewModelScope.launch {
+            market.source.drop(1).collect { source ->
+                pricedAt = 0
+                updateLive { LiveState(source = source, keyLost = market.keyLost.value, range = it.range) }
+                if (watchers > 0) startWatching()
+            }
+        }
+    }
+
+    fun loadLedgers() {
+        ledgerJob?.cancel()
+        _state.update { it.copy(ledgers = LoadState.Loading) }
+        ledgerJob = viewModelScope.launch {
+            try {
+                combine(accounts.ledger(AccountKind.LIVE), accounts.ledger(AccountKind.REPLAY), ::Pair)
+                    .collect { (live, replay) ->
+                        val isOtherAccount = session?.let { it.accountId != replay.account.id } == true
+                        val ledgers = mapOf(AccountKind.LIVE to live, AccountKind.REPLAY to replay)
+                        _state.update { it.copy(ledgers = LoadState.Ready(ledgers)) }
+                        // Nach dem Zurücksetzen gehört das alte Replay zum alten Konto.
+                        if (isOtherAccount) loadReplay()
+                    }
+            } catch (e: SQLException) {
+                val error = LoadState.Error(UiMessage(R.string.account_error), details = e.toString())
+                _state.update { it.copy(ledgers = error) }
+            }
+        }
+        if (_state.value.drawings.isEmpty()) loadDrawings()
+    }
+
+    fun selectMode(mode: AccountKind) {
+        if (mode == _state.value.mode) return
+        pausePlaying()
+        _state.update { it.withClearChart().copy(mode = mode) }
+        if (mode == AccountKind.REPLAY && archive == null) loadReplay() else loadDrawings()
+    }
+
+    private fun TradeUiState.withClearChart() =
+        copy(ticket = null, edit = null, sketch = null, notice = null, drawings = emptyList())
+
+    // Live
+
+    /** Hält den Live-Kurs aktuell, solange ein Screen ihn zeigt. */
+    fun watch() {
+        watchers++
+        // Indikatoren lassen sich auch in den Übungen ändern.
+        _state.update { it.copy(indicators = chartSettings.indicators) }
+        if (watchers == 1) startWatching()
+    }
+
+    fun unwatch() {
+        pausePlaying()
+        watchers--
+        if (watchers == 0) watchJob?.cancel()
+    }
+
+    /** Fragt sofort nochmals ab, zum Beispiel nach einem Fehler. */
+    fun retry() = if (_state.value.mode == AccountKind.LIVE) startWatching() else loadReplay()
+
+    private fun startWatching() {
+        watchJob?.cancel()
+        watchJob = viewModelScope.launch {
+            while (true) {
+                refresh()
+                delay(if (market.source.value == MarketSource.BITPANDA) BITPANDA_PAUSE_MS else COINGECKO_PAUSE_MS)
+            }
+        }
+    }
+
+    fun selectRange(range: ChartRange) {
+        if (range == _state.value.live.range) return
+        updateLive { it.copy(range = range, series = LoadState.Loading) }
+        loadCandles()
+    }
+
+    private fun updateLive(change: (LiveState) -> LiveState) = _state.update { it.copy(live = change(it.live)) }
+
+    private suspend fun refresh() {
+        val price = loadPrice() ?: return
+        loadCandles()
+        try {
+            checkLive(price)
+        } catch (e: SQLException) {
+            Log.e("ChartCraft", "Konto nicht gespeichert", e)
+            show(R.string.save_error)
+        }
+    }
+
+    private suspend fun freshPrice(): Double? =
+        _state.value.live.price?.price?.takeIf { now() - pricedAt < MAX_PRICE_AGE_MS } ?: loadPrice()
+
+    private suspend fun loadPrice(): Double? = try {
+        val price = market.price()
+        pricedAt = now()
+        updateLive { it.copy(price = price, problem = null) }
+        price.price
+    } catch (e: MarketException) {
+        Log.w("ChartCraft", "Kein Kurs", e)
+        updateLive { it.copy(problem = e.problem) }
+        null
+    }
+
+    private fun loadCandles() {
+        candlesJob?.cancel()
+        val range = _state.value.live.range
+        candlesJob = viewModelScope.launch {
+            val series = try {
+                LoadState.Ready(market.candles(range))
+            } catch (e: MarketException) {
+                Log.w("ChartCraft", "Kein Chart", e)
+                LoadState.Error(UiMessage(e.problem.textRes), details = e.toString())
+            }
+            updateLive {
+                // Ein schon gezeigter Chart bleibt stehen, wenn nur das Auffrischen scheitert.
+                if (series is LoadState.Error && it.series is LoadState.Ready) it else it.copy(series = series)
+            }
+        }
+    }
+
+    /** Holt für Aufträge und Positionen den Verlauf seit der letzten Prüfung nach. false, wenn er fehlt. */
+    private suspend fun checkLive(price: Double): Boolean {
+        val ledger = accounts.ledger(AccountKind.LIVE).first()
+        val since = (ledger.open.map { it.checkedUntil } + ledger.pending.map { it.checkedUntil }).minOrNull() ?: return true
+        val at = now()
+        val history = if (at - since < GAP_MS) {
+            emptyList()
+        } else {
+            try {
+                market.spans(since)
+            } catch (e: MarketException) {
+                Log.w("ChartCraft", "Kein Verlauf", e)
+                updateLive { it.copy(problem = e.problem) }
+                return false
+            }
+        }
+        val change = ledger.follow(history + PriceSpan(at, price))
+        accounts.save(ledger, change)
+        change.notice(AccountKind.LIVE)?.let { notice -> _state.update { it.copy(notice = notice) } }
+        return true
+    }
+
+    // Replay
+
+    private fun loadReplay() {
+        _state.update {
+            it.copy(
+                replay = ReplayState(zoom = it.replay.zoom, speed = it.replay.speed),
+                drawings = if (it.mode == AccountKind.REPLAY) emptyList() else it.drawings,
+            )
+        }
+        viewModelScope.launch {
+            try {
+                val candles = archive ?: content.loadBitcoin().also { archive = it }
+                session = accounts.openReplay(accounts.ledger(AccountKind.REPLAY).first())
+                    // Eine Kursgeschichte aus einer neueren App-Version kennt diese nicht.
+                    ?.takeIf { it.dataset == BITCOIN_4H }
+                val starts = candles.startRange
+                updateReplay {
+                    it.copy(
+                        status = LoadState.Ready(Unit),
+                        zoom = session?.zoom ?: it.zoom,
+                        startTimes = candles.openTime(starts.first)..candles.openTime(starts.last),
+                    )
+                }
+                showReplay()
+                loadDrawings()
+            } catch (e: IOException) {
+                showReplayError(e)
+            } catch (e: IllegalArgumentException) {
+                showReplayError(e)
+            } catch (e: SQLException) {
+                showReplayError(e)
+            }
+        }
+    }
+
+    private fun showReplayError(cause: Exception) =
+        updateReplay { it.copy(status = LoadState.Error(UiMessage(R.string.replay_error), details = cause.toString())) }
+
+    private fun updateReplay(change: (ReplayState) -> ReplayState) = _state.update { it.copy(replay = change(it.replay)) }
+
+    private fun showReplay() {
+        val candles = archive ?: return
+        val current = session
+        updateReplay {
+            if (current == null) {
+                it.copy(id = null, series = null, time = null)
+            } else {
+                val cursor = candles.indexAt(current.currentTime)
+                it.copy(
+                    id = current.id,
+                    series = candles.seriesUntil(cursor, it.zoom),
+                    time = candles.closeTime(cursor),
+                    isHidden = current.hidden,
+                    isAtEnd = cursor == candles.candles.lastIndex,
+                )
+            }
+        }
+    }
+
+    /** Beginnt ein neues Replay, ohne [time] an einer zufälligen, verdeckten Stelle. Das alte wird abgerechnet. */
+    fun startReplay(time: Long? = null) {
+        pausePlaying()
+        act {
+            val candles = archive ?: return@act null
+            val ledger = accounts.ledger(AccountKind.REPLAY).first()
+            val cursor = if (time == null) {
+                candles.randomStart()
+            } else {
+                dayEnd(candles.indexAt(time).coerceIn(candles.startRange))
+            }
+            session = accounts.startReplay(
+                ledger = ledger,
+                dataset = BITCOIN_4H,
+                timeframe = _state.value.replay.zoom.name,
+                time = candles.openTime(cursor),
+                hidden = time == null,
+                previous = session,
+                change = session?.let { ledger.settled(it, candles) } ?: LedgerChange(),
+            )
+            _state.update { it.withClearChart() }
+            showReplay()
+            null
+        }
+    }
+
+    /** Schliesst alles, was in einem Replay noch offen ist, zu dessen letztem Kurs. */
+    private fun Ledger.settled(replay: ReplaySession, candles: CandleArchive): LedgerChange {
+        val cursor = candles.indexAt(replay.currentTime)
+        val at = candles.closeTime(cursor)
+        return LedgerChange(
+            orders = pending.filter { it.replayId == replay.id }
+                .map { it.copy(status = OrderStatus.CANCELLED, doneAt = at) },
+            positions = open.filter { it.replayId == replay.id }
+                .map { it.closed(candles.candles[cursor].close, ExitReason.END_OF_DATA, at) },
+        )
+    }
+
+    fun selectZoom(zoom: Timeframe) {
+        updateReplay { it.copy(zoom = zoom) }
+        showReplay()
+        _state.update { it.copy(sketch = null) }
+        // Nur eine Ansicht. Gespeichert wird sie mit der nächsten Kerze.
+        session = session?.copy(timeframe = zoom.name)
+    }
+
+    fun toggleHidden() = act {
+        val next = session?.copy(hidden = !_state.value.replay.isHidden) ?: return@act null
+        accounts.save(accounts.ledger(AccountKind.REPLAY).first(), LedgerChange(), next)
+        session = next
+        showReplay()
+        null
+    }
+
+    fun step() {
+        pausePlaying()
+        act { reveal() }
+    }
+
+    fun togglePlaying() {
+        if (_state.value.replay.isPlaying) pausePlaying() else play()
+    }
+
+    fun nextSpeed() = updateReplay {
+        it.copy(speed = ReplaySpeed.entries[(it.speed.ordinal + 1) % ReplaySpeed.entries.size])
+    }
+
+    private fun pausePlaying() {
+        playJob?.cancel()
+        updateReplay { it.copy(isPlaying = false) }
+    }
+
+    /** Hält von selbst an, sobald etwas ausgeführt oder geschlossen wird oder die Daten enden. */
+    private fun play() {
+        if (session == null || busy) return
+        updateReplay { it.copy(isPlaying = true) }
+        playJob = viewModelScope.launch {
+            try {
+                while (!_state.value.replay.isAtEnd) {
+                    delay(SECOND_MS / _state.value.replay.speed.perSecond)
+                    if (busy) continue
+                    val notice = reveal()
+                    if (notice != null) {
+                        _state.update { it.copy(notice = notice) }
+                        break
+                    }
+                }
+            } catch (e: SQLException) {
+                Log.e("ChartCraft", "Replay nicht gespeichert", e)
+                show(R.string.save_error)
+            }
+            updateReplay { it.copy(isPlaying = false) }
+        }
+    }
+
+    /**
+     * Deckt eine Kerze der gewählten Zeiteinheit auf. Gerechnet wird immer in 4-Stunden-Kerzen, damit das Ergebnis
+     * nicht von der Ansicht abhängt. Passiert etwas, endet der Schritt mitten im Tag.
+     */
+    private suspend fun reveal(): TradeNotice? {
+        val candles = archive ?: return null
+        val replay = session ?: return null
+        val start = candles.indexAt(replay.currentTime)
+        val before = accounts.ledger(AccountKind.REPLAY).first()
+        var ledger = before
+        var cursor = start
+        var notice: TradeNotice? = null
+        while (cursor < candles.stepEnd(start, _state.value.replay.zoom) && notice == null) {
+            cursor++
+            val change = ledger.advance(
+                candle = candles.candles[cursor],
+                from = candles.openTime(cursor),
+                until = candles.closeTime(cursor),
+                hasGaps = true,
+                replayId = replay.id,
+            )
+            ledger = ledger.with(change)
+            notice = change.notice(AccountKind.REPLAY)
+        }
+        if (cursor == start) return TradeNotice.Text(R.string.replay_end)
+        val next = replay.copy(currentTime = candles.openTime(cursor))
+        val changes = LedgerChange(ledger.orders - before.orders.toSet(), ledger.positions - before.positions.toSet())
+        accounts.save(before, changes, next)
+        session = next
+        showReplay()
+        if (notice != null || changes.isEvent) _state.update { it.copy(ticket = null, edit = null) }
+        return notice
+    }
+
+    // Aufträge
+
+    fun openTicket(direction: Direction) {
+        val current = _state.value
+        val candles = current.series?.candles?.takeIf { it.isNotEmpty() } ?: return
+        if (!current.canTrade) return
+        pausePlaying()
+        val plan = suggestPlan(direction, candles)
+        val ticket = Ticket(
+            direction = direction,
+            stopLoss = NumberFormat.price(plan.stopLoss),
+            takeProfit = NumberFormat.price(plan.takeProfit),
+            leverage = if (current.canUseLeverage) settings.leverage else 1,
+            riskShare = settings.riskShare,
+            marginShare = settings.marginShare,
+        )
+        _state.update { it.copy(ticket = ticket, edit = null, sketch = null, notice = null) }
+    }
+
+    fun changeTicket(ticket: Ticket) {
+        settings.riskShare = ticket.riskShare
+        settings.marginShare = ticket.marginShare
+        settings.leverage = ticket.leverage
+        _state.update { it.copy(ticket = ticket) }
+    }
+
+    fun closeSheet() = _state.update { it.copy(ticket = null, edit = null) }
+
+    fun submit() = act {
+        val ticket = _state.value.ticket ?: return@act null
+        val mode = _state.value.mode
+        val price = if (mode == AccountKind.LIVE) freshPrice() else _state.value.price
+        if (price == null) return@act TradeNotice.Text(R.string.order_no_price)
+        val ledger = accounts.ledger(mode).first()
+        // Der Kurs kann sich seit der letzten Anzeige bewegt haben.
+        val request = ticket.check(ledger, price).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
+        val replay = session.takeIf { mode == AccountKind.REPLAY }
+        val at = if (replay == null) now() else _state.value.replay.time ?: return@act null
+        if (!accounts.place(ledger, request, price, at, replay?.id)) return@act TradeNotice.Text(R.string.order_no_money)
+        closeSheet()
+        TradeNotice.Text(if (request.trigger == null) R.string.order_done else R.string.order_waiting)
+    }
+
+    fun cancelOrder(kind: AccountKind, orderId: String) = act {
+        val ledger = accounts.ledger(kind).first()
+        val order = ledger.pending.find { it.id == orderId } ?: return@act TradeNotice.Text(R.string.order_gone)
+        val at = timeOf(kind) ?: return@act null
+        accounts.save(ledger, LedgerChange(listOf(order.copy(status = OrderStatus.CANCELLED, doneAt = at))))
+        TradeNotice.Text(R.string.order_cancelled)
+    }
+
+    /** Schliesst zum aktuellen Kurs. Live zählt vorher, ob inzwischen eine Marke erreicht wurde. */
+    fun closePosition(kind: AccountKind, positionId: String) = act {
+        val price = if (kind == AccountKind.LIVE) freshPrice() else _state.value.priceOf(kind)
+        if (price == null || (kind == AccountKind.LIVE && !checkLive(price))) {
+            return@act TradeNotice.Text(R.string.order_no_price)
+        }
+        val ledger = accounts.ledger(kind).first()
+        val position = ledger.open.find { it.id == positionId } ?: return@act TradeNotice.Text(R.string.order_already_closed)
+        val at = timeOf(kind) ?: return@act null
+        val change = LedgerChange(positions = listOf(position.closed(price, ExitReason.MANUAL, at)))
+        accounts.save(ledger, change)
+        _state.update { it.copy(edit = null) }
+        change.notice(kind)
+    }
+
+    /** Zeigt die Position im Chart, damit sich ihre Marken dort ziehen lassen. */
+    fun editPosition(kind: AccountKind, positionId: String) {
+        selectMode(kind)
+        pausePlaying()
+        val position = _state.value.ledgerOf(kind)?.open?.find { it.id == positionId } ?: return
+        val edit = PositionEdit(
+            positionId = positionId,
+            stopLoss = position.stopLoss?.let(NumberFormat::price).orEmpty(),
+            takeProfit = position.takeProfit?.let(NumberFormat::price).orEmpty(),
+        )
+        _state.update { it.copy(edit = edit, ticket = null, sketch = null, notice = null) }
+    }
+
+    fun changeEdit(edit: PositionEdit) = _state.update { it.copy(edit = edit) }
+
+    fun saveEdit() = act {
+        val edit = _state.value.edit ?: return@act null
+        val mode = _state.value.mode
+        val price = (if (mode == AccountKind.LIVE) freshPrice() else _state.value.price)
+            ?: return@act TradeNotice.Text(R.string.order_no_price)
+        if (mode == AccountKind.LIVE && !checkLive(price)) return@act TradeNotice.Text(R.string.order_no_price)
+        val ledger = accounts.ledger(mode).first()
+        val position = ledger.open.find { it.id == edit.positionId }
+            ?: return@act TradeNotice.Text(R.string.order_already_closed)
+        val changed = position.copy(
+            stopLoss = NumberFormat.parsePrice(edit.stopLoss),
+            takeProfit = NumberFormat.parsePrice(edit.takeProfit),
+        )
+        if (!changed.marks.isValidAt(price)) return@act TradeNotice.Text(R.string.order_price_moved)
+        accounts.save(ledger, LedgerChange(positions = listOf(changed)))
+        closeSheet()
+        TradeNotice.Text(R.string.marks_saved)
+    }
+
+    /** Eine im Chart gezogene Marke schreibt ihren Preis ins offene Blatt. */
+    fun dragLine(kind: PriceLineKind, price: Double) {
+        val text = NumberFormat.price(price)
+        _state.update { current ->
+            val ticket = current.ticket?.let {
+                when (kind) {
+                    PriceLineKind.ENTRY -> it.copy(trigger = text)
+                    PriceLineKind.STOP_LOSS -> it.copy(stopLoss = text)
+                    PriceLineKind.TAKE_PROFIT -> it.copy(takeProfit = text)
+                    PriceLineKind.LIQUIDATION, PriceLineKind.ORDER -> it
+                }
+            }
+            val edit = current.edit?.let {
+                when (kind) {
+                    PriceLineKind.STOP_LOSS -> it.copy(stopLoss = text)
+                    PriceLineKind.TAKE_PROFIT -> it.copy(takeProfit = text)
+                    PriceLineKind.ENTRY, PriceLineKind.LIQUIDATION, PriceLineKind.ORDER -> it
+                }
+            }
+            current.copy(ticket = ticket, edit = edit)
+        }
+    }
+
+    // Konto
+
+    fun deposit(kind: AccountKind, amount: Double) = act {
+        accounts.deposit(accounts.ledger(kind).first(), amount)
+        TradeNotice.Text(R.string.deposit_done)
+    }
+
+    fun restart(kind: AccountKind) = act {
+        pausePlaying()
+        accounts.restart(accounts.ledger(kind).first())
+        TradeNotice.Text(R.string.restart_done)
+    }
+
+    // Zeichnen
+
+    fun toggleIndicator(indicator: Indicator) {
+        chartSettings.indicators = chartSettings.indicators.toggled(indicator)
+        _state.update { it.copy(indicators = chartSettings.indicators) }
+    }
+
+    fun selectTool(tool: DrawingTool?) =
+        _state.update { it.copy(sketch = tool?.let { chosen -> Sketch(chosen) }, ticket = null, edit = null) }
+
+    fun tapChart(at: Anchor, snap: Boolean) {
+        val current = _state.value
+        val sketch = current.sketch ?: return
+        val series = current.series ?: return
+        // Rechts von der letzten Kerze gibt es nichts zum Einrasten.
+        val point = if (snap && at.index in series.candles.indices) snapToExtreme(at, series.candles) else at
+        val points = sketch.points + point
+        if (points.size < sketch.tool.points) {
+            _state.update { it.copy(sketch = sketch.copy(points = points)) }
+            return
+        }
+        // Ergeben die Punkte keine Zeichnung, bleiben die ersten stehen und der letzte lässt sich neu wählen.
+        if (sketch.tool.create("", points) == null) return
+        val axis = current.axis(series)
+        act {
+            val saved = accounts.draw(drawingKey(), sketch.tool, points.map { TimePoint(axis.timeAt(it.index), it.price) })
+            _state.update { it.copy(drawings = it.drawings + saved, sketch = null) }
+            null
+        }
+    }
+
+    /** Nimmt den letzten Punkt der angefangenen Zeichnung zurück, sonst die letzte fertige Zeichnung. */
+    fun undo() {
+        val current = _state.value
+        if (current.sketch != null) {
+            _state.update { it.copy(sketch = current.sketch.copy(points = current.sketch.points.dropLast(1))) }
+            return
+        }
+        val last = current.drawings.lastOrNull() ?: return
+        act {
+            accounts.removeDrawing(last.id)
+            _state.update { it.copy(drawings = it.drawings - last) }
+            null
+        }
+    }
+
+    private fun drawingKey(): String? = session?.id.takeIf { _state.value.mode == AccountKind.REPLAY }
+
+    private fun loadDrawings() {
+        val mode = _state.value.mode
+        if (mode == AccountKind.REPLAY && session == null) return
+        viewModelScope.launch {
+            try {
+                val drawings = accounts.drawings(drawingKey())
+                _state.update { if (it.mode == mode) it.copy(drawings = drawings) else it }
+            } catch (e: SQLException) {
+                // Der Chart bleibt auch ohne Zeichnungen brauchbar.
+                Log.e("ChartCraft", "Zeichnungen nicht geladen", e)
+            }
+        }
+    }
+
+    // Gemeinsames
+
+    fun dismissNotice() = _state.update { it.copy(notice = null) }
+
+    private fun show(textRes: Int) = _state.update { it.copy(notice = TradeNotice.Text(textRes)) }
+
+    private fun timeOf(kind: AccountKind): Long? = if (kind == AccountKind.LIVE) now() else _state.value.replay.time
+
+    private fun act(block: suspend () -> TradeNotice?) {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            val notice = try {
+                block()
+            } catch (e: SQLException) {
+                Log.e("ChartCraft", "Konto nicht gespeichert", e)
+                TradeNotice.Text(R.string.save_error)
+            } finally {
+                busy = false
+            }
+            _state.update { it.copy(notice = notice) }
+        }
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
+                TradeViewModel(
+                    container.market,
+                    container.content,
+                    container.accounts,
+                    container.accountSettings,
+                    container.simulatorSettings,
+                )
+            }
+        }
+    }
+}

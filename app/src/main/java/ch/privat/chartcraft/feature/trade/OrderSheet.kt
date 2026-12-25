@@ -1,0 +1,321 @@
+package ch.privat.chartcraft.feature.trade
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.user.Ledger
+import ch.privat.chartcraft.domain.Currency
+import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.HIGH_LEVERAGE
+import ch.privat.chartcraft.domain.LEVERAGES
+import ch.privat.chartcraft.domain.MARGIN_SHARES
+import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.OrderType
+import ch.privat.chartcraft.domain.RISK_SHARES
+import ch.privat.chartcraft.ui.components.DirectionButton
+import ch.privat.chartcraft.ui.components.DirectionLabel
+import ch.privat.chartcraft.ui.components.MoneyChange
+import ch.privat.chartcraft.ui.components.Note
+import ch.privat.chartcraft.ui.components.NumberText
+import ch.privat.chartcraft.ui.components.PrimaryButton
+import ch.privat.chartcraft.ui.components.TextTabs
+import ch.privat.chartcraft.ui.theme.ChartCraftTheme
+import ch.privat.chartcraft.ui.theme.Spacing
+
+@get:StringRes
+internal val OrderType.labelRes: Int
+    get() = when (this) {
+        OrderType.MARKET -> R.string.order_market
+        OrderType.LIMIT -> R.string.order_limit
+        OrderType.STOP -> R.string.order_stop
+    }
+
+@get:StringRes
+internal val Direction.labelRes: Int
+    get() = if (this == Direction.LONG) R.string.direction_long else R.string.direction_short
+
+/** Auftragsblatt unter dem Chart. Der Chart bleibt sichtbar, damit sich die Marken dort ziehen lassen. */
+@Composable
+internal fun OrderSheet(
+    ticket: Ticket,
+    ledger: Ledger,
+    price: Double,
+    canUseLeverage: Boolean,
+    onChange: (Ticket) -> Unit,
+    onSubmit: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val check = ticket.check(ledger, price)
+    Sheet(
+        modifier = modifier,
+        header = {
+            TextTabs(
+                options = OrderType.entries,
+                selected = ticket.type,
+                onSelect = { type ->
+                    // Der Kurs ist ein brauchbarer Anfang, von dort lässt sich die Marke ziehen.
+                    val trigger = ticket.trigger.ifBlank { NumberFormat.price(price) }
+                    onChange(ticket.copy(type = type, trigger = if (type == OrderType.MARKET) "" else trigger))
+                },
+                label = { stringResource(it.labelRes) },
+            )
+        },
+        onClose = onClose,
+        button = {
+            val direction = stringResource(ticket.direction.labelRes)
+            DirectionButton(
+                direction = ticket.direction,
+                onClick = onSubmit,
+                enabled = check.request != null,
+                label = if (ticket.type == OrderType.MARKET) {
+                    stringResource(R.string.order_submit_market, direction)
+                } else {
+                    stringResource(R.string.order_submit_waiting, direction, stringResource(ticket.type.labelRes))
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+    ) {
+        if (ticket.type != OrderType.MARKET) {
+            MarkField(R.string.order_trigger, ticket.trigger, { onChange(ticket.copy(trigger = it)) }, check.entryError)
+        }
+        Marks(
+            stopLoss = ticket.stopLoss,
+            takeProfit = ticket.takeProfit,
+            stopError = check.stopError,
+            targetError = check.targetError,
+            onChange = { stop, target -> onChange(ticket.copy(stopLoss = stop, takeProfit = target)) },
+        )
+        if (check.hasStop) {
+            Shares(R.string.order_risk, RISK_SHARES, ticket.riskShare) { onChange(ticket.copy(riskShare = it)) }
+        } else {
+            Shares(R.string.order_stake, MARGIN_SHARES, ticket.marginShare) { onChange(ticket.copy(marginShare = it)) }
+        }
+        Choice(R.string.order_leverage) {
+            TextTabs(
+                options = LEVERAGES,
+                selected = ticket.leverage,
+                onSelect = { onChange(ticket.copy(leverage = it)) },
+                label = { stringResource(R.string.leverage_value, it) },
+                isEnabled = { it == 1 || canUseLeverage },
+            )
+        }
+        Summary(ticket, check, ledger.currency)
+        Hint(
+            when {
+                !canUseLeverage -> R.string.leverage_needs_key
+                ticket.leverage >= HIGH_LEVERAGE -> R.string.leverage_high
+                !check.hasStop -> R.string.order_no_stop
+                check.isCapped -> R.string.order_capped
+                else -> null
+            },
+        )
+    }
+}
+
+/** Neue Marken für eine offene Position. */
+@Composable
+internal fun EditSheet(
+    edit: PositionEdit,
+    ledger: Ledger,
+    price: Double?,
+    onChange: (PositionEdit) -> Unit,
+    onSave: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val position = ledger.open.find { it.id == edit.positionId }
+    fun error(text: String, isStop: Boolean): Int? {
+        if (text.isBlank() || position == null) return null
+        val value = NumberFormat.parsePrice(text) ?: return R.string.price_error
+        return markError(position.direction, value, price, position.liquidationPrice, isStop)
+    }
+    val stopError = error(edit.stopLoss, isStop = true)
+    val targetError = error(edit.takeProfit, isStop = false)
+    Sheet(
+        modifier = modifier,
+        header = {
+            Text(stringResource(R.string.position_edit), style = MaterialTheme.typography.titleSmall)
+            position?.let { DirectionLabel(it.direction, Modifier.padding(start = Spacing.m)) }
+        },
+        onClose = onClose,
+        button = {
+            PrimaryButton(
+                label = stringResource(R.string.marks_save),
+                onClick = onSave,
+                enabled = position != null && price != null && stopError == null && targetError == null,
+            )
+        },
+    ) {
+        Marks(
+            stopLoss = edit.stopLoss,
+            takeProfit = edit.takeProfit,
+            stopError = stopError,
+            targetError = targetError,
+            onChange = { stop, target -> onChange(edit.copy(stopLoss = stop, takeProfit = target)) },
+        )
+        Hint(R.string.marks_hint)
+    }
+}
+
+@Composable
+private fun Sheet(
+    modifier: Modifier,
+    header: @Composable () -> Unit,
+    onClose: () -> Unit,
+    button: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column {
+            Row(Modifier.padding(start = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { header() }
+                IconButton(onClick = onClose) {
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.cancel))
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.l),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                content = content,
+            )
+            Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) { button() }
+        }
+    }
+}
+
+/** Stop-Loss und Take-Profit nebeneinander. Beide dürfen leer bleiben. */
+@Composable
+private fun Marks(
+    stopLoss: String,
+    takeProfit: String,
+    @StringRes stopError: Int?,
+    @StringRes targetError: Int?,
+    onChange: (stopLoss: String, takeProfit: String) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        MarkField(R.string.stop_loss, stopLoss, { onChange(it, takeProfit) }, stopError, Modifier.weight(1f))
+        MarkField(
+            labelRes = R.string.take_profit,
+            value = takeProfit,
+            onChange = { onChange(stopLoss, it) },
+            errorRes = targetError,
+            modifier = Modifier.weight(1f),
+            imeAction = ImeAction.Done,
+        )
+    }
+}
+
+@Composable
+private fun MarkField(
+    @StringRes labelRes: Int,
+    value: String,
+    onChange: (String) -> Unit,
+    @StringRes errorRes: Int?,
+    modifier: Modifier = Modifier,
+    imeAction: ImeAction = ImeAction.Next,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        modifier = modifier.fillMaxWidth(),
+        textStyle = ChartCraftTheme.numbers.medium,
+        label = { Text(stringResource(labelRes), maxLines = 1) },
+        supportingText = errorRes?.let { { Text(stringResource(it)) } },
+        isError = errorRes != null,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
+        singleLine = true,
+    )
+}
+
+@Composable
+private fun Shares(@StringRes labelRes: Int, options: List<Double>, selected: Double, onSelect: (Double) -> Unit) {
+    Choice(labelRes) { TextTabs(options, selected, onSelect, label = { NumberFormat.percent(it) }) }
+}
+
+/** Beschriftung und Auswahl in einer Zeile. Reicht der Platz nicht, lässt sie sich verschieben. */
+@Composable
+private fun Choice(@StringRes labelRes: Int, options: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(end = Spacing.s),
+        )
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState()),
+        ) { options() }
+    }
+}
+
+@Composable
+private fun Summary(ticket: Ticket, check: TicketCheck, currency: Currency) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(check.quantity)) }
+        Value(R.string.order_margin) { Compact(NumberFormat.money(check.margin, currency)) }
+        Value(if (check.hasStop) R.string.stake_loss else R.string.order_loss_max) {
+            MoneyChange(check.loss, currency, style = ChartCraftTheme.numbers.compact)
+        }
+        check.gain?.let {
+            Value(R.string.stake_gain) { MoneyChange(it, currency, style = ChartCraftTheme.numbers.compact) }
+        }
+        check.riskReward?.let { Value(R.string.risk_reward) { Compact(NumberFormat.riskReward(it)) } }
+        if (ticket.leverage > 1) {
+            Value(R.string.order_liquidation) { Compact(NumberFormat.price(check.liquidation)) }
+        }
+    }
+}
+
+/** Kleine Beschriftung über dem Wert, damit viele Zahlen Platz haben. */
+@Composable
+internal fun Value(@StringRes labelRes: Int, value: @Composable () -> Unit) {
+    Column {
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        value()
+    }
+}
+
+@Composable
+internal fun Compact(text: String) = NumberText(text, style = ChartCraftTheme.numbers.compact)
+
+@Composable
+private fun Hint(@StringRes textRes: Int?) {
+    if (textRes != null) Note(stringResource(textRes))
+}

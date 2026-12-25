@@ -61,13 +61,12 @@ internal val CheckItem.textRes: Int
         CheckItem.COUNTER_SCENARIO -> R.string.check_counter_scenario
     }
 
-/** Geld hinter einem Trade im Demokonto. [isLive] wird sofort ausgeführt statt zur nächsten Eröffnung. */
+/** Geld hinter einem Trade im Replay-Konto. */
 class TradeStake(
     val balance: Double,
     val available: Double,
     val riskShare: Double,
     val onSelectRisk: (Double) -> Unit,
-    val isLive: Boolean,
 )
 
 /** Vorgeschlagen sind SL und TP, darum genügt im einfachsten Fall ein Tipp. */
@@ -80,12 +79,10 @@ internal fun TradeSheet(
     onOrder: (TradePlan, Set<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // Kommt inzwischen ein neuer Kurs, bleibt der Vorschlag stehen.
     val suggestion = remember(direction) { suggestPlan(direction, visible) }
     var stopText by rememberSaveable { mutableStateOf(NumberFormat.price(suggestion.stopLoss)) }
     var targetText by rememberSaveable { mutableStateOf(NumberFormat.price(suggestion.takeProfit)) }
     var checked by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    val isLive = stake?.isLive == true
     val draft = TradeDraft(direction, visible.last().close, stopText, targetText)
 
     ModalBottomSheet(
@@ -103,8 +100,7 @@ internal fun TradeSheet(
                 SectionTitle(stringResource(R.string.trade_plan))
                 DirectionLabel(direction)
             }
-            val priceLabel = stringResource(if (isLive) R.string.current_price else R.string.last_close)
-            LabeledValue(priceLabel, Modifier.fillMaxWidth()) {
+            LabeledValue(stringResource(R.string.last_close), Modifier.fillMaxWidth()) {
                 NumberText(NumberFormat.price(draft.close))
             }
             PriceField(
@@ -134,10 +130,8 @@ internal fun TradeSheet(
                 }
             }
             stake?.let { Stake(it, draft) }
-            if (!isLive) {
-                Checklist(checked, onToggle = { checked = if (it in checked) checked - it else checked + it })
-            }
-            Note(stringResource(if (isLive) R.string.trade_execution_live else R.string.trade_execution))
+            Checklist(checked, onToggle = { checked = if (it in checked) checked - it else checked + it })
+            Note(stringResource(R.string.trade_execution))
         }
         Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) {
             PrimaryButton(
@@ -177,17 +171,16 @@ private fun Stake(stake: TradeStake, draft: TradeDraft) {
     }
     val plan = draft.plan ?: return
     val quantity = sizeForRisk(stake.balance * stake.riskShare, draft.close, plan.stopLoss, stake.available)
-    val currency = if (stake.isLive) Currency.CHF else Currency.USD
     fun resultAt(price: Double) =
         profit(plan.direction, quantity, draft.close, price) - quantity * (draft.close + price) * FEE_RATE
     LabeledValue(stringResource(R.string.stake_amount), Modifier.fillMaxWidth()) {
-        NumberText(NumberFormat.money(quantity * draft.close, currency))
+        NumberText(NumberFormat.money(quantity * draft.close, Currency.USD))
     }
     LabeledValue(stringResource(R.string.stake_loss), Modifier.fillMaxWidth()) {
-        MoneyChange(resultAt(plan.stopLoss), currency)
+        MoneyChange(resultAt(plan.stopLoss), Currency.USD)
     }
     LabeledValue(stringResource(R.string.stake_gain), Modifier.fillMaxWidth()) {
-        MoneyChange(resultAt(plan.takeProfit), currency)
+        MoneyChange(resultAt(plan.takeProfit), Currency.USD)
     }
     Note(stringResource(R.string.stake_note))
 }

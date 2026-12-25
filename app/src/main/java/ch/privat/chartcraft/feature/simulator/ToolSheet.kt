@@ -69,8 +69,9 @@ internal val DrawingTool.hints: List<Int>
     }
 
 @OptIn(ExperimentalMaterial3Api::class)
+/** [onUndo] entfernt die letzte Zeichnung und fehlt, wenn es keine gibt oder der Knopf anderswo steht. */
 @Composable
-internal fun ToolSheet(onSelect: (DrawingTool) -> Unit, onDismiss: () -> Unit) {
+internal fun ToolSheet(onSelect: (DrawingTool) -> Unit, onDismiss: () -> Unit, onUndo: (() -> Unit)? = null) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -99,6 +100,14 @@ internal fun ToolSheet(onSelect: (DrawingTool) -> Unit, onDismiss: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            if (onUndo != null) {
+                TextButton(
+                    onClick = onUndo,
+                    modifier = Modifier
+                        .padding(horizontal = Spacing.s)
+                        .heightIn(min = Sizes.touchTarget),
+                ) { Text(stringResource(R.string.draw_undo)) }
             }
             TextButton(
                 onClick = onDismiss,

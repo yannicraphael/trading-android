@@ -87,4 +87,16 @@ interface AccountDao {
         addPositions(positions)
         updatePositions(positions)
     }
+
+    @Transaction
+    suspend fun switchReplay(
+        account: Account,
+        previous: ReplaySession?,
+        next: ReplaySession,
+        orders: List<TradeOrder>,
+        positions: List<Position>,
+    ) {
+        save(account, previous, orders, positions)
+        addReplay(next)
+    }
 }

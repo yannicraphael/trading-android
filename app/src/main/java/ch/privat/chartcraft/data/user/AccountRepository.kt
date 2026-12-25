@@ -2,7 +2,10 @@ package ch.privat.chartcraft.data.user
 
 import android.content.SharedPreferences
 import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.FEE_RATE
+import ch.privat.chartcraft.domain.LEVERAGES
+import ch.privat.chartcraft.domain.MARGIN_SHARES
 import ch.privat.chartcraft.domain.RISK_SHARES
 import ch.privat.chartcraft.domain.currency
 import ch.privat.chartcraft.domain.sizeForRisk
@@ -77,6 +80,53 @@ class AccountRepository(
         dao.deposit(ledger.account, AccountDeposit(newId(), ledger.account.id, amount, at, updatedAt = at))
     }
 
+    /** Das laufende Replay dieses Kontos, damit es nach einem Neustart der App weitergeht. */
+    suspend fun openReplay(ledger: Ledger): ReplaySession? = dao.openReplay(ledger.account.id)
+
+    /** Beginnt ein Replay und beendet zugleich [previous] mit [change], alles oder nichts. */
+    suspend fun startReplay(
+        ledger: Ledger,
+        dataset: String,
+        timeframe: String,
+        time: Long,
+        hidden: Boolean,
+        previous: ReplaySession?,
+        change: LedgerChange,
+    ): ReplaySession {
+        val at = now()
+        val next = ReplaySession(
+            id = newId(),
+            accountId = ledger.account.id,
+            dataset = dataset,
+            timeframe = timeframe,
+            startTime = time,
+            currentTime = time,
+            hidden = hidden,
+            startedAt = at,
+            finishedAt = null,
+            updatedAt = at,
+        )
+        dao.switchReplay(
+            account = ledger.account,
+            previous = previous?.copy(finishedAt = at, updatedAt = at),
+            next = next,
+            orders = change.orders.map { it.copy(updatedAt = at) },
+            positions = change.positions.map { it.copy(updatedAt = at) },
+        )
+        return next
+    }
+
+    /** Zeichnungen eines Replays oder mit null jene am Live-Markt, die älteste zuerst. */
+    suspend fun drawings(replayId: String?): List<SavedDrawing> = dao.drawings(replayId)
+
+    suspend fun draw(replayId: String?, tool: DrawingTool, points: List<TimePoint>): SavedDrawing {
+        val drawing = SavedDrawing(newId(), replayId, tool.name, points.toJson(), now())
+        dao.addDrawing(drawing)
+        return drawing
+    }
+
+    suspend fun removeDrawing(id: String) = dao.removeDrawing(id)
+
     /** Beginnt neu mit dem Startbetrag. Das bisherige Konto bleibt gespeichert. */
     suspend fun restart(ledger: Ledger) {
         dao.addAccount(ledger.account)
@@ -136,14 +186,25 @@ class AccountRepository(
 }
 
 private const val RISK = "demoRisk"
+private const val MARGIN = "marginShare"
+private const val LEVERAGE = "leverage"
 
-/** Merkt sich das zuletzt gewählte Risiko pro Trade auf diesem Gerät. */
+/** Merkt sich die zuletzt gewählte Grösse und den Hebel auf diesem Gerät. */
 class AccountSettings(private val preferences: SharedPreferences) {
     var riskShare: Double
         get() = preferences.getString(RISK, null)?.toDoubleOrNull()?.takeIf { it in RISK_SHARES } ?: DEFAULT_RISK
         set(value) = preferences.edit().putString(RISK, value.toString()).apply()
 
+    var marginShare: Double
+        get() = preferences.getString(MARGIN, null)?.toDoubleOrNull()?.takeIf { it in MARGIN_SHARES } ?: DEFAULT_MARGIN
+        set(value) = preferences.edit().putString(MARGIN, value.toString()).apply()
+
+    var leverage: Int
+        get() = preferences.getInt(LEVERAGE, 1).takeIf { it in LEVERAGES } ?: 1
+        set(value) = preferences.edit().putInt(LEVERAGE, value).apply()
+
     private companion object {
         const val DEFAULT_RISK = 0.01
+        const val DEFAULT_MARGIN = 0.1
     }
 }
