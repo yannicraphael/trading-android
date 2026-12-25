@@ -32,12 +32,6 @@
     <string name="candles_blue_orange">Blau und Orange</string>
     <string name="candles_note">Steigend ist grün oder blau, fallend rot oder orange. Das gilt überall in der App. Die Texte in den Kapiteln schreiben immer von grünen und roten Kerzen.</string>
     <string name="keeps_awake">Bildschirm im Replay wach</string>
-    <string name="start_range">Live-Chart zu Beginn</string>
-    <string name="start_range_note">Gilt ab dem nächsten Öffnen der App. Danach wechselst du den Zeitraum oben im Chart.</string>
-    <string name="range_day_long">24 Stunden</string>
-    <string name="range_week_long">7 Tage</string>
-    <string name="range_month_long">30 Tage</string>
-    <string name="range_year_long">1 Jahr</string>
     <string name="fullscreen">Vollbild</string>
     <string name="fullscreen_off">Vollbild beenden</string>
     <string name="grid">Gitter</string>
@@ -68,10 +62,6 @@
     <string name="mode_live">Live</string>
     <string name="mode_replay">Replay</string>
     <string name="market_pair">BTC/USD</string>
-    <string name="range_day">24h</string>
-    <string name="range_week">7T</string>
-    <string name="range_month">30T</string>
-    <string name="range_year">1J</string>
     <string name="price_time">Stand %1$s</string>
     <string name="chart_latest">Zur neuesten Kerze</string>
     <string name="retry_short">Nochmals</string>
@@ -190,9 +180,9 @@
     <string name="quiz_finish">Abschliessen</string>
     <string name="quiz_finished">Das waren alle Fragen zu diesem Kapitel.</string>
     <string name="quiz_again">Nochmals von vorn</string>
-    <string name="source_coingecko">Powered by CoinGecko</string>
-    <string name="source_bitpanda">Kurse von Bitpanda Fusion, Wechselkurs: Powered by CoinGecko</string>
-    <string name="source_bitpanda_converted">Kurs von Bitpanda Fusion in Dollar umgerechnet, Kerzen: Powered by CoinGecko</string>
+    <string name="source_coingecko">Kerzen: Bitstamp, Kurs: Powered by CoinGecko</string>
+    <string name="source_bitpanda">Kerzen: Bitstamp, Kurs: Bitpanda Fusion, Wechselkurs: Powered by CoinGecko</string>
+    <string name="source_bitpanda_converted">Kerzen: Bitstamp, Kurs: Bitpanda Fusion, in Dollar umgerechnet mit dem Wechselkurs von CoinGecko</string>
     <string name="trade_in_francs">Dieser Trade ist von vor der Umstellung auf Dollar. Seine Kurse stehen in Franken.</string>
     <string name="market_offline">Keine Verbindung zum Kursanbieter. Prüfe dein Internet.</string>
     <string name="market_too_many">Zu viele Abfragen in kurzer Zeit. In einer Minute geht es weiter.</string>
@@ -299,7 +289,6 @@
         <item quantity="other">1 R ist der Verlust, den du beim Eröffnen mit dem Stop-Loss geplant hast. Gezählt sind %1$d Trades mit Stop-Loss.</item>
     </plurals>
     <string name="change_day">1 Tag</string>
-    <string name="change_live">%1$s seit dem Beginn des Charts</string>
     <string name="change_replay">%1$s seit dem Schluss des Vortags</string>
     <string name="trade_best">Bester Stand</string>
     <string name="trade_worst">Schlechtester Stand</string>

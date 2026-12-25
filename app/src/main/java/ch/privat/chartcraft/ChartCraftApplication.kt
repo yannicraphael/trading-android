@@ -51,7 +51,7 @@ class AppContainer(application: Application) {
     val accounts = AccountRepository(database.accounts())
     val accountSettings = AccountSettings(devicePreferences)
     val books = BookFiles(application.contentResolver, devicePreferences)
-    val market = MarketRepository(ApiKeyStore(devicePreferences))
+    val market = MarketRepository(ApiKeyStore(devicePreferences), content::loadBitcoin)
     val backup = BackupRepository(database.backup())
     val lastBackup = LastBackup(devicePreferences)
 }

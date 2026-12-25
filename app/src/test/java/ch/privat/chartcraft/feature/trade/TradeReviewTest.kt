@@ -1,7 +1,7 @@
 package ch.privat.chartcraft.feature.trade
 
 import ch.privat.chartcraft.data.content.CandleArchive
-import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.user.BITCOIN
 import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.closed
@@ -55,11 +55,11 @@ class TradeReviewTest {
     }
 
     @Test
-    fun zeitraumFuerLiveTrades() {
-        val day = 6 * step
-        fun range(days: Int) = rangeFor(openedAt = 0, now = days * day + 1)
-        assertEquals(listOf(ChartRange.DAY, ChartRange.WEEK, ChartRange.MONTH), listOf(range(0), range(6), range(29)))
-        assertEquals(ChartRange.YEAR, range(300))
-        assertNull(range(400))
+    fun kerzenlaengeFuerLiveTrades() {
+        val hour = step / 4
+        fun interval(hours: Long) = intervalFor(openedAt = 0, end = hours * hour)
+        val expected = listOf(LiveInterval.M1, LiveInterval.M30, LiveInterval.H1, LiveInterval.H4, LiveInterval.D1)
+        assertEquals(expected, listOf(interval(2), interval(60), interval(100), interval(400), interval(50_000)))
+        assertEquals(-40 * hour..30 * hour, LiveInterval.H1.around(0, 10 * hour))
     }
 }

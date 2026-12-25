@@ -1,7 +1,7 @@
 package ch.privat.chartcraft.data.user
 
 import android.content.SharedPreferences
-import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.domain.AccountKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,7 +11,7 @@ private const val APPEARANCE = "appearance"
 private const val CANDLE_COLORS = "candleColors"
 private const val START_WITH = "startWith"
 private const val KEEPS_AWAKE = "keepsAwake"
-private const val START_RANGE = "startRange"
+private const val INTERVAL = "liveInterval"
 private const val SHOWS_GRID = "showsGrid"
 private const val SHOWS_LOUPE = "showsLoupe"
 private const val ASKS_TO_CLOSE = "asksToClose"
@@ -38,8 +38,6 @@ data class AppOptions(
     val startWith: StartWith = StartWith.LAST_PLACE,
     /** Im Replay geht der Bildschirm nicht von selbst aus. */
     val keepsAwake: Boolean = true,
-    /** Zeitraum des Live-Charts nach dem Öffnen der App. */
-    val startRange: ChartRange = ChartRange.MONTH,
     val showsGrid: Boolean = true,
     /** Vergrössert beim Zeichnen die Stelle unter dem Finger. */
     val showsLoupe: Boolean = true,
@@ -63,7 +61,6 @@ class AppSettings(private val preferences: SharedPreferences) {
             candleColors = read(CANDLE_COLORS, CandleColors.entries) ?: CandleColors.GREEN_RED,
             startWith = read(START_WITH, StartWith.entries) ?: StartWith.LAST_PLACE,
             keepsAwake = preferences.getBoolean(KEEPS_AWAKE, true),
-            startRange = read(START_RANGE, ChartRange.entries) ?: ChartRange.MONTH,
             showsGrid = preferences.getBoolean(SHOWS_GRID, true),
             showsLoupe = preferences.getBoolean(SHOWS_LOUPE, true),
             asksToClose = preferences.getBoolean(ASKS_TO_CLOSE, true),
@@ -83,7 +80,6 @@ class AppSettings(private val preferences: SharedPreferences) {
             .putString(CANDLE_COLORS, options.candleColors.name)
             .putString(START_WITH, options.startWith.name)
             .putBoolean(KEEPS_AWAKE, options.keepsAwake)
-            .putString(START_RANGE, options.startRange.name)
             .putBoolean(SHOWS_GRID, options.showsGrid)
             .putBoolean(SHOWS_LOUPE, options.showsLoupe)
             .putBoolean(ASKS_TO_CLOSE, options.asksToClose)
@@ -105,6 +101,11 @@ class AppSettings(private val preferences: SharedPreferences) {
     var mode: AccountKind
         get() = read(MODE, AccountKind.entries) ?: AccountKind.LIVE
         set(value) = preferences.edit().putString(MODE, value.name).apply()
+
+    /** Zuletzt gewählte Kerzenlänge im Live-Chart. */
+    var interval: LiveInterval
+        get() = read(INTERVAL, LiveInterval.entries) ?: LiveInterval.H1
+        set(value) = preferences.edit().putString(INTERVAL, value.name).apply()
 
     private fun <T : Enum<T>> read(key: String, options: List<T>): T? {
         val name = preferences.getString(key, null)

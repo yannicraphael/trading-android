@@ -13,7 +13,7 @@ import ch.privat.chartcraft.ChartCraftApplication
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.CandleArchive
 import ch.privat.chartcraft.data.content.ContentRepository
-import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.market.MarketSource
@@ -92,6 +92,9 @@ private const val GAP_MS = 2 * 60_000L
 
 private const val SECOND_MS = 1_000L
 
+/** So viele Kerzen lädt der Live-Chart am Anfang und bei jedem Zurückblättern dazu. */
+private const val LIVE_CANDLES = 1_000
+
 /** Gehört zur Activity, weil Chart und Konto denselben Stand zeigen. */
 class TradeViewModel(
     private val market: MarketRepository,
@@ -110,7 +113,7 @@ class TradeViewModel(
             live = LiveState(
                 source = market.source.value,
                 keyLost = market.keyLost.value,
-                range = appSettings.options.value.startRange,
+                interval = appSettings.interval,
             ),
             indicators = chartSettings.indicators,
             indicatorSettings = chartSettings.indicatorSettings,
@@ -123,6 +126,9 @@ class TradeViewModel(
     private var ledgerJob: Job? = null
     private var watchJob: Job? = null
     private var candlesJob: Job? = null
+
+    /** So viele Kerzen zeigt der Live-Chart. Beim Zurückblättern werden es mehr. */
+    private var liveCount = LIVE_CANDLES
     private var playJob: Job? = null
     private var replayJob: Job? = null
 
@@ -147,7 +153,7 @@ class TradeViewModel(
         viewModelScope.launch {
             market.source.drop(1).collect { source ->
                 pricedAt = 0
-                updateLive { LiveState(source = source, keyLost = market.keyLost.value, range = it.range) }
+                updateLive { LiveState(source = source, keyLost = market.keyLost.value, interval = it.interval) }
                 if (watchers > 0) startWatching()
             }
         }
@@ -233,9 +239,21 @@ class TradeViewModel(
 
     fun setFullscreen(value: Boolean) = _state.update { it.copy(isFullscreen = value) }
 
-    fun selectRange(range: ChartRange) {
-        if (range == _state.value.live.range) return
-        updateLive { it.copy(range = range, series = LoadState.Loading) }
+    fun selectInterval(interval: LiveInterval) {
+        if (interval == _state.value.live.interval) return
+        appSettings.interval = interval
+        candlesJob?.cancel()
+        liveCount = LIVE_CANDLES
+        updateLive { it.copy(interval = interval, series = LoadState.Loading, hasOlder = false) }
+        loadCandles()
+    }
+
+    /** Lädt weiter zurück, wenn der Chart am linken Rand angekommen ist. */
+    fun loadOlder() {
+        val live = _state.value.live
+        val shown = (live.series as? LoadState.Ready)?.data?.candles?.size ?: return
+        if (!live.hasOlder || candlesJob?.isActive == true) return
+        liveCount = shown + LIVE_CANDLES
         loadCandles()
     }
 
@@ -243,9 +261,10 @@ class TradeViewModel(
 
     private suspend fun refresh() {
         try {
-            val price = loadPrice() ?: return
+            val price = loadPrice()
+            // Die Kerzen kommen aus einer anderen Quelle und zeigen den Chart auch ohne aktuellen Kurs.
             loadCandles()
-            checkLive(price)
+            if (price != null) checkLive(price)
         } catch (e: SQLException) {
             Log.e("ChartCraft", "Konto nicht gespeichert", e)
             show(R.string.save_error)
@@ -276,20 +295,35 @@ class TradeViewModel(
     }
 
     private fun loadCandles() {
-        candlesJob?.cancel()
-        val range = _state.value.live.range
+        // Ein laufender Abruf darf fertig werden, sonst käme bei langsamem Netz nie etwas an.
+        if (candlesJob?.isActive == true) return
+        val interval = _state.value.live.interval
+        val count = liveCount
         candlesJob = viewModelScope.launch {
             val series = try {
-                LoadState.Ready(market.candles(range))
+                LoadState.Ready(market.candles(interval, count))
             } catch (e: MarketException) {
                 Log.w("ChartCraft", "Kein Chart", e)
                 LoadState.Error(UiMessage(e.problem.textRes), details = e.toString())
             }
             updateLive {
                 // Ein schon gezeigter Chart bleibt stehen, wenn nur das Auffrischen scheitert.
-                if (series is LoadState.Error && it.series is LoadState.Ready) it else it.copy(series = series)
+                if (series is LoadState.Error && it.series is LoadState.Ready) {
+                    it
+                } else {
+                    it.copy(series = series, hasOlder = series is LoadState.Ready && series.data.candles.size >= count)
+                }
             }
         }
+        viewModelScope.launch { loadPreviousClose() }
+    }
+
+    private suspend fun loadPreviousClose() = try {
+        val close = market.previousClose()
+        updateLive { it.copy(previousClose = close) }
+    } catch (e: MarketException) {
+        // Ohne ihn fehlt nur die Veränderung zum Vortag.
+        Log.w("ChartCraft", "Kein Schluss des Vortags", e)
     }
 
     /** Holt für Aufträge und Positionen den Verlauf seit der letzten Prüfung nach. false, wenn er fehlt. */
@@ -697,7 +731,10 @@ class TradeViewModel(
         if (position.isExercise || position.isInFrancs) return null
         return try {
             if (position.replayId == null) {
-                rangeFor(position.openedAt, now())?.let { LoadState.Ready(market.candles(it)) }
+                val end = position.closedAt ?: now()
+                val interval = intervalFor(position.openedAt, end)
+                val period = interval.around(position.openedAt, end)
+                LoadState.Ready(market.candlesBetween(interval, period.first, period.last))
             } else {
                 // Erst danach ist bekannt, ob sein Replay noch läuft und wie weit es aufgedeckt ist.
                 prepareReplay()

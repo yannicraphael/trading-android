@@ -203,12 +203,14 @@ private fun PriceCard(live: LiveState, onClick: () -> Unit) = Card(
         Column(Modifier.weight(1f)) {
             CardText(stringResource(R.string.market_pair))
             LimitedFontScale { NumberText(NumberFormat.price(live.price?.price), style = ChartCraftTheme.numbers.large) }
-            live.change?.let { Change(it, live.range) }
+            live.change?.let { Change(it) }
         }
-        val candles = (live.series as? LoadState.Ready)?.data?.candles.orEmpty()
+        val candles = (live.series as? LoadState.Ready)?.data?.candles.orEmpty().takeLast(SPARKLINE_CANDLES)
         if (candles.size > 1) Sparkline(candles.map { it.close })
     }
 }
+
+private const val SPARKLINE_CANDLES = 120
 
 /** Verlauf ohne Achsen. Er zeigt nur die Form, die Zahlen stehen daneben. */
 @Composable

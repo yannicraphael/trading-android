@@ -1,6 +1,5 @@
 package ch.privat.chartcraft.data.market
 
-import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.PriceSpan
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -18,25 +17,21 @@ class MarketTest {
     }
 
     @Test
-    fun coinGeckoLiefertKursKerzenUndVerlauf() = runBlocking {
+    fun coinGeckoLiefertKursUndVerlauf() = runBlocking {
         val market = CoinGecko(
             answering(
                 "simple/price" to """{"bitcoin":{"usd":80000.0,"chf":64000.0,"last_updated_at":1766600000,"neu":1}}""",
-                "ohlc" to "[[1766600000000,1.0,4.0,0.5,3.0],[1766601800000,3.0,5.0,2.0,2.5]]",
                 "market_chart" to """{"prices":[[1000,10.0],[2000,11]],"market_caps":[],"total_volumes":[]}""",
             ),
         )
         assertEquals(LivePrice(80000.0, 1_766_600_000_000, francs = 0.8), market.price())
-        val series = market.candles(ChartRange.DAY)
-        assertEquals(listOf(Candle(1.0, 4.0, 0.5, 3.0, 0), Candle(3.0, 5.0, 2.0, 2.5, 0)), series.candles)
-        assertEquals("Beginn der Kerze", listOf(1_766_598_200_000, 1_766_600_000_000), series.times)
         assertEquals(listOf(PriceSpan(2000, 11.0)), market.spans(since = 1000, now = 3000))
         assertTrue(requests.all { (url, headers) -> "usd" in url && headers.isEmpty() })
         assertTrue(requests.last().first.endsWith("days=1"))
     }
 
     @Test
-    fun bitpandaLiefertKursKerzenUndVerlauf() = runBlocking {
+    fun bitpandaLiefertKursUndVerlauf() = runBlocking {
         val bars = """[
             {"timestamp":1766600060,"open":2,"high":4,"low":1,"close":3,"volume":0.5},
             {"timestamp":1766600000,"open":1,"high":3,"low":1,"close":2,"volume":10}
@@ -45,9 +40,6 @@ class MarketTest {
         val pairs = """[{"pair":"BTC-USD"}]"""
         val market = BitpandaFusion("geheim", answering("pairs" to pairs, "tickers" to ticker, "candles" to bars, rate)) { 5 }
         assertEquals(LivePrice(61500.0, 5, francs = 0.8), market.price())
-        val series = market.candles(ChartRange.WEEK)
-        assertEquals(listOf(Candle(1.0, 3.0, 1.0, 2.0, 20), Candle(2.0, 4.0, 1.0, 3.0, 2)), series.candles)
-        assertEquals(listOf(1_766_600_000_000, 1_766_600_060_000), series.times)
         val spans = market.spans(since = 1_766_600_030_000, now = 1_766_600_090_000)
         assertEquals(listOf(PriceSpan(1_766_600_060_000, 1.0, 4.0, 3.0)), spans)
         assertTrue("interval=1m" in requests.last().first)
@@ -63,12 +55,10 @@ class MarketTest {
                 "pairs?pair=BTC-USD" to "[]",
                 "tickers?pair=BTC-CHF" to """[{"pair":"BTC-CHF","price":"48000"}]""",
                 "candles/BTC-CHF" to """[{"timestamp":1766600060,"open":8,"high":16,"low":4,"close":8,"volume":1}]""",
-                "ohlc" to "[[1766600000000,1.0,4.0,0.5,3.0]]",
                 rate,
             ),
         ) { 5 }
         assertEquals(LivePrice(60000.0, 5, francs = 0.8, isConverted = true), market.price())
-        assertEquals("Kerzen von CoinGecko", 3.0, market.candles(ChartRange.DAY).candles.single().close, 0.0)
         val span = market.spans(since = 1_766_600_000_000, now = 1_766_600_090_000).single()
         assertEquals(PriceSpan(1_766_600_060_000, 5.0, 20.0, 10.0), span)
         assertTrue(requests.all { (url, headers) -> "coingecko" !in url || headers.isEmpty() })
@@ -89,7 +79,7 @@ class MarketTest {
         listOf("", "{}", "[]", """{"bitcoin":{}}""", "<html>").forEach { text ->
             assertEquals(text, MarketProblem.UNREADABLE, problem { CoinGecko(answering("" to text)).price() })
         }
-        assertEquals(MarketProblem.UNREADABLE, problem { CoinGecko(answering("" to "[[1,2]]")).candles(ChartRange.DAY) })
+        assertEquals(MarketProblem.UNREADABLE, problem { Bitstamp(answering("" to "[[1,2]]")).candles(60_000, 1) })
         assertEquals(MarketProblem.PAIR_MISSING, problem { BitpandaFusion("k", answering(rate, "" to "[]")).price() })
         assertEquals(MarketProblem.TOO_MANY_REQUESTS, problemOf(429))
         assertEquals(MarketProblem.KEY_REJECTED, problemOf(401))

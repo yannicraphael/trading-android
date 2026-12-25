@@ -1,16 +1,12 @@
 package ch.privat.chartcraft.data.market
 
-import ch.privat.chartcraft.domain.Candle
-import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.PriceSpan
-import kotlin.math.roundToLong
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 private const val BASE = "https://api.fusion.bitpanda.com/v1"
 private const val DOLLAR_PAIR = "BTC-USD"
 private const val FRANC_PAIR = "BTC-CHF"
-private const val MINUTE_MS = 60_000L
 private const val RATE_MAX_AGE_MS = 30 * MINUTE_MS
 
 /** Mehr Kerzen gibt es pro Abruf nicht. */
@@ -30,11 +26,9 @@ private data class TradingPair(val pair: String)
 @Serializable
 private data class Bar(
     val timestamp: Long,
-    val open: Double,
     val high: Double,
     val low: Double,
     val close: Double,
-    val volume: Double = 0.0,
 ) {
     val millis: Long get() = if (timestamp < FIRST_MILLIS) timestamp * 1000 else timestamp
 }
@@ -49,8 +43,7 @@ private enum class Interval(val label: String, val minutes: Long) {
 }
 
 /**
- * Kurse in Dollar. Führt Bitpanda Bitcoin nur in Franken, rechnet die Klasse den Kurs um und holt die Kerzen bei
- * CoinGecko: Alte Kerzen zum heutigen Wechselkurs umzurechnen, ergäbe falsche Kurse.
+ * Kurs in Dollar. Führt Bitpanda Bitcoin nur in Franken, rechnet die Klasse ihn um. Den Wechselkurs nennt CoinGecko.
  *
  * Nur Kurse. Aufträge kennt diese Klasse absichtlich nicht, das Demokonto löst nie einen echten Handel aus.
  * Anleitung: docs.fusion.bitpanda.com
@@ -110,23 +103,6 @@ class BitpandaFusion(
         } ?: throw MarketException(MarketProblem.PAIR_MISSING)
         val isConverted = pair == FRANC_PAIR
         return LivePrice(if (isConverted) price / francs else price, now(), francs, isConverted)
-    }
-
-    override suspend fun candles(range: ChartRange): PriceSeries {
-        if (pair() == FRANC_PAIR) return coinGecko.candles(range)
-        val (interval, count) = when (range) {
-            ChartRange.DAY -> Interval.QUARTER_HOUR to 96
-            ChartRange.WEEK -> Interval.HOUR to 168
-            ChartRange.MONTH -> Interval.FOUR_HOURS to 180
-            ChartRange.YEAR -> Interval.DAY to 365
-        }
-        val bars = bars(interval, count)
-        return PriceSeries(
-            // Das Volumen in Dollar, weil Bruchteile von Bitcoin gerundet verloren gingen.
-            candles = bars.map { Candle(it.open, it.high, it.low, it.close, (it.volume * it.close).roundToLong()) },
-            times = bars.map { it.millis },
-            stepMs = interval.minutes * MINUTE_MS,
-        )
     }
 
     /** Die feinste Einteilung, die den ganzen Zeitraum mit einem Abruf abdeckt. */

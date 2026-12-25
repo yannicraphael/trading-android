@@ -2,8 +2,8 @@ package ch.privat.chartcraft.feature.trade
 
 import ch.privat.chartcraft.data.content.CandleArchive
 import ch.privat.chartcraft.data.user.ReplaySession
-import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.PriceSeries
+import ch.privat.chartcraft.domain.merged
 import kotlin.random.Random
 
 /** Kennung der Kursgeschichte in der Datenbank. Sie ändert nie. */
@@ -79,11 +79,3 @@ internal fun CandleArchive.seriesUntil(cursor: Int, zoom: Timeframe): PriceSerie
         stepMs = stepMs * size,
     )
 }
-
-private fun List<Candle>.merged() = singleOrNull() ?: Candle(
-    open = first().open,
-    high = maxOf { it.high },
-    low = minOf { it.low },
-    close = last().close,
-    volume = sumOf { it.volume },
-)

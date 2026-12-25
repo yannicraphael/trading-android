@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import ch.privat.chartcraft.R
-import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.market.LivePrice
 import ch.privat.chartcraft.data.market.MarketProblem
 import ch.privat.chartcraft.data.market.MarketSource
@@ -123,11 +123,15 @@ data class LiveState(
     val price: LivePrice? = null,
     /** Letzter Fehler beim Abfragen des Kurses. [price] kann dabei noch ein älterer Kurs sein. */
     val problem: MarketProblem? = null,
-    val range: ChartRange = ChartRange.MONTH,
+    val interval: LiveInterval = LiveInterval.H1,
     val series: LoadState<PriceSeries> = LoadState.Loading,
+    /** Weiter links gibt es noch ältere Kerzen. */
+    val hasOlder: Boolean = false,
+    /** Schlusskurs des Vortags (UTC). */
+    val previousClose: Double? = null,
 ) {
     val change: PriceChange?
-        get() = priceChange((series as? LoadState.Ready)?.data?.candles?.firstOrNull()?.open, price?.price)
+        get() = priceChange(previousClose, price?.price)
 }
 
 /** [time] und [series] sind null, solange kein Replay läuft. */
