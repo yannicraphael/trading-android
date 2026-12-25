@@ -140,5 +140,6 @@ private fun AboutApp() {
         Note(stringResource(R.string.disclaimer))
         Note(stringResource(R.string.live_price_source))
         Note(stringResource(R.string.price_source))
+        Note(stringResource(R.string.font_source))
     }
 }

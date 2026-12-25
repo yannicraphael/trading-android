@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
@@ -23,9 +26,12 @@ import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
-private val Underline = 2.dp
+private val TabInset = 6.dp
 
-/** Umschalter als Text mit Strich darunter. [equalWidth] verteilt die Reiter über die ganze Breite. */
+/**
+ * Umschalter mit Fläche hinter dem gewählten Reiter. [equalWidth] verteilt die Reiter über die ganze Breite und
+ * legt eine gemeinsame Fläche darunter.
+ */
 @Composable
 fun <T> TextTabs(
     options: List<T>,
@@ -36,7 +42,14 @@ fun <T> TextTabs(
     equalWidth: Boolean = false,
     isEnabled: (T) -> Boolean = { true },
 ) {
-    Row(modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+    val track = MaterialTheme.colorScheme.surfaceContainer
+    val shape = MaterialTheme.shapes.medium
+    Row(
+        modifier = modifier
+            .selectableGroup()
+            .then(if (equalWidth) Modifier.background(track, shape) else Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         options.forEach { option ->
             Tab(
                 text = label(option),
@@ -60,17 +73,21 @@ private fun Tab(
     val colors = MaterialTheme.colorScheme
     val color = when {
         !enabled -> colors.outline
-        isSelected -> colors.onSurface
+        isSelected -> colors.onSecondaryContainer
         else -> colors.onSurfaceVariant
     }
     Box(
         modifier = modifier
+            .clip(MaterialTheme.shapes.medium)
             .selectable(selected = isSelected, enabled = enabled, role = Role.Tab, onClick = onClick)
             .heightIn(min = Sizes.touchTarget)
             .widthIn(min = Sizes.touchTarget)
             .drawBehind {
-                val line = Underline.toPx()
-                if (isSelected) drawRect(colors.onSurface, Offset(0f, size.height - line), Size(size.width, line))
+                if (!isSelected) return@drawBehind
+                // Die Fläche ist kleiner als das Ziel für den Finger, damit die Reiter nicht aneinanderkleben.
+                val inset = TabInset.toPx()
+                val area = Size(size.width - inset, size.height - 2 * inset)
+                drawRoundRect(colors.secondaryContainer, Offset(inset / 2, inset), area, CornerRadius(8.dp.toPx()))
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -80,7 +97,7 @@ private fun Tab(
                 style = MaterialTheme.typography.labelLarge,
                 color = color,
                 maxLines = 1,
-                modifier = Modifier.padding(horizontal = Spacing.s),
+                modifier = Modifier.padding(horizontal = Spacing.m),
             )
         }
     }

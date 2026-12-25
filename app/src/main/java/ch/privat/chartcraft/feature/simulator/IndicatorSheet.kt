@@ -11,13 +11,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.ui.chart.label
+import ch.privat.chartcraft.ui.components.BottomSheet
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.SectionTitle
@@ -68,7 +66,6 @@ private val Indicator.textRes: Int
     }
 
 /** [onRead] öffnet das Kapitel zu einem Indikator. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun IndicatorSheet(
     selected: List<Indicator>,
@@ -76,10 +73,7 @@ internal fun IndicatorSheet(
     onDismiss: () -> Unit,
     onRead: ((Indicator) -> Unit)? = null,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) { IndicatorList(selected, onToggle, onDismiss, onRead) }
+    BottomSheet(onDismiss) { IndicatorList(selected, onToggle, onDismiss, onRead) }
 }
 
 @Composable
