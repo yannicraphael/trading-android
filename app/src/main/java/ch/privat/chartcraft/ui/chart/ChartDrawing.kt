@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.ChartForm
@@ -35,7 +36,6 @@ private const val VOLUME_SHARE = 0.18f
 /** Ein Indikator mit eigenem Feld ersetzt das Volumen und braucht mehr Höhe. */
 private const val PANE_SHARE = 0.28f
 private const val TWO_PANES_SHARE = 0.42f
-private val TimeAxisHeight = 18.dp
 /** Kleinster Abstand zweier Zeiten auf der Achse. */
 private val TimeLabelDistance = 72.dp
 private const val BODY_SHARE = 0.68f
@@ -87,7 +87,8 @@ internal fun Density.chartPlot(
     return Plot(area, viewport, range, first until last)
 }
 
-private fun Density.timeAxisHeight(data: ChartData): Float = if (data.axis == null) 0f else TimeAxisHeight.toPx()
+/** Eine Zeile der kleinen Schrift, auch bei grosser Systemschrift. */
+private fun Density.timeAxisHeight(data: ChartData): Float = if (data.axis == null) 0f else 16.sp.toPx() + 2.dp.toPx()
 
 /** Höhe aller Felder unter dem Kurs. Im Arbeits-Chart liegt das Volumen hinter den Kerzen. */
 private fun lowerAreaHeight(data: ChartData, size: Size): Float = size.height * when (data.panes.size) {

@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.ui.components.LimitedFontScale
+import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
@@ -51,12 +52,13 @@ internal fun ReplayBar(replay: ReplayState, actions: TradeActions, onNew: () -> 
             Icon(painterResource(R.drawable.ic_shuffle), stringResource(R.string.replay_new))
         }
         TextButton(onClick = actions.onToggleHidden, modifier = Modifier.weight(1f)) {
-            Text(
-                text = replay.time?.takeUnless { replay.isHidden }?.let { DateFormat.minute(it, ZoneOffset.UTC) }
-                    ?: stringResource(R.string.replay_show_date),
+            val date = replay.time?.takeUnless { replay.isHidden }?.let { DateFormat.minute(it, ZoneOffset.UTC) }
+                ?: stringResource(R.string.replay_show_date)
+            NumberText(
+                text = date,
                 style = ChartCraftTheme.numbers.compact,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                contentDescription = date,
             )
         }
         val speed = stringResource(R.string.replay_speed_spoken, replay.speed.perSecond)

@@ -9,6 +9,10 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,14 +47,18 @@ fun NumberText(
 ) {
     val spoken = contentDescription ?: spokenNumber(text)
     val smallest = with(LocalDensity.current) { SmallestNumberSize.toSp() }
+    // Mit Punkten am Ende gälte jede Grösse als passend und die Schrift bliebe gross. Sie kommen darum erst zuletzt.
+    var isTooWide by remember(text, style) { mutableStateOf(false) }
+    val size = if (isTooWide) minOf(style.fontSize.value, smallest.value).sp else style.fontSize
     BasicText(
         text = text,
         modifier = modifier.semantics { this.contentDescription = spoken },
-        style = style.copy(color = color),
+        style = style.copy(color = color, fontSize = size),
         maxLines = 1,
         softWrap = false,
-        overflow = TextOverflow.Ellipsis,
-        autoSize = if (style.fontSize.value > smallest.value) {
+        overflow = if (isTooWide) TextOverflow.Ellipsis else TextOverflow.Clip,
+        onTextLayout = { if (it.hasVisualOverflow) isTooWide = true },
+        autoSize = if (!isTooWide && style.fontSize.value > smallest.value) {
             TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 1.sp)
         } else {
             null
