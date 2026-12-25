@@ -122,7 +122,11 @@ fun ChapterScreen(
                     val leave by rememberUpdatedState(onLeave)
                     // Auch beim Verlassen der App, denn Android beendet sie danach ohne weitere Meldung.
                     LifecycleStartEffect(scroll) { onStopOrDispose { leave(scroll.value) } }
-                    ChapterContent(open, connected, scroll, onOpenPage, onOpenChapter)
+                    val marks = remember { SectionMarks() }
+                    Column {
+                        if (open.chapter.card.lesson != null) SectionBar(marks, scroll)
+                        ChapterContent(open, connected, scroll, marks, onOpenPage, onOpenChapter)
+                    }
                 }
             }
         }
@@ -134,12 +138,11 @@ private fun ChapterContent(
     open: OpenChapter,
     connected: Set<SourceBook>,
     scroll: ScrollState,
+    marks: SectionMarks,
     onOpenPage: (SourceBook, page: Int) -> Unit,
     onOpenChapter: (String) -> Unit,
 ) {
     val card = open.chapter.card
-    val marks = remember { SectionMarks() }
-    if (card.lesson != null) SectionBar(marks, scroll)
     Column(
         modifier = Modifier
             .fillMaxWidth()

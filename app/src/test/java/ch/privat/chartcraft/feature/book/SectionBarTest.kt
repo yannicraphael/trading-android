@@ -21,6 +21,10 @@ class SectionBarTest {
     fun `Ganz unten gilt der letzte, auch wenn er nie oben ankommt`() = assertEquals(3, at(1400))
 
     @Test
+    fun `Passt alles auf den Bildschirm, gilt der erste`() =
+        assertEquals(0, currentSection(tops, scroll = 0, maxScroll = 0, reach = 50))
+
+    @Test
     fun `Ohne Abschnitte bleibt es beim Anfang`() =
         assertEquals(0, currentSection(emptyList(), scroll = 0, maxScroll = 0, reach = 50))
 }

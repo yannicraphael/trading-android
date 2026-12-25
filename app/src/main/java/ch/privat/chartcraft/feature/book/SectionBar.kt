@@ -39,7 +39,7 @@ internal class SectionMarks {
 /** Welcher Abschnitt gerade gelesen wird. Ganz unten ist es der letzte, auch wenn er nicht bis oben reicht. */
 internal fun currentSection(tops: List<Int>, scroll: Int, maxScroll: Int, reach: Int): Int = when {
     tops.isEmpty() -> 0
-    scroll >= maxScroll -> tops.lastIndex
+    maxScroll > 0 && scroll >= maxScroll -> tops.lastIndex
     else -> tops.indexOfLast { it <= scroll + reach }.coerceAtLeast(0)
 }
 

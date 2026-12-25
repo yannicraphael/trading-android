@@ -229,3 +229,10 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Das passende Kapitel öffnet ein kleines Buch neben der Beschriftung:** Drei Textknöpfe am Ende brauchten zu viel Platz.
 - **Ein gelöschter Auftrag lässt sich mit «Rückgängig» zurückholen,** solange die Meldung steht (8 Sekunden). Eine Rückfrage vor jedem Löschen wäre lästiger.
 - **«Konto zurücksetzen» steht im Menü mit den drei Punkten:** Man braucht es selten, und neben «Aufladen» lag es zu nahe.
+
+## 2026-12-25: Feinschliff im Wissen
+
+- **Die Teile des Buchs sind zu Beginn zugeklappt:** So passen alle neun auf einen Bildschirm, mit der Anzahl Kapitel daneben. Bei der Suche stehen alle Treffer offen da.
+- **Eine Leiste mit den Abschnitten läuft beim Lesen mit:** Ein Tipp springt zum Abschnitt.
+- **Der Chart am Kapitelanfang fehlt nur, wenn die Lektion denselben Kursverlauf zeigt:** Das Audit wollte ihn bei jeder Lektion mit eigenem Chart weglassen. In 30 Kapiteln zeigt er aber etwas anderes, zum Beispiel das Doppeltop selbst.
+- **Nach der Antwort bleiben alle Antworten stehen:** Die richtige trägt ein Häkchen, die gewählte falsche ein Kreuz.
