@@ -252,6 +252,16 @@ private fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyl
             val y = plot.y(drawing.price)
             drawLine(color, Offset(0f, y), Offset(size.width, y), line)
         }
+        is Drawing.Ray -> drawRay(plot.point(drawing.a), plot.point(drawing.b), color)
+        is Drawing.Rectangle -> drawBox(plot.point(drawing.a), plot.point(drawing.b), color)
+        is Drawing.Channel -> {
+            val (a, b, c) = listOf(drawing.a, drawing.b, drawing.c).map(plot::point)
+            // Senkrecht gemessener Abstand der Parallelen an der Stelle des dritten Punkts.
+            val shift = Offset(0f, c.y - (a.y + (b.y - a.y) * (c.x - a.x) / (b.x - a.x)))
+            drawRay(a, b, color)
+            drawRay(a + shift, b + shift, color)
+        }
+        is Drawing.Measure -> drawMeasure(drawing, plot, style, measurer)
         is Drawing.FibRetracement -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
         is Drawing.FibExtension -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
         is Drawing.FibExpansion -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
@@ -267,6 +277,30 @@ private fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyl
             drawLabel(drawing.label, point.x, y, color, style, measurer, 0.5f)
         }
     }
+}
+
+/** Läuft von [a] durch [b] bis zum rechten Rand. */
+private fun DrawScope.drawRay(a: Offset, b: Offset, color: Color) {
+    val (from, to) = if (a.x <= b.x) a to b else b to a
+    val end = Offset(size.width, from.y + (to.y - from.y) * (size.width - from.x) / (to.x - from.x))
+    drawLine(color, from, if (to.x >= size.width) to else end, 1.5.dp.toPx())
+}
+
+private fun DrawScope.drawBox(a: Offset, b: Offset, color: Color) {
+    val box = Rect(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y))
+    drawRect(color.copy(alpha = ZONE_ALPHA), box.topLeft, box.size)
+    drawRect(color, box.topLeft, box.size, style = Stroke(1.dp.toPx()))
+}
+
+private fun DrawScope.drawMeasure(measure: Drawing.Measure, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val from = plot.point(measure.a)
+    val to = plot.point(measure.b)
+    val change = measure.b.price - measure.a.price
+    val color = if (change < 0) style.trading.bearish else style.trading.bullish
+    drawBox(from, to, color)
+    val share = NumberFormat.signedPercent(if (measure.a.price == 0.0) null else change / measure.a.price)
+    val text = "$share  ${NumberFormat.signedPrice(change)}  ${abs(measure.b.index - measure.a.index)} Kerzen"
+    drawLabel(text, (from.x + to.x) / 2, to.y, color, style, measurer, 0.5f)
 }
 
 /** Der Text auf der Linie macht SL und TP auch ohne Farbe unterscheidbar. */

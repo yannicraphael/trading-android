@@ -19,6 +19,9 @@ object NumberFormat {
     /** `1'234.50` */
     fun price(value: Double?): String = format(value, decimals = 2)
 
+    /** `+1'234.50` */
+    fun signedPrice(value: Double?): String = format(value, decimals = 2, signed = true)
+
     /** Anteil als Prozent mit Vorzeichen: 0.024 wird zu `+2.4 %`. */
     fun signedPercent(fraction: Double?): String =
         format(fraction, decimals = 1, shift = 2, signed = true, unit = "%")

@@ -9,10 +9,14 @@ private const val CLUSTER_IN_RANGES = 0.25
 /** Weiter entfernte Cluster würden den Chart zusammendrücken. */
 private const val CLUSTER_REACH = 0.35
 
-/** Werkzeuge im Simulator. [points] ist die Anzahl Punkte, die man antippt. */
+/** Werkzeuge im Chart. [points] ist die Anzahl Punkte, die man antippt. */
 enum class DrawingTool(val points: Int) {
     TREND_LINE(2),
     HORIZONTAL_LINE(1),
+    RAY(2),
+    CHANNEL(3),
+    RECTANGLE(2),
+    MEASURE(2),
     FIB_RETRACEMENT(2),
     FIB_EXTENSION(2),
     FIB_PROJECTION(3),
@@ -25,6 +29,10 @@ enum class DrawingTool(val points: Int) {
         return when (this) {
             TREND_LINE -> Drawing.TrendLine(id, at[0], at[1])
             HORIZONTAL_LINE -> Drawing.HorizontalLine(id, at[0].price)
+            RAY -> Drawing.Ray(id, at[0], at[1])
+            CHANNEL -> Drawing.Channel(id, at[0], at[1], at[2])
+            RECTANGLE -> Drawing.Rectangle(id, at[0], at[1])
+            MEASURE -> Drawing.Measure(id, at[0], at[1])
             FIB_RETRACEMENT -> Drawing.FibRetracement(id, at[0], at[1])
             FIB_EXTENSION -> Drawing.FibExtension(id, at[0], at[1])
             FIB_PROJECTION -> Drawing.FibProjection(id, at[0], at[1], at[2])
@@ -32,8 +40,11 @@ enum class DrawingTool(val points: Int) {
         }
     }
 
-    private fun isUsable(at: List<Anchor>): Boolean =
-        if (this == TREND_LINE) at[0].index != at[1].index else at[0].price != at[1].price
+    private fun isUsable(at: List<Anchor>): Boolean = when (this) {
+        TREND_LINE, RAY, CHANNEL -> at[0].index != at[1].index
+        MEASURE -> at[0] != at[1]
+        else -> at[0].price != at[1].price
+    }
 }
 
 /** Rückt einen angetippten Punkt auf das nächste Hoch oder Tief in seiner Umgebung. */

@@ -203,6 +203,9 @@
     <string name="draw_next_point">%1$s: Tippe %2$s an.</string>
     <string name="point_first">den ersten Punkt</string>
     <string name="point_second">den zweiten Punkt</string>
+    <string name="point_corner">die erste Ecke</string>
+    <string name="point_other_corner">die gegenüberliegende Ecke</string>
+    <string name="point_parallel">einen Punkt für die Parallele</string>
     <string name="point_price">den gewünschten Kurs</string>
     <string name="point_swing_start">den Anfang der Bewegung</string>
     <string name="point_swing_end">das Ende der Bewegung</string>
@@ -211,6 +214,14 @@
     <string name="tool_trend_line_text">Verbindet zwei Tiefs oder zwei Hochs.</string>
     <string name="tool_horizontal_line">Waagrechte Linie</string>
     <string name="tool_horizontal_line_text">Unterstützung oder Widerstand, ein Punkt.</string>
+    <string name="tool_ray">Verlängerte Linie</string>
+    <string name="tool_ray_text">Trendlinie, die nach rechts weiterläuft, zwei Punkte.</string>
+    <string name="tool_channel">Trendkanal</string>
+    <string name="tool_channel_text">Trendlinie und eine Parallele dazu, drei Punkte.</string>
+    <string name="tool_rectangle">Zone</string>
+    <string name="tool_rectangle_text">Rechteck für einen Preisbereich, zwei Ecken.</string>
+    <string name="tool_measure">Messen</string>
+    <string name="tool_measure_text">Abstand in Prozent, Preis und Kerzen, zwei Punkte.</string>
     <string name="tool_fib_retracement">Fibonacci-Retracement</string>
     <string name="tool_fib_retracement_text">Wie weit korrigiert der Kurs? Zwei Punkte.</string>
     <string name="tool_fib_extension">Fibonacci-Extension</string>

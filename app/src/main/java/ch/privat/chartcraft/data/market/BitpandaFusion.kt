@@ -1,6 +1,7 @@
 package ch.privat.chartcraft.data.market
 
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.PriceSpan
 import kotlin.math.roundToLong
 import kotlinx.serialization.Serializable
@@ -67,14 +68,20 @@ class BitpandaFusion(private val apiKey: String, private val get: HttpGet) : Mar
         LivePrice(price.toDouble(), System.currentTimeMillis())
     }
 
-    override suspend fun candles(range: ChartRange): List<Candle> = when (range) {
-        ChartRange.DAY -> bars(Interval.QUARTER_HOUR, 96)
-        ChartRange.WEEK -> bars(Interval.HOUR, 168)
-        ChartRange.MONTH -> bars(Interval.FOUR_HOURS, 180)
-        ChartRange.YEAR -> bars(Interval.DAY, 365)
-    }.map {
-        // Das Volumen in Franken, weil Bruchteile von Bitcoin gerundet verloren gingen.
-        Candle(it.open, it.high, it.low, it.close, volume = (it.volume * it.close).roundToLong())
+    override suspend fun candles(range: ChartRange): PriceSeries {
+        val (interval, count) = when (range) {
+            ChartRange.DAY -> Interval.QUARTER_HOUR to 96
+            ChartRange.WEEK -> Interval.HOUR to 168
+            ChartRange.MONTH -> Interval.FOUR_HOURS to 180
+            ChartRange.YEAR -> Interval.DAY to 365
+        }
+        val bars = bars(interval, count)
+        return PriceSeries(
+            // Das Volumen in Franken, weil Bruchteile von Bitcoin gerundet verloren gingen.
+            candles = bars.map { Candle(it.open, it.high, it.low, it.close, (it.volume * it.close).roundToLong()) },
+            times = bars.map { it.millis },
+            stepMs = interval.minutes * MINUTE_MS,
+        )
     }
 
     /** Die feinste Einteilung, die den ganzen Zeitraum mit einem Abruf abdeckt. */

@@ -226,7 +226,7 @@ class DemoViewModel(
         val range = _state.value.range
         candlesJob = viewModelScope.launch {
             val candles = try {
-                LoadState.Ready(market.candles(range))
+                LoadState.Ready(market.candles(range).candles)
             } catch (e: MarketException) {
                 Log.w("ChartCraft", "Kein Chart", e)
                 LoadState.Error(UiMessage(e.problem.textRes), details = e.toString())

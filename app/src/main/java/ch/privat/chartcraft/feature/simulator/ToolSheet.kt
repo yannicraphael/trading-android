@@ -29,6 +29,10 @@ internal val DrawingTool.labelRes: Int
     get() = when (this) {
         DrawingTool.TREND_LINE -> R.string.tool_trend_line
         DrawingTool.HORIZONTAL_LINE -> R.string.tool_horizontal_line
+        DrawingTool.RAY -> R.string.tool_ray
+        DrawingTool.CHANNEL -> R.string.tool_channel
+        DrawingTool.RECTANGLE -> R.string.tool_rectangle
+        DrawingTool.MEASURE -> R.string.tool_measure
         DrawingTool.FIB_RETRACEMENT -> R.string.tool_fib_retracement
         DrawingTool.FIB_EXTENSION -> R.string.tool_fib_extension
         DrawingTool.FIB_PROJECTION -> R.string.tool_fib_projection
@@ -40,6 +44,10 @@ private val DrawingTool.textRes: Int
     get() = when (this) {
         DrawingTool.TREND_LINE -> R.string.tool_trend_line_text
         DrawingTool.HORIZONTAL_LINE -> R.string.tool_horizontal_line_text
+        DrawingTool.RAY -> R.string.tool_ray_text
+        DrawingTool.CHANNEL -> R.string.tool_channel_text
+        DrawingTool.RECTANGLE -> R.string.tool_rectangle_text
+        DrawingTool.MEASURE -> R.string.tool_measure_text
         DrawingTool.FIB_RETRACEMENT -> R.string.tool_fib_retracement_text
         DrawingTool.FIB_EXTENSION -> R.string.tool_fib_extension_text
         DrawingTool.FIB_PROJECTION -> R.string.tool_fib_projection_text
@@ -49,7 +57,10 @@ private val DrawingTool.textRes: Int
 /** Was der jeweilige Punkt bedeutet, in der Reihenfolge des Antippens. */
 internal val DrawingTool.hints: List<Int>
     get() = when (this) {
-        DrawingTool.TREND_LINE -> listOf(R.string.point_first, R.string.point_second)
+        DrawingTool.TREND_LINE, DrawingTool.RAY, DrawingTool.MEASURE ->
+            listOf(R.string.point_first, R.string.point_second)
+        DrawingTool.RECTANGLE -> listOf(R.string.point_corner, R.string.point_other_corner)
+        DrawingTool.CHANNEL -> listOf(R.string.point_first, R.string.point_second, R.string.point_parallel)
         DrawingTool.HORIZONTAL_LINE -> listOf(R.string.point_price)
         DrawingTool.FIB_PROJECTION ->
             listOf(R.string.point_swing_start, R.string.point_swing_end, R.string.point_correction_end)

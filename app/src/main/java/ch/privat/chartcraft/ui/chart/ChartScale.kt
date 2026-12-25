@@ -67,6 +67,10 @@ private fun workspaceRange(visible: List<Candle>, lines: List<PriceLine>): Price
 private fun Drawing.anchorPrices(): List<Double> = when (this) {
     is Drawing.TrendLine -> listOf(a.price, b.price)
     is Drawing.HorizontalLine -> listOf(price)
+    is Drawing.Ray -> listOf(a.price, b.price)
+    is Drawing.Rectangle -> listOf(a.price, b.price)
+    is Drawing.Channel -> listOf(a.price, b.price, c.price)
+    is Drawing.Measure -> listOf(a.price, b.price)
     is Drawing.FibRetracement -> listOf(start.price, end.price)
     is Drawing.FibExtension -> listOf(start.price, end.price)
     is Drawing.FibProjection -> listOf(a.price, b.price, c.price)

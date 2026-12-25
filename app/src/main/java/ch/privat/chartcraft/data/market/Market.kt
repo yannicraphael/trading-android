@@ -1,6 +1,6 @@
 package ch.privat.chartcraft.data.market
 
-import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.PriceSpan
 
 /** Zeitraum des Live-Charts. */
@@ -30,7 +30,7 @@ interface MarketData {
     suspend fun price(): LivePrice
 
     /** Die älteste Kerze zuerst. */
-    suspend fun candles(range: ChartRange): List<Candle>
+    suspend fun candles(range: ChartRange): PriceSeries
 
     /** Kursspannen seit [since], so fein wie die Quelle sie liefert. */
     suspend fun spans(since: Long, now: Long): List<PriceSpan>
