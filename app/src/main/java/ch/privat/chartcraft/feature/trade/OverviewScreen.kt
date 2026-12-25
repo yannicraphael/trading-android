@@ -108,7 +108,7 @@ fun OverviewRoot(
 fun OverviewScreen(state: TradeUiState, chapter: Chapter?, actions: OverviewActions) {
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.tab_overview)) { SettingsButton(actions.onOpenSettings) }
-        state.notice?.let { NoticeRow(it.text(), actions.onDismissNotice) }
+        state.notice?.let { NoticeRow(it, actions.onDismissNotice) }
         state.live.problem?.let { ProblemRow(stringResource(it.textRes), actions.onRetryPrice) }
         Column(
             modifier = Modifier

@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.trade
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,9 +21,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.MIN_TRADES_FOR_STATS
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.ResultGroup
 import ch.privat.chartcraft.domain.TradeStats
 import ch.privat.chartcraft.ui.components.LabeledValue
 import ch.privat.chartcraft.ui.components.MoneyChange
@@ -48,6 +51,33 @@ internal fun AccountStats(stats: TradeStats, currency: Currency, modifier: Modif
         ValueRow(stringResource(R.string.stats_profit_factor)) { NumberText(NumberFormat.price(stats.profitFactor)) }
         ValueRow(stringResource(R.string.stats_drawdown)) { MoneyChange(-stats.maxDrawdown, currency) }
         if (stats.count < MIN_TRADES_FOR_STATS) Note(stringResource(R.string.stats_few, MIN_TRADES_FOR_STATS))
+    }
+}
+
+/** Was die Setups gebracht und die Fehler gekostet haben. */
+@Composable
+internal fun JournalStats(ledger: Ledger, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xl)) {
+        if (ledger.mistakes.isNotEmpty()) {
+            ResultGroups(R.string.stats_mistakes, ledger.mistakes, ledger.currency) { it.labelRes }
+        }
+        if (ledger.setups.isNotEmpty()) {
+            ResultGroups(R.string.stats_setups, ledger.setups, ledger.currency) { it.labelRes }
+        }
+    }
+}
+
+@Composable
+private fun <T> ResultGroups(
+    @StringRes titleRes: Int,
+    groups: List<ResultGroup<T>>,
+    currency: Currency,
+    labelRes: (T) -> Int,
+) = Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    SectionTitle(stringResource(titleRes))
+    groups.forEach {
+        val count = pluralStringResource(R.plurals.sim_trade_count, it.count, it.count)
+        ValueRow("${stringResource(labelRes(it.key))} ($count)") { MoneyChange(it.result, currency) }
     }
 }
 

@@ -118,6 +118,7 @@ fun ImportDialog(changes: BackupChanges, onConfirm: () -> Unit, onDismiss: () ->
                 ChangesLine(R.plurals.order_count, changes.orders)
                 ChangesLine(R.plurals.position_count, changes.positions)
                 ChangesLine(R.plurals.chart_drawing_count, changes.drawings)
+                ChangesLine(R.plurals.note_count, changes.notes)
                 Text(stringResource(R.string.backup_preview_note), Modifier.padding(top = Spacing.s))
             }
         },

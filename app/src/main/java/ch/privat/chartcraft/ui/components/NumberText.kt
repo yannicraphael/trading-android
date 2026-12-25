@@ -2,6 +2,7 @@ package ch.privat.chartcraft.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalContentColor
@@ -88,10 +89,14 @@ fun MoneyChange(
 fun LabeledValue(label: String, modifier: Modifier = Modifier, value: @Composable () -> Unit) {
     FlowRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(end = Spacing.s),
+        )
         value()
     }
 }

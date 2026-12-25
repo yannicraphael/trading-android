@@ -37,13 +37,15 @@ class AccountRepository(
         dao.observeDeposits(),
         dao.observeOrders(),
         dao.observePositions(),
-    ) { accounts, deposits, orders, positions ->
+        dao.observeNotes(),
+    ) { accounts, deposits, orders, positions, notes ->
         val current = accounts.lastOrNull { it.kind == kind } ?: firstAccount(kind)
         Ledger(
             account = current,
             deposits = deposits.filter { it.accountId == current.id },
             orders = orders.filter { it.accountId == current.id },
             positions = positions.filter { it.accountId == current.id },
+            journal = notes.associate { it.positionId to it.toEntry() }.filterValues { !it.isEmpty },
         )
     }
 
@@ -52,17 +54,18 @@ class AccountRepository(
         positions.filter { it.isExercise }.associateBy { it.id }
     }
 
-    /** Speichert den Auftrag beim Kurs [price]. false, wenn er nicht gültig ist oder das Geld fehlt. */
+    /** Speichert den Auftrag beim Kurs [price] und gibt seine ID zurück. null, wenn er ungültig ist oder das Geld fehlt. */
     suspend fun place(
         ledger: Ledger,
         request: OrderRequest,
         price: Double,
         at: Long = now(),
         replayId: String? = null,
-    ): Boolean {
-        val change = ledger.place(request, price, at, newId(), replayId) ?: return false
+    ): String? {
+        val id = newId()
+        val change = ledger.place(request, price, at, id, replayId) ?: return null
         save(ledger, change)
-        return true
+        return id
     }
 
     /** Speichert eine Veränderung und mit [replay] zugleich dessen Stand. */
@@ -131,6 +134,8 @@ class AccountRepository(
     suspend fun saveDrawing(drawing: SavedDrawing) = dao.saveDrawing(drawing.copy(updatedAt = now()))
 
     suspend fun removeDrawing(id: String) = dao.removeDrawing(id)
+
+    suspend fun saveNote(positionId: String, entry: JournalEntry) = dao.saveNote(entry.toNote(positionId, now()))
 
     /** Beginnt neu mit dem Startbetrag. Das bisherige Konto bleibt gespeichert. */
     suspend fun restart(ledger: Ledger) {

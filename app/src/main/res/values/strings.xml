@@ -222,6 +222,33 @@
     <string name="stats_average">Schnitt pro Trade</string>
     <string name="stats_profit_factor">Gewinne geteilt durch Verluste</string>
     <string name="stats_drawdown">Grösster Rückgang</string>
+    <string name="stats_mistakes">Nach Fehler</string>
+    <string name="stats_setups">Nach Setup</string>
+    <string name="journal">Journal</string>
+    <string name="journal_open">Notieren</string>
+    <string name="journal_add">Setup und Notiz hinzufügen</string>
+    <string name="journal_setup">Setup</string>
+    <string name="journal_mistakes">Fehler</string>
+    <string name="journal_note">Notiz</string>
+    <string name="journal_hint_open">Warum bist du eingestiegen, und was wäre ein Grund, falsch zu liegen?</string>
+    <string name="journal_hint_closed">Was lief nach Plan, und was machst du beim nächsten Mal anders?</string>
+    <string name="journal_saved">Wird automatisch gespeichert.</string>
+    <string name="setup_trend">Trendfolge</string>
+    <string name="setup_pullback">Rücksetzer</string>
+    <string name="setup_breakout">Ausbruch</string>
+    <string name="setup_level">Unterstützung oder Widerstand</string>
+    <string name="setup_pattern">Formation</string>
+    <string name="setup_candle">Kerzenmuster</string>
+    <string name="setup_fibonacci">Fibonacci</string>
+    <string name="setup_indicator">Indikator</string>
+    <string name="mistake_no_plan">Ohne Plan</string>
+    <string name="mistake_too_early">Zu früh eingestiegen</string>
+    <string name="mistake_too_late">Zu spät eingestiegen</string>
+    <string name="mistake_against_trend">Gegen den Trend</string>
+    <string name="mistake_stop_too_tight">Stop-Loss zu eng</string>
+    <string name="mistake_moved_stop">Stop-Loss verschoben</string>
+    <string name="mistake_too_large">Zu gross gehandelt</string>
+    <string name="mistake_closed_too_early">Zu früh geschlossen</string>
     <string name="stats_curve">Verlauf über %1$s, von %2$s bis %3$s.</string>
     <string name="simulator_bitcoin">Bitcoin, echte Kurse</string>
     <string name="simulator_bitcoin_note">Echte Tageskerzen. Jeder Chart beginnt bei 100, Zeitraum und Dollar-Kurse stehen in der Auswertung.</string>
@@ -253,6 +280,7 @@
     <string name="trade_open_short">Short eröffnen</string>
     <string name="trade_close">Zur nächsten Eröffnung schliessen</string>
     <string name="trade_entry">Einstieg</string>
+    <string name="trade_exit">Ausstieg</string>
     <string name="trade_current">Aktuell</string>
     <string name="trade_pending">wartet auf die nächste Eröffnung</string>
     <string name="trade_expired">Auftrag verfallen: Die Kerze eröffnete schon jenseits von Stop-Loss oder Take-Profit.</string>
@@ -512,6 +540,10 @@
     <plurals name="position_count">
         <item quantity="one">%1$d Position</item>
         <item quantity="other">%1$d Positionen</item>
+    </plurals>
+    <plurals name="note_count">
+        <item quantity="one">%1$d Eintrag im Journal</item>
+        <item quantity="other">%1$d Einträge im Journal</item>
     </plurals>
     <plurals name="chart_drawing_count">
         <item quantity="one">%1$d Zeichnung im freien Chart</item>

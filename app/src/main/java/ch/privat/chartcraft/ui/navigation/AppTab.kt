@@ -34,6 +34,10 @@ data object OverviewRoute : NavKey
 @Serializable
 data object AccountRoute : NavKey
 
+/** Ein Trade mit seinem Eintrag im Journal. */
+@Serializable
+data class JournalRoute(val positionId: String, val tab: AppTab) : NavKey
+
 @Serializable
 data class SettingsRoute(val tab: AppTab) : NavKey
 

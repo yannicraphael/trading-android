@@ -27,8 +27,9 @@ import kotlinx.coroutines.Dispatchers
         TradeOrder::class,
         Position::class,
         SavedDrawing::class,
+        TradeNote::class,
     ],
-    version = 4,
+    version = 5,
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun simulator(): SimDao
@@ -57,8 +58,8 @@ private val DEMO_ACCOUNT = object : Migration(1, 2) {
 }
 
 /**
- * Version 3 trennt Live und Replay und ergänzt Hebel, Aufträge, Einzahlungen, Replays und Zeichnungen. Dieselbe Regel gilt beim
- * Einlesen alter Sicherungen, siehe `LegacyBackup.kt`.
+ * Version 3 trennt Live und Replay und ergänzt Hebel, Aufträge, Einzahlungen, Replays und Zeichnungen. Dieselbe Regel
+ * gilt beim Einlesen alter Sicherungen, siehe `LegacyBackup.kt`.
  */
 internal val SEPARATE_ACCOUNTS = object : Migration(2, 3) {
     override suspend fun migrate(connection: SQLiteConnection) {
@@ -174,6 +175,18 @@ private val DRAWING_STYLES = object : Migration(3, 4) {
     }
 }
 
+/** Version 5 ergänzt das Journal. Die bestehenden Tabellen bleiben unberührt. */
+private val JOURNAL = object : Migration(4, 5) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `trade_note` (`positionId` TEXT NOT NULL, `setup` TEXT, " +
+                "`mistakesJson` TEXT NOT NULL, `text` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`positionId`), FOREIGN KEY(`positionId`) REFERENCES `position`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        )
+    }
+}
+
 private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
     it.step()
     it.getLong(0)
@@ -185,6 +198,6 @@ private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
  */
 internal fun RoomDatabase.Builder<UserDatabase>.buildUserDatabase(): UserDatabase =
     setDriver(BundledSQLiteDriver())
-        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES)
+        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES, JOURNAL)
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

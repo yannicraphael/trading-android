@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.trade
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -14,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,12 +29,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.user.JournalEntry
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.TradeOrder
@@ -45,6 +50,7 @@ import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.components.DirectionLabel
+import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
@@ -66,7 +72,7 @@ private val DEPOSITS = listOf(1_000.0, 5_000.0, 10_000.0)
 private val SkeletonHeight = 160.dp
 
 /** So lange wartet «Wirklich schliessen?» auf den zweiten Tipp. */
-private const val ASK_MILLIS = 3_000L
+private const val ASK_MILLIS = 5_000L
 
 private val SidePadding = Modifier.padding(horizontal = Spacing.l)
 
@@ -76,6 +82,7 @@ class AccountActions(
     val onEdit: (positionId: String) -> Unit,
     val onClose: (positionId: String) -> Unit,
     val onCancelOrder: (orderId: String) -> Unit,
+    val onOpenJournal: (positionId: String) -> Unit,
     val onDeposit: (Double) -> Unit,
     val onRestart: () -> Unit,
     val onDismissNotice: () -> Unit,
@@ -85,7 +92,12 @@ class AccountActions(
 )
 
 @Composable
-fun AccountRoot(onBack: () -> Unit, onOpenChart: () -> Unit, viewModel: TradeViewModel) {
+fun AccountRoot(
+    onBack: () -> Unit,
+    onOpenChart: () -> Unit,
+    onOpenJournal: (positionId: String) -> Unit,
+    viewModel: TradeViewModel,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.watch()
@@ -103,6 +115,7 @@ fun AccountRoot(onBack: () -> Unit, onOpenChart: () -> Unit, viewModel: TradeVie
             },
             onClose = { viewModel.closePosition(state.mode, it) },
             onCancelOrder = { viewModel.cancelOrder(state.mode, it) },
+            onOpenJournal = onOpenJournal,
             onDeposit = { viewModel.deposit(state.mode, it) },
             onRestart = { viewModel.restart(state.mode) },
             onDismissNotice = viewModel::dismissNotice,
@@ -120,7 +133,7 @@ fun AccountScreen(state: TradeUiState, actions: AccountActions) {
         ScreenHeader(stringResource(R.string.account), onBack = actions.onBack) {
             ModeTabs(state.mode, actions.onSelectKind)
         }
-        state.notice?.let { NoticeRow(it.text(), actions.onDismissNotice) }
+        state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal) }
         if (state.mode == AccountKind.LIVE) {
             state.live.problem?.let { ProblemRow(stringResource(it.textRes), actions.onRetryPrice) }
         }
@@ -147,7 +160,7 @@ private fun LedgerList(ledger: Ledger, state: TradeUiState, actions: AccountActi
         item(key = "balance") { Balance(ledger, price, actions) }
         section("positions", R.string.positions_open, isEmpty = ledger.open.isEmpty())
         items(ledger.open, key = { it.id }) {
-            PositionRow(it, price, ledger.currency, state.canTrade, { actions.onEdit(it.id) }, { actions.onClose(it.id) })
+            PositionRow(it, ledger, price, state.canTrade, actions)
         }
         section("orders", R.string.orders_pending, isEmpty = ledger.pending.isEmpty())
         items(ledger.pending, key = { it.id }) {
@@ -156,10 +169,12 @@ private fun LedgerList(ledger: Ledger, state: TradeUiState, actions: AccountActi
         ledger.stats?.let {
             item(key = "stats") { AccountStats(it, ledger.currency, SidePadding.padding(top = Spacing.xl)) }
         }
+        if (ledger.setups.isNotEmpty() || ledger.mistakes.isNotEmpty()) {
+            item(key = "journal") { JournalStats(ledger, SidePadding.padding(top = Spacing.xl)) }
+        }
         if (history.isNotEmpty()) section("history", R.string.positions_closed, isEmpty = false)
         items(history, key = { it.id }) {
-            // Das Datum würde sonst verraten, wo das laufende Replay spielt.
-            HistoryRow(it, ledger.currency, hideDate = state.replay.isHidden && it.replayId == state.replay.id)
+            HistoryRow(it, ledger, state.hidesDate(it), onOpen = { actions.onOpenJournal(it.id) })
         }
         item(key = "note") { Note(stringResource(R.string.account_note), SidePadding.padding(top = Spacing.xl)) }
     }
@@ -217,7 +232,9 @@ private fun Balance(ledger: Ledger, price: Double?, actions: AccountActions) {
 
 @Composable
 private fun RowButton(labelRes: Int, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
-    SecondaryButton(onClick, modifier, enabled) { Text(stringResource(labelRes), maxLines = 1) }
+    SecondaryButton(onClick, modifier, enabled) {
+        LimitedFontScale { Text(stringResource(labelRes), maxLines = 1) }
+    }
 
 @Composable
 private fun DepositDialog(currency: Currency, onDeposit: (Double) -> Unit, onDismiss: () -> Unit) {
@@ -249,7 +266,7 @@ private fun RestartDialog(startBalance: String, onRestart: () -> Unit, onDismiss
 
 /** Richtung, Grösse und Hebel links, das Ergebnis rechts. */
 @Composable
-private fun TradeTitle(position: Position, result: Double?, currency: Currency) {
+internal fun TradeTitle(position: Position, result: Double?, currency: Currency) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
         DirectionLabel(position.direction)
         Text(
@@ -265,12 +282,12 @@ private fun TradeTitle(position: Position, result: Double?, currency: Currency) 
 @Composable
 private fun PositionRow(
     position: Position,
+    ledger: Ledger,
     price: Double?,
-    currency: Currency,
     canTrade: Boolean,
-    onEdit: () -> Unit,
-    onClose: () -> Unit,
+    actions: AccountActions,
 ) {
+    val currency = ledger.currency
     RowDivider()
     Column(
         SidePadding.padding(vertical = Spacing.m),
@@ -287,6 +304,7 @@ private fun PositionRow(
                 Value(R.string.order_liquidation) { Compact(NumberFormat.price(position.liquidationPrice)) }
             }
         }
+        JournalRow(ledger.journal[position.id], onOpen = { actions.onOpenJournal(position.id) })
         // Der erste Tipp fragt nach, der zweite schliesst. Nach kurzer Zeit gilt wieder der Anfang.
         var isAsking by remember { mutableStateOf(false) }
         LaunchedEffect(isAsking) {
@@ -294,10 +312,10 @@ private fun PositionRow(
             isAsking = false
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
-            RowButton(R.string.position_edit_action, Modifier.weight(1f), canTrade, onEdit)
+            RowButton(R.string.position_edit_action, Modifier.weight(1f), canTrade) { actions.onEdit(position.id) }
             val closeLabel = if (isAsking) R.string.position_close_ask else R.string.position_close
             RowButton(closeLabel, Modifier.weight(1f), canTrade) {
-                if (isAsking) onClose()
+                if (isAsking) actions.onClose(position.id)
                 isAsking = !isAsking
             }
         }
@@ -327,26 +345,69 @@ private fun OrderRow(order: TradeOrder, currency: Currency, onCancel: () -> Unit
     }
 }
 
+/** Führt zum Journal. Ohne Eintrag steht da, was sich dort tun lässt. */
 @Composable
-private fun HistoryRow(position: Position, currency: Currency, hideDate: Boolean) {
+private fun JournalRow(entry: JournalEntry?, onOpen: () -> Unit) = Row(
+    modifier = Modifier
+        .fillMaxWidth()
+        .clickable(role = Role.Button, onClick = onOpen)
+        .heightIn(min = Sizes.touchTarget),
+    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Text(
+        text = entry.summary() ?: stringResource(R.string.journal_add),
+        style = MaterialTheme.typography.bodyMedium,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+    )
+    Chevron()
+}
+
+@Composable
+private fun Chevron() = Icon(
+    painterResource(R.drawable.ic_chevron_right),
+    contentDescription = null,
+    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+@Composable
+private fun HistoryRow(position: Position, ledger: Ledger, hideDate: Boolean, onOpen: () -> Unit) {
     RowDivider()
-    Column(
-        SidePadding
-            .fillMaxWidth()
-            .padding(vertical = Spacing.s)
-            .semantics(mergeDescendants = true) {},
+    Row(
+        modifier = Modifier
+            .clickable(role = Role.Button, onClick = onOpen)
+            .then(SidePadding)
+            .padding(vertical = Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        TradeTitle(position, position.result, currency)
-        Text(
-            text = listOfNotNull(
-                if (position.isExercise) stringResource(R.string.history_exercise) else null,
-                position.exitReason?.let { stringResource(it.labelRes) },
-                position.closedAt?.takeUnless { hideDate }?.let {
-                    DateFormat.minute(it, if (position.replayId == null) ZoneId.systemDefault() else ZoneOffset.UTC)
-                },
-            ).joinToString(" · "),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(Modifier.weight(1f)) {
+            TradeTitle(position, position.result, ledger.currency)
+            ExitLine(position, hideDate)
+            ledger.journal[position.id].summary()?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Chevron()
     }
+}
+
+/** Wie und wann die Position endete. Leer, solange sie offen ist. */
+@Composable
+internal fun ExitLine(position: Position, hideDate: Boolean) {
+    val parts = listOfNotNull(
+        if (position.isExercise) stringResource(R.string.history_exercise) else null,
+        position.exitReason?.let { stringResource(it.labelRes) },
+        position.closedAt?.takeUnless { hideDate }?.let {
+            DateFormat.minute(it, if (position.replayId == null) ZoneId.systemDefault() else ZoneOffset.UTC)
+        },
+    )
+    if (parts.isEmpty()) return
+    Text(
+        text = parts.joinToString(" · "),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

@@ -19,14 +19,17 @@ import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
 import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.DrawingBar
+import ch.privat.chartcraft.data.user.JournalEntry
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.ReplaySession
 import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.TimePoint
 import ch.privat.chartcraft.data.user.closed
 import ch.privat.chartcraft.data.user.follow
+import ch.privat.chartcraft.data.user.isExercise
 import ch.privat.chartcraft.data.user.marks
 import ch.privat.chartcraft.data.user.movedTo
 import ch.privat.chartcraft.data.user.toDrawing
@@ -39,6 +42,7 @@ import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderStatus
+import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.PriceSpan
 import ch.privat.chartcraft.domain.averageTrueRange
 import ch.privat.chartcraft.domain.factoryStyle
@@ -123,6 +127,7 @@ class TradeViewModel(
     private var busy = false
 
     private val drawingLock = Mutex()
+    private val noteLock = Mutex()
 
     init {
         loadLedgers()
@@ -507,9 +512,10 @@ class TradeViewModel(
         val request = ticket.check(ledger, price).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
         val replay = session.takeIf { mode == AccountKind.REPLAY }
         val at = if (replay == null) now() else _state.value.replay.time ?: return@act null
-        if (!accounts.place(ledger, request, price, at, replay?.id)) return@act TradeNotice.Text(R.string.order_no_money)
+        val id = accounts.place(ledger, request, price, at, replay?.id)
+            ?: return@act TradeNotice.Text(R.string.order_no_money)
         closeSheet()
-        TradeNotice.Text(if (request.trigger == null) R.string.order_done else R.string.order_waiting)
+        if (request.trigger == null) TradeNotice.Done(R.string.order_done, id) else TradeNotice.Done(R.string.order_waiting)
     }
 
     fun cancelOrder(kind: AccountKind, orderId: String) = act {
@@ -517,7 +523,7 @@ class TradeViewModel(
         val order = ledger.pending.find { it.id == orderId } ?: return@act TradeNotice.Text(R.string.order_gone)
         val at = timeOf(kind) ?: return@act null
         accounts.save(ledger, LedgerChange(listOf(order.copy(status = OrderStatus.CANCELLED, doneAt = at))))
-        TradeNotice.Text(R.string.order_cancelled)
+        TradeNotice.Done(R.string.order_cancelled)
     }
 
     /** Schliesst zum aktuellen Kurs. Live zählt vorher, ob inzwischen eine Marke erreicht wurde. */
@@ -566,7 +572,7 @@ class TradeViewModel(
         if (!changed.marks.isValidAt(price)) return@act TradeNotice.Text(R.string.order_price_moved)
         accounts.save(ledger, LedgerChange(positions = listOf(changed)))
         closeSheet()
-        TradeNotice.Text(R.string.marks_saved)
+        TradeNotice.Done(R.string.marks_saved)
     }
 
     /** Eine im Chart gezogene Marke schreibt ihren Preis ins offene Blatt. */
@@ -596,13 +602,45 @@ class TradeViewModel(
 
     fun deposit(kind: AccountKind, amount: Double) = act {
         accounts.deposit(accounts.ledger(kind).first(), amount)
-        TradeNotice.Text(R.string.deposit_done)
+        TradeNotice.Done(R.string.deposit_done)
     }
 
     fun restart(kind: AccountKind) = act {
         pausePlaying()
         accounts.restart(accounts.ledger(kind).first())
-        TradeNotice.Text(R.string.restart_done)
+        TradeNotice.Done(R.string.restart_done)
+    }
+
+    /** Wartet nicht auf andere Aktionen, sonst ginge ein Eintrag verloren. Die Reihenfolge bleibt trotzdem gleich. */
+    fun saveNote(positionId: String, entry: JournalEntry) {
+        viewModelScope.launch {
+            try {
+                noteLock.withLock { accounts.saveNote(positionId, entry) }
+            } catch (e: SQLException) {
+                Log.e("ChartCraft", "Journal nicht gespeichert", e)
+                show(R.string.save_error)
+            }
+        }
+    }
+
+    /** Kursverlauf rund um einen Trade. null, wenn es zu ihm keinen gibt. */
+    suspend fun reviewSeries(position: Position): LoadState<PriceSeries>? {
+        if (position.isExercise) return null
+        return try {
+            if (position.replayId == null) {
+                rangeFor(position.openedAt, now())?.let { LoadState.Ready(market.candles(it)) }
+            } else {
+                // Erst danach ist bekannt, ob sein Replay noch läuft und wie weit es aufgedeckt ist.
+                prepareReplay()
+                replayJob?.join()
+                val candles = archive ?: return LoadState.Error(UiMessage(R.string.replay_error))
+                val running = session?.takeIf { it.id == position.replayId }
+                LoadState.Ready(candles.around(position, running?.let { candles.indexAt(it.currentTime) }))
+            }
+        } catch (e: MarketException) {
+            Log.w("ChartCraft", "Kein Chart zum Trade", e)
+            LoadState.Error(UiMessage(e.problem.textRes), details = e.toString())
+        }
     }
 
     // Zeichnen
@@ -698,7 +736,8 @@ class TradeViewModel(
     /** null gilt wieder die Vorgabe der App. */
     fun setStandard(tool: DrawingTool, style: DrawingStyle?) {
         chartSettings.setStyle(tool, style)
-        show(if (style == null) R.string.style_factory_done else R.string.style_standard_done)
+        val textRes = if (style == null) R.string.style_factory_done else R.string.style_standard_done
+        _state.update { it.copy(notice = TradeNotice.Done(textRes)) }
     }
 
     fun hideDrawings(hides: Boolean) = _state.update { it.copy(hidesDrawings = hides, selectedDrawing = null) }

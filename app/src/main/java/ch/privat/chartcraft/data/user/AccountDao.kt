@@ -42,6 +42,9 @@ interface AccountDao {
     @Query("DELETE FROM chart_drawing WHERE id = :id")
     suspend fun removeDrawing(id: String)
 
+    @Upsert
+    suspend fun saveNote(note: TradeNote)
+
     @Query("SELECT * FROM account ORDER BY number")
     fun observeAccounts(): Flow<List<Account>>
 
@@ -53,6 +56,9 @@ interface AccountDao {
 
     @Query("SELECT * FROM position ORDER BY openedAt")
     fun observePositions(): Flow<List<Position>>
+
+    @Query("SELECT * FROM trade_note")
+    fun observeNotes(): Flow<List<TradeNote>>
 
     @Query("SELECT * FROM position WHERE id = :id")
     suspend fun position(id: String): Position?
