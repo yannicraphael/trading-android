@@ -340,6 +340,7 @@
     <string name="card_invalidation">Wann ungültig?</string>
     <string name="card_common_mistake">Häufiger Fehler</string>
     <string name="lesson_sources">Zum Nachlesen</string>
+    <string name="lesson_no_sources">Dieses Thema kommt in deinen drei Büchern nicht vor. Das Kapitel beruht auf allgemeinem Fachwissen.</string>
     <string name="lesson_source">%1$s, S. %2$s</string>
     <string name="book_salomon">Salomon, Das grosse Lehrbuch der Chartanalyse</string>
     <string name="book_murphy">Murphy, Technische Analyse der Finanzmärkte</string>

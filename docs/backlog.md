@@ -7,7 +7,7 @@
 5. Bekannt: Jeder Debug-Build aus GitHub Actions hat eine andere Signatur. Vor einer neuen Debug-Version muss die alte Debug-App deinstalliert werden. Die echte App ist davon nicht betroffen.
 6. Erledigt: `CLAUDE.md`, Abschnitt 1, beschreibt das Redesign.
 7. Die Vorlesefunktion nennt Zeichnungen mit ihren Kursen. Waagrechte Linien lassen sich mit einem Kurs eintippen, alle anderen Zeichnungen gehen weiterhin nur mit dem Finger.
-8. Kapitel aus den drei Büchern. Erledigt: alle 91 Kapitel mit eigenen Grafiken und Fragen.
+8. Kapitel aus den drei Büchern. Erledigt: alle 91 Kapitel mit eigenen Grafiken und Fragen. Seit dem 26. Dezember 2026 sind es 139 Kapitel, siehe Punkt 17.
 9. Erledigt: Auftragsblatt fährt sanft ein und aus, Positionen teilweise schliessen. Später: Spread, weitere Kryptowährungen, geführte Übungen mit 4-Stunden-Kerzen.
 10. Erledigt: siehe Punkt 6.
 11. Bitpanda Fusion läuft auf dem Handy mit echtem Schlüssel, Bitcoin gibt es dort in Franken (Bild vom 25. Dezember 2026). Der zu grosse letzte Volumenbalken ist behoben (Audit, Punkt B1b).
@@ -19,3 +19,4 @@
     - Paket 2, erledigt: wartende Aufträge ändern und einzeln oder zusammen löschen, Scaled Order (gleichmässig verteilt oder auf Fibonacci-Levels, flach, grösser oder kleiner werdend), Liste der Positionen und Aufträge unter dem Chart.
     - Paket 3, erledigt: Bilanz am Ende eines Replays, Sicherung mit einem Tipp, seltene Kerzenmuster und interne Trendlinien im Wissen, verpasste Stop-Loss genauer nachrechnen, Übersicht kürzen.
 16. Vorerst zurückgestellt: Alarm auf einer schrägen Linie, Gegenbeispiele für die übrigen Kapitel, schnellerer Start und Chart, Erinnerung an Termine, Zeichnen nur mit dem S Pen, Live-Trades im Hintergrund prüfen, Kurse im Replay verdecken.
+17. Wissen vervollständigen (Yannic, 25. Dezember 2026). Erledigt: 48 neue Kapitel mit 144 Fragen, darunter alle bekannten Chartmuster einzeln, Pitchfork, Liquidität, Order Blocks, VWAP, Ichimoku, Orderbuch, Wyckoff, Halving und Psychologie. Bewusst weggelassen: Bewertung von Aktien und Unternehmen, Optionsstrategien, Steuern. Später möglich: Werkzeug für die Pitchfork, VWAP und Ichimoku im Chart.

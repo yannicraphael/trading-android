@@ -14,6 +14,32 @@ import org.junit.Test
 /** Zum Beispiel «68-72, 97». */
 private val PAGES = Regex("""\d+(-\d+)?(, \d+(-\d+)?)*""")
 
+/** Themen, die in keinem der drei Bücher vorkommen. Alle übrigen Kapitel nennen ihre Buchseiten. */
+private val OUTSIDE_BOOKS = setOf(
+    "adam-eve",
+    "bitcoin-dominance",
+    "bump-and-run",
+    "candle-bars",
+    "dead-cat-bounce",
+    "fib-bat-crab",
+    "fib-shark-cypher",
+    "halving",
+    "hidden-divergence",
+    "ichimoku",
+    "one-two-three",
+    "onchain",
+    "order-book",
+    "pitchfork",
+    "quasimodo",
+    "scams",
+    "smart-money",
+    "three-drives",
+    "trading-hours",
+    "vwap",
+    "wolfe-wave",
+    "wyckoff",
+)
+
 /** Prüft die mitgelieferten Regelkarten bei jedem PR. */
 class CardContentTest {
     private val assets = File("src/main/assets")
@@ -32,15 +58,15 @@ class CardContentTest {
     @Test
     fun jedesThemaHatDenVorgesehenenUmfang() {
         val expected = mapOf(
-            Topic.BASICS to 7,
-            Topic.FORMATIONS to 15,
-            Topic.CANDLESTICKS to 11,
-            Topic.TREND_VOLUME to 9,
-            Topic.INDICATORS to 12,
-            Topic.FIBONACCI to 13,
-            Topic.ELLIOTT to 7,
-            Topic.MARKET to 6,
-            Topic.RISK to 11,
+            Topic.BASICS to 12,
+            Topic.FORMATIONS to 32,
+            Topic.CANDLESTICKS to 13,
+            Topic.TREND_VOLUME to 12,
+            Topic.INDICATORS to 16,
+            Topic.FIBONACCI to 17,
+            Topic.ELLIOTT to 8,
+            Topic.MARKET to 12,
+            Topic.RISK to 17,
         )
         assertEquals(expected, cards.groupingBy { it.topic }.eachCount())
     }
@@ -60,7 +86,8 @@ class CardContentTest {
         assertTrue(cards.all { it.lesson != null })
         cards.forEach { card ->
             val lesson = card.lesson ?: return@forEach
-            assertTrue(card.id, lesson.sections.size >= 4 && lesson.sources.isNotEmpty())
+            assertTrue(card.id, lesson.sections.size >= 4)
+            assertEquals(card.id, card.id in OUTSIDE_BOOKS, lesson.sources.isEmpty())
             lesson.sources.forEach { assertTrue("${card.id}: ${it.pages}", it.pages.matches(PAGES)) }
             lesson.sections.forEach { section ->
                 assertTrue(card.id, section.title.isNotBlank() && section.blocks.isNotEmpty())

@@ -332,3 +332,10 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Grösser und kleiner werdend:** Die Grösse wächst gleichmässig, bei fünf Aufträgen im Verhältnis 1 zu 5. `[ASSUMPTION]`, denn die genaue Formel von Phemex ist nicht belegt.
 - **Eine Scaled Order ist ein Trade:** Ausgeführte Teile stehen als eine Position mit durchschnittlichem Einstieg da und zählen in Statistik, Journal und beim Halt nach Verlusten als einer. Die Datenbank bleibt gleich, die Teile teilen sich den Anfang ihrer ID.
 - **Wartende Teile bleiben:** Endet die Position am Stop-Loss oder Take-Profit, warten die übrigen Aufträge weiter. Sie lassen sich mit «Alle löschen» entfernen.
+
+## 2026-12-26: Wissen über die drei Bücher hinaus
+
+- **Auftrag Yannic:** «sind wirklich alle wichtigen theorieteile und auch sonstige trading themen im wissen drin?» und «Schaue auch das wirklich alle bekannten Muster abgedeckt sind.» Als Themenliste diente das Inhaltsverzeichnis eines Trading-Kurses, übernommen wurden nur die Themen.
+- **Zentrale Muster haben eigene Kapitel:** Dreiecke, Keile, Flaggen und Wimpel standen vorher zusammen in Sammelkapiteln. Diese bleiben als Überblick, danach folgt jedes Muster einzeln mit Erkennen, Berechnen, Handeln und Gegenbeispiel.
+- **Kapitel ohne Buchseite sind gekennzeichnet:** 22 Themen kommen in keinem der drei Bücher vor. Am Ende steht dort, dass das Kapitel auf allgemeinem Fachwissen beruht. Ein Test hält fest, welche Kapitel das sind.
+- **Umstrittenes bleibt kritisch:** Bei Smart Money Concepts, Pitchfork, harmonischen Mustern und dem Halving-Zyklus steht im Kapitel, dass verlässliche Trefferquoten fehlen.
