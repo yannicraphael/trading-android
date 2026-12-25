@@ -269,7 +269,7 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 
 - **Yannic:** «Auch wenn ich CHF einsetze, möchte ich die Kurse immer in USD.» Chart, Marken und Zeichnungen stehen in Dollar, das Live-Konto bleibt in Franken. Einsatz, Gebühren, Gewinn und Verlust rechnet die App um.
 - **Wechselkurs:** Er kommt von CoinGecko und gilt für einen Trade ab dem Eröffnen. Schwankungen zwischen Dollar und Franken während des Trades zählen nicht, damit das Ergebnis nur vom Bitcoin-Kurs abhängt.
-- **Bitpanda:** Führt Bitpanda Bitcoin nicht in Dollar, rechnet die App den Kurs aus Franken um. Die Kerzen kommen dann von CoinGecko, weil alte Kerzen zum heutigen Wechselkurs falsch wären. Welcher Fall gilt, steht unter dem Chart.
+- **Bitpanda:** Führt Bitpanda Bitcoin nicht in Dollar, rechnet die App den Kurs aus Franken um. Ob das so ist, steht unter dem Chart.
 - **Bestehende Daten:** Offene Live-Trades, wartende Aufträge und Zeichnungen rechnet die App beim ersten Kurs um. Das Ergebnis in Franken bleibt gleich. Abgeschlossene Live-Trades behalten ihre Kurse in Franken, das Journal weist darauf hin.
 
 ## 2026-12-25: Indikatoren und Fibonacci einstellen
@@ -277,3 +277,12 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Yannic:** «Auch möchte ich wie bei Tradingview Indikatoren wo sinnvoll einstellen können», dazu eigene Levels bei Fibonacci. Das Zahnrad neben jedem Indikator öffnet Länge, Grenzen, Kursart, Farbe, Stärke und Linienart. Jede Änderung ist sofort im Chart zu sehen.
 - **Gültigkeit:** Die Werte gelten pro Indikator für Live, Replay und Übungen. Sie liegen bei den App-Einstellungen und nicht in der Sicherung, weil sie kein Lernstand sind.
 - **Fibonacci:** Eigene Levels von 0 bis 1000 % gehören zum Stil einer Zeichnung. «Als Vorgabe merken» übernimmt sie für alle neuen Zeichnungen desselben Werkzeugs. Mitgelieferte Levels lassen sich abwählen, eigene entfernen.
+
+## 2026-12-25: Live-Chart mit der ganzen Geschichte
+
+- **Yannic:** «Kannst du nicht auch bei Live den Kurs seit Beginn einfügen. Dann brauche ich die klassischen Intervallmöglichkeiten.» Statt vier Zeiträumen gibt es 14 Kerzenlängen von einer Minute bis zu einem Monat. Die App merkt sich die letzte Wahl, die Einstellung «Live-Chart zu Beginn» fällt darum weg.
+- **Quelle der Kerzen:** Alle Kerzen kommen von der Börse Bitstamp, ohne Schlüssel und in Dollar. Von dort stammt auch die mitgelieferte Geschichte ab 2013, darum passen beide ohne Sprung aneinander. Bitpanda hätte nur acht Längen und auf Yannics Konto nur Franken. CoinGecko liefert ohne Schlüssel nur wenige grobe Kerzen.
+- **Zurückblättern:** Beim Wischen nach links lädt die App ältere Kerzen nach. 10 Minuten und 3 Stunden setzt sie aus kürzeren Kerzen zusammen, 12 Stunden bis ein Monat aus der mitgelieferten Geschichte.
+- **Aktueller Kurs:** Er kommt weiterhin von Bitpanda oder CoinGecko und bestimmt das Demokonto. Zwischen den Börsen gibt es kleine Unterschiede, darum kann die laufende Kerze um wenige Dollar abweichen.
+- **Veränderung:** Live zählt neu wie im Replay seit dem Schluss des Vortags (UTC).
+- `[VERIFY IN CODE]` Die Nutzungsbedingungen von Bitstamp für Kursdaten waren nicht abrufbar. Vor einer Veröffentlichung der App ausserhalb des eigenen Handys sind sie zu prüfen.

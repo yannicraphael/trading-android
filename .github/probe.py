@@ -186,6 +186,23 @@ def kapitel():
     tap('Wissen', 1); tap('Wissen', 2); [swipe(W / 2, H * 0.3, W / 2, H * 0.8, 200) for _ in range(3)]; f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1); sh('input', 'text', 'Funding'); time.sleep(2); shot('suche'); sh('input', 'keyevent', 'BACK'); tap('Hebel, Margin und Liquidation', 3, part=True)
     tap('Funding', 2) if da('Funding') else None; shot('kapitel-funding'); print('NEU', texts()[:20], flush=True)
 step('kapitel', kapitel)
+def liveChart():
+    tap('Chart', 2); tap('Live', 6)
+    if da('Auswahl aufheben'): tap('Auswahl aufheben', 1)
+    def reiter(label, rechts):
+        for _ in range(8):
+            if da(label): return tap(label, 6, last=False)
+            y = center([n for n in nodes() if 'Indikatoren' in labels(n)][0])[1]; swipe(W * (0.6 if rechts else 0.15), y, W * (0.15 if rechts else 0.6), y, 300)
+        raise Exception('Reiter fehlt ' + label)
+    for l, r in (('5m', False), ('10m', True), ('30m', True), ('3h', True), ('4h', True), ('1T', True), ('1W', True), ('1M', True)):
+        reiter(l, r); shot('live-' + l); print('NEU', l, [x for x in texts() if 'O ' in x or 'erzen' in x or 'Tag' in x][:4], flush=True); check('Chart ' + l, not has('Nochmals versuchen', 1))
+    reiter('15m', False); gefilmt('nachladen', lambda: [swipe(W * 0.1, H * 0.35, W * 0.9, H * 0.35, 120) for _ in range(3)])
+    for k in range(4):
+        [swipe(W * 0.1, H * 0.35, W * 0.9, H * 0.35, 80) for _ in range(12)]; time.sleep(2); shot(f'zurueck-{k}')
+    tot(); shot('live-gemerkt'); print('NEU', texts()[:30], flush=True)
+    for l in ('1h',): reiter(l, False)
+    print('NEU gfx', sh('dumpsys', 'gfxinfo', P)[:900], flush=True)
+step('live-chart', liveChart)
 def aussehen():
     sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); tap('Chart', 2); shot('dunkel'); tap('Indikatoren', 2); tap('SMA 15 einstellen', 2) if da('SMA 15 einstellen') else tap('SMA 10 einstellen', 2); shot('dunkel-ind')
     sh('settings', 'put', 'system', 'font_scale', '2.0'); time.sleep(4); shot('gross-ind'); sh('settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)
