@@ -261,6 +261,10 @@
     <string name="pdf_connect">Eigenes PDF verbinden</string>
     <string name="pdf_previous">Vorherige Seite</string>
     <string name="pdf_next">Nächste Seite</string>
+    <string name="own_books">Deine Bücher</string>
+    <string name="pdf_continue">Weiterlesen auf Seite %1$d</string>
+    <string name="pdf_start">Von vorne lesen</string>
+    <string name="pdf_go_to">Zu Seite springen</string>
     <string name="pdf_correct_title">Seitenzahl korrigieren</string>
     <string name="pdf_correct_text">Welche Seitenzahl ist auf der gezeigten Seite gedruckt? Danach stimmen alle Sprünge in dieses Buch.</string>
     <string name="pdf_correct_label">Gedruckte Seitenzahl</string>

@@ -39,6 +39,22 @@ class BookFiles(private val files: ContentResolver, private val preferences: Sha
     private val _connected = MutableStateFlow(Book.entries.filter { uriOf(it) != null }.toSet())
     val connected: StateFlow<Set<Book>> = _connected.asStateFlow()
 
+    private val _lastPrinted = MutableStateFlow(lastPrinted())
+
+    /** Zuletzt gelesene gedruckte Seite der verbundenen Bücher. Sprünge aus einem Kapitel zählen nicht. */
+    val lastPrinted: StateFlow<Map<Book, Int>> = _lastPrinted.asStateFlow()
+
+    private fun lastPrinted(): Map<Book, Int> =
+        _connected.value.associateWith { lastPage(it) - offset(it) }
+
+    /** Seite in der Datei, 1 vor dem ersten Lesen. */
+    fun lastPage(book: Book): Int = preferences.getInt("page-${book.name}", 1)
+
+    fun saveLastPage(book: Book, number: Int) {
+        preferences.edit().putInt("page-${book.name}", number).apply()
+        _lastPrinted.value = lastPrinted()
+    }
+
     private fun uriOf(book: Book): Uri? = preferences.getString("pdf-${book.name}", null)?.let(Uri::parse)
 
     /** Merkt sich die Datei, falls sie sich als PDF öffnen lässt. */
@@ -55,6 +71,7 @@ class BookFiles(private val files: ContentResolver, private val preferences: Sha
             release(uriOf(book).takeIf { it != uri })
             preferences.edit().putString("pdf-${book.name}", uri.toString()).remove("offset-${book.name}").apply()
             _connected.update { it + book }
+            saveLastPage(book, 1)
         }
         isReadable
     }
@@ -63,6 +80,7 @@ class BookFiles(private val files: ContentResolver, private val preferences: Sha
         release(uriOf(book))
         preferences.edit().remove("pdf-${book.name}").remove("offset-${book.name}").apply()
         _connected.update { it - book }
+        _lastPrinted.value = lastPrinted()
     }
 
     private fun release(uri: Uri?) {
@@ -76,7 +94,10 @@ class BookFiles(private val files: ContentResolver, private val preferences: Sha
 
     fun offset(book: Book): Int = preferences.getInt("offset-${book.name}", book.usualOffset)
 
-    fun saveOffset(book: Book, offset: Int) = preferences.edit().putInt("offset-${book.name}", offset).apply()
+    fun saveOffset(book: Book, offset: Int) {
+        preferences.edit().putInt("offset-${book.name}", offset).apply()
+        _lastPrinted.value = lastPrinted()
+    }
 
     /** Zeichnet eine Seite in der gewünschten Breite. Ausserhalb der Datei gilt die nächste vorhandene Seite. */
     suspend fun page(book: Book, number: Int, width: Int): PdfPage = withContext(Dispatchers.IO) {

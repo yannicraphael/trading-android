@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.content.Book as SourceBook
 import ch.privat.chartcraft.ui.components.EmptyState
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.Note
@@ -61,32 +62,41 @@ fun ContentsRoot(
     onOpenChapter: (String) -> Unit,
     onOpenReference: () -> Unit,
     onOpenExercises: () -> Unit,
+    onOpenOwnBook: (SourceBook) -> Unit,
+    onConnectBooks: () -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: BookViewModel = viewModel(factory = BookViewModel.Factory),
 ) {
     val book by viewModel.book.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
+    val lastPages by viewModel.lastPages.collectAsStateWithLifecycle()
     ContentsScreen(
         book = book,
         query = query,
+        lastPages = lastPages,
         onSearch = viewModel::search,
         onOpenChapter = onOpenChapter,
         onOpenReference = onOpenReference,
         onOpenExercises = onOpenExercises,
+        onOpenOwnBook = onOpenOwnBook,
+        onConnectBooks = onConnectBooks,
         onOpenSettings = onOpenSettings,
         onRetry = viewModel::load,
     )
 }
 
-/** Inhaltsverzeichnis des Buchs mit Suche über alle Texte. */
+/** Inhaltsverzeichnis des Buchs mit Suche über alle Texte. [lastPages] enthält die verbundenen eigenen Bücher. */
 @Composable
 fun ContentsScreen(
     book: LoadState<Book>,
     query: String,
+    lastPages: Map<SourceBook, Int>,
     onSearch: (String) -> Unit,
     onOpenChapter: (String) -> Unit,
     onOpenReference: () -> Unit,
     onOpenExercises: () -> Unit,
+    onOpenOwnBook: (SourceBook) -> Unit,
+    onConnectBooks: () -> Unit,
     onOpenSettings: () -> Unit,
     onRetry: () -> Unit,
 ) {
@@ -110,6 +120,7 @@ fun ContentsScreen(
                 onOpenChapter = onOpenChapter,
                 onOpenReference = onOpenReference,
                 onOpenExercises = onOpenExercises,
+                ownBooks = { ownBooks(lastPages, onOpenOwnBook, onConnectBooks) },
             )
         } else {
             item(key = "state") {
@@ -128,6 +139,7 @@ private fun LazyListScope.chapters(
     onOpenChapter: (String) -> Unit,
     onOpenReference: () -> Unit,
     onOpenExercises: () -> Unit,
+    ownBooks: LazyListScope.() -> Unit,
 ) {
     if (parts.isEmpty()) {
         item(key = "empty") {
@@ -151,6 +163,7 @@ private fun LazyListScope.chapters(
         }
     }
     if (!isSearching) {
+        ownBooks()
         item(key = "practice") { PartTitle(stringResource(R.string.practice)) }
         item(key = "exercises") {
             EntryRow(
@@ -169,6 +182,29 @@ private fun LazyListScope.chapters(
                 onClick = onOpenReference,
             )
         }
+    }
+}
+
+/** Die drei Bücher als eigene PDFs, direkt zum Lesen. */
+private fun LazyListScope.ownBooks(
+    lastPages: Map<SourceBook, Int>,
+    onOpen: (SourceBook) -> Unit,
+    onConnect: () -> Unit,
+) {
+    item(key = "own-books") { PartTitle(stringResource(R.string.own_books)) }
+    items(SourceBook.entries, key = { it.name }) { book ->
+        val page = lastPages[book]
+        val title = stringResource(book.titleRes)
+        EntryRow(
+            number = title.take(1),
+            title = title,
+            text = when {
+                page == null -> stringResource(R.string.pdf_connect)
+                page > 1 -> stringResource(R.string.pdf_continue, page)
+                else -> stringResource(R.string.pdf_start)
+            },
+            onClick = { if (page == null) onConnect() else onOpen(book) },
+        )
     }
 }
 

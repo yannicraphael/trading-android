@@ -15,9 +15,9 @@ data object ContentsRoute : NavKey
 @Serializable
 data class ChapterRoute(val cardId: String, val tab: AppTab = AppTab.KNOWLEDGE) : NavKey
 
-/** Seite [page] eines eigenen PDFs, wie sie im Buch gedruckt ist. */
+/** Seite [page] eines eigenen PDFs, wie sie im Buch gedruckt ist. null öffnet die zuletzt gelesene. */
 @Serializable
-data class PdfRoute(val book: Book, val page: Int, val tab: AppTab) : NavKey
+data class PdfRoute(val book: Book, val page: Int?, val tab: AppTab) : NavKey
 
 @Serializable
 data object ReferenceRoute : NavKey

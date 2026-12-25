@@ -35,6 +35,9 @@ class BookViewModel(
     /** Bücher, die es als eigenes PDF auf diesem Gerät gibt. */
     val connectedBooks: StateFlow<Set<SourceBook>> = files.connected
 
+    /** Zuletzt gelesene gedruckte Seite der eigenen Bücher. */
+    val lastPages: StateFlow<Map<SourceBook, Int>> = files.lastPrinted
+
     /** Text im Suchfeld. */
     val query: StateFlow<String> = savedState.getStateFlow(QUERY, "")
 
