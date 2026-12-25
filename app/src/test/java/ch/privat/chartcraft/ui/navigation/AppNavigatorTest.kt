@@ -3,6 +3,8 @@ package ch.privat.chartcraft.ui.navigation
 import androidx.compose.runtime.mutableStateOf
 import androidx.navigation3.runtime.NavKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppNavigatorTest {
@@ -66,5 +68,17 @@ class AppNavigatorTest {
         assertEquals(listOf(ChartRoute, ChapterRoute("double-bottom")), navigator.stacks.getValue(AppTab.CHART))
         navigator.goBack()
         assertEquals(listOf<NavKey>(ChartRoute), navigator.stacks.getValue(AppTab.CHART))
+    }
+
+    @Test
+    fun nurDerWechselZuEinemAnderenTabGiltAlsTabWechsel() {
+        navigator.selectTab(AppTab.KNOWLEDGE)
+        assertTrue(navigator.hasSwitchedTab)
+        navigator.open(ChapterRoute("double-top"))
+        assertFalse(navigator.hasSwitchedTab)
+        navigator.goBack()
+        assertFalse(navigator.hasSwitchedTab)
+        navigator.goBack()
+        assertTrue(navigator.hasSwitchedTab)
     }
 }

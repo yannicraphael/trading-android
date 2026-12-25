@@ -1,8 +1,10 @@
 package ch.privat.chartcraft.ui.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
@@ -13,18 +15,25 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
 import ch.privat.chartcraft.feature.book.ChapterRoot
 import ch.privat.chartcraft.feature.book.ContentsRoot
 import ch.privat.chartcraft.feature.book.PdfRoot
@@ -41,6 +50,8 @@ import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.RowDivider
 import ch.privat.chartcraft.ui.theme.Elevations
+
+private val PageEdge = 1.dp
 
 @Composable
 fun ChartCraftApp(
@@ -115,6 +126,9 @@ fun ChartCraftApp(
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
+            transitionSpec = { if (navigator.hasSwitchedTab) switchTab() else openPage() },
+            popTransitionSpec = { if (navigator.hasSwitchedTab) switchTab() else closePage() },
+            predictivePopTransitionSpec = { edge -> dragPageAway(toRight = edge != NavigationEvent.EDGE_RIGHT) },
         )
     }
 }
@@ -122,14 +136,32 @@ fun ChartCraftApp(
 /** Alle Tabs behalten ihren Zustand, angezeigt werden nur die sichtbaren. */
 @Composable
 private fun AppNavigator.visibleEntries(entryProvider: (NavKey) -> NavEntry<NavKey>): List<NavEntry<NavKey>> {
+    val pageBackground = remember { pageBackground() }
     val entries = stacks.mapValues { (_, stack) ->
         rememberDecoratedNavEntries(
             backStack = stack,
-            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator<NavKey>()),
+            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator<NavKey>(), pageBackground),
             entryProvider = entryProvider,
         )
     }
     return visibleTabs.flatMap { entries.getValue(it) }
+}
+
+/**
+ * Ohne eigenen Grund schiene beim Wegziehen die untere Seite durch. Die Kanten liegen knapp ausserhalb der Seite
+ * und trennen die beiden, solange sie sich bewegt.
+ */
+private fun pageBackground() = NavEntryDecorator<NavKey> { entry ->
+    val colors = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .fillMaxSize()
+            .drawBehind {
+                val edge = PageEdge.toPx()
+                drawRect(colors.outline, Offset(-edge, 0f), Size(size.width + 2 * edge, size.height))
+                drawRect(colors.background)
+            },
+    ) { entry.Content() }
 }
 
 @Composable

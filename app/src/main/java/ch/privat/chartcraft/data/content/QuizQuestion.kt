@@ -40,6 +40,8 @@ data class QuestionChart(
     val drawings: List<Drawing> = emptyList(),
     val solution: List<Drawing> = emptyList(),
     val indicators: List<Indicator> = emptyList(),
+    /** Höhe eines Kästchens. Ist sie gesetzt, erscheint die Frage als Point-&-Figure-Chart mit Umkehr nach drei Kästchen. */
+    val box: Double? = null,
 ) {
     init {
         require((path == null) != (history == null)) { "Der Chart braucht entweder künstliche oder echte Kurse" }

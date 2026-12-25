@@ -32,14 +32,15 @@ class CardContentTest {
     @Test
     fun jedesThemaHatDenVorgesehenenUmfang() {
         val expected = mapOf(
-            Topic.BASICS to 6,
+            Topic.BASICS to 7,
             Topic.FORMATIONS to 15,
-            Topic.CANDLESTICKS to 7,
-            Topic.TREND_VOLUME to 8,
-            Topic.INDICATORS to 6,
-            Topic.FIBONACCI to 6,
-            Topic.ELLIOTT to 5,
-            Topic.RISK to 7,
+            Topic.CANDLESTICKS to 10,
+            Topic.TREND_VOLUME to 9,
+            Topic.INDICATORS to 12,
+            Topic.FIBONACCI to 13,
+            Topic.ELLIOTT to 7,
+            Topic.MARKET to 6,
+            Topic.RISK to 11,
         )
         assertEquals(expected, cards.groupingBy { it.topic }.eachCount())
     }

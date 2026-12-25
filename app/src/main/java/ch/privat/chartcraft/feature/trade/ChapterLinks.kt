@@ -16,6 +16,12 @@ internal val Indicator.chapterId: String
         Indicator.RSI -> "rsi-divergence"
         Indicator.STOCHASTIC -> "stochastic"
         Indicator.MACD -> "macd"
+        Indicator.DONCHIAN -> "channel-breakout"
+        Indicator.PARABOLIC_SAR -> "parabolic-sar"
+        Indicator.ADX -> "adx"
+        Indicator.CCI -> "cci"
+        Indicator.MOMENTUM -> "momentum"
+        Indicator.ON_BALANCE_VOLUME -> "on-balance-volume"
     }
 
 internal val DrawingTool.chapterId: String

@@ -35,9 +35,12 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.Book as SourceBook
 import ch.privat.chartcraft.data.content.CardChart
 import ch.privat.chartcraft.data.content.TheoryCard
+import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.candles
+import ch.privat.chartcraft.domain.pointAndFigure
 import ch.privat.chartcraft.ui.chart.CandleChart
 import ch.privat.chartcraft.ui.chart.ChartData
+import ch.privat.chartcraft.ui.chart.FigureChart
 import ch.privat.chartcraft.ui.chart.chartDescription
 import ch.privat.chartcraft.ui.chart.rememberChartViewport
 import ch.privat.chartcraft.ui.components.EmptyState
@@ -213,6 +216,17 @@ private fun PageTurner(open: OpenChapter, onOpenChapter: (String) -> Unit) {
 
 @Composable
 internal fun SchemaChart(chart: CardChart) {
+    if (chart.form == ChartForm.POINT_FIGURE) {
+        FigureChart(
+            columns = remember(chart) { pointAndFigure(chart.path.candles().map { it.close }, chart.box, chart.reversal) },
+            box = chart.box,
+            drawings = chart.drawings,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(SchemaHeight),
+        )
+        return
+    }
     val data = remember(chart) { chart.toData() }
     var viewport by rememberChartViewport(data.candles.size, key = chart)
     CandleChart(

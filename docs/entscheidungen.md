@@ -136,3 +136,9 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Datenbank:** Claude darf sie jederzeit erweitern, ohne vorher zu fragen. Migration, Migrationstest und der Erhalt aller Daten bleiben Pflicht.
 - **Zeichnen:** Farbe, Stil, Sperre und Sichtbarkeit werden gespeichert. Beim Setzen hilft eine Lupe über dem Finger, kein versetzter Zeiger.
 - **Anspruch:** Die App soll sich hochwertig anfühlen. Farbwelt, Reiter, Icons und Einstellungen werden dafür überarbeitet.
+
+## 2026-12-25: Farbwelt und Einstiegsseite
+
+- **Farbwelt Nachtblau:** Yannic hat unter drei Entwürfen den nachtblauen Grund mit türkisem Akzent gewählt. Er passt zum App-Icon. Grün und Rot bleiben für Long und Short reserviert.
+- **Start am letzten Ort:** Die App öffnet dort, wo Yannic aufgehört hat, auch mitten im Replay oder in einem Kapitel. «Konto» wird zur «Übersicht» mit beiden Konten, laufendem Replay und letztem Kapitel. Es bleiben drei Bereiche.
+- **Zurück-Geste:** Die Seite folgt dem Finger und gleitet zur Seite weg, die vorherige liegt darunter. Die Standard-Animation von Android verkleinerte sie zur Mitte hin, das hat Yannic gestört. Zwischen den Tabs wird nur überblendet.
