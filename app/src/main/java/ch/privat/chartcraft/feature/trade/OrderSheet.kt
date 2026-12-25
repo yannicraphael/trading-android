@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -18,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,7 @@ import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.TextTabs
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
+import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 @get:StringRes
@@ -65,6 +68,7 @@ internal fun OrderSheet(
     price: Double,
     canUseLeverage: Boolean,
     onChange: (Ticket) -> Unit,
+    onOpenChapter: (chapterId: String) -> Unit,
     onSubmit: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -134,6 +138,18 @@ internal fun OrderSheet(
                 else -> null
             },
         )
+        FlowRow {
+            ReadButton(R.string.order_types, ORDER_CHAPTER, onOpenChapter)
+            ReadButton(R.string.stop_loss, STOP_CHAPTER, onOpenChapter)
+            ReadButton(R.string.order_leverage, LEVERAGE_CHAPTER, onOpenChapter)
+        }
+    }
+}
+
+@Composable
+private fun ReadButton(@StringRes labelRes: Int, chapterId: String, onOpen: (String) -> Unit) {
+    TextButton(onClick = { onOpen(chapterId) }, Modifier.heightIn(min = Sizes.touchTarget)) {
+        Text(stringResource(R.string.read_about, stringResource(labelRes)))
     }
 }
 

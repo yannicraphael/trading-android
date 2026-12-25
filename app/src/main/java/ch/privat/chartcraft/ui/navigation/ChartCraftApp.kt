@@ -84,6 +84,7 @@ fun ChartCraftApp(
         }
         entry<ChartRoute> {
             TradeRoot(
+                onOpenChapter = { navigator.open(ChapterRoute(it, AppTab.CHART)) },
                 onOpenAccount = { navigator.openRoot(AppTab.ACCOUNT) },
                 onOpenSettings = { navigator.open(SettingsRoute(AppTab.CHART)) },
                 viewModel = tradeViewModel,

@@ -113,18 +113,24 @@ class TradeActions(
     val onDismissNotice: () -> Unit,
     val onRetry: () -> Unit,
     val onRetryLedgers: () -> Unit,
+    val onOpenChapter: (chapterId: String) -> Unit,
     val onOpenAccount: () -> Unit,
     val onOpenSettings: () -> Unit,
 )
 
 @Composable
-fun TradeRoot(onOpenAccount: () -> Unit, onOpenSettings: () -> Unit, viewModel: TradeViewModel) {
+fun TradeRoot(
+    onOpenChapter: (chapterId: String) -> Unit,
+    onOpenAccount: () -> Unit,
+    onOpenSettings: () -> Unit,
+    viewModel: TradeViewModel,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.watch()
         onStopOrDispose { viewModel.unwatch() }
     }
-    val actions = remember(viewModel, onOpenAccount, onOpenSettings) {
+    val actions = remember(viewModel, onOpenChapter, onOpenAccount, onOpenSettings) {
         TradeActions(
             onSelectMode = viewModel::selectMode,
             onSelectRange = viewModel::selectRange,
@@ -148,6 +154,7 @@ fun TradeRoot(onOpenAccount: () -> Unit, onOpenSettings: () -> Unit, viewModel: 
             onDismissNotice = viewModel::dismissNotice,
             onRetry = viewModel::retry,
             onRetryLedgers = viewModel::loadLedgers,
+            onOpenChapter = onOpenChapter,
             onOpenAccount = onOpenAccount,
             onOpenSettings = onOpenSettings,
         )
@@ -266,7 +273,15 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
         }
     }
     if (showIndicators) {
-        IndicatorSheet(state.indicators, actions.onToggleIndicator, onDismiss = { showIndicators = false })
+        IndicatorSheet(
+            selected = state.indicators,
+            onToggle = actions.onToggleIndicator,
+            onDismiss = { showIndicators = false },
+            onRead = {
+                showIndicators = false
+                actions.onOpenChapter(it.chapterId)
+            },
+        )
     }
     if (showTools) {
         val undo = {
@@ -280,6 +295,10 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
             },
             onDismiss = { showTools = false },
             onUndo = undo.takeIf { state.drawings.isNotEmpty() },
+            onRead = {
+                showTools = false
+                actions.onOpenChapter(it.chapterId)
+            },
         )
     }
 }
@@ -526,6 +545,7 @@ private fun SheetArea(state: TradeUiState, actions: TradeActions, modifier: Modi
             price = price,
             canUseLeverage = state.canUseLeverage,
             onChange = actions.onChangeTicket,
+            onOpenChapter = actions.onOpenChapter,
             onSubmit = actions.onSubmit,
             onClose = actions.onCloseSheet,
             modifier = modifier,

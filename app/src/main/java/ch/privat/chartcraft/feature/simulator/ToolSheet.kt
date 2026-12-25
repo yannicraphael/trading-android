@@ -3,19 +3,23 @@ package ch.privat.chartcraft.feature.simulator
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import ch.privat.chartcraft.R
@@ -69,9 +73,17 @@ internal val DrawingTool.hints: List<Int>
     }
 
 @OptIn(ExperimentalMaterial3Api::class)
-/** [onUndo] entfernt die letzte Zeichnung und fehlt, wenn es keine gibt oder der Knopf anderswo steht. */
+/**
+ * [onUndo] entfernt die letzte Zeichnung und fehlt, wenn es keine gibt oder der Knopf anderswo steht.
+ * [onRead] öffnet das Kapitel zum Werkzeug.
+ */
 @Composable
-internal fun ToolSheet(onSelect: (DrawingTool) -> Unit, onDismiss: () -> Unit, onUndo: (() -> Unit)? = null) {
+internal fun ToolSheet(
+    onSelect: (DrawingTool) -> Unit,
+    onDismiss: () -> Unit,
+    onUndo: (() -> Unit)? = null,
+    onRead: ((DrawingTool) -> Unit)? = null,
+) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -86,19 +98,17 @@ internal fun ToolSheet(onSelect: (DrawingTool) -> Unit, onDismiss: () -> Unit, o
                 Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
             )
             DrawingTool.entries.forEach { tool ->
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable(role = Role.Button) { onSelect(tool) }
-                        .heightIn(min = Sizes.touchTarget)
-                        .padding(horizontal = Spacing.l, vertical = Spacing.s),
-                ) {
-                    Text(stringResource(tool.labelRes), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        text = stringResource(tool.textRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ToolText(tool, onSelect, Modifier.weight(1f))
+                    if (onRead != null) {
+                        IconButton(onClick = { onRead(tool) }, Modifier.padding(end = Spacing.xs)) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_tab_book),
+                                contentDescription = stringResource(R.string.read_about, stringResource(tool.labelRes)),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
             if (onUndo != null) {
@@ -116,5 +126,22 @@ internal fun ToolSheet(onSelect: (DrawingTool) -> Unit, onDismiss: () -> Unit, o
                     .heightIn(min = Sizes.touchTarget),
             ) { Text(stringResource(R.string.cancel)) }
         }
+    }
+}
+
+@Composable
+private fun ToolText(tool: DrawingTool, onSelect: (DrawingTool) -> Unit, modifier: Modifier) {
+    Column(
+        modifier
+            .clickable(role = Role.Button) { onSelect(tool) }
+            .heightIn(min = Sizes.touchTarget)
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+    ) {
+        Text(stringResource(tool.labelRes), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = stringResource(tool.textRes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

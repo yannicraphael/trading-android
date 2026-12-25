@@ -2,6 +2,7 @@ package ch.privat.chartcraft.feature.simulator
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -9,16 +10,19 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.ui.chart.label
 import ch.privat.chartcraft.ui.components.ChecklistItem
 import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.RuleChecklist
 import ch.privat.chartcraft.ui.components.SectionTitle
+import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 @get:StringRes
@@ -36,9 +40,15 @@ private val Indicator.textRes: Int
         Indicator.MACD -> R.string.indicator_macd
     }
 
+/** [onRead] öffnet das Kapitel zu einem gewählten Indikator. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun IndicatorSheet(selected: List<Indicator>, onToggle: (Indicator) -> Unit, onDismiss: () -> Unit) {
+internal fun IndicatorSheet(
+    selected: List<Indicator>,
+    onToggle: (Indicator) -> Unit,
+    onDismiss: () -> Unit,
+    onRead: ((Indicator) -> Unit)? = null,
+) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -59,6 +69,13 @@ internal fun IndicatorSheet(selected: List<Indicator>, onToggle: (Indicator) -> 
                 items = Indicator.entries.map { ChecklistItem(it.name, stringResource(it.textRes), it in selected) },
                 onToggle = { onToggle(Indicator.valueOf(it)) },
             )
+            if (onRead != null) {
+                selected.forEach { indicator ->
+                    TextButton(onClick = { onRead(indicator) }, Modifier.heightIn(min = Sizes.touchTarget)) {
+                        Text(stringResource(R.string.read_about, indicator.label))
+                    }
+                }
+            }
         }
         PrimaryButton(
             label = stringResource(R.string.done),
