@@ -26,11 +26,13 @@ import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.MIN_TRADES_FOR_STATS
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.ResultGroup
+import ch.privat.chartcraft.domain.RiskStats
 import ch.privat.chartcraft.domain.TradeStats
 import ch.privat.chartcraft.ui.components.LabeledValue
 import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
+import ch.privat.chartcraft.ui.components.RiskChange
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -51,6 +53,22 @@ internal fun AccountStats(stats: TradeStats, currency: Currency, modifier: Modif
         ValueRow(stringResource(R.string.stats_profit_factor)) { NumberText(NumberFormat.price(stats.profitFactor)) }
         ValueRow(stringResource(R.string.stats_drawdown)) { MoneyChange(-stats.maxDrawdown, currency) }
         if (stats.count < MIN_TRADES_FOR_STATS) Note(stringResource(R.string.stats_few, MIN_TRADES_FOR_STATS))
+    }
+}
+
+/** Trades im Verhältnis zu ihrem Risiko. So lassen sich kleine und grosse Trades vergleichen. */
+@Composable
+internal fun RiskStats(stats: RiskStats, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        SectionTitle(stringResource(R.string.risk_title))
+        ValueRow(stringResource(R.string.risk_average)) { RiskChange(stats.average) }
+        if (stats.losers > 0) {
+            ValueRow(stringResource(R.string.risk_missed)) {
+                NumberText(stringResource(R.string.risk_missed_value, stats.missed, stats.losers))
+            }
+        }
+        stats.winnersWorst?.let { ValueRow(stringResource(R.string.risk_winners_worst)) { RiskChange(it) } }
+        Note(pluralStringResource(R.plurals.risk_note, stats.count, stats.count))
     }
 }
 

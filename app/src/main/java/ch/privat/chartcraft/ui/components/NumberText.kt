@@ -84,6 +84,11 @@ fun MoneyChange(
     style: TextStyle = ChartCraftTheme.numbers.medium,
 ) = SignedValue(value, { NumberFormat.signedMoney(it, currency) }, modifier, style)
 
+/** Gewinn oder Verlust in R. */
+@Composable
+fun RiskChange(value: Double?, modifier: Modifier = Modifier, style: TextStyle = ChartCraftTheme.numbers.medium) =
+    SignedValue(value, NumberFormat::resultInR, modifier, style)
+
 /** Beschriftung links, Wert rechts. Fehlt der Platz, rückt der Wert auf eine eigene Zeile. */
 @Composable
 fun LabeledValue(label: String, modifier: Modifier = Modifier, value: @Composable () -> Unit) {

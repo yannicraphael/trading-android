@@ -257,6 +257,30 @@ class MigrationTest {
         }
     }
 
+    /** Für alte Trades ist das geplante Risiko nicht bekannt, geraten wird es nicht. */
+    @Test
+    fun updateVonVersionSechsBehaeltTradesOhneSpanne() = runBlocking {
+        val file = File(folder.root, "user.db")
+        createVersion(
+            version = 6,
+            file = file,
+            rows = listOf(
+                "INSERT INTO account VALUES ('LIVE-1', 'LIVE', 1, 'CHF', 10000.0, 0, 0)",
+                "INSERT INTO position VALUES ('l1', 'LIVE-1', NULL, 'BTC', 'LONG', 0.5, 100.0, 1, 50.0, 0.001, NULL, " +
+                    "95.0, 110.0, 3, 3, NULL, NULL, 0, NULL, 4)",
+                "INSERT INTO chart_drawing VALUES ('z1', NULL, 'TREND_LINE', '[]', 5, '{}', 'Hoch', 1, 0, 2, 1)",
+            ),
+        )
+        val database = Room.databaseBuilder<UserDatabase>(name = file.path).buildUserDatabase()
+        try {
+            val data = database.backup().readAll()
+            assertEquals(listOf(position("l1", "LIVE-1", "BTC", Direction.LONG, 0.5)), data.positions)
+            assertEquals(listOf(true), data.drawings.map { it.haltsReplay })
+        } finally {
+            database.close()
+        }
+    }
+
     /** M4: Ein Trade ohne Konto lässt sich nicht übernehmen. Die alte Datenbank bleibt, wie sie war. */
     @Test
     fun gescheitertesUpdateLaesstDieAlteDatenbankStehen() {

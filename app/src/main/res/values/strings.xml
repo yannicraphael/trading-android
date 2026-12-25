@@ -222,6 +222,19 @@
     <string name="stats_average">Schnitt pro Trade</string>
     <string name="stats_profit_factor">Gewinne geteilt durch Verluste</string>
     <string name="stats_drawdown">Grösster Rückgang</string>
+    <string name="risk_title">Im Verhältnis zum Risiko</string>
+    <string name="risk_average">Schnitt pro Trade</string>
+    <string name="risk_missed">Verlierer, die 1 R im Plus lagen</string>
+    <string name="risk_missed_value">%1$d von %2$d</string>
+    <string name="risk_winners_worst">Schlechtester Stand der Gewinner</string>
+    <plurals name="risk_note">
+        <item quantity="one">1 R ist der Verlust, den du beim Eröffnen mit dem Stop-Loss geplant hast. Gezählt ist %1$d Trade mit Stop-Loss.</item>
+        <item quantity="other">1 R ist der Verlust, den du beim Eröffnen mit dem Stop-Loss geplant hast. Gezählt sind %1$d Trades mit Stop-Loss.</item>
+    </plurals>
+    <string name="trade_best">Bester Stand</string>
+    <string name="trade_worst">Schlechtester Stand</string>
+    <string name="trade_now">Jetzt</string>
+    <string name="trade_result">Ergebnis</string>
     <string name="stats_mistakes">Nach Fehler</string>
     <string name="stats_setups">Nach Setup</string>
     <string name="journal">Journal</string>

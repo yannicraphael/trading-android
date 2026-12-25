@@ -169,6 +169,9 @@ private fun LedgerList(ledger: Ledger, state: TradeUiState, actions: AccountActi
         ledger.stats?.let {
             item(key = "stats") { AccountStats(it, ledger.currency, SidePadding.padding(top = Spacing.xl)) }
         }
+        ledger.riskStats?.let {
+            item(key = "risk") { RiskStats(it, SidePadding.padding(top = Spacing.xl)) }
+        }
         if (ledger.setups.isNotEmpty() || ledger.mistakes.isNotEmpty()) {
             item(key = "journal") { JournalStats(ledger, SidePadding.padding(top = Spacing.xl)) }
         }

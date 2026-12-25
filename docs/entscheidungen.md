@@ -189,3 +189,11 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Wochenkerzen von Montag bis Sonntag (UTC):** So zählen auch TradingView und die Börsen für Bitcoin. Die laufende Woche ist unvollständig, sonst sähe man die Zukunft.
 - **Ein Schritt deckt eine Woche auf:** Gerechnet wird weiterhin in 4-Stunden-Kerzen. Ein Auftrag, ein Stop-Loss oder eine Linie mit Glocke hält das Replay darum auch mitten in der Woche an.
 - **Früh im Replay gibt es wenige Wochenkerzen:** Die Kursgeschichte beginnt 2013. Lange Durchschnitte erscheinen im Wochenchart erst nach genügend Wochen.
+
+## 2026-12-25: Bester und schlechtester Stand eines Trades
+
+- **Jeder neue Trade merkt sich seinen höchsten und tiefsten Kurs:** Daraus zeigt das Journal, wie weit er zwischendurch im Plus und im Minus lag. Gezählt wird, was die App ohnehin für Stop-Loss und Take-Profit prüft, im Replay jede 4-Stunden-Kerze.
+- **Von der letzten Kerze zählt nur der Ausstieg:** Ob ihr Hoch oder Tief davor oder danach kam, ist nicht bekannt. Der Wert ist darum eher zu klein als zu gross.
+- **R misst am ersten Stop-Loss:** 1 R ist der Verlust, der beim Eröffnen geplant war. Wer den Stop-Loss später verschiebt, ändert daran nichts. Trades ohne Stop-Loss haben kein R.
+- **Alte Trades bleiben ohne diese Werte:** Ihr erster Stop-Loss und ihre Spanne sind nicht gespeichert, geraten wird nicht.
+- **Datenbank Version 7, Sicherung Format 7:** Drei neue Spalten bei den Trades, alles Bestehende bleibt. Ältere Sicherungen bleiben lesbar.
