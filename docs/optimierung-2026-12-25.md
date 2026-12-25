@@ -8,15 +8,17 @@ Geprüft ist der Stand von Release v0.1.282 (Commit `b14038b`). Dieser Bericht �
 
 ## 1. Gesamturteil und Top 5
 
-ChartCraft kann für eine Übungs-App sehr viel, es fehlen kaum noch Werkzeuge. Die Schwäche liegt bei dem, was nach dem Eröffnen eines Trades kommt: Schliessen führt weg vom Chart, wartende Aufträge lassen sich nicht ändern, und ein Stop-Loss im Live-Konto meldet sich nicht. Dazu kommt eine Lücke beim Speichern, durch die eine geschlossene Position im ungünstigen Moment wieder als offen dastehen kann. Diese Lücke stammt aus meiner eigenen früheren Arbeit und gehört zuerst behoben. Danach bringt Pflege der vorhandenen Abläufe mehr als weitere Indikatoren.
+ChartCraft kann für eine Übungs-App sehr viel, es fehlen kaum noch Werkzeuge. Die Schwäche liegt bei dem, was nach dem Eröffnen eines Trades kommt: Schliessen führt weg vom Chart, wartende Aufträge lassen sich nicht ändern, und ein Stop-Loss im Live-Konto meldet sich nicht. Dazu kommt eine Lücke beim Speichern, durch die eine geschlossene Position im ungünstigen Moment wieder als offen dastehen kann. Diese Lücke stammt aus meiner eigenen früheren Arbeit und gehört behoben, weil sie das Übungsergebnis verfälscht. Danach bringt es am meisten, aus den eigenen Trades besser zu lernen, nicht weitere Indikatoren.
 
 | Rang | Vorschlag | Nummer | Nutzen | Aufwand |
 |---|---|---|---|---|
-| 1 | Geschlossene Positionen bleiben sicher geschlossen | O1 | gross | klein |
-| 2 | Position direkt im Chart schliessen | O2 | gross | klein |
-| 3 | Live-Stop-Loss auch bei geschlossener App prüfen und melden | F1 mit O3 | gross | mittel |
-| 4 | Stop-Loss mit einem Tipp auf den Einstieg setzen | F2 | mittel | klein |
-| 5 | Wartende Aufträge ändern statt löschen | O4 | mittel | mittel |
+| 1 | Position direkt im Chart schliessen, live und im Replay | O2 | gross | klein |
+| 2 | Aus Fehlern lernen: Trades nach Setup oder Fehler zeigen, mit Sprung zum Kapitel | F3 und F4 | gross | klein |
+| 3 | Bilanz am Ende eines Replays | F6 | gross | mittel |
+| 4 | Geschlossene Live-Positionen bleiben geschlossen | O1 | mittel | klein |
+| 5 | Stop-Loss mit einem Tipp auf den Einstieg setzen | F2 | mittel | klein |
+
+**Neu gewichtet nach Rückfrage von Yannic (25. Dezember):** «Die ist nur zum Lernen und Üben». Die erste Fassung gewichtete das Live-Konto wie auf einer Handelsplattform. Jetzt zählt zuerst, was beim Üben und Auswerten hilft. Die Prüfung im Hintergrund (F1) ist darum kein Muss mehr.
 
 ### Vorhandene Funktionen
 
@@ -57,7 +59,7 @@ ChartCraft kann für eine Übungs-App sehr viel, es fehlen kaum noch Werkzeuge. 
 
 | Nr. | Ort | Problem | Lösung | Nutzen | Aufwand |
 |---|---|---|---|---|---|
-| O1 | `feature/trade/TradeViewModel.kt`, `refresh()` und `checkLive()`; `data/user/AccountDao.kt`, `save()` | **[Code]** Die laufende Kursprüfung liest das Konto, wartet allenfalls aufs Netz und speichert danach ganze Zeilen. Schliesst du währenddessen eine Position oder änderst eine Marke, überschreibt der alte Stand deine Änderung. Am ehesten passiert das kurz nach dem Öffnen der App. Aus dem Code hergeleitet, nicht nachgestellt. | Pro Konto läuft Lesen und Speichern nur einmal gleichzeitig (Sperre wie `drawingLock`). Dazu ein Test, der genau diesen Ablauf nachstellt. | gross | klein |
+| O1 | `feature/trade/TradeViewModel.kt`, `refresh()` und `checkLive()`; `data/user/AccountDao.kt`, `save()` | **[Code]** Die laufende Kursprüfung liest das Konto, wartet allenfalls aufs Netz und speichert danach ganze Zeilen. Betroffen ist nur das Live-Konto mit Spielgeld. Schliesst du währenddessen eine Position oder änderst eine Marke, überschreibt der alte Stand deine Änderung. Am ehesten passiert das kurz nach dem Öffnen der App. Aus dem Code hergeleitet, nicht nachgestellt. | Pro Konto läuft Lesen und Speichern nur einmal gleichzeitig (Sperre wie `drawingLock`). Dazu ein Test, der genau diesen Ablauf nachstellt. | mittel | klein |
 | O2 | `feature/trade/TradeScreen.kt`, `PositionsRow`; `OrderSheet.kt`, `EditSheet` | **[Code]** Im Chart lassen sich nur die Marken anpassen. Schliessen geht nur im Konto. | «Schliessen» und «Teilweise» ins Blatt «Marken anpassen» aufnehmen. Bei nur einer Position öffnet die Zeile direkt dieses Blatt. Neu 3 Taps ohne Seitenwechsel. | gross | klein |
 | O3 | `data/market/CoinGecko.kt` und `BitpandaFusion.kt`, `spans()` | **[Code]** Den verpassten Verlauf prüft CoinGecko mit einzelnen Kursen, kurze Ausschläge fehlen. Bitpanda in Franken rechnet alte Kerzen mit dem heutigen Wechselkurs um, dadurch verschiebt sich ihr Dollarkurs etwas. Alarme nutzen bereits echte Bitstamp-Kerzen. | Auch Positionen und Aufträge mit `candlesSince()` prüfen. Alarm und Stop-Loss sehen dann denselben Verlauf. | mittel | klein |
 | O4 | `feature/trade/AccountScreen.kt`, `OrderRow`; `PriceLines.kt` | **[Code]** Ein wartender Auftrag lässt sich nur löschen. Sein Stop-Loss und Take-Profit stehen nirgends, seine Linie im Chart reagiert nicht auf Antippen. | Tipp auf Zeile oder Linie öffnet das Auftragsblatt mit den gespeicherten Werten. | mittel | mittel |
@@ -79,12 +81,12 @@ Keine davon sendet persönliche Daten vom Gerät. F1 und F5 fragen wie heute öf
 
 | Nr. | Funktion | Alltagssituation | Vorbild mit Quelle | Aufwand | Daten, Berechtigung, Dependency | Urteil |
 |---|---|---|---|---|---|---|
-| F1 | Live-Positionen und Aufträge im Hintergrund prüfen, mit Benachrichtigung | Der Stop-Loss wird nachts erreicht. Heute erfährst du es erst beim Öffnen. | Eigener Kursalarm der App. TradingView kennt Alarme auf Zeichnungen und Kurse ([Quelle](https://www.tradingview.com/support/solutions/43000520149)). | mittel | Nein, die Berechtigung für Benachrichtigungen gibt es schon. Braucht zuerst O1 und O3. | Muss |
+| F1 | Live-Positionen und Aufträge im Hintergrund prüfen, mit Benachrichtigung | Der Stop-Loss wird nachts erreicht. Heute erfährst du es erst beim Öffnen. | Eigener Kursalarm der App. TradingView kennt Alarme auf Zeichnungen und Kurse ([Quelle](https://www.tradingview.com/support/solutions/43000520149)). | mittel | Nein, die Berechtigung für Benachrichtigungen gibt es schon. Braucht zuerst O1 und O3. | Später |
 | F2 | «Stop auf Einstieg», mit Gebühren gerechnet | Der Trade liegt im Plus und soll nicht mehr ins Minus drehen. | cTrader, «Break-even» ([Quelle](https://help.ctrader.com/ctrader-mobile-android/trade/positions/)) | klein | Nein. Der geplante Stop bleibt gespeichert, die Auswertung in R stimmt weiter. | Lohnt sich |
-| F3 | Trades nach Setup oder Fehler filtern | «Stop zu eng» hat Geld gekostet. Ein Tipp auf die Zeile zeigt genau diese Trades. | FX Replay filtert nach Tags ([Quelle](https://www.fxreplay.com/learn/how-to-journal-trades-inside-fx-replays-trading-simulator)) | klein | Nein | Lohnt sich |
+| F3 | Trades nach Setup oder Fehler filtern | «Stop zu eng» hat Geld gekostet. Ein Tipp auf die Zeile zeigt genau diese Trades. | FX Replay filtert nach Tags ([Quelle](https://www.fxreplay.com/learn/how-to-journal-trades-inside-fx-replays-trading-simulator)) | klein | Nein | Muss |
 | F4 | Vom Fehler zum Kapitel | Nach «Gegen den Trend» führt ein Tipp zum passenden Kapitel. | Keines gefunden. Nutzt die Stärke der App, Chart und Wissen zu verbinden. | klein | Nein | Lohnt sich |
 | F5 | Alarm auf einer waagrechten Linie im Live-Chart | Du zeichnest einen Widerstand und willst wissen, wann der Kurs dort ist. Heute gibt es die Glocke nur im Replay (`ReplayHalt.kt`, `canHalt`). | TradingView ([Quelle](https://www.tradingview.com/support/solutions/43000520149)) | klein bis mittel | Offen: Soll der Alarm der Linie folgen, braucht er eine Verbindung in der Datenbank. | Lohnt sich |
-| F6 | Bilanz am Ende eines Replays | Du siehst Trades, Ergebnis in R und den Vergleich mit blossem Halten. | TradeZella, Übersicht pro Sitzung ([Quelle](https://www.tradezella.com/blog/fx-replay), Text des Anbieters) | mittel | Nein, die Daten sind vorhanden. | Lohnt sich |
+| F6 | Bilanz am Ende eines Replays | Du siehst Trades, Ergebnis in R und den Vergleich mit blossem Halten. | TradeZella, Übersicht pro Sitzung ([Quelle](https://www.tradezella.com/blog/fx-replay), Text des Anbieters) | mittel | Nein, die Daten sind vorhanden. | Muss |
 | F7 | Erinnerung vor Zinsentscheid und Inflationszahlen | Du eröffnest keinen Trade kurz vor einem starken Ausschlag. | Kein Vorbild geprüft | klein | Nein | Später |
 | F8 | Fadenkreuz folgt dem schwebenden S Pen | Werte ablesen, ohne den Chart zu verdecken. | Kein Vorbild geprüft, zuerst auf dem Handy testen | mittel | Nein | Später |
 
@@ -121,13 +123,13 @@ Jeder Schritt ist ein PR.
 | 1 | O1 mit Test | `[FIX]` |
 | 2 | O5, O6, O7 und Code-Reste | `[FIX]` |
 | 3 | O2 und F2 | `[BRIEF]`, dann `[BAU]` |
-| 4 | O3 und F1 | `[BRIEF]`, dann `[BAU]` |
-| 5 | O4 | `[BRIEF]`, dann `[BAU]` |
-| 6 | F3 und F4 | `[BRIEF]`, dann `[BAU]` |
-| 7 | F5 | `[BRIEF]`, dann `[BAU]` |
-| 8 | O11 und O8 (Emulator-Rundgang) | `[BRIEF]`, dann `[BAU]` |
+| 4 | F3 und F4 | `[BRIEF]`, dann `[BAU]` |
+| 5 | F6 | `[BRIEF]`, dann `[BAU]` |
+| 6 | O11 | `[BRIEF]`, dann `[BAU]` |
+| 7 | O4 | `[BRIEF]`, dann `[BAU]` |
+| 8 | O3 und O8 | `[BRIEF]`, dann `[BAU]` |
 
-Ohne festen Platz: O9 und O10 nach dem Test auf dem Handy, F6 bei Interesse.
+Ohne festen Platz: O9 und O10 nach dem Test auf dem Handy, F1 und F5 bei Interesse am Live-Üben.
 
 ## Testliste für das Handy
 
