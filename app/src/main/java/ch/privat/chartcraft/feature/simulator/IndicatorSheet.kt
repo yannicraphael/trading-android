@@ -26,6 +26,10 @@ private val Indicator.textRes: Int
     get() = when (this) {
         Indicator.SMA_10 -> R.string.indicator_sma_10
         Indicator.SMA_20 -> R.string.indicator_sma_20
+        Indicator.EMA_50 -> R.string.indicator_ema_50
+        Indicator.EMA_200 -> R.string.indicator_ema_200
+        Indicator.SMA_50 -> R.string.indicator_sma_50
+        Indicator.SMA_200 -> R.string.indicator_sma_200
         Indicator.BOLLINGER -> R.string.indicator_bollinger
         Indicator.RSI -> R.string.indicator_rsi
         Indicator.STOCHASTIC -> R.string.indicator_stochastic

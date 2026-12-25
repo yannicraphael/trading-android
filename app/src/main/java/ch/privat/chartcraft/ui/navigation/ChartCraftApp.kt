@@ -61,6 +61,7 @@ fun ChartCraftApp(simulatorViewModel: SimulatorViewModel = viewModel(factory = S
         entry<SimulatorRoute> {
             SimulatorRoot(
                 onOpenCard = { navigator.open(ChapterRoute(it, AppTab.SIMULATOR)) },
+                onBack = navigator::goBack,
                 viewModel = simulatorViewModel,
             )
         }

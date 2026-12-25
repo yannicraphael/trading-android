@@ -168,6 +168,7 @@ private fun PageTurner(open: OpenChapter, onOpenChapter: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         open.after?.let { next ->
             Button(
+                shape = MaterialTheme.shapes.medium,
                 onClick = { onOpenChapter(next.id) },
                 modifier = Modifier
                     .fillMaxWidth()

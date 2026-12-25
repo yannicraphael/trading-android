@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -75,6 +74,7 @@ import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.ScreenHeader
+import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SettingsButton
 import ch.privat.chartcraft.ui.components.SkeletonBlock
@@ -311,7 +311,7 @@ private fun LiveChart(candles: List<Candle>, state: DemoUiState, open: List<Posi
 private fun OrderButtons(enabled: Boolean, onPlan: (Direction) -> Unit) {
     Row(SidePadding, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Direction.entries.forEach { direction ->
-            OutlinedButton(
+            SecondaryButton(
                 onClick = { onPlan(direction) },
                 enabled = enabled,
                 modifier = Modifier
@@ -348,7 +348,7 @@ private fun OpenPosition(trade: Position, price: Double?, onClose: () -> Unit) {
             PriceRow(R.string.trade_entry, trade.entry)
             PriceRow(R.string.stop_loss, trade.stopLoss)
             PriceRow(R.string.take_profit, trade.takeProfit)
-            OutlinedButton(
+            SecondaryButton(
                 onClick = onClose,
                 enabled = price != null,
                 modifier = Modifier

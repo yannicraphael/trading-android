@@ -109,3 +109,6 @@
 - **Datenbank Version 3, Sicherung Version 3:** Aus jedem Demokonto wird ein Live-Konto (Franken) und ein Replay-Konto (Dollar), aus jedem Trade eine Position. Beträge werden nicht umgerechnet, darum bleibt jedes Ergebnis gleich. Das Update vergleicht vor dem Löschen der alten Tabellen die Anzahl Zeilen und bricht sonst ab. Sicherungen der Versionen 1 und 2 bleiben lesbar.
 - **Zeichnungen schon in Version 3:** Die Tabelle für Zeichnungen im freien Chart kommt gleich mit, weil alles im selben Pull Request ausgeliefert wird. So gibt es nur einen Umbau der Datenbank statt zwei.
 - **Übungen im Replay-Konto:** Ihr Ergebnis zählt, solange sie laufen binden sie aber kein Geld. Sie bleiben ohne Hebel.
+- **Neues Aussehen:** Bedienelemente sind grau, Farbe trägt nur noch Bedeutung (Long, Short, Fibonacci, Liquidation, eigene Zeichnung, Indikator). Kleine Radien, flache Zeilen mit Trennlinie statt Karten, Textreiter statt Pillen. Gewählt von Claude nach dem Audit, Kapitel 3.9.
+- **Liquidation in Violett:** Sie hat eine eigene Farbe und immer den Text «Liq.», damit man sie nicht mit dem Stop-Loss verwechselt.
+- **Zwei Felder unter dem Kurs:** RSI, MACD und Stochastik gleichzeitig wären auf dem Handy zu niedrig. Durchschnitte sind frei kombinierbar.

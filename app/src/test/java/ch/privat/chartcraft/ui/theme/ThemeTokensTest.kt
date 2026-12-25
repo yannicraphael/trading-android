@@ -2,12 +2,12 @@ package ch.privat.chartcraft.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 /** Sichert die Kontraste aus Kapitel 2.2 des Briefs (WCAG AA). */
 class ThemeTokensTest {
@@ -21,7 +21,7 @@ class ThemeTokensTest {
     @Test
     fun zahlenStilHatImmerTnum() {
         val numbers = NumberStyles()
-        listOf(numbers.large, numbers.medium, numbers.small).forEach {
+        listOf(numbers.large, numbers.medium, numbers.compact, numbers.small).forEach {
             assertEquals("tnum", it.fontFeatureSettings)
         }
     }
@@ -42,10 +42,13 @@ class ThemeTokensTest {
             "bullish" to trading.bullish,
             "bearish" to trading.bearish,
             "fibonacci" to trading.fibonacci,
+            "liquidation" to trading.liquidation,
+            "drawing" to trading.drawing,
         )
         textColors.forEach { (name, color) ->
             surfaces.forEach { assertContrast(name, color, it, TEXT_MINIMUM) }
         }
+        trading.lines.forEach { assertContrast("Linie", it, scheme.surface, TEXT_MINIMUM) }
         surfaces.forEach { assertContrast("outline", scheme.outline, it, GRAPHIC_MINIMUM) }
 
         assertContrast("onPrimary", scheme.onPrimary, scheme.primary, TEXT_MINIMUM)

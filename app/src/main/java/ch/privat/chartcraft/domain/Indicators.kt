@@ -6,21 +6,24 @@ import kotlin.math.sqrt
 enum class Indicator(val ownPane: Boolean) {
     SMA_10(false),
     SMA_20(false),
+    EMA_50(false),
+    EMA_200(false),
+    SMA_50(false),
+    SMA_200(false),
     BOLLINGER(false),
     RSI(true),
     STOCHASTIC(true),
     MACD(true),
 }
 
-/**
- * Schaltet [indicator] ein oder aus. Damit der Chart lesbar bleibt, gibt es höchstens ein eigenes Feld, und
- * Bollinger-Bänder ersetzen die einzelnen Durchschnitte, weil ihre Mitte schon einer ist.
- */
+/** Mehr Felder unter dem Kurs machten alle zu niedrig. */
+private const val MAX_PANES = 2
+
+/** Schaltet [indicator] ein oder aus. Kommt ein Feld zu viel dazu, weicht das oberste. */
 fun List<Indicator>.toggled(indicator: Indicator): List<Indicator> {
     if (indicator in this) return this - indicator
-    val averages = setOf(Indicator.SMA_10, Indicator.SMA_20)
-    val kept = filter { it.ownPane != indicator.ownPane || (it in averages && indicator in averages) }
-    return (kept + indicator).sorted()
+    val tooMany = if (indicator.ownPane) filter { it.ownPane }.dropLast(MAX_PANES - 1) else emptyList()
+    return (this - tooMany.toSet() + indicator).sorted()
 }
 
 /** [lines] mit der wichtigsten Linie zuerst. Ein fehlender Wert heisst: Es gibt noch zu wenige Kerzen. */
@@ -39,6 +42,10 @@ fun Indicator.valuesFor(candles: List<Candle>): IndicatorValues {
     return when (this) {
         Indicator.SMA_10 -> IndicatorValues(listOf(movingAverage(closes, 10)))
         Indicator.SMA_20 -> IndicatorValues(listOf(movingAverage(closes, 20)))
+        Indicator.EMA_50 -> IndicatorValues(listOf(exponentialAverage(closes, 50)))
+        Indicator.EMA_200 -> IndicatorValues(listOf(exponentialAverage(closes, 200)))
+        Indicator.SMA_50 -> IndicatorValues(listOf(movingAverage(closes, 50)))
+        Indicator.SMA_200 -> IndicatorValues(listOf(movingAverage(closes, 200)))
         Indicator.BOLLINGER -> bollingerBands(closes)
         Indicator.RSI -> IndicatorValues(listOf(relativeStrength(closes)))
         Indicator.STOCHASTIC -> stochastic(candles)
@@ -47,9 +54,14 @@ fun Indicator.valuesFor(candles: List<Candle>): IndicatorValues {
 }
 
 /** Einfacher Durchschnitt. Fehlt im Fenster ein Wert, fehlt auch der Durchschnitt. */
-internal fun movingAverage(values: List<Double?>, period: Int): List<Double?> = values.indices.map { index ->
-    val window = values.subList(maxOf(0, index - period + 1), index + 1).filterNotNull()
-    if (window.size == period) window.average() else null
+internal fun movingAverage(values: List<Double?>, period: Int): List<Double?> {
+    var missing = 0
+    var sum = 0.0
+    return values.mapIndexed { index, value ->
+        if (value == null) missing++ else sum += value
+        if (index >= period) values[index - period].let { if (it == null) missing-- else sum -= it }
+        if (index >= period - 1 && missing == 0) sum / period else null
+    }
 }
 
 /** Beginnt mit dem einfachen Durchschnitt der ersten [period] Werte. */

@@ -3,6 +3,7 @@
     <string name="app_name">ChartCraft</string>
 
     <string name="tab_simulator">Simulator</string>
+    <string name="exercises">Geführte Übungen</string>
 
     <string name="tab_book">Buch</string>
     <string name="tab_demo">Demokonto</string>
@@ -182,9 +183,13 @@
     <string name="check_not_met">Nicht erfüllt</string>
 
     <string name="indicators">Indikatoren</string>
-    <string name="indicators_note">Pro Chart gibt es ein eigenes Feld unter dem Kurs. Bollinger-Bänder ersetzen die Durchschnitte, weil ihre Mitte schon einer ist.</string>
+    <string name="indicators_note">Unter dem Kurs haben zwei eigene Felder Platz. Kommt ein drittes dazu, weicht das oberste.</string>
     <string name="indicator_sma_10">SMA 10: Durchschnitt der letzten 10 Schlusskurse</string>
     <string name="indicator_sma_20">SMA 20: Durchschnitt der letzten 20 Schlusskurse</string>
+    <string name="indicator_ema_50">EMA 50: Durchschnitt von 50 Kerzen, neue zählen mehr</string>
+    <string name="indicator_ema_200">EMA 200: langer Durchschnitt, neue Kerzen zählen mehr</string>
+    <string name="indicator_sma_50">SMA 50: Durchschnitt der letzten 50 Schlusskurse</string>
+    <string name="indicator_sma_200">SMA 200: Durchschnitt der letzten 200 Schlusskurse</string>
     <string name="indicator_bollinger">Bollinger-Bänder: übliche Schwankung um den SMA 20</string>
     <string name="indicator_rsi">RSI: Stärke der letzten 14 Kerzen, eigenes Feld</string>
     <string name="indicator_stochastic">Stochastik: Lage in der Spanne von 14 Kerzen, eigenes Feld</string>

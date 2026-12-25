@@ -15,7 +15,8 @@ object Spacing {
 
 object Sizes {
     val touchTarget = 48.dp
-    val primaryButton = 56.dp
+    val primaryButton = 48.dp
+    val row = 52.dp
     val fabListPadding = 88.dp
 }
 
@@ -26,7 +27,9 @@ object Elevations {
 }
 
 internal val AppShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
+    extraSmall = RoundedCornerShape(2.dp),
+    small = RoundedCornerShape(3.dp),
+    medium = RoundedCornerShape(4.dp),
+    large = RoundedCornerShape(6.dp),
+    extraLarge = RoundedCornerShape(8.dp),
 )

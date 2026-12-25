@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +39,7 @@ import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.ScreenHeader
+import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
@@ -90,7 +90,7 @@ private fun PriceSource(
         if (source == MarketSource.BITPANDA) {
             Text(stringResource(R.string.key_active), style = MaterialTheme.typography.bodyLarge)
             state.keyMessage?.let { MessageRow(it) }
-            OutlinedButton(
+            SecondaryButton(
                 onClick = onRemove,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -125,7 +125,7 @@ private fun RestartAccount(message: SettingsMessage?, onRestart: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         SectionTitle(stringResource(R.string.demo_title))
         message?.let { MessageRow(it) }
-        OutlinedButton(
+        SecondaryButton(
             onClick = { confirm = true },
             modifier = Modifier
                 .fillMaxWidth()

@@ -23,11 +23,27 @@ internal val Indicator.label: String
     get() = when (this) {
         Indicator.SMA_10 -> "SMA 10"
         Indicator.SMA_20 -> "SMA 20"
+        Indicator.EMA_50 -> "EMA 50"
+        Indicator.EMA_200 -> "EMA 200"
+        Indicator.SMA_50 -> "SMA 50"
+        Indicator.SMA_200 -> "SMA 200"
         Indicator.BOLLINGER -> "Bollinger 20, 2"
         Indicator.RSI -> "RSI 14"
         Indicator.STOCHASTIC -> "Stochastik 14, 3, 3"
         Indicator.MACD -> "MACD 12, 26, 9"
     }
+
+/** Nummer der Farbe in `TradingColors.lines`. Kurze Durchschnitte sind durchgezogen, lange gestrichelt. */
+internal val Indicator.lineColor: Int
+    get() = when (this) {
+        Indicator.SMA_10, Indicator.EMA_50, Indicator.EMA_200, Indicator.RSI -> 0
+        Indicator.SMA_20, Indicator.SMA_50, Indicator.SMA_200, Indicator.STOCHASTIC -> 1
+        Indicator.BOLLINGER -> 2
+        Indicator.MACD -> 3
+    }
+
+private val Indicator.isDashed: Boolean
+    get() = this == Indicator.SMA_20 || this == Indicator.EMA_200 || this == Indicator.SMA_200
 
 /** Untere und obere Grenze zwischen normal und übertrieben. */
 private val Indicator.bounds: List<Double>
@@ -46,9 +62,9 @@ internal fun DrawScope.drawOverlay(
     y: (Double) -> Float,
     style: ChartStyle,
 ) {
-    val color = if (indicator == Indicator.SMA_20) style.colors.onSurfaceVariant else style.colors.primary
+    val color = style.trading.lines[indicator.lineColor]
     values.lines.forEachIndexed { index, line ->
-        drawSeries(line, visible, x, y, color, dashed = index > 0 || indicator == Indicator.SMA_20)
+        drawSeries(line, visible, x, y, color, dashed = index > 0 || indicator.isDashed)
     }
 }
 
@@ -83,7 +99,7 @@ internal fun DrawScope.drawPane(
                 size = Size(width, abs(y(value) - y(0.0))),
             )
         }
-        drawSeries(values.lines.first(), visible, x, y, style.colors.primary, dashed = false)
+        drawSeries(values.lines.first(), visible, x, y, style.trading.lines[indicator.lineColor], dashed = false)
         values.lines.drop(1).forEach { drawSeries(it, visible, x, y, style.colors.onSurfaceVariant, dashed = true) }
     }
     levels.forEach { level ->

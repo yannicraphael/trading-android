@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +46,7 @@ import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.ScreenWithButtons
+import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SignedValue
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
@@ -113,7 +113,7 @@ internal fun ExerciseReview(review: SimulatorUiState.Review, actions: SimulatorA
             }
         },
         buttons = {
-            OutlinedButton(
+            SecondaryButton(
                 onClick = { actions.onRepeat(review.scenarioId) },
                 modifier = Modifier
                     .fillMaxWidth()

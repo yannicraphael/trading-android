@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +57,7 @@ private fun StepButton(iconRes: Int, description: String, onClick: () -> Unit) {
     // Das Feld hat oben Platz für die Beschriftung, darum rücken die Knöpfe auf seine Mitte.
     FilledTonalIconButton(
         onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier
             .padding(top = Spacing.m)
             .size(Sizes.touchTarget),

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,7 +75,7 @@ fun EmptyState(text: String, actionLabel: String, onAction: () -> Unit, modifier
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         Text(text = text, style = MaterialTheme.typography.bodyLarge)
-        Button(onClick = onAction, modifier = Modifier.heightIn(min = Sizes.touchTarget)) { Text(actionLabel) }
+        SecondaryButton(onAction) { Text(actionLabel) }
     }
 }
 
@@ -97,9 +96,7 @@ private fun ErrorState(error: LoadState.Error, onRetry: () -> Unit) {
             )
             Text(text = error.message.text(), style = MaterialTheme.typography.bodyLarge)
         }
-        Button(onClick = onRetry, modifier = Modifier.heightIn(min = Sizes.touchTarget)) {
-            Text(stringResource(R.string.retry))
-        }
+        SecondaryButton(onRetry) { Text(stringResource(R.string.retry)) }
         if (error.details != null) {
             TextButton(
                 onClick = { showDetails = !showDetails },
