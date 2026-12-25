@@ -141,3 +141,4 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 
 - **Farbwelt Nachtblau:** Yannic hat unter drei Entwürfen den nachtblauen Grund mit türkisem Akzent gewählt. Er passt zum App-Icon. Grün und Rot bleiben für Long und Short reserviert.
 - **Start am letzten Ort:** Die App öffnet dort, wo Yannic aufgehört hat, auch mitten im Replay oder in einem Kapitel. «Konto» wird zur «Übersicht» mit beiden Konten, laufendem Replay und letztem Kapitel. Es bleiben drei Bereiche.
+- **Zurück-Geste:** Die Seite folgt dem Finger und gleitet zur Seite weg, die vorherige liegt darunter. Die Standard-Animation von Android verkleinerte sie zur Mitte hin, das hat Yannic gestört. Zwischen den Tabs wird nur überblendet.
