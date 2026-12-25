@@ -33,9 +33,17 @@ def shot(name):
 ok = True
 def check(name, cond):
     global ok; ok &= bool(cond); print('CHECK', 'OK  ' if cond else 'FAIL', name, flush=True)
-def start(): sh('am', 'start', '-W', '-n', f'{P}/ch.privat.chartcraft.MainActivity'); time.sleep(4)
+def start():
+    sh('am', 'start', '-W', '-n', f'{P}/ch.privat.chartcraft.MainActivity'); time.sleep(4)
+def grund():
+    """Ein gescheiterter Schritt darf den naechsten nicht mitreissen: Blaetter und Kapitel schliessen."""
+    start()
+    for _ in range(5):
+        t = texts()
+        if 'Wissen' in t and 'Zurück' not in t: return
+        sh('input', 'keyevent', 'BACK'); time.sleep(1.5); start() if not has('Wissen', 1) and not any('Fertig' in x for x in texts()) else None
 def step(name, f):
-    try: f()
+    try: (grund() if name in ('live', 'replay', 'uebung', 'kapitel', 'aussehen') else None); f()
     except Exception as e:
         check(name, False); print(traceback.format_exc()[-1500:], flush=True); shot('fehler-' + name.split()[0])
         if has('Abbrechen', 1): sh('input', 'keyevent', 'BACK'); time.sleep(1)
@@ -114,7 +122,7 @@ def bestellen(hebel):
     tap('Long', 2); tap(hebel, 1.5); shot('auftrag-' + hebel); print('NEU Auftrag', texts()[-45:], flush=True); node('Long eröffnen'); time.sleep(1)
 def einst(x): return x.group(1) if x else None
 def alt():
-    start(); tap('Live', 8); tap('Indikatoren', 2); tap('EMA 50', 1, part=True); tap('Fertig', 2); shot('alt-live')
+    start(); tap('Live', 8); tap('Indikatoren', 2); tap('EMA 50', 1); tap('Fertig', 2); shot('alt-live')
 step('alt', alt)
 check('Update', 'Success' in adb('install -r ' + APK))
 def waehle(*namen):
@@ -145,8 +153,7 @@ def replay():
     tot(); shot('replay-neu'); check('gemerkt', has('Volumenprofil 30, 70'))
 step('replay', replay)
 def uebung():
-    tap('Übersicht', 2); shot('ueb'); print('NEU', texts()[-25:], flush=True); [swipe(W / 2, H * 0.75, W / 2, H * 0.35) for _ in range(2)]
-    m = [t for t in texts() if 'bung' in t]; print('NEU', m, flush=True); tap(m[0], 3); shot('uebungen'); print('NEU', texts()[:30], flush=True)
+    tap('Wissen', 2); suche('Geführte Übungen'); tap('Geführte Übungen', 3); shot('uebungen'); print('NEU', texts()[:40], flush=True)
     m = [t for t in texts() if re.match(r'(Übung|Bitcoin) \d', t)]; tap(m[0], 3, last=False); shot('uebung'); tap('Indikatoren', 2); swipe(W / 2, H * 0.7, W / 2, H * 0.45, 300); shot('uebung-liste'); check('kein Vortag in Übung', not has('Vortag und Vorwoche', 1)); check('Profil in Übung', has('Volumenprofil 30, 70')); [sh('input', 'keyevent', 'BACK') or time.sleep(1) for _ in range(2)]
 step('uebung', uebung)
 def kapitel():
