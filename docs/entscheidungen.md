@@ -215,3 +215,9 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Vibration nur, wo sie etwas bedeutet:** leicht beim Einrasten des Magneten und wenn eine Marke den Einstieg oder die Liquidation überquert, bestätigend bei Ausführung und Take-Profit, ablehnend bei Stop-Loss und Liquidation. Eine neue Kerze vibriert nie. In den Einstellungen lässt sie sich abschalten.
 - **Abgeschaltete Animationen im Handy gelten auch hier:** Nur der Schwung bleibt, weil er zum Finger gehört.
 - **Der Ausschnitt wird erst beim Zeichnen gelesen:** Vorher baute jedes Verschieben die ganze Seite neu auf, das hätte den Schwung ruckeln lassen.
+
+## 2026-12-25: Optimierte Release-Version
+
+- **Das Release wird beim Bauen optimiert (R8):** Das Werkzeug von Android entfernt ungenutzten Code und beschleunigt den Rest. Die App wird kleiner, startet schneller und der Chart läuft flüssiger.
+- **Die Namen im Code bleiben lesbar:** Verkürzte Namen sparten noch etwas Platz, machten aber jede Fehlermeldung vom Handy unverständlich.
+- **Geprüft wird die Release-Version selbst, nicht die Debug-Version:** Fehler durch das Entfernen von Code zeigen sich nur dort.
