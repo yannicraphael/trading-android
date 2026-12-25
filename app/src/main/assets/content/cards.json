@@ -5849,6 +5849,79 @@
             ]
           },
           {
+            "title": "Vektorkerzen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Vektorkerzen heben jene Kerzen hervor, bei denen auffällig viel gehandelt wurde. So siehst du das Volumen direkt am Kurs. Der Begriff stammt aus der Praxis und nicht aus den drei Büchern."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Grün und Rot: mindestens doppelt so viel Volumen wie im Schnitt der zehn Kerzen davor. Auch eine Kerze, bei der Spanne mal Volumen grösser ist als bei jeder dieser zehn, zählt dazu.",
+                  "Blau und Violett: mindestens anderthalbmal so viel Volumen.",
+                  "Grau: alle übrigen Kerzen."
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {
+                    "points": [
+                      {
+                        "index": 0,
+                        "price": 118
+                      },
+                      {
+                        "index": 20,
+                        "price": 110
+                      },
+                      {
+                        "index": 32,
+                        "price": 113
+                      },
+                      {
+                        "index": 46,
+                        "price": 96
+                      },
+                      {
+                        "index": 60,
+                        "price": 108
+                      }
+                    ],
+                    "seed": 911,
+                    "noise": 1.0,
+                    "volumes": [
+                      {
+                        "from": 25,
+                        "to": 25,
+                        "factor": 1.7
+                      },
+                      {
+                        "from": 43,
+                        "to": 46,
+                        "factor": 3.2
+                      }
+                    ]
+                  },
+                  "drawings": [],
+                  "indicators": [
+                    "VECTOR_CANDLES"
+                  ]
+                },
+                "caption": "Der Rückgang endet mit sehr viel Volumen. Danach fehlen die Verkäufer, und der Kurs dreht."
+              },
+              {
+                "type": "TEXT",
+                "text": "Verwandt ist der Ausverkauf: Am Ende eines Rückgangs geben viele gleichzeitig auf. Das Volumen schnellt hoch, danach fehlen die Verkäufer. Ob eine Vektorkerze Ende oder Beginn einer Bewegung ist, zeigen erst die nächsten Kerzen."
+              },
+              {
+                "type": "TEXT",
+                "text": "Oft heisst es, der Kurs kehre immer zu einer Vektorkerze zurück. Ein Beleg dafür fehlt in den drei Büchern. Handle darum nicht allein deswegen."
+              }
+            ]
+          },
+          {
             "title": "Handeln",
             "blocks": [
               {
@@ -6420,15 +6493,187 @@
                   "Starc-Bänder rechnen ähnlich, verwenden aber einen sehr kurzen Durchschnitt."
                 ]
               },
-              {"type": "TEXT", "text": "Alle drei beantworten dieselbe Frage: Ist diese Bewegung für den aktuellen Markt noch normal?"},
+              {
+                "type": "TEXT",
+                "text": "Alle drei passen sich dem Markt an. Gelesen werden sie aber verschieden, dazu gleich mehr."
+              },
               {
                 "type": "CHART",
                 "chart": {
-                  "path": {"points": [{"index": 0, "price": 104}, {"index": 6, "price": 108}, {"index": 12, "price": 101}, {"index": 18, "price": 106}, {"index": 24, "price": 103}, {"index": 32, "price": 105}, {"index": 40, "price": 104}, {"index": 56, "price": 122}, {"index": 62, "price": 119}], "seed": 901, "noise": 0.9},
+                  "path": {
+                    "points": [
+                      {
+                        "index": 0,
+                        "price": 104
+                      },
+                      {
+                        "index": 6,
+                        "price": 108
+                      },
+                      {
+                        "index": 12,
+                        "price": 101
+                      },
+                      {
+                        "index": 18,
+                        "price": 106
+                      },
+                      {
+                        "index": 24,
+                        "price": 103
+                      },
+                      {
+                        "index": 32,
+                        "price": 105
+                      },
+                      {
+                        "index": 40,
+                        "price": 104
+                      },
+                      {
+                        "index": 56,
+                        "price": 122
+                      },
+                      {
+                        "index": 62,
+                        "price": 119
+                      }
+                    ],
+                    "seed": 901,
+                    "noise": 0.9
+                  },
                   "drawings": [],
-                  "indicators": ["BOLLINGER"]
+                  "indicators": [
+                    "BOLLINGER"
+                  ]
                 },
                 "caption": "Die Bollinger-Bänder werden in der ruhigen Phase eng und öffnen sich mit dem Schub."
+              }
+            ]
+          },
+          {
+            "title": "Die ATR: Was ist eine normale Kerze?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "ATR steht für «Average True Range», die durchschnittliche Spanne einer Kerze. Gemessen wird vom Hoch bis zum Tief. Beginnt die Kerze mit einer Lücke, zählt die Lücke mit."
+              },
+              {
+                "type": "TEXT",
+                "text": "Beträgt die ATR im Stundenchart 400 Dollar, bewegt sich Bitcoin in einer Stunde üblicherweise um 400 Dollar. Ein Stop-Loss, der nur 200 Dollar entfernt liegt, wird schon im normalen Auf und Ab erreicht. Darum vergleicht das Auftragsblatt deinen Stop-Loss mit der ATR."
+              },
+              {
+                "type": "TEXT",
+                "text": "Eine steigende ATR sagt nichts über die Richtung. Sie sagt nur, dass die Kerzen grösser werden."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {
+                    "points": [
+                      {
+                        "index": 0,
+                        "price": 104
+                      },
+                      {
+                        "index": 8,
+                        "price": 106
+                      },
+                      {
+                        "index": 16,
+                        "price": 103
+                      },
+                      {
+                        "index": 24,
+                        "price": 105.5
+                      },
+                      {
+                        "index": 32,
+                        "price": 103.5
+                      },
+                      {
+                        "index": 44,
+                        "price": 120
+                      },
+                      {
+                        "index": 50,
+                        "price": 113
+                      },
+                      {
+                        "index": 58,
+                        "price": 126
+                      }
+                    ],
+                    "seed": 907,
+                    "noise": 1.0
+                  },
+                  "drawings": [],
+                  "indicators": [
+                    "ATR"
+                  ]
+                },
+                "caption": "In der ruhigen Phase ist die ATR tief. Mit dem Schub werden die Kerzen grösser, und sie steigt."
+              }
+            ]
+          },
+          {
+            "title": "Keltner und Starc verschieden lesen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Keltner-Kanäle zeigen Stärke. Schliesst der Kurs über dem oberen Kanal, haben die Käufer mehr Kraft als üblich. Fällt er danach zur Mittellinie zurück, dient sie oft als Unterstützung."
+              },
+              {
+                "type": "TEXT",
+                "text": "Starc-Bänder zeigen Übertreibung. Liegt der Kurs am oberen Band, ist ein Kauf riskant, weil du dem Kurs hinterherläufst. Meist lohnt es sich, auf einen Rücklauf zu warten."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {
+                    "points": [
+                      {
+                        "index": 0,
+                        "price": 100
+                      },
+                      {
+                        "index": 10,
+                        "price": 101.5
+                      },
+                      {
+                        "index": 20,
+                        "price": 99.5
+                      },
+                      {
+                        "index": 30,
+                        "price": 102
+                      },
+                      {
+                        "index": 42,
+                        "price": 117
+                      },
+                      {
+                        "index": 50,
+                        "price": 113.5
+                      },
+                      {
+                        "index": 64,
+                        "price": 127
+                      }
+                    ],
+                    "seed": 908,
+                    "noise": 0.8
+                  },
+                  "drawings": [],
+                  "indicators": [
+                    "KELTNER"
+                  ]
+                },
+                "caption": "Der Kurs bricht über den oberen Keltner-Kanal aus. Beim Rücklauf nähert er sich der Mittellinie und steigt weiter."
+              },
+              {
+                "type": "TEXT",
+                "text": "Keiner der beiden Kanäle ist ein vollständiges Handelssystem. Sie ergänzen Trend, Zonen und Kerzen."
               }
             ]
           },
@@ -7653,6 +7898,50 @@
               {
                 "type": "TEXT",
                 "text": "Der Unterschied: Beim SuperTrend zählt die Schwankung, beim Parabolic SAR das Tempo des Trends und die verstrichene Zeit."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {
+                    "points": [
+                      {
+                        "index": 0,
+                        "price": 100
+                      },
+                      {
+                        "index": 8,
+                        "price": 102
+                      },
+                      {
+                        "index": 30,
+                        "price": 121
+                      },
+                      {
+                        "index": 36,
+                        "price": 118.5
+                      },
+                      {
+                        "index": 46,
+                        "price": 128
+                      },
+                      {
+                        "index": 62,
+                        "price": 109
+                      }
+                    ],
+                    "seed": 909,
+                    "noise": 0.9
+                  },
+                  "drawings": [],
+                  "indicators": [
+                    "SUPERTREND"
+                  ]
+                },
+                "caption": "Die Linie trägt den Anstieg von unten. Schliesst der Kurs darunter, springt sie über ihn."
+              },
+              {
+                "type": "TEXT",
+                "text": "In Seitwärtsphasen wechselt auch der SuperTrend häufig die Seite. Nimm ihn als Hilfe für Richtung und Stop-Loss, nicht als alleiniges Signal."
               }
             ]
           },
@@ -11132,7 +11421,14 @@
                 ],
                 "ordered": true
               },
-              {"type": "TEXT", "text": "Schwankt ein Markt stark, braucht der Stop-Loss mehr Abstand. Gleiche das mit einer kleineren Stückzahl aus."}
+              {
+                "type": "TEXT",
+                "text": "Schwankt ein Markt stark, braucht der Stop-Loss mehr Abstand. Gleiche das mit einer kleineren Stückzahl aus."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Mass dafür ist die ATR, die übliche Spanne einer Kerze. Liegt der Stop-Loss näher als eine ATR, warnt dich das Auftragsblatt."
+              }
             ]
           },
           {
@@ -12396,6 +12692,10 @@
               {
                 "type": "TEXT",
                 "text": "Noch einfacher sind die beiden Marken des Vortags selbst. Ein Stop-Kauf knapp über dem Hoch von gestern ist ein klassischer Einstieg für kurzfristige Trader. Je später am Tag die Marke fällt, desto eher hält der Ausbruch bis zum Schluss."
+              },
+              {
+                "type": "TEXT",
+                "text": "Im Chart blendest du diese Marken unter «Indikatoren» mit «Vortag und Vorwoche» ein."
               }
             ]
           },
@@ -12404,18 +12704,89 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Das Market Profile dreht die Sicht um: Es zeigt nicht, wann ein Kurs erreicht wurde, sondern wie lange sich der Markt dort aufhielt. Meist entsteht eine Glockenform. Rund 70\u00a0% des Handels liegen in einem mittleren Bereich, der Wertzone."
+                "text": "Das Market Profile dreht die Sicht um: Es zeigt nicht, wann ein Kurs erreicht wurde, sondern wie lange sich der Markt dort aufhielt. Meist entsteht eine Glockenform. Rund 70 % des Handels liegen in einem mittleren Bereich, der Wertzone."
               },
               {
                 "type": "TABLE",
-                "header": ["Lage des Kurses", "Deutung"],
+                "header": [
+                  "Lage des Kurses",
+                  "Deutung"
+                ],
                 "rows": [
-                  ["innerhalb der Wertzone", "Gleichgewicht, Hin und Her"],
-                  ["ausserhalb, rasche Rückkehr", "der neue Preis wurde abgelehnt"],
-                  ["ausserhalb, der Kurs bleibt", "der Markt sucht einen neuen Wert"]
+                  [
+                    "innerhalb der Wertzone",
+                    "Gleichgewicht, Hin und Her"
+                  ],
+                  [
+                    "ausserhalb, rasche Rückkehr",
+                    "der neue Preis wurde abgelehnt"
+                  ],
+                  [
+                    "ausserhalb, der Kurs bleibt",
+                    "der Markt sucht einen neuen Wert"
+                  ]
                 ]
               },
-              {"type": "TEXT", "text": "Verwandt ist das Volumenprofil, das statt der Zeit das Volumen pro Preis zählt."}
+              {
+                "type": "TEXT",
+                "text": "Verwandt ist das Volumenprofil, das statt der Zeit das Volumen pro Preis zählt."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {
+                    "points": [
+                      {
+                        "index": 0,
+                        "price": 104
+                      },
+                      {
+                        "index": 8,
+                        "price": 107
+                      },
+                      {
+                        "index": 16,
+                        "price": 103
+                      },
+                      {
+                        "index": 24,
+                        "price": 106.5
+                      },
+                      {
+                        "index": 32,
+                        "price": 103.5
+                      },
+                      {
+                        "index": 40,
+                        "price": 106
+                      },
+                      {
+                        "index": 48,
+                        "price": 104
+                      },
+                      {
+                        "index": 58,
+                        "price": 116
+                      },
+                      {
+                        "index": 64,
+                        "price": 114
+                      }
+                    ],
+                    "seed": 910,
+                    "noise": 0.9
+                  },
+                  "drawings": [],
+                  "indicators": [
+                    "VOLUME_PROFILE"
+                  ]
+                },
+                "caption": "Lange pendelte der Kurs in einem engen Bereich. Dort liegt das meiste Volumen. Den Anstieg darüber durchlief er schnell."
+              },
+              {
+                "type": "TEXT",
+                "text": "Das Volumenprofil der App ist eine Näherung. Eine Kerze verrät nur, wie viel gehandelt wurde, nicht zu welchem Preis genau. Darum verteilt die App das Volumen gleichmässig über die Spanne der Kerze."
+              }
             ]
           },
           {

@@ -2,6 +2,8 @@ package ch.privat.chartcraft.data.market
 
 import ch.privat.chartcraft.data.content.CandleArchive
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.HighLow
+import ch.privat.chartcraft.domain.KeyLevels
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -98,5 +100,25 @@ class LiveCandlesTest {
 
     private companion object {
         const val BEGIN = 1_356_998_400_000L
+    }
+
+    @Test
+    fun vortagUndVorwocheKommenAusGanzenTagen() {
+        val today = at("2026-12-25T00:00:00Z")
+        val days = (1..14).map { TimedCandle(today - it * DAY, candle(today - it * DAY, DAY)) }.reversed()
+        val past = pastDays(days, today)
+        assertEquals("Schluss des Vortags ist der Beginn von heute", today / HOUR.toDouble(), past.close!!, 1e-9)
+        assertEquals(HighLow(today / HOUR + 1.0, today / HOUR - 25.0), past.levels.day)
+        // Freitag, 25. Dezember: Die Vorwoche reicht vom 14. bis zum 20.
+        val monday = at("2026-12-21T00:00:00Z") / HOUR
+        assertEquals(HighLow(monday + 1.0, monday - 7 * 24 - 1.0), past.levels.week)
+    }
+
+    @Test
+    fun lueckenErgebenKeineFalschenMarken() {
+        val today = at("2026-12-25T00:00:00Z")
+        val days = (2..10).map { TimedCandle(today - it * DAY, candle(today - it * DAY, DAY)) }.reversed()
+        assertEquals("Vortag und Teile der Vorwoche fehlen", KeyLevels(), pastDays(days, today).levels)
+        assertEquals(PastDays(), pastDays(emptyList(), today))
     }
 }

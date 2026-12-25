@@ -25,12 +25,14 @@ import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.IndicatorSettings
+import ch.privat.chartcraft.domain.KeyLevels
 import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceChange
 import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.currency
 import ch.privat.chartcraft.domain.priceChange
+import ch.privat.chartcraft.domain.usualRange
 import ch.privat.chartcraft.feature.simulator.Sketch
 import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.chart.ChartData
@@ -119,6 +121,14 @@ data class TradeUiState(
     val canUseLeverage: Boolean get() = mode == AccountKind.REPLAY || live.source == MarketSource.BITPANDA
 }
 
+/** Übliche Spanne [value] einer Kerze im gezeigten Chart. [interval] ist deren Länge, zum Beispiel `1h`. */
+data class UsualRange(val value: Double, val interval: String)
+
+internal fun TradeUiState.usualRange(): UsualRange? {
+    val value = series?.candles?.let(::usualRange) ?: return null
+    return UsualRange(value, if (mode == AccountKind.LIVE) live.interval.label else replay.zoom.label)
+}
+
 data class LiveState(
     val source: MarketSource,
     /** Der Bitpanda-Schlüssel ist nicht mehr lesbar, darum kommen die Kurse von CoinGecko. */
@@ -132,6 +142,7 @@ data class LiveState(
     val hasOlder: Boolean = false,
     /** Schlusskurs des Vortags (UTC). */
     val previousClose: Double? = null,
+    val keyLevels: KeyLevels = KeyLevels(),
 ) {
     val change: PriceChange?
         get() = priceChange(previousClose, price?.price)
@@ -145,6 +156,7 @@ data class ReplayState(
     val series: PriceSeries? = null,
     /** Schlusskurs des Vortags (UTC). */
     val previousClose: Double? = null,
+    val keyLevels: KeyLevels = KeyLevels(),
     /** Zeitpunkt, bis zu dem der Verlauf aufgedeckt ist. */
     val time: Long? = null,
     val isHidden: Boolean = false,
@@ -231,6 +243,15 @@ internal fun TradeUiState.axis(series: PriceSeries): TimeAxis {
     return TimeAxis(series.times, series.stepMs, zone)
 }
 
+/** Im Tageschart ist der Vortag eine Kerze, im Wochenchart auch die Vorwoche. Marken dafür wären überflüssig. */
+internal fun TradeUiState.keyLevels(stepMs: Long): KeyLevels {
+    val all = if (mode == AccountKind.LIVE) live.keyLevels else replay.keyLevels
+    return KeyLevels(
+        day = all.day.takeIf { stepMs < LiveInterval.D1.stepMs },
+        week = all.week.takeIf { stepMs < LiveInterval.W1.stepMs },
+    )
+}
+
 internal fun TradeUiState.chart(series: PriceSeries): ChartData {
     val axis = axis(series)
     return ChartData(
@@ -239,6 +260,7 @@ internal fun TradeUiState.chart(series: PriceSeries): ChartData {
         looks = drawings.associate { it.id to it.look() },
         indicators = indicators,
         indicatorSettings = indicatorSettings,
+        keyLevels = keyLevels(series.stepMs),
         lines = priceLines(),
         axis = axis.takeUnless { mode == AccountKind.REPLAY && replay.isHidden },
         origin = series.times.firstOrNull()?.let { (it / series.stepMs).toInt() } ?: 0,

@@ -173,6 +173,7 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, stake: Stake?, 
             onChange = actions.onChangeIndicator,
             onToggle = actions.onToggleIndicator,
             onDismiss = { showIndicators = false },
+            hidden = UNKNOWN_IN_EXERCISES,
         )
     }
     planning?.let { direction ->

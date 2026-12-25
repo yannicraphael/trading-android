@@ -513,6 +513,7 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
         state.indicators,
         state.indicatorSettings,
         state.replay.isHidden,
+        state.keyLevels(series.stepMs),
         lines,
     ) {
         state.chart(series)
@@ -818,6 +819,7 @@ private fun SheetArea(state: TradeUiState, actions: TradeActions, modifier: Modi
             price = price,
             rate = state.rate,
             canUseLeverage = state.canUseLeverage,
+            usualRange = remember(state.series, state.mode) { state.usualRange() },
             onChange = actions.onChangeTicket,
             onOpenChapter = actions.onOpenChapter,
             onSubmit = actions.onSubmit,

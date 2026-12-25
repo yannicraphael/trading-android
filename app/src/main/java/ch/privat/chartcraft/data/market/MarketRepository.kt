@@ -1,11 +1,32 @@
 package ch.privat.chartcraft.data.market
 
 import ch.privat.chartcraft.data.content.CandleArchive
+import ch.privat.chartcraft.domain.KeyLevels
 import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.PriceSpan
+import ch.privat.chartcraft.domain.highLow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+private const val DAYS_PER_WEEK = 7
+
+/** [close] ist der Schlusskurs des Vortags. null, wenn er fehlt. */
+data class PastDays(val close: Double? = null, val levels: KeyLevels = KeyLevels())
+
+/** Wertet ganze Tageskerzen vor [today] aus. Eine lückenhafte Vorwoche zählt nicht, ihr Hoch könnte fehlen. */
+internal fun pastDays(days: List<TimedCandle>, today: Long): PastDays {
+    val yesterday = days.lastOrNull()?.takeIf { it.time == today - LiveInterval.D1.stepMs }?.candle
+    val thisWeek = LiveInterval.W1.startOf(today)
+    val week = days.filter { it.time in thisWeek - LiveInterval.W1.stepMs..<thisWeek }.map { it.candle }
+    return PastDays(
+        close = days.lastOrNull()?.candle?.close,
+        levels = KeyLevels(
+            day = listOfNotNull(yesterday).highLow(),
+            week = week.takeIf { it.size == DAYS_PER_WEEK }?.highLow(),
+        ),
+    )
+}
 
 /**
  * Der aktuelle Kurs kommt mit hinterlegtem Schlüssel von Bitpanda, sonst von CoinGecko, die Kerzen immer von Bitstamp.
@@ -21,8 +42,8 @@ class MarketRepository(
     private val bitstamp = Bitstamp(get)
     private val candles = LiveCandles(bitstamp, archive, now)
 
-    /** Beginn des heutigen Tages und Schlusskurs davor. */
-    private var previousDay: Pair<Long, Double>? = null
+    /** Beginn des heutigen Tages und was davor war. */
+    private var past: Pair<Long, PastDays>? = null
 
     private val _source = MutableStateFlow(data.source)
     val source: StateFlow<MarketSource> = _source.asStateFlow()
@@ -43,13 +64,14 @@ class MarketRepository(
     suspend fun candlesBetween(interval: LiveInterval, from: Long, to: Long): PriceSeries =
         candles.between(interval, from, to)
 
-    /** Schlusskurs des Vortags (UTC). null, wenn er fehlt. */
-    suspend fun previousClose(): Double? {
+    /** Vortag und Vorwoche (UTC). Während eines Tages ändern sie nicht mehr. */
+    suspend fun pastDays(): PastDays {
         val today = LiveInterval.D1.startOf(now())
-        previousDay?.takeIf { it.first == today }?.let { return it.second }
-        val close = bitstamp.candles(LiveInterval.D1.stepMs, limit = 2).lastOrNull { it.time < today }?.candle?.close
-        if (close != null) previousDay = today to close
-        return close
+        past?.takeIf { it.first == today }?.let { return it.second }
+        val days = bitstamp.candles(LiveInterval.D1.stepMs, limit = 2 * DAYS_PER_WEEK).filter { it.time < today }
+        val result = pastDays(days, today)
+        if (result.close != null) past = today to result
+        return result
     }
 
     /** Speichert den Schlüssel erst, wenn Bitpanda damit einen Kurs geliefert hat. */

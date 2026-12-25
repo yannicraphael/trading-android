@@ -43,6 +43,12 @@ private val Indicator.shortName: String
         Indicator.CCI -> "CCI"
         Indicator.MOMENTUM -> "ROC"
         Indicator.ON_BALANCE_VOLUME -> "OBV"
+        Indicator.ATR -> "ATR"
+        Indicator.KELTNER -> "Keltner"
+        Indicator.SUPERTREND -> "SuperTrend"
+        Indicator.KEY_LEVELS -> "Vortag und Vorwoche"
+        Indicator.VOLUME_PROFILE -> "Volumenprofil"
+        Indicator.VECTOR_CANDLES -> "Vektorkerzen"
     }
 
 /** Name mit den eingestellten Zahlen, wie er im Chart steht: `MACD 12, 26, 9`. */
@@ -55,10 +61,14 @@ internal fun Indicator.label(settings: IndicatorSettings = IndicatorSettings()):
 /** Nummer der Farbe in `TradingColors.lines`. Kurze Durchschnitte sind durchgezogen, lange gestrichelt. */
 internal val Indicator.lineColor: Int
     get() = when (this) {
-        Indicator.SMA_10, Indicator.EMA_50, Indicator.EMA_200, Indicator.RSI, Indicator.ADX, Indicator.ON_BALANCE_VOLUME -> 0
-        Indicator.SMA_20, Indicator.SMA_50, Indicator.SMA_200, Indicator.STOCHASTIC, Indicator.CCI -> 1
-        Indicator.BOLLINGER, Indicator.MOMENTUM, Indicator.DONCHIAN -> 2
-        Indicator.MACD, Indicator.PARABOLIC_SAR -> 3
+        Indicator.SMA_10, Indicator.EMA_50, Indicator.EMA_200, Indicator.RSI, Indicator.ADX, Indicator.ON_BALANCE_VOLUME,
+        Indicator.KEY_LEVELS, Indicator.VECTOR_CANDLES,
+        -> 0
+        Indicator.SMA_20, Indicator.SMA_50, Indicator.SMA_200, Indicator.STOCHASTIC, Indicator.CCI,
+        Indicator.VOLUME_PROFILE, Indicator.KELTNER,
+        -> 1
+        Indicator.BOLLINGER, Indicator.MOMENTUM, Indicator.DONCHIAN, Indicator.ATR -> 2
+        Indicator.MACD, Indicator.PARABOLIC_SAR, Indicator.SUPERTREND -> 3
     }
 
 /** Selbst gewählte Farbe oder jene der App. */
@@ -68,10 +78,11 @@ internal fun Indicator.color(settings: IndicatorSettings, trading: TradingColors
 /** Strichdicke ohne eigene Wahl, in dp. */
 internal const val DEFAULT_WIDTH = 2
 
-private val IndicatorSettings.lineWidth: Dp get() = (width ?: DEFAULT_WIDTH).dp
+internal val IndicatorSettings.lineWidth: Dp get() = (width ?: DEFAULT_WIDTH).dp
 
 internal val Indicator.isDashed: Boolean
-    get() = this == Indicator.SMA_20 || this == Indicator.EMA_200 || this == Indicator.SMA_200
+    get() = this == Indicator.SMA_20 || this == Indicator.EMA_200 || this == Indicator.SMA_200 ||
+        this == Indicator.KEY_LEVELS
 
 /** Waagrechte Hilfslinien, meistens die Grenzen zwischen normal und übertrieben. */
 private fun Indicator.levels(settings: IndicatorSettings): List<Double> {
@@ -80,7 +91,7 @@ private fun Indicator.levels(settings: IndicatorSettings): List<Double> {
         Indicator.RSI, Indicator.STOCHASTIC, Indicator.ADX -> own
         Indicator.CCI -> own + 0.0
         // Beim OBV zählt nur der Verlauf, seine Höhe hängt vom Start ab.
-        Indicator.ON_BALANCE_VOLUME -> emptyList()
+        Indicator.ON_BALANCE_VOLUME, Indicator.ATR -> emptyList()
         else -> listOf(0.0)
     }
 }
@@ -105,10 +116,21 @@ internal fun DrawScope.drawOverlay(
         }
         return
     }
+    // Die Seite des Kurses zeigt den Trend auch ohne Farbe.
+    val trend = listOf(style.trading.bullish, style.trading.bearish)
+        .takeIf { indicator == Indicator.SUPERTREND && settings.color == null }
     values.lines.forEachIndexed { index, line ->
-        val isBand = index > 0 && indicator != Indicator.DONCHIAN
+        val isBand = index > 0 && (indicator == Indicator.BOLLINGER || indicator == Indicator.KELTNER)
         val dash = settings.dash ?: if (indicator.isDashed) LineDash.DASHED else LineDash.SOLID
-        drawSeries(line, visible, x, y, color, settings, if (isBand && dash == LineDash.SOLID) LineDash.DASHED else dash)
+        drawSeries(
+            values = line,
+            visible = visible,
+            x = x,
+            y = y,
+            color = trend?.get(index) ?: color,
+            settings = settings,
+            dash = if (isBand && dash == LineDash.SOLID) LineDash.DASHED else dash,
+        )
     }
 }
 
@@ -156,6 +178,13 @@ internal fun DrawScope.drawPane(
         val color = style.colors.onSurfaceVariant
         drawLabel(level.toInt().toString(), size.width, y(level), color, style, measurer, 1f)
     }
+    // Die ATR ist ein Betrag in Dollar. Ohne Zahl liesse sie sich nicht mit einem Abstand vergleichen.
+    if (indicator == Indicator.ATR) {
+        visible.reversed().firstNotNullOfOrNull { values.lines.first().getOrNull(it) }?.let {
+            val color = indicator.color(settings, style.trading)
+            drawLabel(NumberFormat.axisPrice(it), size.width, y(it), color, style, measurer, 1f)
+        }
+    }
 }
 
 /** RSI und Stochastik laufen immer von 0 bis 100. Alle anderen nutzen die Höhe aus und zeigen ihre Hilfslinien. */
@@ -197,10 +226,11 @@ private fun DrawScope.drawSeries(
         }
     }
     val width = settings.lineWidth.toPx()
-    val effect = when (dash) {
-        LineDash.SOLID -> null
-        LineDash.DASHED -> PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 3.dp.toPx()))
-        LineDash.DOTTED -> PathEffect.dashPathEffect(floatArrayOf(width, width * 2))
-    }
-    drawPath(path, color, style = Stroke(width, pathEffect = effect))
+    drawPath(path, color, style = Stroke(width, pathEffect = pathEffect(dash, width)))
+}
+
+internal fun DrawScope.pathEffect(dash: LineDash, width: Float): PathEffect? = when (dash) {
+    LineDash.SOLID -> null
+    LineDash.DASHED -> PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 3.dp.toPx()))
+    LineDash.DOTTED -> PathEffect.dashPathEffect(floatArrayOf(width, width * 2))
 }

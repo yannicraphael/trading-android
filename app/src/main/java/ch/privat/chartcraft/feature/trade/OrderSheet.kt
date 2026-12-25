@@ -81,6 +81,7 @@ internal fun OrderSheet(
     price: Double,
     rate: Double,
     canUseLeverage: Boolean,
+    usualRange: UsualRange?,
     onChange: (Ticket) -> Unit,
     onOpenChapter: (chapterId: String) -> Unit,
     onSubmit: () -> Unit,
@@ -134,6 +135,7 @@ internal fun OrderSheet(
             }
         }
         if (!check.hasStop) Warning(R.string.order_no_stop)
+        check.stopDistance?.let { distance -> usualRange?.let { StopDistance(distance / it.value, it) } }
         val read = @Composable { ReadButton(R.string.stop_loss, STOP_CHAPTER, onOpenChapter) }
         if (check.hasStop) {
             Shares(R.string.order_risk, RISK_SHARES, ticket.riskShare, read) { onChange(ticket.copy(riskShare = it)) }
@@ -167,6 +169,17 @@ internal fun OrderSheet(
         }
         Summary(ticket, check, ledger.currency)
         if (check.isCapped) Note(stringResource(R.string.order_capped))
+    }
+}
+
+/** Vergleicht den Abstand des Stop-Loss mit der üblichen Spanne einer Kerze, der ATR. */
+@Composable
+private fun StopDistance(ratio: Double, range: UsualRange) {
+    val price = NumberFormat.price(range.value)
+    if (ratio < 1) {
+        Warning(stringResource(R.string.stop_too_close, range.interval, price))
+    } else {
+        Note(stringResource(R.string.stop_distance, NumberFormat.multiple(ratio), range.interval, price))
     }
 }
 
@@ -449,9 +462,12 @@ internal fun Compact(text: String) = NumberText(text, style = ChartCraftTheme.nu
 
 /** Hinweis, der Geld kosten kann. Das Symbol trägt die Bedeutung auch ohne Farbe. */
 @Composable
-private fun Warning(@StringRes textRes: Int) {
+private fun Warning(@StringRes textRes: Int) = Warning(stringResource(textRes))
+
+@Composable
+private fun Warning(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = ChartCraftTheme.trading.fibonacci)
-        Text(stringResource(textRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
     }
 }

@@ -4,6 +4,8 @@ import ch.privat.chartcraft.domain.IndicatorField.DEVIATION
 import ch.privat.chartcraft.domain.IndicatorField.FAST
 import ch.privat.chartcraft.domain.IndicatorField.LENGTH
 import ch.privat.chartcraft.domain.IndicatorField.MAX_STEP
+import ch.privat.chartcraft.domain.IndicatorField.MULTIPLIER
+import ch.privat.chartcraft.domain.IndicatorField.RANGE_LENGTH
 import ch.privat.chartcraft.domain.IndicatorField.SIGNAL
 import ch.privat.chartcraft.domain.IndicatorField.SLOW
 import ch.privat.chartcraft.domain.IndicatorField.SMOOTHING
@@ -23,6 +25,18 @@ enum class Indicator(val ownPane: Boolean) {
     BOLLINGER(false),
     DONCHIAN(false),
     PARABOLIC_SAR(false),
+    KELTNER(false),
+    SUPERTREND(false),
+
+    /** Hoch und Tief von Vortag und Vorwoche. Sie kommen nicht aus den Kerzen des Charts, siehe [KeyLevels]. */
+    KEY_LEVELS(false),
+
+    /** Gilt für den sichtbaren Ausschnitt und entsteht darum erst beim Zeichnen, siehe [volumeProfile]. */
+    VOLUME_PROFILE(false),
+
+    /** Färbt die Kerzen nach ihrem Volumen, siehe [volumeStrengths]. */
+    VECTOR_CANDLES(false),
+    ATR(true),
     RSI(true),
     STOCHASTIC(true),
     MACD(true),
@@ -66,6 +80,11 @@ fun Indicator.valuesFor(candles: List<Candle>, settings: IndicatorSettings = Ind
         Indicator.CCI -> IndicatorValues(listOf(commodityChannel(candles, count(LENGTH))))
         Indicator.MOMENTUM -> IndicatorValues(listOf(rateOfChange(prices, count(LENGTH))))
         Indicator.ON_BALANCE_VOLUME -> IndicatorValues(listOf(onBalanceVolume(candles)))
+        Indicator.ATR -> IndicatorValues(listOf(averageTrueRange(candles, count(LENGTH))))
+        Indicator.KELTNER ->
+            keltnerChannel(candles, prices, count(LENGTH), count(RANGE_LENGTH), number(MULTIPLIER))
+        Indicator.SUPERTREND -> superTrend(candles, count(LENGTH), number(MULTIPLIER))
+        Indicator.KEY_LEVELS, Indicator.VOLUME_PROFILE, Indicator.VECTOR_CANDLES -> IndicatorValues(emptyList())
     }
 }
 
@@ -144,7 +163,7 @@ private fun macd(prices: List<Double>, fastPeriod: Int, slowPeriod: Int, signalP
     return IndicatorValues(listOf(line, signal), histogram = line.combine(signal) { a, b -> a - b })
 }
 
-private fun List<Double?>.combine(other: List<Double?>, operation: (Double, Double) -> Double): List<Double?> =
+internal fun List<Double?>.combine(other: List<Double?>, operation: (Double, Double) -> Double): List<Double?> =
     zip(other) { a, b -> if (a == null || b == null) null else operation(a, b) }
 
 /** Höchstes Hoch und tiefstes Tief der [period] Kerzen davor. So ist ein Ausbruch über das Band hinaus sichtbar. */
@@ -207,7 +226,7 @@ private fun directionalMovement(candles: List<Candle>, period: Int): IndicatorVa
 }
 
 /** Wilders Glättung: zuerst der einfache Durchschnitt, danach zählt jeder neue Wert einen Teil von [period]. */
-private fun smoothed(values: List<Double>, period: Int): List<Double?> {
+internal fun smoothed(values: List<Double>, period: Int): List<Double?> {
     if (values.size < period) return values.map { null }
     var current = values.take(period).average()
     return List(period - 1) { null } + current + values.drop(period).map {

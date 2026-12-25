@@ -99,6 +99,8 @@ data class TicketCheck(
     val loss: Double?,
     val gain: Double?,
     val riskReward: Double?,
+    /** Abstand zwischen Einstieg und gültigem Stop-Loss. */
+    val stopDistance: Double?,
     /** Das Geld reicht nicht für das ganze gewählte Risiko. */
     val isCapped: Boolean,
     @StringRes val entryError: Int?,
@@ -166,6 +168,7 @@ fun Ticket.check(ledger: Ledger, price: Double, rate: Double = 1.0): TicketCheck
         } else {
             null
         },
+        stopDistance = if (entry != null && stop != null && stopError == null) abs(entry - stop) else null,
         isCapped = entry != null && stop != null && stopError == null &&
             quantity * abs(entry - stop) < risk * NOTICEABLE,
         entryError = entryError,

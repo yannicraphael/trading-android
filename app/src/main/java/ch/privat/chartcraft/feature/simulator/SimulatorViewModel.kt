@@ -266,7 +266,7 @@ class SimulatorViewModel(
     private fun showState() {
         // Sind die Übungen noch nicht geladen, bleibt der Ladezustand oder Fehler stehen.
         if (scenarios.isEmpty()) return
-        val running = active?.toUiState(settings.indicators, settings.indicatorSettings, booked)
+        val running = active?.toUiState(settings.indicators - UNKNOWN_IN_EXERCISES, settings.indicatorSettings, booked)
         _state.value = LoadState.Ready(running ?: review ?: overviewOf(scenarios, runs, booked))
         _stake.value = ledger?.let { Stake(it.balance, accountSettings.exerciseRisk) }
     }
