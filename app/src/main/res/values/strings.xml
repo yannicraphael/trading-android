@@ -164,6 +164,9 @@
     <string name="line_add">Linie ergänzen</string>
     <string name="chart_drawings">\u0020Zeichnungen: %1$s.</string>
     <string name="position_close_ask">Wirklich schliessen?</string>
+    <string name="position_all">Ganz</string>
+    <string name="stop_to_entry">Stop-Loss auf Einstieg</string>
+    <string name="stop_to_entry_note">Einstieg plus Gebühren. Fällt der Kurs dorthin zurück, endet der Trade bei rund 0 statt mit einem Verlust.</string>
     <string name="marks_save">Marken speichern</string>
     <string name="marks_saved">Die neuen Marken gelten ab jetzt.</string>
     <string name="marks_hint">Ziehe die Marken im Chart oder tippe einen Kurs ein. Ein leeres Feld löscht die Marke.</string>
@@ -243,7 +246,7 @@
     <string name="stats_count">Abgeschlossene Trades</string>
     <string name="stats_few">Unter %1$d Trades überwiegt der Zufall. Nimm die Zahlen erst danach ernst.</string>
     <string name="price_source_title">Live-Kurse</string>
-    <string name="key_intro">Ohne Schlüssel kommen die Kurse von CoinGecko. Mit einem Schlüssel von Bitpanda Fusion sind sie aktueller, die Kerzen feiner, und das Volumen kommt dazu.</string>
+    <string name="key_intro">Ohne Schlüssel kommen die Kurse von CoinGecko. Mit einem Schlüssel von Bitpanda Fusion sind sie aktueller, und du kannst auch live mit Hebel üben. Die Kerzen kommen immer von Bitstamp.</string>
     <string name="key_label">API-Schlüssel von Bitpanda Fusion</string>
     <string name="key_save">Prüfen und speichern</string>
     <string name="key_checking">Wird geprüft …</string>
@@ -256,7 +259,7 @@
     <string name="key_invalid">Das sieht nicht nach einem Schlüssel aus. Kopiere ihn nochmals vollständig.</string>
     <string name="key_not_stored">Dieses Gerät konnte den Schlüssel nicht sicher speichern. Er wurde nicht übernommen.</string>
     <string name="about">Über ChartCraft</string>
-    <string name="live_price_source">Live-Kurse: CoinGecko (coingecko.com) oder, mit eigenem Schlüssel, Bitpanda Fusion. Sie werden nicht gespeichert.</string>
+    <string name="live_price_source">Live-Kurse: CoinGecko (coingecko.com) oder, mit eigenem Schlüssel, Bitpanda Fusion. Kerzen: Bitstamp (bitstamp.net). Stimmung: alternative.me. Die App speichert davon nichts.</string>
 
     <string name="topic_basics">Grundlagen</string>
     <string name="topic_formations">Formationen</string>
@@ -330,6 +333,12 @@
     <string name="change_replay">%1$s seit dem Schluss des Vortags</string>
     <string name="trade_best">Bester Stand</string>
     <string name="trade_worst">Schlechtester Stand</string>
+    <string name="trades">Trades</string>
+    <string name="trades_average">Schnitt</string>
+    <string name="trades_these">Diese Trades</string>
+    <string name="chapter_for_mistake">So machst du es besser</string>
+    <string name="chapter_for_setup">Mehr dazu</string>
+    <string name="chapter_read">Kapitel lesen</string>
     <string name="trade_now">Jetzt</string>
     <string name="trade_result">Ergebnis</string>
     <string name="stats_mistakes">Nach Fehler</string>

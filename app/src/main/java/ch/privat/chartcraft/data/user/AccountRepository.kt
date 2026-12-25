@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 const val START_BALANCE = 10_000.0
 
@@ -34,6 +36,16 @@ class AccountRepository(
     private val now: () -> Long = System::currentTimeMillis,
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) {
+    private val lock = Mutex()
+
+    /**
+     * Liest den Stand und lässt ihn von [change] verändern, ohne dass eine andere Änderung dazwischenkommt. Sonst
+     * überschriebe zum Beispiel die laufende Kursprüfung eine Position, die inzwischen geschlossen ist. In [change]
+     * darf weder ein weiterer Aufruf noch das Netz vorkommen.
+     */
+    suspend fun <T> edit(kind: AccountKind, change: suspend (Ledger) -> T): T =
+        lock.withLock { change(ledger(kind).first()) }
+
     /** Stand des jüngsten Kontos dieser Art. */
     fun ledger(kind: AccountKind): Flow<Ledger> = combine(
         dao.observeAccounts(),

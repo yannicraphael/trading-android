@@ -42,11 +42,11 @@ import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.best
 import ch.privat.chartcraft.data.user.isInFrancs
 import ch.privat.chartcraft.data.user.isOpen
+import ch.privat.chartcraft.data.user.leverageComparison
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.data.user.risk
 import ch.privat.chartcraft.data.user.worst
-import ch.privat.chartcraft.data.user.leverageComparison
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Mistake
@@ -137,6 +137,7 @@ fun JournalRoot(positionId: String, onBack: () -> Unit, viewModel: TradeViewMode
         series = series,
         onRetryChart = { attempt++ },
         onSave = { viewModel.saveNote(positionId, it) },
+        onDismissNotice = viewModel::dismissNotice,
         onBack = onBack,
     )
 }
@@ -152,13 +153,14 @@ fun JournalScreen(
     series: LoadState<PriceSeries>?,
     onRetryChart: () -> Unit,
     onSave: (JournalEntry) -> Unit,
+    onDismissNotice: () -> Unit,
     onBack: () -> Unit,
 ) {
     val (kind, position) = state.trade(positionId) ?: (null to null)
     val ledger = kind?.let(state::ledgerOf)
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.journal), onBack = onBack)
-        state.notice?.let { ProblemRow(it.text(), onRetry = null) }
+        state.notice?.let { NoticeRow(it, onDismissNotice) }
         // Nach dem Beenden durch Android ist das Konto kurz noch nicht geladen.
         if (position == null || ledger == null) return
         Column(

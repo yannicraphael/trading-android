@@ -73,6 +73,7 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.alert.rememberNotificationAccess
 import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.market.MarketSource
+import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.SavedDrawing
@@ -207,10 +208,15 @@ class TradeActions(
     val onSaveAlert: (id: String?, price: Double) -> Unit,
     val onRemoveAlert: (id: String) -> Unit,
     val onAddLine: (price: Double) -> Unit,
+    /** Schliesst den Anteil der Position, 1 ist alles. */
+    val onClosePosition: (positionId: String, share: Double) -> Unit,
+    /** Ohne Rückfrage schliesst schon der erste Tipp. */
+    val asksToClose: Boolean = true,
 )
 
 @Composable
 fun TradeRoot(
+    settings: AppSettings,
     onOpenChapter: (chapterId: String) -> Unit,
     onOpenAccount: () -> Unit,
     onOpenJournal: (positionId: String) -> Unit,
@@ -218,13 +224,14 @@ fun TradeRoot(
     viewModel: TradeViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val options by settings.options.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.watch()
         onStopOrDispose { viewModel.unwatch() }
     }
     // Eine Meldung gehört zu ihrem Bereich und soll im nächsten keinen Platz mehr brauchen.
     DisposableEffect(viewModel) { onDispose(viewModel::dismissNotice) }
-    val actions = remember(viewModel, onOpenChapter, onOpenAccount, onOpenJournal, onOpenSettings) {
+    val actions = remember(viewModel, onOpenChapter, onOpenAccount, onOpenJournal, onOpenSettings, options.asksToClose) {
         TradeActions(
             onSelectMode = viewModel::selectMode,
             onSelectInterval = viewModel::selectInterval,
@@ -271,6 +278,8 @@ fun TradeRoot(
             onSaveAlert = viewModel::saveAlert,
             onRemoveAlert = viewModel::removeAlert,
             onAddLine = viewModel::addLine,
+            onClosePosition = { id, share -> viewModel.closePosition(viewModel.state.value.mode, id, share) },
+            asksToClose = options.asksToClose,
         )
     }
     BackHandler(enabled = state.isSheetOpen) { viewModel.closeSheet() }
@@ -790,7 +799,7 @@ private fun TradeControls(state: TradeUiState, actions: TradeActions) = Column {
     var showNew by rememberSaveable { mutableStateOf(false) }
     RowDivider()
     if (state.mode == AccountKind.REPLAY) ReplayBar(state.replay, actions, onNew = { showNew = true })
-    PositionsRow(state, actions.onOpenAccount)
+    PositionsRow(state, actions)
     val isHalted = state.isHalted(System.currentTimeMillis())
     if (isHalted) {
         Note(
@@ -832,15 +841,18 @@ internal fun Ledger.openTrades(): String = listOfNotNull(
     pending.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.order_count, it, it) },
 ).joinToString(", ")
 
-/** Führt zum Konto, wo sich Positionen und Aufträge bearbeiten lassen. */
+/** Eine einzelne Position öffnet sich gleich hier. Sonst führt die Zeile zum Konto, wo alle stehen. */
 @Composable
-private fun PositionsRow(state: TradeUiState, onOpen: () -> Unit) {
+private fun PositionsRow(state: TradeUiState, actions: TradeActions) {
     val ledger = state.ledger ?: return
     if (ledger.open.isEmpty() && ledger.pending.isEmpty()) return
+    val single = ledger.open.singleOrNull()?.takeIf { ledger.pending.isEmpty() && state.canTrade }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onOpen)
+            .clickable(role = Role.Button) {
+                if (single == null) actions.onOpenAccount() else actions.onEditPosition(single.id)
+            }
             .heightIn(min = Sizes.touchTarget)
             .padding(horizontal = Spacing.l),
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -882,8 +894,11 @@ private fun SheetArea(state: TradeUiState, actions: TradeActions, modifier: Modi
             edit = state.edit,
             ledger = ledger,
             price = price,
+            canTrade = state.canTrade,
+            asksToClose = actions.asksToClose,
             onChange = actions.onChangeEdit,
             onSave = actions.onSaveEdit,
+            onClosePosition = { actions.onClosePosition(state.edit.positionId, it) },
             onClose = actions.onCloseSheet,
             modifier = modifier,
         )

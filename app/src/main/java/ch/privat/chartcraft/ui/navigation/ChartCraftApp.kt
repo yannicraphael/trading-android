@@ -70,6 +70,7 @@ import ch.privat.chartcraft.feature.trade.SheetEnter
 import ch.privat.chartcraft.feature.trade.SheetExit
 import ch.privat.chartcraft.feature.trade.TradeRoot
 import ch.privat.chartcraft.feature.trade.TradeViewModel
+import ch.privat.chartcraft.feature.trade.TradesRoot
 import ch.privat.chartcraft.feature.trade.isSheetOpen
 import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
@@ -144,6 +145,7 @@ fun ChartCraftApp(
         }
         entry<ChartRoute> {
             TradeRoot(
+                settings = settings,
                 onOpenChapter = { navigator.open(ChapterRoute(it, AppTab.CHART)) },
                 onOpenAccount = { navigator.openIn(AppTab.OVERVIEW, AccountRoute) },
                 onOpenJournal = { navigator.open(JournalRoute(it, AppTab.CHART)) },
@@ -168,6 +170,16 @@ fun ChartCraftApp(
                 onBack = navigator::goBack,
                 onOpenChart = { navigator.openRoot(AppTab.CHART) },
                 onOpenJournal = { navigator.open(JournalRoute(it, AppTab.OVERVIEW)) },
+                onOpenTrades = { navigator.open(TradesRoute(it)) },
+                viewModel = tradeViewModel,
+            )
+        }
+        entry<TradesRoute> { route ->
+            TradesRoot(
+                group = route.group,
+                onBack = navigator::goBack,
+                onOpenJournal = { navigator.open(JournalRoute(it, AppTab.OVERVIEW)) },
+                onOpenChapter = { navigator.open(ChapterRoute(it, AppTab.OVERVIEW)) },
                 viewModel = tradeViewModel,
             )
         }

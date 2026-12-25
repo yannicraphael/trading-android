@@ -70,6 +70,8 @@ data class TradeUiState(
     val ticket: Ticket? = null,
     val edit: PositionEdit? = null,
     val notice: TradeNotice? = null,
+    /** Folgt auf [notice], sobald diese weg ist. */
+    val nextNotice: TradeNotice? = null,
     /** Nur der Chart, ohne Bedienung daneben. Gilt nur im Querformat. */
     val isFullscreen: Boolean = false,
     /** Die letzte Sicherung liegt lange zurück. */

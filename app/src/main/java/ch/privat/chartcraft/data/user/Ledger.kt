@@ -30,6 +30,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.abs
+import kotlinx.serialization.Serializable
 
 const val BITCOIN = "BTC"
 
@@ -92,6 +93,13 @@ private fun Position.funded(price: Double, until: Long): Position =
 private fun Position.seen(high: Double, low: Double): Position =
     copy(highest = highest?.let { maxOf(it, high) }, lowest = lowest?.let { minOf(it, low) })
 
+/** Bei diesem Kurs decken Gewinn und Verlust genau Gebühren und bisheriges Funding. */
+val Position.breakEven: Double
+    get() {
+        val s = direction.sign
+        return (entry * (1 + s * feeRate) + s * funding / (quantity * money)) / (1 - s * feeRate)
+    }
+
 /** Geplanter Verlust am ersten Stop-Loss, ohne Gebühren. Das ist 1 R. null ohne Stop-Loss. */
 val Position.risk: Double? get() = plannedStop?.let { quantity * abs(entry - it) * money }?.takeIf { it > 0 }
 
@@ -123,7 +131,25 @@ data class LedgerChange(val orders: List<TradeOrder> = emptyList(), val position
 }
 
 /** Ergebnis aller geschlossenen Teile eines Trades. */
-private val List<Position>.result: Double get() = sumOf { it.result ?: 0.0 }
+val List<Position>.sum: Double get() = sumOf { it.result ?: 0.0 }
+
+/** Ergebnis eines Trades in R. null, wenn ein Teil ohne Stop-Loss begann. */
+val List<Position>.riskMultiple: Double? get() = sum / sumOf { it.risk ?: return null }
+
+/** Trades mit derselben Angabe im Journal. */
+@Serializable
+sealed interface TradeGroup {
+    @Serializable
+    data class ByMistake(val mistake: Mistake) : TradeGroup
+
+    @Serializable
+    data class BySetup(val setup: Setup) : TradeGroup
+}
+
+private operator fun TradeGroup.contains(entry: JournalEntry): Boolean = when (this) {
+    is TradeGroup.ByMistake -> mistake in entry.mistakes
+    is TradeGroup.BySetup -> setup == entry.setup
+}
 
 /** Wann der Trade wirklich endete. Im Replay liegt [Position.closedAt] in der Kursgeschichte. */
 private val Position.handledAt: Long get() = if (replayId == null) closedAt ?: updatedAt else updatedAt
@@ -166,18 +192,18 @@ data class Ledger(
     private val trades: List<List<Position>> = closed.groupBy { it.tradeId }.values.toList()
 
     /** Einzahlungen zählen nicht mit, sonst sähen sie wie Gewinne aus. */
-    val stats: TradeStats? = tradeStats(account.startBalance, trades.map { it.result })
+    val stats: TradeStats? = tradeStats(account.startBalance, trades.map { it.sum })
 
     /** null, solange noch kein Trade mit Stop-Loss abgeschlossen ist. */
     val riskStats: RiskStats? = riskStats(
         trades.mapNotNull { parts ->
             val risk = parts.sumOf { it.risk ?: return@mapNotNull null }
-            RiskResult(parts.result / risk, parts.sumOf { it.best ?: 0.0 } / risk, parts.sumOf { it.worst ?: 0.0 } / risk)
+            RiskResult(parts.sum / risk, parts.sumOf { it.best ?: 0.0 } / risk, parts.sumOf { it.worst ?: 0.0 } / risk)
         },
     )
 
     private val noted: List<Pair<JournalEntry, Double>> =
-        trades.mapNotNull { parts -> journal[parts.first().tradeId]?.let { it to parts.result } }
+        trades.mapNotNull { parts -> journal[parts.first().tradeId]?.let { it to parts.sum } }
 
     val setups: List<ResultGroup<Setup>> =
         resultsBy(noted.mapNotNull { (entry, result) -> entry.setup?.let { it to result } })
@@ -186,9 +212,13 @@ data class Ledger(
     val mistakes: List<ResultGroup<Mistake>> =
         resultsBy(noted.flatMap { (entry, result) -> entry.mistakes.map { it to result } })
 
+    /** Abgeschlossene Trades dieser Gruppe, der neueste zuerst. */
+    fun tradesIn(group: TradeGroup): List<List<Position>> =
+        trades.filter { parts -> journal[parts.first().tradeId]?.let { it in group } == true }.asReversed()
+
     /** Trades, die am Tag [day] mit Verlust endeten. Übungen zählen nicht. */
     fun lossesOn(day: LocalDate, zone: ZoneId): Int = trades.count { parts ->
-        parts.none { it.isExercise } && parts.result < 0 &&
+        parts.none { it.isExercise } && parts.sum < 0 &&
             Instant.ofEpochMilli(parts.maxOf { it.handledAt }).atZone(zone).toLocalDate() == day
     }
 

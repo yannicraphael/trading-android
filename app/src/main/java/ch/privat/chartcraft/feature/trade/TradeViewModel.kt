@@ -1,7 +1,5 @@
 package ch.privat.chartcraft.feature.trade
 
-import ch.privat.chartcraft.data.user.backup.LastBackup
-import ch.privat.chartcraft.domain.Magnet
 import android.database.SQLException
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -16,8 +14,8 @@ import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
-import ch.privat.chartcraft.data.market.MoodRepository
 import ch.privat.chartcraft.data.market.MarketSource
+import ch.privat.chartcraft.data.market.MoodRepository
 import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
 import ch.privat.chartcraft.data.user.AlertRepository
@@ -31,6 +29,7 @@ import ch.privat.chartcraft.data.user.ReplaySession
 import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.TimePoint
+import ch.privat.chartcraft.data.user.backup.LastBackup
 import ch.privat.chartcraft.data.user.closed
 import ch.privat.chartcraft.data.user.follow
 import ch.privat.chartcraft.data.user.inDollars
@@ -48,6 +47,7 @@ import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.IndicatorSettings
+import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderStatus
 import ch.privat.chartcraft.domain.PriceSeries
@@ -311,7 +311,9 @@ class TradeViewModel(
 
     private suspend fun checkAlerts(price: Double) {
         val fired = alerts.check(price).maxByOrNull { it.firedAt ?: 0 } ?: return
-        _state.update { it.copy(notice = TradeNotice.Alerted(fired.price, fired.above)) }
+        val alert = TradeNotice.Alerted(fired.price, fired.above)
+        // Ein geschlossener Trade ist wichtiger. Der Alarm folgt, sobald dessen Meldung weg ist.
+        _state.update { if (it.notice is TradeNotice.Events) it.copy(nextNotice = alert) else it.copy(notice = alert) }
     }
 
     /** [id] ist null bei einem neuen Alarm. */
@@ -356,9 +358,10 @@ class TradeViewModel(
     }
 
     private suspend fun convertToDollars(rate: Double) {
-        val ledger = accounts.ledger(AccountKind.LIVE).first()
-        val change = ledger.inDollars(rate)
-        if (change != LedgerChange()) accounts.save(ledger, change)
+        accounts.edit(AccountKind.LIVE) { ledger ->
+            val change = ledger.inDollars(rate)
+            if (change != LedgerChange()) accounts.save(ledger, change)
+        }
         if (accounts.convertDrawings(rate) && _state.value.mode == AccountKind.LIVE) loadDrawings()
     }
 
@@ -410,8 +413,10 @@ class TradeViewModel(
                 return false
             }
         }
-        val change = ledger.follow(history + PriceSpan(at, price))
-        accounts.save(ledger, change)
+        // Während der Abfrage kann sich das Konto geändert haben, darum zählt sein Stand von jetzt.
+        val change = accounts.edit(AccountKind.LIVE) { current ->
+            current.follow(history + PriceSpan(at, price)).also { accounts.save(current, it) }
+        }
         change.notice(AccountKind.LIVE)?.let { notice -> _state.update { it.copy(notice = notice) } }
         return true
     }
@@ -481,21 +486,22 @@ class TradeViewModel(
         pausePlaying()
         act {
             val candles = archive ?: return@act null
-            val ledger = accounts.ledger(AccountKind.REPLAY).first()
             val cursor = if (time == null) {
                 candles.randomStart()
             } else {
                 candles.dayEnd(candles.indexAt(time).coerceIn(candles.startRange))
             }
-            session = accounts.startReplay(
-                ledger = ledger,
-                dataset = BITCOIN_4H,
-                timeframe = _state.value.replay.zoom.name,
-                time = candles.openTime(cursor),
-                hidden = time == null,
-                previous = session,
-                change = session?.let { ledger.settled(it, candles) } ?: LedgerChange(),
-            )
+            session = accounts.edit(AccountKind.REPLAY) { ledger ->
+                accounts.startReplay(
+                    ledger = ledger,
+                    dataset = BITCOIN_4H,
+                    timeframe = _state.value.replay.zoom.name,
+                    time = candles.openTime(cursor),
+                    hidden = time == null,
+                    previous = session,
+                    change = session?.let { ledger.settled(it, candles) } ?: LedgerChange(),
+                )
+            }
             _state.update { it.withClearChart() }
             showReplay()
             null
@@ -524,7 +530,7 @@ class TradeViewModel(
 
     fun toggleHidden() = act {
         val next = session?.copy(hidden = !_state.value.replay.isHidden) ?: return@act null
-        accounts.save(accounts.ledger(AccountKind.REPLAY).first(), LedgerChange(), next)
+        accounts.edit(AccountKind.REPLAY) { accounts.save(it, LedgerChange(), next) }
         session = next
         showReplay()
         null
@@ -580,8 +586,13 @@ class TradeViewModel(
     private suspend fun reveal(): TradeNotice? {
         val candles = archive ?: return null
         val replay = session ?: return null
+        val notice = accounts.edit(AccountKind.REPLAY) { reveal(it, replay, candles) }
+        showReplay()
+        return notice
+    }
+
+    private suspend fun reveal(before: Ledger, replay: ReplaySession, candles: CandleArchive): TradeNotice? {
         val start = candles.indexAt(replay.currentTime)
-        val before = accounts.ledger(AccountKind.REPLAY).first()
         var ledger = before
         var cursor = start
         var notice: TradeNotice? = null
@@ -605,7 +616,6 @@ class TradeViewModel(
         val changes = LedgerChange(ledger.orders - before.orders.toSet(), ledger.positions - before.positions.toSet())
         accounts.save(before, changes, next)
         session = next
-        showReplay()
         if (notice != null || changes.isEvent) _state.update { it.copy(ticket = null, edit = null) }
         return notice
     }
@@ -667,57 +677,73 @@ class TradeViewModel(
         val mode = _state.value.mode
         val price = if (mode == AccountKind.LIVE) freshPrice() else _state.value.price
         if (price == null) return@act TradeNotice.Text(R.string.order_no_price)
-        val ledger = accounts.ledger(mode).first()
+        accounts.edit(mode) { submit(ticket, it, price) }
+    }
+
+    private suspend fun submit(ticket: Ticket, ledger: Ledger, price: Double): TradeNotice? {
+        val mode = ledger.account.kind
         // Während das Blatt offen war, kann eine andere Position mit Verlust geschlossen haben.
-        if (ledger.isHalted(_state.value.lossLimit, now())) return@act TradeNotice.Text(R.string.loss_halt_short)
+        if (ledger.isHalted(_state.value.lossLimit, now())) return TradeNotice.Text(R.string.loss_halt_short)
         // Der Kurs kann sich seit der letzten Anzeige bewegt haben.
         val rate = _state.value.rate
-        val request = ticket.check(ledger, price, rate).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
+        val request = ticket.check(ledger, price, rate).request ?: return TradeNotice.Text(R.string.order_price_moved)
         val replay = session.takeIf { mode == AccountKind.REPLAY }
-        val at = if (replay == null) now() else _state.value.replay.time ?: return@act null
+        val at = if (replay == null) now() else _state.value.replay.time ?: return null
         val id = accounts.place(ledger, request, price, at, replay?.id, rate.takeIf { mode == AccountKind.LIVE })
-            ?: return@act TradeNotice.Text(R.string.order_no_money)
+            ?: return TradeNotice.Text(R.string.order_no_money)
         closeSheet()
-        if (request.trigger == null) TradeNotice.Done(R.string.order_done, id) else TradeNotice.Done(R.string.order_waiting)
+        return if (request.trigger == null) {
+            TradeNotice.Done(R.string.order_done, id)
+        } else {
+            TradeNotice.Done(R.string.order_waiting)
+        }
     }
 
     fun cancelOrder(kind: AccountKind, orderId: String) = act {
-        val ledger = accounts.ledger(kind).first()
-        val order = ledger.pending.find { it.id == orderId } ?: return@act TradeNotice.Text(R.string.order_gone)
         val at = timeOf(kind) ?: return@act null
-        accounts.save(ledger, LedgerChange(listOf(order.copy(status = OrderStatus.CANCELLED, doneAt = at))))
-        TradeNotice.Cancelled(order)
+        accounts.edit(kind) { ledger ->
+            val order = ledger.pending.find { it.id == orderId } ?: return@edit TradeNotice.Text(R.string.order_gone)
+            accounts.save(ledger, LedgerChange(listOf(order.copy(status = OrderStatus.CANCELLED, doneAt = at))))
+            TradeNotice.Cancelled(order)
+        }
     }
 
     /** Holt den zuletzt gelöschten Auftrag zurück, sofern sein Geld noch frei ist. */
     fun restoreOrder() {
         val order = (_state.value.notice as? TradeNotice.Cancelled)?.order ?: return
         act {
-            val ledger = AccountKind.entries.map { accounts.ledger(it).first() }.find { it.account.id == order.accountId }
-            if (ledger == null || ledger.available < order.reserved) return@act TradeNotice.Text(R.string.order_not_restored)
-            accounts.save(ledger, LedgerChange(listOf(order)))
-            TradeNotice.Done(R.string.order_restored)
+            val kind = AccountKind.entries.find { accounts.ledger(it).first().account.id == order.accountId }
+                ?: return@act TradeNotice.Text(R.string.order_not_restored)
+            accounts.edit(kind) { ledger ->
+                if (ledger.available < order.reserved) return@edit TradeNotice.Text(R.string.order_not_restored)
+                accounts.save(ledger, LedgerChange(listOf(order)))
+                TradeNotice.Done(R.string.order_restored)
+            }
         }
     }
 
-    /** Schliesst zum aktuellen Kurs. Live zählt vorher, ob inzwischen eine Marke erreicht wurde. */
-    /** Schliesst die Position oder mit [share] unter 1 nur einen Teil davon. */
+    /**
+     * Schliesst die Position zum aktuellen Kurs oder mit [share] unter 1 nur einen Teil davon. Live zählt vorher, ob
+     * inzwischen eine Marke erreicht wurde.
+     */
     fun closePosition(kind: AccountKind, positionId: String, share: Double = 1.0) = act {
         val price = if (kind == AccountKind.LIVE) freshPrice() else _state.value.priceOf(kind)
         if (price == null || (kind == AccountKind.LIVE && !checkLive(price))) {
             return@act TradeNotice.Text(R.string.order_no_price)
         }
-        val ledger = accounts.ledger(kind).first()
-        val position = ledger.open.find { it.id == positionId } ?: return@act TradeNotice.Text(R.string.order_already_closed)
         val at = timeOf(kind) ?: return@act null
-        val change = if (share < 1) {
-            ledger.closePart(position, share, price, at)
-        } else {
-            LedgerChange(positions = listOf(position.closed(price, ExitReason.MANUAL, at)))
+        accounts.edit(kind) { ledger ->
+            val position = ledger.open.find { it.id == positionId }
+                ?: return@edit TradeNotice.Text(R.string.order_already_closed)
+            val change = if (share < 1) {
+                ledger.closePart(position, share, price, at)
+            } else {
+                LedgerChange(positions = listOf(position.closed(price, ExitReason.MANUAL, at)))
+            }
+            accounts.save(ledger, change)
+            _state.update { it.copy(edit = null) }
+            change.notice(kind)
         }
-        accounts.save(ledger, change)
-        _state.update { it.copy(edit = null) }
-        change.notice(kind)
     }
 
     /** Zeigt die Position im Chart, damit sich ihre Marken dort ziehen lassen. */
@@ -741,17 +767,18 @@ class TradeViewModel(
         val price = (if (mode == AccountKind.LIVE) freshPrice() else _state.value.price)
             ?: return@act TradeNotice.Text(R.string.order_no_price)
         if (mode == AccountKind.LIVE && !checkLive(price)) return@act TradeNotice.Text(R.string.order_no_price)
-        val ledger = accounts.ledger(mode).first()
-        val position = ledger.open.find { it.id == edit.positionId }
-            ?: return@act TradeNotice.Text(R.string.order_already_closed)
-        val changed = position.copy(
-            stopLoss = NumberFormat.parsePrice(edit.stopLoss),
-            takeProfit = NumberFormat.parsePrice(edit.takeProfit),
-        )
-        if (!changed.marks.isValidAt(price)) return@act TradeNotice.Text(R.string.order_price_moved)
-        accounts.save(ledger, LedgerChange(positions = listOf(changed)))
-        closeSheet()
-        TradeNotice.Done(R.string.marks_saved)
+        accounts.edit(mode) { ledger ->
+            val position = ledger.open.find { it.id == edit.positionId }
+                ?: return@edit TradeNotice.Text(R.string.order_already_closed)
+            val changed = position.copy(
+                stopLoss = NumberFormat.parsePrice(edit.stopLoss),
+                takeProfit = NumberFormat.parsePrice(edit.takeProfit),
+            )
+            if (!changed.marks.isValidAt(price)) return@edit TradeNotice.Text(R.string.order_price_moved)
+            accounts.save(ledger, LedgerChange(positions = listOf(changed)))
+            closeSheet()
+            TradeNotice.Done(R.string.marks_saved)
+        }
     }
 
     /** Eine im Chart gezogene Marke schreibt ihren Preis ins offene Blatt. */
@@ -780,13 +807,13 @@ class TradeViewModel(
     // Konto
 
     fun deposit(kind: AccountKind, amount: Double) = act {
-        accounts.deposit(accounts.ledger(kind).first(), amount)
+        accounts.edit(kind) { accounts.deposit(it, amount) }
         TradeNotice.Done(R.string.deposit_done)
     }
 
     fun restart(kind: AccountKind) = act {
         pausePlaying()
-        accounts.restart(accounts.ledger(kind).first())
+        accounts.edit(kind) { accounts.restart(it) }
         TradeNotice.Done(R.string.restart_done)
     }
 
@@ -1007,7 +1034,7 @@ class TradeViewModel(
 
     // Gemeinsames
 
-    fun dismissNotice() = _state.update { it.copy(notice = null) }
+    fun dismissNotice() = _state.update { it.copy(notice = it.nextNotice, nextNotice = null) }
 
     private fun show(textRes: Int) = _state.update { it.copy(notice = TradeNotice.Text(textRes)) }
 
