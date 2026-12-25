@@ -7,7 +7,7 @@ package ch.privat.chartcraft.domain
 /** Live handelt zum heutigen Kurs, Replay auf der Kursgeschichte und in den Übungen. */
 enum class AccountKind { LIVE, REPLAY }
 
-/** Spielgeld in der Währung der Kurse: Live-Kurse sind in Franken, die Kursgeschichte ist in Dollar. */
+/** Währung des Spielgelds. Kurse sind immer in Dollar. */
 enum class Currency { CHF, USD }
 
 val AccountKind.currency: Currency

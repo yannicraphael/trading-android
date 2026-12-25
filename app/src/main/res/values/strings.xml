@@ -67,7 +67,7 @@
     <string name="tab_knowledge">Wissen</string>
     <string name="mode_live">Live</string>
     <string name="mode_replay">Replay</string>
-    <string name="market_pair">BTC/%1$s</string>
+    <string name="market_pair">BTC/USD</string>
     <string name="range_day">24h</string>
     <string name="range_week">7T</string>
     <string name="range_month">30T</string>
@@ -191,12 +191,14 @@
     <string name="quiz_finished">Das waren alle Fragen zu diesem Kapitel.</string>
     <string name="quiz_again">Nochmals von vorn</string>
     <string name="source_coingecko">Powered by CoinGecko</string>
-    <string name="source_bitpanda">Kurse von Bitpanda Fusion</string>
+    <string name="source_bitpanda">Kurse von Bitpanda Fusion, Wechselkurs: Powered by CoinGecko</string>
+    <string name="source_bitpanda_converted">Kurs von Bitpanda Fusion in Dollar umgerechnet, Kerzen: Powered by CoinGecko</string>
+    <string name="trade_in_francs">Dieser Trade ist von vor der Umstellung auf Dollar. Seine Kurse stehen in Franken.</string>
     <string name="market_offline">Keine Verbindung zum Kursanbieter. Prüfe dein Internet.</string>
     <string name="market_too_many">Zu viele Abfragen in kurzer Zeit. In einer Minute geht es weiter.</string>
     <string name="market_key_rejected">Bitpanda hat den Schlüssel abgelehnt. Vielleicht ist er abgelaufen oder unvollständig kopiert.</string>
     <string name="market_right_missing">Dem Schlüssel fehlt das Recht «Read». Erstelle bei Bitpanda einen neuen und kreuze nur «Read» an.</string>
-    <string name="market_pair_missing">Der Kursanbieter liefert Bitcoin zurzeit nicht in Franken.</string>
+    <string name="market_pair_missing">Der Kursanbieter liefert Bitcoin zurzeit nicht.</string>
     <string name="market_unreadable">Der Kursanbieter hat eine unerwartete Antwort geschickt. Versuche es später nochmals.</string>
     <string name="order_done">Die Position ist eröffnet.</string>
     <string name="order_already_closed">Diese Position ist schon geschlossen.</string>

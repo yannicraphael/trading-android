@@ -80,7 +80,6 @@ import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceChange
 import ch.privat.chartcraft.domain.PriceSeries
-import ch.privat.chartcraft.domain.currency
 import ch.privat.chartcraft.domain.points
 import ch.privat.chartcraft.domain.withPrice
 import ch.privat.chartcraft.feature.simulator.IndicatorSheet
@@ -348,7 +347,7 @@ private fun Header(state: TradeUiState, actions: TradeActions) {
     Row(Modifier.padding(start = Spacing.l, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.market_pair, state.mode.currency.name),
+                text = stringResource(R.string.market_pair),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -624,7 +623,11 @@ private fun Messages(state: TradeUiState, actions: TradeActions) {
                 stringResource(
                     when (state.live.source) {
                         MarketSource.COINGECKO -> R.string.source_coingecko
-                        MarketSource.BITPANDA -> R.string.source_bitpanda
+                        MarketSource.BITPANDA -> if (state.live.price?.isConverted == true) {
+                            R.string.source_bitpanda_converted
+                        } else {
+                            R.string.source_bitpanda
+                        }
                     },
                 ),
                 state.live.price?.let { stringResource(R.string.price_time, DateFormat.minute(it.time)) },
@@ -781,6 +784,7 @@ private fun SheetArea(state: TradeUiState, actions: TradeActions, modifier: Modi
             ticket = state.ticket,
             ledger = ledger,
             price = price,
+            rate = state.rate,
             canUseLeverage = state.canUseLeverage,
             onChange = actions.onChangeTicket,
             onOpenChapter = actions.onOpenChapter,

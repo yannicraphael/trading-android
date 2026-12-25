@@ -53,3 +53,9 @@ fun SavedDrawing.movedTo(
     }
     return copy(anchorsJson = moved.toJson())
 }
+
+/** Rechnet die Punkte von Franken in Dollar um. [rate] ist der Wert eines Dollars in Franken. */
+fun SavedDrawing.inDollars(rate: Double): SavedDrawing = copy(
+    anchorsJson = timePoints()?.map { it.copy(price = it.price / rate) }?.toJson() ?: anchorsJson,
+    inDollars = true,
+)

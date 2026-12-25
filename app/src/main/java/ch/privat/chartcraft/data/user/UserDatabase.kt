@@ -203,10 +203,16 @@ private val TRADE_RANGE = object : Migration(6, 7) {
     }
 }
 
-/** Version 8 merkt sich das bezahlte Funding. Alte Trades behalten so genau ihr Ergebnis. */
+/**
+ * Version 8 merkt sich das bezahlte Funding und den Wechselkurs. Alte Trades behalten so genau ihr Ergebnis. Kurse in
+ * Franken rechnet erst [inDollars] um, denn hier ist der Wechselkurs nicht bekannt.
+ */
 private val FUNDING = object : Migration(7, 8) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE `position` ADD COLUMN `funding` REAL NOT NULL DEFAULT 0")
+        connection.execSQL("ALTER TABLE `position` ADD COLUMN `rate` REAL")
+        connection.execSQL("ALTER TABLE `trade_order` ADD COLUMN `rate` REAL")
+        connection.execSQL("ALTER TABLE `chart_drawing` ADD COLUMN `inDollars` INTEGER NOT NULL DEFAULT 0")
     }
 }
 

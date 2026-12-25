@@ -64,9 +64,10 @@ class AccountRepository(
         price: Double,
         at: Long = now(),
         replayId: String? = null,
+        rate: Double? = null,
     ): String? {
         val id = newId()
-        val change = ledger.place(request, price, at, id, replayId) ?: return null
+        val change = ledger.place(request, price, at, id, replayId, rate) ?: return null
         save(ledger, change)
         return id
     }
@@ -127,8 +128,15 @@ class AccountRepository(
     /** Zeichnungen eines Replays oder mit null jene am Live-Markt, die älteste zuerst. */
     suspend fun drawings(replayId: String?): List<SavedDrawing> = dao.drawings(replayId)
 
+    /** Rechnet Zeichnungen im Live-Chart um, die noch in Franken stehen. false, wenn es keine gab. */
+    suspend fun convertDrawings(rate: Double): Boolean {
+        val old = dao.drawings(null).filter { !it.inDollars }
+        old.forEach { dao.saveDrawing(it.inDollars(rate)) }
+        return old.isNotEmpty()
+    }
+
     fun newDrawing(replayId: String?, tool: DrawingTool, points: List<TimePoint>, style: DrawingStyle?) =
-        SavedDrawing(newId(), replayId, tool.name, points.toJson(), now(), styleJson = style?.toJson())
+        SavedDrawing(newId(), replayId, tool.name, points.toJson(), now(), styleJson = style?.toJson(), inDollars = true)
 
     /** Dieselbe Zeichnung nochmals, unter eigener ID und immer beweglich. */
     fun copyOf(drawing: SavedDrawing) = drawing.copy(id = newId(), updatedAt = now(), locked = false)

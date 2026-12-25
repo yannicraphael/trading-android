@@ -6,8 +6,11 @@ import ch.privat.chartcraft.domain.PriceSpan
 /** Zeitraum des Live-Charts. */
 enum class ChartRange { DAY, WEEK, MONTH, YEAR }
 
-/** Bitcoin-Kurs in Franken. */
-data class LivePrice(val price: Double, val time: Long)
+/**
+ * Bitcoin-Kurs in Dollar. [francs] ist der Wert eines Dollars in Franken, mit ihm rechnet das Live-Konto.
+ * [isConverted]: Der Anbieter nennt nur einen Kurs in Franken, der Dollar-Kurs ist umgerechnet.
+ */
+data class LivePrice(val price: Double, val time: Long, val francs: Double, val isConverted: Boolean = false)
 
 enum class MarketSource { COINGECKO, BITPANDA }
 

@@ -48,7 +48,6 @@ import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.domain.NumberFormat
-import ch.privat.chartcraft.domain.currency
 import ch.privat.chartcraft.feature.book.BookViewModel
 import ch.privat.chartcraft.feature.book.Chapter
 import ch.privat.chartcraft.ui.components.DirectionLabel
@@ -202,7 +201,7 @@ private fun PriceCard(live: LiveState, onClick: () -> Unit) = Card(
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            CardText(stringResource(R.string.market_pair, AccountKind.LIVE.currency.name))
+            CardText(stringResource(R.string.market_pair))
             LimitedFontScale { NumberText(NumberFormat.price(live.price?.price), style = ChartCraftTheme.numbers.large) }
             live.change?.let { Change(it, live.range) }
         }

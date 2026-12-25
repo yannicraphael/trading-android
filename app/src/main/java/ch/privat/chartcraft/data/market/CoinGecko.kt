@@ -18,7 +18,7 @@ private val json = Json { ignoreUnknownKeys = true }
 @Serializable
 private data class PriceAnswer(val bitcoin: Price) {
     @Serializable
-    data class Price(val chf: Double, @SerialName("last_updated_at") val updatedAt: Long)
+    data class Price(val usd: Double, val chf: Double, @SerialName("last_updated_at") val updatedAt: Long)
 }
 
 @Serializable
@@ -29,9 +29,10 @@ class CoinGecko(private val get: HttpGet) : MarketData {
     override val source = MarketSource.COINGECKO
 
     override suspend fun price(): LivePrice {
-        val url = "$BASE/simple/price?ids=bitcoin&vs_currencies=chf&include_last_updated_at=true"
+        val url = "$BASE/simple/price?ids=bitcoin&vs_currencies=usd,chf&include_last_updated_at=true"
         val answer = parse { json.decodeFromString<PriceAnswer>(get(url, emptyMap())) }.bitcoin
-        return LivePrice(answer.chf, answer.updatedAt * 1000)
+        if (answer.usd <= 0 || answer.chf <= 0) throw MarketException(MarketProblem.UNREADABLE)
+        return LivePrice(answer.usd, answer.updatedAt * 1000, francs = answer.chf / answer.usd)
     }
 
     override suspend fun candles(range: ChartRange): PriceSeries {
@@ -43,7 +44,7 @@ class CoinGecko(private val get: HttpGet) : MarketData {
         }
         return parse {
             val rows = json.decodeFromString<List<List<Double>>>(
-                get("$BASE/coins/bitcoin/ohlc?vs_currency=chf&days=$days", emptyMap()),
+                get("$BASE/coins/bitcoin/ohlc?vs_currency=usd&days=$days", emptyMap()),
             )
             PriceSeries(
                 candles = rows.map { (_, open, high, low, close) -> Candle(open, high, low, close, volume = 0) },
@@ -59,7 +60,7 @@ class CoinGecko(private val get: HttpGet) : MarketData {
         val days = ((now - since) / DAY_MS + 1).coerceIn(1, MAX_DAYS)
         return parse {
             json.decodeFromString<ChartAnswer>(
-                get("$BASE/coins/bitcoin/market_chart?vs_currency=chf&days=$days", emptyMap()),
+                get("$BASE/coins/bitcoin/market_chart?vs_currency=usd&days=$days", emptyMap()),
             ).prices.map { (time, price) -> PriceSpan(time.toLong(), price) }
         }.filter { it.time > since }
     }

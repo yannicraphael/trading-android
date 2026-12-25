@@ -79,6 +79,7 @@ internal fun OrderSheet(
     ticket: Ticket,
     ledger: Ledger,
     price: Double,
+    rate: Double,
     canUseLeverage: Boolean,
     onChange: (Ticket) -> Unit,
     onOpenChapter: (chapterId: String) -> Unit,
@@ -86,7 +87,7 @@ internal fun OrderSheet(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val check = ticket.check(ledger, price)
+    val check = ticket.check(ledger, price, rate)
     Sheet(
         modifier = modifier,
         header = {

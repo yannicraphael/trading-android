@@ -115,8 +115,8 @@ data class TicketCheck(
     val request: OrderRequest?,
 )
 
-/** Rechnet das Blatt beim Kurs [price] durch. */
-fun Ticket.check(ledger: Ledger, price: Double): TicketCheck {
+/** Rechnet das Blatt beim Kurs [price] durch. [rate] ist der Wert eines Dollars in der Währung des Kontos. */
+fun Ticket.check(ledger: Ledger, price: Double, rate: Double = 1.0): TicketCheck {
     val triggerPrice = NumberFormat.parsePrice(trigger)?.takeIf { it > 0 }
     val entry = if (type == OrderType.MARKET) price else triggerPrice
     val stop = NumberFormat.parsePrice(stopLoss)
@@ -134,17 +134,18 @@ fun Ticket.check(ledger: Ledger, price: Double): TicketCheck {
     val stopError = if (stopLoss.isBlank()) null else markError(stop, entry, liquidation, isStop = true)
     val targetError = if (takeProfit.isBlank()) null else markError(target, entry, liquidation, isStop = false)
 
-    val risk = ledger.balance * riskShare
+    val risk = ledger.balance / rate * riskShare
+    val available = ledger.available / rate
     val quantity = when {
         entry == null || stopError != null -> 0.0
-        stop != null -> sizeForRisk(risk, entry, stop, ledger.available, leverage)
-        else -> affordable(ledger.available * marginShare, entry, leverage)
+        stop != null -> sizeForRisk(risk, entry, stop, available, leverage)
+        else -> affordable(available * marginShare, entry, leverage)
     }
     fun resultAt(exit: Double?): Double? =
         if (entry == null || exit == null || quantity <= 0) {
             null
         } else {
-            profit(direction, quantity, entry, exit) - quantity * (entry + exit) * FEE_RATE
+            (profit(direction, quantity, entry, exit) - quantity * (entry + exit) * FEE_RATE) * rate
         }
     val waitingPrice = triggerPrice.takeIf { type != OrderType.MARKET }
     val request = OrderRequest(type, direction, quantity, leverage, waitingPrice, stop, target)
@@ -155,10 +156,10 @@ fun Ticket.check(ledger: Ledger, price: Double): TicketCheck {
         takeProfit = target,
         hasStop = stopLoss.isNotBlank(),
         quantity = quantity,
-        margin = if (entry == null) 0.0 else margin(quantity, entry, leverage),
+        margin = if (entry == null) 0.0 else margin(quantity, entry, leverage) * rate,
         liquidation = liquidation,
         // Ohne Stop-Loss ist bei der Liquidation die ganze Margin samt Kaufgebühr weg.
-        loss = if (stop != null) resultAt(stop) else entry?.let { -costOf(quantity, it, leverage) },
+        loss = if (stop != null) resultAt(stop) else entry?.let { -costOf(quantity, it, leverage) * rate },
         gain = resultAt(target).takeIf { targetError == null },
         riskReward = if (entry != null && stop != null && target != null && stopError == null && targetError == null) {
             abs(target - entry) / abs(entry - stop)
@@ -180,8 +181,8 @@ fun Ticket.check(ledger: Ledger, price: Double): TicketCheck {
         } else {
             null
         },
-        fee = 2 * quantity * (entry ?: 0.0) * FEE_RATE,
-        funding = fundingPerDay(direction, leverage, quantity, entry ?: 0.0),
+        fee = 2 * quantity * (entry ?: 0.0) * FEE_RATE * rate,
+        funding = fundingPerDay(direction, leverage, quantity, entry ?: 0.0) * rate,
         request = request.takeIf { isComplete },
     )
 }

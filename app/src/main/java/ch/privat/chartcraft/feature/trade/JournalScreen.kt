@@ -40,6 +40,7 @@ import ch.privat.chartcraft.data.user.JournalEntry
 import ch.privat.chartcraft.data.user.MAX_NOTE_LENGTH
 import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.best
+import ch.privat.chartcraft.data.user.isInFrancs
 import ch.privat.chartcraft.data.user.isOpen
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.resultAt
@@ -185,6 +186,7 @@ fun JournalScreen(
                 },
             )
             TradeRange(position, position.result ?: price?.let(position::resultAt), ledger.currency)
+            if (position.isInFrancs) Note(stringResource(R.string.trade_in_francs))
             if (series != null) {
                 StateContainer(series, onRetryChart, { SkeletonBlock(ChartSize) }) {
                     TradeChart(it, position, hideDate = state.hidesDate(position))

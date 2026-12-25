@@ -31,7 +31,9 @@ import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.TimePoint
 import ch.privat.chartcraft.data.user.closed
 import ch.privat.chartcraft.data.user.follow
+import ch.privat.chartcraft.data.user.inDollars
 import ch.privat.chartcraft.data.user.isExercise
+import ch.privat.chartcraft.data.user.isInFrancs
 import ch.privat.chartcraft.data.user.marks
 import ch.privat.chartcraft.data.user.movedTo
 import ch.privat.chartcraft.data.user.toDrawing
@@ -236,9 +238,9 @@ class TradeViewModel(
     private fun updateLive(change: (LiveState) -> LiveState) = _state.update { it.copy(live = change(it.live)) }
 
     private suspend fun refresh() {
-        val price = loadPrice() ?: return
-        loadCandles()
         try {
+            val price = loadPrice() ?: return
+            loadCandles()
             checkLive(price)
         } catch (e: SQLException) {
             Log.e("ChartCraft", "Konto nicht gespeichert", e)
@@ -251,6 +253,8 @@ class TradeViewModel(
 
     private suspend fun loadPrice(): Double? = try {
         val price = market.price()
+        // Vor der Anzeige, sonst stünden Marken in Franken im Chart in Dollar.
+        convertToDollars(price.francs)
         pricedAt = now()
         updateLive { it.copy(price = price, problem = null) }
         price.price
@@ -258,6 +262,13 @@ class TradeViewModel(
         Log.w("ChartCraft", "Kein Kurs", e)
         updateLive { it.copy(problem = e.problem) }
         null
+    }
+
+    private suspend fun convertToDollars(rate: Double) {
+        val ledger = accounts.ledger(AccountKind.LIVE).first()
+        val change = ledger.inDollars(rate)
+        if (change != LedgerChange()) accounts.save(ledger, change)
+        if (accounts.convertDrawings(rate) && _state.value.mode == AccountKind.LIVE) loadDrawings()
     }
 
     private fun loadCandles() {
@@ -551,10 +562,11 @@ class TradeViewModel(
         if (price == null) return@act TradeNotice.Text(R.string.order_no_price)
         val ledger = accounts.ledger(mode).first()
         // Der Kurs kann sich seit der letzten Anzeige bewegt haben.
-        val request = ticket.check(ledger, price).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
+        val rate = _state.value.rate
+        val request = ticket.check(ledger, price, rate).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
         val replay = session.takeIf { mode == AccountKind.REPLAY }
         val at = if (replay == null) now() else _state.value.replay.time ?: return@act null
-        val id = accounts.place(ledger, request, price, at, replay?.id)
+        val id = accounts.place(ledger, request, price, at, replay?.id, rate.takeIf { mode == AccountKind.LIVE })
             ?: return@act TradeNotice.Text(R.string.order_no_money)
         closeSheet()
         if (request.trigger == null) TradeNotice.Done(R.string.order_done, id) else TradeNotice.Done(R.string.order_waiting)
@@ -678,7 +690,7 @@ class TradeViewModel(
 
     /** Kursverlauf rund um einen Trade. null, wenn es zu ihm keinen gibt. */
     suspend fun reviewSeries(position: Position): LoadState<PriceSeries>? {
-        if (position.isExercise) return null
+        if (position.isExercise || position.isInFrancs) return null
         return try {
             if (position.replayId == null) {
                 rangeFor(position.openedAt, now())?.let { LoadState.Ready(market.candles(it)) }
@@ -853,7 +865,8 @@ class TradeViewModel(
         if (mode == AccountKind.REPLAY && session == null) return
         viewModelScope.launch {
             try {
-                val drawings = accounts.drawings(drawingKey())
+                // Zeichnungen in Franken warten auf den ersten Kurs, erst dann lassen sie sich umrechnen.
+                val drawings = accounts.drawings(drawingKey()).filter { mode == AccountKind.REPLAY || it.inDollars }
                 _state.update { if (it.mode == mode) it.copy(drawings = drawings) else it }
             } catch (e: SQLException) {
                 // Der Chart bleibt auch ohne Zeichnungen brauchbar.

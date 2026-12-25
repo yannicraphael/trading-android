@@ -13,7 +13,7 @@ private const val MAX_WITH_MARKS = 2
 internal fun TradeUiState.priceLines(): List<PriceLine> {
     val ledger = ledger ?: return emptyList()
     val price = price ?: return emptyList()
-    ticket?.let { return it.lines(it.check(ledger, price)) }
+    ticket?.let { return it.lines(it.check(ledger, price, rate)) }
     edit?.let { open ->
         val position = ledger.open.find { it.id == open.positionId } ?: return emptyList()
         return position.copy(

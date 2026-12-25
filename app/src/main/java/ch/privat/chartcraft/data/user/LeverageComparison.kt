@@ -24,12 +24,12 @@ fun Position.leverageComparison(): List<LeverageResult> {
         } else {
             val liquidation = liquidationPrice(direction, entry, other)
             val isLiquidated = (extreme - liquidation) * direction.sign <= 0
-            val size = margin * other / entry
+            val size = margin * other / (entry * money)
             val same = copy(
                 quantity = size,
                 leverage = other,
                 liquidationPrice = liquidation,
-                funding = fundingBetween(direction, other, size, entry, openedAt, end),
+                funding = fundingBetween(direction, other, size, entry, openedAt, end) * money,
             )
             val price = if (isLiquidated) liquidation else checkNotNull(exit)
             val reason = if (isLiquidated) ExitReason.LIQUIDATION else null

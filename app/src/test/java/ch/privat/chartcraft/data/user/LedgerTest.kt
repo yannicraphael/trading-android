@@ -190,4 +190,38 @@ class LedgerTest {
         assertEquals(150L, still.positions.single().checkedUntil)
         assertEquals(false, still.isEvent)
     }
+
+    /** Kurse in Dollar, Konto in Franken: Ein Dollar ist hier 0.8 Franken wert. */
+    @Test
+    fun kontoInFrankenRechnetDollarUm() {
+        val request = market.copy(leverage = 10)
+        val open = empty.with(checkNotNull(empty.place(request, 100.0, 100, "a", rate = 0.8)))
+        val position = open.open.single()
+        assertEquals(80.0, position.margin, 1e-9)
+        assertEquals(40.0, checkNotNull(position.risk), 1e-9)
+        assertEquals(100.0, position.entry, 0.0)
+        val done = open.after(100.0, 111.0, 99.0, 104.0).closed.single()
+        assertEquals((100 - 2.1) * 0.8, checkNotNull(done.result), 1e-9)
+        val waiting = request.copy(type = OrderType.LIMIT, trigger = 98.0)
+        val order = empty.with(checkNotNull(empty.place(waiting, 100.0, 100, "b", rate = 0.8)))
+        assertEquals((98 + 0.98) * 0.8, order.reserved, 1e-9)
+        assertEquals(78.4, order.after(100.0, 101.0, 97.0, 99.0).open.single().margin, 1e-9)
+    }
+
+    @Test
+    fun offeneTradesInFrankenWerdenZuDollar() {
+        val old = empty.placed(market.copy(leverage = 5)).placed(market.copy(type = OrderType.LIMIT, trigger = 98.0), "b")
+        val new = old.with(old.inDollars(0.8))
+        val (before, after) = old.open.single() to new.open.single()
+        assertEquals(125.0, after.entry, 1e-9)
+        assertEquals(118.75, checkNotNull(after.stopLoss), 1e-9)
+        assertEquals(checkNotNull(before.liquidationPrice) / 0.8, checkNotNull(after.liquidationPrice), 1e-9)
+        assertEquals("gleiches Ergebnis in Franken", before.resultAt(104.0), after.resultAt(130.0), 1e-9)
+        assertEquals(checkNotNull(before.risk), checkNotNull(after.risk), 1e-9)
+        assertEquals(old.available, new.available, 1e-9)
+        assertEquals(122.5, checkNotNull(new.pending.single().triggerPrice), 1e-9)
+        assertEquals("nur einmal", LedgerChange(), new.inDollars(0.8))
+        val closed = old.after(100.0, 111.0, 99.0, 104.0)
+        assertTrue(closed.inDollars(0.8).positions.isEmpty())
+    }
 }

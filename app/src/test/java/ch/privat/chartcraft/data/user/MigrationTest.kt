@@ -276,6 +276,7 @@ class MigrationTest {
             val data = database.backup().readAll()
             assertEquals(listOf(position("l1", "LIVE-1", "BTC", Direction.LONG, 0.5)), data.positions)
             assertEquals(listOf(true), data.drawings.map { it.haltsReplay })
+            assertEquals(listOf(false), data.drawings.map { it.inDollars })
         } finally {
             database.close()
         }
@@ -298,6 +299,7 @@ class MigrationTest {
         try {
             val trade = database.backup().readAll().positions.single()
             assertEquals(0.0, trade.funding, 0.0)
+            assertTrue("Kurse bleiben in Franken", trade.isInFrancs)
             assertEquals(5 - 0.05 - 0.055, checkNotNull(trade.result), 1e-9)
             assertEquals(111.0, checkNotNull(trade.highest), 0.0)
         } finally {

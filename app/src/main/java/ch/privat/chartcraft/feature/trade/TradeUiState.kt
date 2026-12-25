@@ -93,6 +93,9 @@ data class TradeUiState(
 
     val price: Double? get() = priceOf(mode)
 
+    /** Wert eines Dollars in der Währung des gewählten Kontos. */
+    val rate: Double get() = if (mode == AccountKind.LIVE) live.price?.francs ?: 1.0 else 1.0
+
     /** Gehandelt wird nur mit einem aktuellen Kurs. */
     val canTrade: Boolean
         get() = ledger != null && price != null && (mode == AccountKind.REPLAY || live.problem == null)
