@@ -11,4 +11,4 @@
 9. Später: Stop-Loss und Take-Profit im Chart ziehen, Notiz pro Trade (ändert die Datenbank), Übungen mit 4-Stunden-Kerzen, Zeichnen im Live-Chart, weitere Kryptowährungen im Demokonto.
 10. `CLAUDE.md`, Abschnitt 1: Kernfunktionen und «Daten nur lokal» passen nicht mehr ganz, weil die App für Live-Kurse das Internet braucht. In einem eigenen PR anpassen.
 11. Bitpanda Fusion ist nur mit Antworten aus der Anleitung getestet. Ob es Bitcoin dort in Franken gibt, zeigt erst Yannics Schlüssel. `[VERIFY IN CODE]`
-12. Redesign v2, Welle 1 gemäss `docs/brief-redesign-v2.md`: Offen sind die Fragen F1 bis F4 (USE, Aufteilung des Demokontos, Währung im Replay, Test des Bitpanda-Schlüssels). Danach folgen die PRs 1.1 bis 1.5. Vor Welle 2 kommt eine Ergänzung des Briefs mit Farben, Formen und Screens.
+12. Redesign v2, Welle 1 gemäss `docs/brief-redesign-v2.md`: PRs 1.1 bis 1.4. Offen ist nur Yannics Test des Bitpanda-Schlüssels. Vor Welle 2 kommt eine Ergänzung des Briefs mit Farben, Formen und Screens.

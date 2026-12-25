@@ -2,10 +2,10 @@
 
 Stand: 25.12.2026. Grundlage: Yannics Auftrag vom 25.12.2026, `docs/audit-redesign-v2.md`, Code von 0.1.107. Dieses Dokument ändert keinen App-Code.
 
-**So liest du es:** Kapitel 0, 1 und 6 sind für Yannic. Die Kapitel 2 bis 5 sind die technische Vorgabe für die Pull Requests.
+**So liest du es:** Kapitel 0, 1 und 5 sind für Yannic. Die Kapitel 2 bis 4 sind die technische Vorgabe für die Pull Requests.
 
 **Belegstand**
-- **Nachgerechnet:** Die 4-Stunden-Kerzen sind neu aus den Minutendaten erstellt und stimmen in allen 32'827 Zeilen überein. Der Datenbank-Umbau aus 3.3 lief mit 300 erfundenen Trades in SQLite, Anzahl und Ergebnis pro Konto blieben gleich. Der Kotlin-Code in 2.2 und 5.2 ist kompiliert und mit den Tabellen dort ausgeführt.
+- **Nachgerechnet:** Die 4-Stunden-Kerzen sind neu aus den Minutendaten erstellt und stimmen in allen 32'827 Zeilen überein. Der Datenbank-Umbau aus 2.3 lief mit 300 erfundenen Trades in SQLite, Anzahl und Ergebnis pro Konto blieben gleich. Der Kotlin-Code in 4.2 ist kompiliert und mit den Beispielen dort ausgeführt.
 - **Nicht geprüft:** Der Umbau in Room selbst, das läuft erst in GitHub Actions. Bitpanda mit einem echten Schlüssel `[VERIFY IN CODE]`.
 
 ---
@@ -18,7 +18,7 @@ Stand: 25.12.2026. Grundlage: Yannics Auftrag vom 25.12.2026, `docs/audit-redesi
 | Bücher | Eigene Lektionen plus Sprung in die eigenen PDFs. Die PDFs bleiben strikt auf dem Gerät, nie im Repo, im Build oder in der Sicherung |
 | Konten | Replay und Live getrennt |
 | Vorgehen | Drei Wellen, jede in mehrere Pull Requests geschnitten. Datenbank, Mechanik und Oberfläche bleiben getrennt |
-| Gestrichen | Zweiter Replay-Chart, geschätztes Delta (Käufe minus Verkäufe) |
+| Gestrichen | Zweiter Replay-Chart, geschätztes Delta (Käufe minus Verkäufe), USE-Analyse (war versehentlich in den Auftrag kopiert) |
 | Geparkt | Feinschliff an bestehenden Screens vor Welle 2 |
 | Bedingung | Offene Fragen zuerst, dann Code |
 
@@ -26,7 +26,7 @@ Stand: 25.12.2026. Grundlage: Yannics Auftrag vom 25.12.2026, `docs/audit-redesi
 
 | Welle | Inhalt | Sichtbar in der App |
 |---|---|---|
-| **1. Datenbasis** | USE, 4-Stunden-Kerzen, Bitpanda, Datenbank v3 mit Sicherung v3 | Fast nichts, nur der Wechsel zwischen Live- und Replay-Konto |
+| **1. Datenbasis** | 4-Stunden-Kerzen, Bitpanda, Datenbank v3 mit Sicherung v3 | Fast nichts, nur der Wechsel zwischen Live- und Replay-Konto |
 | **2. Skelett und Mechanik** | Drei Bereiche, Farben und Formen, Margin, mehrere Positionen, Auftragsblatt, Liquidation | Neues Grundgerüst, Handeln mit Hebel im Replay |
 | **3. Chart und Wissen** | Chart-Fundament und Werkzeuge, Sprung vom Chart ins Kapitel, Lektionen prüfen, PDFs öffnen | Der volle Chart und die Bibliothek |
 
@@ -34,87 +34,19 @@ Stand: 25.12.2026. Grundlage: Yannics Auftrag vom 25.12.2026, `docs/audit-redesi
 
 ---
 
-## 1. Offene Fragen vor dem ersten Code
+## 1. Fragen vor dem ersten Code
 
-| Nr. | Frage | Empfehlung | Blockiert |
-|---|---|---|---|
-| **F1** | Stimmt die Definition von USE in Kapitel 2? | Unberührtes Hoch oder Tief, bereinigt schon beim Berühren | PR 1.5 |
-| **F2** | Was passiert mit deinem heutigen gemischten Demokonto? | Aufteilen: Live-Trades ins Live-Konto, Simulator-Trades ins Replay-Konto. Alle Ergebnisse bleiben, aber der Kontostand teilt sich auf | PR 1.4 |
-| **F3** | In welcher Währung läuft das Replay-Konto? Die Bitcoin-Geschichte ist in Dollar | Dollar. Eine Umrechnung mit einem erfundenen Wechselkurs wäre falsch. Bisherige Simulator-Ergebnisse werden 1:1 übernommen, es ist Spielgeld auf umgerechneten Kursen | PR 1.4 |
-| **F4** | Funktioniert dein Bitpanda-Schlüssel auf dem Handy? Anleitung in 4.3 | Testen, nur die Meldung zurückgeben | PR 1.3 zum Teil |
-
-Die PRs 1.1 und 1.2 hängen von keiner dieser Fragen ab. Sie starten trotzdem erst nach deiner Freigabe des Briefs.
-
----
-
-## 2. USE: Definition
-
-### 2.1 Regel `[ASSUMPTION]`, bis Yannic F1 bestätigt
-
-**USE = Unberührtes Swing-Extrem.** Ein markantes Hoch oder Tief, das der Kurs seither nicht mehr erreicht hat. Der Begriff steht weder im Repo noch in den drei Büchern, die Deutung stammt aus dem Audit.
-
-| Punkt | Festlegung |
+| Thema | Stand |
 |---|---|
-| Swing-Hoch | Das Hoch liegt über den Hochs der 5 Kerzen davor und wird in den 5 Kerzen danach nicht übertroffen. Swing-Tief spiegelverkehrt |
-| Bestätigung | Erst wenn die 5 Kerzen danach geschlossen sind. Vorher zeigt die App nichts, sonst wüsste sie im Replay mehr als du |
-| Bereinigt | Sobald ein Docht den Preis genau erreicht oder überschreitet |
-| Zusatz | Danach unterscheidet die App: **abgewiesen** (Schlusskurs wieder diesseits) oder **durchbrochen** (Schlusskurs jenseits) |
-| Zeiteinheit | Gilt immer für die gerade gezeigte Zeiteinheit |
-| Aussage | Die App nennt es eine Beobachtung, kein Kursziel und kein Signal |
-
-**Warum 5 Kerzen und warum der Docht?** Ausgezählt auf den 4-Stunden-Kerzen vom 1.1.2020 bis 23.12.2026:
-
-| Kerzen je Seite | Extreme pro Tag | Zurzeit unberührt | Mittlere Dauer bis zur Berührung | Innert 7 Tagen berührt |
-|---|---|---|---|---|
-| 2 | 1.7 | 159 | 9 Kerzen | 77 % |
-| 3 | 1.2 | 135 | 13 Kerzen | 72 % |
-| **5** | **0.8** | **98** | **19 Kerzen** | **65 %** |
-| 10 | 0.4 | 64 | 37 Kerzen | 50 % |
-
-- Mit 5 Kerzen sieht man auf einem Bildschirm mit 150 Kerzen rund 20 Extreme. Weniger wären zu lückenhaft, mehr unleserlich.
-- Bei rund der Hälfte der ersten Berührungen liegt der Schlusskurs **nicht** jenseits des Extrems. Docht und Schlusskurs ergeben also oft ein anderes Bild. Darum hält die App beides fest.
-- Die Quote «innert 7 Tagen berührt» ist kein Vorteil beim Handeln. Kurse kommen auch zufällig oft an alte Stellen zurück.
-
-**Alternative**, falls du es anders meinst: unfertiges Extrem («Poor High», «Poor Low»). Das braucht ein Marktprofil aus Minutendaten und wäre ein eigenes Vorhaben.
-
-### 2.2 Vorgabe für den Code
-
-Datei `domain/SwingExtremes.kt`, reine Rechenlogik ohne Android:
-
-```kotlin
-data class SwingExtreme(val index: Int, val price: Double, val isHigh: Boolean, val state: ExtremeState, val touchedAt: Int?)
-
-enum class ExtremeState { UNTOUCHED, REJECTED, BROKEN }
-
-/** Nur aus aufgedeckten Kerzen. Ein Extrem zählt erst, wenn [reach] Kerzen danach geschlossen sind. */
-fun swingExtremes(candles: List<Candle>, reach: Int = 5): List<SwingExtreme> =
-    (reach until candles.size - reach).flatMap { i ->
-        listOf(true, false).mapNotNull { isHigh ->
-            val s = if (isHigh) 1 else -1
-            fun edge(j: Int) = if (isHigh) candles[j].high else candles[j].low
-            val isSwing = (i - reach until i).all { (edge(i) - edge(it)) * s > 0 } &&
-                (i + 1..i + reach).all { (edge(i) - edge(it)) * s >= 0 }
-            if (!isSwing) return@mapNotNull null
-            val touched = (i + reach + 1..candles.lastIndex).firstOrNull { (edge(it) - edge(i)) * s >= 0 }
-            val state = when {
-                touched == null -> ExtremeState.UNTOUCHED
-                (candles[touched].close - edge(i)) * s > 0 -> ExtremeState.BROKEN
-                else -> ExtremeState.REJECTED
-            }
-            SwingExtreme(i, edge(i), isHigh, state, touched)
-        }
-    }
-```
-
-**Tests:** künstliche Reihe mit bekanntem Ergebnis, zwei gleiche Hochs nebeneinander (das erste zählt), Berührung auf den Rappen genau, abgewiesen und durchbrochen, weniger als 11 Kerzen ergibt eine leere Liste. Wichtigster Test: Das Ergebnis für die ersten n Kerzen ändert sich nicht, wenn später Kerzen dazukommen, ausser ein unberührtes Extrem wird berührt oder ein neues kommt hinzu.
-
-**Nicht in Welle 1:** die Anzeige im Chart. Sie kommt mit den Ebenen in Welle 3.
+| Heutiges gemischtes Demokonto | **Entschieden:** aufteilen. Live-Trades ins Live-Konto, Simulator-Trades ins Replay-Konto. Alle Ergebnisse bleiben, der Kontostand teilt sich auf |
+| Währung im Replay-Konto | **Entschieden:** US-Dollar, weil die Bitcoin-Geschichte nur in Dollar vorliegt. Bisherige Simulator-Ergebnisse werden 1:1 übernommen, es ist Spielgeld auf umgerechneten Kursen. Das Live-Konto bleibt in Franken |
+| Bitpanda-Schlüssel auf dem Handy | **Offen:** Yannic testet nach der Anleitung in 3.3 und gibt nur die Meldung zurück. Betrifft nur einen Teil von PR 1.3 |
 
 ---
 
-## 3. Datenbank v2 → v3
+## 2. Datenbank v2 → v3
 
-### 3.1 Was sich ändert
+### 2.1 Was sich ändert
 
 | Tabelle | Schritt | Grund |
 |---|---|---|
@@ -127,7 +59,7 @@ fun swingExtremes(candles: List<Candle>, reach: Int = 5): List<SwingExtreme> =
 
 **Abweichung vom Audit:** Journal, Notizen und Zeichnungen im Chart kommen nicht in v3, sondern als eigene Migration in Welle 3. Der heikle Teil ist der Umbau bestehender Tabellen, und der passiert hier einmal. Zusätzliche leere Tabellen sind später gefahrlos, und ihre Felder wären heute geraten.
 
-### 3.2 Entities und Regeln
+### 2.2 Entities und Regeln
 
 ```kotlin
 enum class AccountKind { LIVE, REPLAY }
@@ -146,7 +78,7 @@ enum class ExitReason { STOP_LOSS, TAKE_PROFIT, MANUAL, END_OF_DATA, LIQUIDATION
 - **Zeichen für offen:** `closedAt IS NULL`. Alle Zeitpunkte sind UTC-Millisekunden, im Replay die Zeit der Kerze.
 - **Teilverkäufe** sind nicht vorgesehen. Sie liessen sich später als zwei Positionen abbilden, ohne Umbau.
 
-### 3.3 Migration (in SQLite ausgeführt)
+### 2.3 Migration (in SQLite ausgeführt)
 
 Room führt eine Migration in einer Transaktion aus, also ganz oder gar nicht `[VERIFY IN CODE]`, Test M4 prüft genau das. Der Text der `CREATE`-Befehle muss mit der von Room erzeugten Datei `app/schemas/…/3.json` übereinstimmen.
 
@@ -174,16 +106,16 @@ DROP TABLE `demo_account`;
 - `fallbackToDestructiveMigration` bleibt verboten. Der Weg 1 → 2 → 3 muss ebenso funktionieren.
 - **Ein Weg zurück ist ausgeschlossen:** Android installiert keine ältere Version über eine neuere. Ein Fehler nach dem Release wird darum mit einer neuen Version behoben, nie durch Zurücknehmen des PRs. Bis zum Merge ist der PR gefahrlos rücknehmbar.
 
-### 3.4 Sicherung, Version 3
+### 2.4 Sicherung, Version 3
 
 - `FORMAT_VERSION = 3`. `UserData` erhält `accounts`, `deposits`, `replays`, `orders`, `positions` und verliert `demoAccounts`, `demoTrades`.
-- **Alte Dateien:** Version 1 und 2 werden über eine eigene Klasse `UserDataV2` gelesen und mit derselben Regel umgewandelt wie in 3.3. `updatedAt` bleibt dabei gleich, dadurch ändert ein Import derselben Daten nichts.
+- **Alte Dateien:** Version 1 und 2 werden über eine eigene Klasse `UserDataV2` gelesen und mit derselben Regel umgewandelt wie in 2.3. `updatedAt` bleibt dabei gleich, dadurch ändert ein Import derselben Daten nichts.
 - `ambiguous` kommt auch dort aus dem `sim_trade` mit gleicher ID.
 - **Prüfung der Datei:** eindeutige IDs, und jeder Verweis auf Konto oder Replay hat einen Eintrag. `id` und `kind-number` müssen zusammenpassen.
 - **Reihenfolge beim Import:** Konten, Einzahlungen, Replays, Aufträge, Positionen. Der Import enthält weiterhin keinen Löschbefehl.
 - **PDFs, Schlüssel und Kursdaten** kommen nie in die Sicherung. Ein Test sucht im Text der Datei nach dem Namen der Schlüssel-Einstellung und nach `.pdf`.
 
-### 3.5 Anpassungen im übrigen Code
+### 2.5 Anpassungen im übrigen Code
 
 | Datei | Änderung |
 |---|---|
@@ -194,7 +126,7 @@ DROP TABLE `demo_account`;
 | `SimulatorUiState.kt`, `ExerciseReview.kt` | Neuer Fall `LIQUIDATION` in den `when`-Ausdrücken |
 | `res/values/strings.xml` | «Replay», «Liquidation», Dollar-Anzeige über `NumberFormat` |
 
-### 3.6 Tests, alle Pflicht
+### 2.6 Tests, alle Pflicht
 
 | Nr. | Test |
 |---|---|
@@ -213,9 +145,9 @@ DROP TABLE `demo_account`;
 
 ---
 
-## 4. Kursdaten und Bitpanda
+## 3. Kursdaten und Bitpanda
 
-### 4.1 4-Stunden-Kerzen: Befund
+### 3.1 4-Stunden-Kerzen: Befund
 
 | Punkt | Ergebnis |
 |---|---|
@@ -232,7 +164,7 @@ DROP TABLE `demo_account`;
 
 Der Text `price_source` in der App nennt heute nur Tageskerzen und wird ergänzt.
 
-### 4.2 4-Stunden-Kerzen: Vorgabe
+### 3.2 4-Stunden-Kerzen: Vorgabe
 
 - Skript `werkzeuge/kerzen_4h.awk` samt Aufruf im Repo, damit sich die Datei jederzeit neu erstellen lässt.
 - Leser in `data/content/CandleArchive.kt`:
@@ -249,7 +181,7 @@ suspend fun loadBitcoin4h(open: () -> InputStream): CandleArchive // auf Dispatc
 - **Veröffentlichte Kerzen ändern nie.** Neue Daten werden nur angehängt, sonst passen gespeicherte Replays nicht mehr. Ein Test prüft die Prüfsumme.
 - **Tests:** Anzahl, erste und letzte Kerze, lückenlose Zeit, Tief ≤ Eröffnung und Schluss ≤ Hoch, Ladezeit unter 1 Sekunde auf dem GitHub-Rechner.
 
-### 4.3 Bitpanda-Schlüssel: Ergebnis der Code-Prüfung
+### 3.3 Bitpanda-Schlüssel: Ergebnis der Code-Prüfung
 
 **In Ordnung** (im Code nachgelesen):
 - Der Schlüssel liegt mit AES-GCM verschlüsselt auf dem Gerät, der Hauptschlüssel im Android Keystore (gesicherter Speicher für Schlüssel).
@@ -270,7 +202,7 @@ suspend fun loadBitcoin4h(open: () -> InputStream): CandleArchive // auf Dispatc
 
 **Durch die Anleitung geklärt:** Das Beispiel für Kerzen nennt Zeiten in Sekunden, der Code verträgt Sekunden und Millisekunden. Erlaubt sind 240 Kursabfragen pro Minute, die App braucht rund 6. ([Kerzen](https://docs.fusion.bitpanda.com/get-candles-4311313e0.md), [Kurs](https://docs.fusion.bitpanda.com/get-tickers-4295527e0.md), [Paare](https://docs.fusion.bitpanda.com/get-trading-pairs-4295528e0.md), [Grenzen](https://docs.fusion.bitpanda.com/rate-limits.md))
 
-**Nur Yannic kann prüfen (F4):**
+**Nur Yannic kann prüfen:**
 1. Öffne ChartCraft 0.1.107 und tippe auf das Zahnrad.
 2. Füge deinen Schlüssel ins Feld «API-Schlüssel von Bitpanda Fusion» ein. Er darf nur das Recht «Read» haben.
 3. Tippe auf «Prüfen und speichern».
@@ -281,11 +213,11 @@ Gibt es BTC-CHF bei Bitpanda nicht, bleibt das Live-Konto bei CoinGecko in Frank
 
 ---
 
-## 5. Spezifikation für Welle 2: Margin und Liquidation
+## 4. Spezifikation für Welle 2: Margin und Liquidation
 
-Umgesetzt wird das erst in Welle 2. Es steht hier, weil die Tabellen aus Kapitel 3 dazu passen müssen.
+Umgesetzt wird das erst in Welle 2. Es steht hier, weil die Tabellen aus Kapitel 2 dazu passen müssen.
 
-### 5.1 Regeln
+### 4.1 Regeln
 
 - **Isolierte Margin:** Jede Position haftet nur mit ihrem Einsatz. `margin = quantity × entry / leverage`.
 - **Verfügbar** = Kontostand − Margin offener Positionen − Reservierung liegender Aufträge. Die Reservierung enthält Margin und Kaufgebühr.
@@ -296,7 +228,7 @@ Umgesetzt wird das erst in Welle 2. Es steht hier, weil die Tabellen aus Kapitel
 - **Frei werdende Margin** zählt erst ab der nächsten Kerze.
 - Geführte Übungen bleiben bei 1x. Ob Hebel auch im Live-Konto gilt, wird vor Welle 2 entschieden. Empfehlung: erst, wenn Bitpanda mit deinem Schlüssel läuft.
 
-### 5.2 Reihenfolge innerhalb einer Kerze
+### 4.2 Reihenfolge innerhalb einer Kerze
 
 Eine Kerze zeigt Hoch und Tief, aber nicht, was zuerst kam. **Grundsatz: Im Zweifel gilt der schlechtere Ausgang.** Solche Trades erhalten `ambiguous = true`, und die App sagt das.
 
@@ -385,23 +317,22 @@ Liquidationspreise bei Einstieg 100: 5x 80.50 und 119.50, 10x 90.50 und 109.50, 
 
 ---
 
-## 6. Umsetzung
+## 5. Umsetzung
 
-### 6.1 Welle 1, fünf Pull Requests nach diesem Brief
+### 5.1 Welle 1, vier Pull Requests nach diesem Brief
 
 | PR | Inhalt | Braucht | Risiko | Fertig, wenn |
 |---|---|---|---|---|
-| **1.1** | `CLAUDE.md`, nur Abschnitt 1 (Text in 6.2) | Freigabe des Briefs | keines, nur Doku | Yannic merged |
-| **1.2** | 4-Stunden-Kerzen, Leser, `docs/quellen.md`, Quellentext in der App | Freigabe | klein, noch keine Anzeige | Tests aus 4.2 grün, Quelle in der App sichtbar |
-| **1.3** | Bitpanda P1 bis P5 | F4 hilft | klein | Tests mit Beispielantworten grün, F4 beantwortet oder als offen vermerkt |
-| **1.4** | Datenbank v3, Sicherung v3, getrennte Konten | F2, F3 | **hoch**, Nutzerdaten | alle Tests aus 3.6 grün, Update im Emulator geprüft |
-| **1.5** | USE als Rechenlogik | F1 | keines, noch keine Anzeige | Tests aus 2.2 grün |
+| **1.1** | `CLAUDE.md`, nur Abschnitt 1 (Text in 5.2) | Freigabe des Briefs | keines, nur Doku | Yannic merged |
+| **1.2** | 4-Stunden-Kerzen, Leser, `docs/quellen.md`, Quellentext in der App | Freigabe | klein, noch keine Anzeige | Tests aus 3.2 grün, Quelle in der App sichtbar |
+| **1.3** | Bitpanda P1 bis P5 | Bitpanda-Test hilft | klein | Tests mit Beispielantworten grün, Bitpanda-Test gemacht oder als offen vermerkt |
+| **1.4** | Datenbank v3, Sicherung v3, getrennte Konten | entschieden | **hoch**, Nutzerdaten | alle Tests aus 2.6 grün, Update im Emulator geprüft |
 
 - **Reihenfolge:** wie nummeriert. 1.4 kommt nach 1.2 und 1.3, damit kleine Fehler nicht mit dem Umbau vermischt sind. Jeder PR wartet auf den Merge des vorherigen.
 - **Vor der Installation von 1.4:** in den Einstellungen eine Sicherung erstellen.
-- **Zurücknehmen:** 1.2, 1.3 und 1.5 lassen sich einzeln zurücknehmen. 1.4 nur vor dem Release (siehe 3.3).
+- **Zurücknehmen:** 1.2 und 1.3 lassen sich einzeln zurücknehmen. 1.4 nur vor dem Release (siehe 2.3).
 
-### 6.2 Neuer Text für `CLAUDE.md`, Abschnitt 1 (PR 1.1)
+### 5.2 Neuer Text für `CLAUDE.md`, Abschnitt 1 (PR 1.1)
 
 - **Stack:** «(Room und `StateFlow` sind noch nicht eingebunden …)» streichen.
 - **Zielgruppe:** «Persönliche Trading-Plattform zum Üben: Chartanalyse, Replay, Demokonto und Theorie-Bibliothek. Single-User, ruhige Typografie, hohe Informationsdichte, Dark und Light Mode».
@@ -409,26 +340,26 @@ Liquidationspreise bei Einstieg 100: 5x 80.50 und 119.50, 10x 90.50 und 109.50, 
 - **Kernfunktionen:** Chart mit Live und Replay, Konto mit Spielgeld und Hebel, Wissen aus drei Büchern in eigenen Worten.
 - **Urheberrecht:** «Keine urheberrechtlich geschützten Volltexte oder Abbildungen im Repo, im Build, in den JSON-Seed-Daten oder in der Sicherung. Ausnahme: Yannic kann eigene PDF-Dateien auf dem Gerät auswählen und in der App öffnen. Die App liest sie nur zur Anzeige, kopiert sie nicht und speichert nur den Verweis und Seitenzahlen, beides nur auf dem Gerät.»
 
-### 6.3 Welle 2 und 3 als Rahmen
+### 5.3 Welle 2 und 3 als Rahmen
 
 | Welle | Pull Requests | Vorher nötig |
 |---|---|---|
 | **2** | 2.1 Farben, Formen, Schrift · 2.2 drei Bereiche · 2.3 Rechenlogik Margin und Liquidation · 2.4 Auftragsblatt und mehrere Positionen · 2.5 freies Replay im gemeinsamen Chart | Ergänzung dieses Briefs mit Tokens und Screens |
-| **3** | 3.1 Chart-Fundament (Zeitachse, Kursmarke, Rand rechts, Skala) · 3.2 Werkzeuge, Ebenen, USE, Indikatoren 50/200 · 3.3 Datenbank v4 für Zeichnungen, Journal, Notizen · 3.4 Sprung Chart → Kapitel · 3.5 PDFs lokal öffnen · 3.6 Lektionen | Ergänzung dieses Briefs |
+| **3** | 3.1 Chart-Fundament (Zeitachse, Kursmarke, Rand rechts, Skala) · 3.2 Werkzeuge, Ebenen, Indikatoren 50/200 · 3.3 Datenbank v4 für Zeichnungen, Journal, Notizen · 3.4 Sprung Chart → Kapitel · 3.5 PDFs lokal öffnen · 3.6 Lektionen | Ergänzung dieses Briefs |
 
 **Prüfung der Lektionen in Welle 3:** Jedes Kapitel braucht die vier Bausteine Regel, Ausnahme, Fehlsignal und Gegenbeispiel mit Chart. Ein Test meldet Kapitel, denen einer fehlt.
 
-### 6.4 Bewusst nicht in Welle 1
+### 5.4 Bewusst nicht in Welle 1
 
 - Kein Feinschliff an bestehenden Screens. Bekannte Punkte (verdeckender Knopf im Simulator, abgeschnittenes «Tief 2», hohes Zeichen-Blatt) lösen Welle 2 und 3 mit dem Umbau.
 - Kein Delta, auch nicht als Schätzung. Kein zweiter Chart.
 
-### 6.5 Abweichungen von der Vorlage
+### 5.5 Abweichungen von der Vorlage
 
 - `docs/vorlagen/implementation-brief.md` verlangt Design-Tokens als Schritt 1. Yannic hat die Datenbasis vorgezogen, die Tokens kommen in 2.1.
 - Tokens, Screens und Composables fehlen hier, weil Welle 1 keine neuen Screens baut. Sie folgen als Ergänzung vor Welle 2.
 
-### 6.6 Prüfliste pro PR
+### 5.6 Prüfliste pro PR
 
 - [ ] Nur ein Thema, keine Nebenänderungen
 - [ ] Build, Tests und Lint auf GitHub grün

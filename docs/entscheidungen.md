@@ -99,7 +99,8 @@
 - **Neues Ziel von Yannic:** ChartCraft soll aussehen und sich bedienen wie eine professionelle Trading-Plattform, mit freiem Replay, Demokonto zum Aufladen, Hebel bis 100x und Theorie-Bibliothek. Grundlage ist `docs/audit-redesign-v2.md`.
 - **Aufbau:** Chart zuerst, mit einem gemeinsamen Chart für Live und Replay, daneben Konto und Wissen. Ein zweiter Replay-Chart ist ausgeschlossen.
 - **Bücher:** Eigene Lektionen plus Sprung in Yannics eigene PDFs. Diese bleiben strikt auf dem Gerät und kommen nie in Repo, Build oder Sicherung.
-- **Konten:** Replay und Live sind getrennt.
+- **Konten:** Replay und Live sind getrennt. Das heutige gemischte Konto wird aufgeteilt: Live-Trades ins Live-Konto, Simulator-Trades ins Replay-Konto. Das Replay-Konto läuft in US-Dollar, das Live-Konto in Franken.
 - **Drei Wellen:** Zuerst die Datenbasis, dann Skelett und Mechanik, dann Chart und Wissen. Jede Welle besteht aus mehreren PRs, damit sich Datenbank, Mechanik und Oberfläche einzeln prüfen lassen. Details in `docs/brief-redesign-v2.md`.
 - **Kein geschätztes Delta:** Die Kursdaten trennen Käufe und Verkäufe nicht. Eine Schätzung kommt nicht in die App.
 - **Kein Feinschliff vor Welle 2:** Bekannte Mängel an bestehenden Screens löst der Umbau.
+- **Keine USE-Analyse:** Der Begriff kam versehentlich in den Auftrag und gehört nicht zu dieser App.
