@@ -1,7 +1,9 @@
 package ch.privat.chartcraft.feature.simulator
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -10,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,9 +23,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.user.DrawingBar
+import ch.privat.chartcraft.data.user.MAX_FAVORITES
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.ui.components.BottomSheet
+import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.SectionTitle
+import ch.privat.chartcraft.ui.components.SwitchRow
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -39,6 +46,21 @@ internal val DrawingTool.labelRes: Int
         DrawingTool.FIB_EXTENSION -> R.string.tool_fib_extension
         DrawingTool.FIB_PROJECTION -> R.string.tool_fib_projection
         DrawingTool.FIB_EXPANSION -> R.string.tool_fib_expansion
+    }
+
+@get:DrawableRes
+internal val DrawingTool.iconRes: Int
+    get() = when (this) {
+        DrawingTool.TREND_LINE -> R.drawable.ic_tool_trend_line
+        DrawingTool.HORIZONTAL_LINE -> R.drawable.ic_tool_horizontal_line
+        DrawingTool.RAY -> R.drawable.ic_tool_ray
+        DrawingTool.CHANNEL -> R.drawable.ic_tool_channel
+        DrawingTool.RECTANGLE -> R.drawable.ic_tool_rectangle
+        DrawingTool.MEASURE -> R.drawable.ic_tool_measure
+        DrawingTool.FIB_RETRACEMENT -> R.drawable.ic_tool_fib_retracement
+        DrawingTool.FIB_EXTENSION -> R.drawable.ic_tool_fib_extension
+        DrawingTool.FIB_PROJECTION -> R.drawable.ic_tool_fib_projection
+        DrawingTool.FIB_EXPANSION -> R.drawable.ic_tool_fib_expansion
     }
 
 @get:StringRes
@@ -71,13 +93,15 @@ internal val DrawingTool.hints: List<Int>
     }
 
 /**
- * [onRead] öffnet das Kapitel zum Werkzeug.
+ * [onRead] öffnet das Kapitel zum Werkzeug. Mit [bar] lässt sich wählen, was in der Zeichenleiste steht.
  */
 @Composable
 internal fun ToolSheet(
     onSelect: (DrawingTool) -> Unit,
     onDismiss: () -> Unit,
     onRead: ((DrawingTool) -> Unit)? = null,
+    bar: DrawingBar? = null,
+    onChangeBar: (DrawingBar) -> Unit = {},
 ) {
     BottomSheet(onDismiss) {
         Column(
@@ -89,9 +113,17 @@ internal fun ToolSheet(
                 stringResource(R.string.draw_choose),
                 Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
             )
+            if (bar != null) {
+                val isFull = bar.favorites.size >= MAX_FAVORITES
+                Note(
+                    text = stringResource(if (isFull) R.string.favorites_full else R.string.favorites_hint),
+                    modifier = Modifier.padding(horizontal = Spacing.l),
+                )
+            }
             DrawingTool.entries.forEach { tool ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ToolText(tool, onSelect, Modifier.weight(1f))
+                    if (bar != null) FavoriteButton(tool, bar, onChangeBar)
                     if (onRead != null) {
                         IconButton(onClick = { onRead(tool) }, Modifier.padding(end = Spacing.xs)) {
                             Icon(
@@ -102,6 +134,14 @@ internal fun ToolSheet(
                         }
                     }
                 }
+            }
+            if (bar != null) {
+                SwitchRow(
+                    text = stringResource(R.string.keep_tool),
+                    checked = bar.keepsTool,
+                    onChange = { onChangeBar(bar.copy(keepsTool = it)) },
+                    modifier = Modifier.padding(horizontal = Spacing.l),
+                )
             }
             TextButton(
                 onClick = onDismiss,
@@ -114,18 +154,34 @@ internal fun ToolSheet(
 }
 
 @Composable
+private fun FavoriteButton(tool: DrawingTool, bar: DrawingBar, onChangeBar: (DrawingBar) -> Unit) {
+    val isFavorite = tool in bar.favorites
+    IconToggleButton(
+        checked = isFavorite,
+        onCheckedChange = { onChangeBar(bar.toggled(tool)) },
+        enabled = isFavorite || bar.favorites.size < MAX_FAVORITES,
+    ) {
+        Icon(
+            painter = painterResource(if (isFavorite) R.drawable.ic_star_filled else R.drawable.ic_star),
+            contentDescription = stringResource(R.string.favorite, stringResource(tool.labelRes)),
+        )
+    }
+}
+
+@Composable
 private fun ToolText(tool: DrawingTool, onSelect: (DrawingTool) -> Unit, modifier: Modifier) {
-    Column(
-        modifier
+    Row(
+        modifier = modifier
             .clickable(role = Role.Button) { onSelect(tool) }
             .heightIn(min = Sizes.touchTarget)
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+            .padding(start = Spacing.l, end = Spacing.s, top = Spacing.s, bottom = Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(tool.labelRes), style = MaterialTheme.typography.bodyLarge)
-        Text(
-            text = stringResource(tool.textRes),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Icon(painterResource(tool.iconRes), contentDescription = null)
+        Column {
+            Text(stringResource(tool.labelRes), style = MaterialTheme.typography.bodyLarge)
+            Note(stringResource(tool.textRes))
+        }
     }
 }

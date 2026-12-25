@@ -4,6 +4,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import ch.privat.chartcraft.domain.DrawingColor
 
 /** Nachtblau mit einem einzigen Akzent für das, was man antippen kann. Kursfarben stehen in [TradingColors]. */
 internal val DarkScheme = darkColorScheme(
@@ -101,6 +102,8 @@ data class TradingColors(
     val chartGrid: Color,
     /** Eigene Zeichnungen. */
     val drawing: Color,
+    /** Wählbare Farben für Zeichnungen, in der Reihenfolge von [DrawingColor]. */
+    val drawingColors: List<Color>,
     /** Linien der Indikatoren, in fester Zuordnung. */
     val lines: List<Color>,
 )
@@ -118,6 +121,10 @@ internal val DarkTradingColors = TradingColors(
     liquidation = Color(0xFFC9A2FF),
     chartGrid = Color(0xFF17213A),
     drawing = Color(0xFF86B4FF),
+    drawingColors = listOf(
+        Color(0xFF86B4FF), Color(0xFF5CD3E6), Color(0xFFF2B84B), Color(0xFFF58F54),
+        Color(0xFFF08CC8), Color(0xFFC8A07E), Color(0xFF9DAAC3), Color(0xFFEEF2FA),
+    ),
     lines = listOf(Color(0xFF86B4FF), Color(0xFFF2B27A), Color(0xFF63D2D6), Color(0xFFE79AD0)),
 )
 
@@ -134,5 +141,9 @@ internal val LightTradingColors = TradingColors(
     liquidation = Color(0xFF7A2BC4),
     chartGrid = Color(0xFFEAF0F7),
     drawing = Color(0xFF1F57C3),
+    drawingColors = listOf(
+        Color(0xFF1F57C3), Color(0xFF0B6B7D), Color(0xFF8A5300), Color(0xFFB4430A),
+        Color(0xFFA32079), Color(0xFF6B4A32), Color(0xFF66758F), Color(0xFF0F1A30),
+    ),
     lines = listOf(Color(0xFF1F57C3), Color(0xFF9A4B00), Color(0xFF006B70), Color(0xFFA32079)),
 )

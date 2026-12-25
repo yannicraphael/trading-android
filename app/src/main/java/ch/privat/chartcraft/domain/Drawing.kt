@@ -83,6 +83,9 @@ fun Drawing.fibLevels(): List<FibLevel> = when (this) {
     else -> emptyList()
 }
 
+/** Hat Fibonacci-Niveaus. */
+val Drawing.hasLevels: Boolean get() = tool?.ratios?.isNotEmpty() == true
+
 /** Punkte zum Anfassen in der Reihenfolge des Antippens. Leer bei Zonen und Marken, die niemand von Hand setzt. */
 val Drawing.points: List<Anchor>
     get() = when (this) {

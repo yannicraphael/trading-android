@@ -57,7 +57,7 @@ fun FigureChart(columns: List<FigureColumn>, box: Double, drawings: List<Drawing
                 drawSign(column.isRising, Offset(plot.x(index), plot.y(step * box)), plot.candleWidth, height, style)
             }
         }
-        clipRect(right = plot.area.right) { drawings.forEach { drawDrawing(it, plot, style, measurer) } }
+        clipRect(right = plot.area.right) { drawings.forEach { drawDrawing(it, null, plot, style, measurer) } }
         drawAxisLabels(plot, style, measurer)
     }
 }

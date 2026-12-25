@@ -92,9 +92,9 @@ private const val FIGURE_REVERSAL = 3
 internal fun QuizQuestion.chartData(answered: Boolean): ChartData {
     val candles = chart.candles()
     return if (answered) {
-        ChartData(candles, chart.drawings + chart.solution, chart.indicators)
+        ChartData(candles, chart.drawings + chart.solution, indicators = chart.indicators)
     } else {
-        ChartData(candles.take(chart.visible), chart.drawings, chart.indicators)
+        ChartData(candles.take(chart.visible), chart.drawings, indicators = chart.indicators)
     }
 }
 

@@ -2,6 +2,7 @@ package ch.privat.chartcraft.data.user
 
 import android.content.SharedPreferences
 import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.FEE_RATE
 import ch.privat.chartcraft.domain.LEVERAGES
@@ -9,6 +10,7 @@ import ch.privat.chartcraft.domain.MARGIN_SHARES
 import ch.privat.chartcraft.domain.RISK_SHARES
 import ch.privat.chartcraft.domain.currency
 import ch.privat.chartcraft.domain.sizeForRisk
+import ch.privat.chartcraft.domain.toJson
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -119,8 +121,11 @@ class AccountRepository(
     /** Zeichnungen eines Replays oder mit null jene am Live-Markt, die älteste zuerst. */
     suspend fun drawings(replayId: String?): List<SavedDrawing> = dao.drawings(replayId)
 
-    fun newDrawing(replayId: String?, tool: DrawingTool, points: List<TimePoint>) =
-        SavedDrawing(newId(), replayId, tool.name, points.toJson(), now())
+    fun newDrawing(replayId: String?, tool: DrawingTool, points: List<TimePoint>, style: DrawingStyle?) =
+        SavedDrawing(newId(), replayId, tool.name, points.toJson(), now(), styleJson = style?.toJson())
+
+    /** Dieselbe Zeichnung nochmals, unter eigener ID und immer beweglich. */
+    fun copyOf(drawing: SavedDrawing) = drawing.copy(id = newId(), updatedAt = now(), locked = false)
 
     /** Legt die Zeichnung an oder ersetzt sie. */
     suspend fun saveDrawing(drawing: SavedDrawing) = dao.saveDrawing(drawing.copy(updatedAt = now()))

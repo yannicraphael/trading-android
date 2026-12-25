@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.toSize
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.movedBy
@@ -55,7 +56,11 @@ class DrawingEditor(
     /** Gewähltes Werkzeug mit den schon gesetzten [points] oder null, wenn nichts entsteht. */
     val tool: DrawingTool?,
     val points: List<Anchor>,
+    /** Aussehen der entstehenden Zeichnung. */
+    val look: DrawingLook,
     val selectedId: String?,
+    /** Die gewählte Zeichnung ist gesperrt: Sie lässt sich wählen, aber nicht verschieben. */
+    val isLocked: Boolean,
     val magnet: Magnet,
     val onPoint: (Anchor) -> Unit,
     /** null hebt die Auswahl auf. */
@@ -142,14 +147,14 @@ internal fun WorkspaceChart(
             val plot = chartPlot(data, viewport, size, axisWidth, state.manualRange)
             val drawings = state.shown(data.drawings)
             val finger = state.finger
-            drawTouchLayer(drawings, state.newPoint, editor, plot, style, measurer)
+            drawTouchLayer(drawings, data.looks, state.newPoint, editor, plot, style, measurer)
             state.crosshair?.let { drawCrosshair(it, data, plot, style, measurer) }
             if (finger != null) {
                 state.target?.let { drawFingerPrice(it.price, plot, style, measurer) }
                 drawLoupe(finger, plot, style) {
                     drawBase(data, plot, style, measurer)
                     drawMarks(data, drawings, plot, style, measurer)
-                    drawTouchLayer(drawings, state.newPoint, editor, plot, style, measurer)
+                    drawTouchLayer(drawings, data.looks, state.newPoint, editor, plot, style, measurer)
                 }
             }
         }
@@ -206,7 +211,10 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
     private fun reach(type: PointerType) =
         with(density) { (if (type == PointerType.Stylus) StylusReach else FingerReach).toPx() }
 
-    private fun selected(): Drawing? = latest().run { data.drawings.find { it.id == editor?.selectedId } }
+    /** Die gewählte Zeichnung, sofern sie sich verschieben lässt. */
+    private fun movable(): Drawing? = latest().run {
+        if (editor?.isLocked == true) null else data.drawings.find { it.id == editor?.selectedId }
+    }
 
     private fun isAxis(at: Offset) = at.x > size().width - latest().axisWidth
 
@@ -225,18 +233,18 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
         if (input.editor?.tool != null) return Grab.NewPoint
         val plot = plot()
         val reach = reach(type)
-        val selected = selected()
+        val selected = movable()
         selected?.let { plot.handleAt(at, it, reach) }?.let { return Grab.Handle(it) }
         val line = input.data.lines.filter { it.canDrag && input.onDragLine != null }
             .minByOrNull { abs(plot.y(it.price) - at.y) }
             ?.takeIf { abs(plot.y(it.price) - at.y) < reach }
         if (line != null) return Grab.Line(line.kind)
-        if (selected != null && plot.drawingAt(at, listOf(selected), reach) != null) return Grab.Body
+        if (selected != null && plot.drawingsAt(at, listOf(selected), reach, input.data.looks).isNotEmpty()) return Grab.Body
         return Grab.Chart
     }
 
     override fun onStart(grab: Grab, at: Offset) {
-        original = selected()
+        original = movable()
         startedAt = at
         when (grab) {
             Grab.NewPoint -> onDrag(grab, at, Offset.Zero)
@@ -318,7 +326,8 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
             if (now - lastAxisTap < doubleTapMillis) state.manualRange = null
             lastAxisTap = now
         } else if (input.data.candles.isNotEmpty()) {
-            val hit = plot().drawingAt(at, input.data.drawings, reach(type))
+            val hit = plot().drawingsAt(at, input.data.drawings, reach(type), input.data.looks)
+                .after(input.editor?.selectedId)
             if (hit != null) vibrate()
             input.editor?.onSelect?.invoke(hit?.id)
         }

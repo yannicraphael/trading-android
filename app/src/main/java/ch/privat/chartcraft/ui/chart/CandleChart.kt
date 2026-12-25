@@ -37,6 +37,7 @@ import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.IndicatorValues
 import ch.privat.chartcraft.domain.NumberFormat
@@ -56,6 +57,8 @@ data class PriceLine(val kind: PriceLineKind, val price: Double, val canDrag: Bo
 data class ChartData(
     val candles: List<Candle>,
     val drawings: List<Drawing> = emptyList(),
+    /** Aussehen nach der ID der Zeichnung. Was fehlt, sieht aus wie vorgegeben. */
+    val looks: Map<String, DrawingLook> = emptyMap(),
     val indicators: List<Indicator> = emptyList(),
     val lines: List<PriceLine> = emptyList(),
     /** null ohne Zeitachse, zum Beispiel in Übungen, wo die Zeit nichts verraten darf. */

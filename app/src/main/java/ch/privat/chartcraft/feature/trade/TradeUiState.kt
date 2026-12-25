@@ -8,13 +8,16 @@ import ch.privat.chartcraft.data.market.ChartRange
 import ch.privat.chartcraft.data.market.LivePrice
 import ch.privat.chartcraft.data.market.MarketProblem
 import ch.privat.chartcraft.data.market.MarketSource
+import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
 import ch.privat.chartcraft.data.user.SavedDrawing
+import ch.privat.chartcraft.data.user.look
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.toDrawing
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.Magnet
@@ -45,6 +48,11 @@ data class TradeUiState(
     val selectedDrawing: String? = null,
     val history: DrawingHistory = DrawingHistory(),
     val magnet: Magnet = Magnet.WEAK,
+    val bar: DrawingBar = DrawingBar(),
+    /** Aussehen der entstehenden Zeichnung. */
+    val sketchStyle: DrawingStyle = DrawingStyle(),
+    /** Blendet alle Zeichnungen auf einmal aus, ohne sie zu ändern. Gilt bis zum nächsten Start. */
+    val hidesDrawings: Boolean = false,
     val ticket: Ticket? = null,
     val edit: PositionEdit? = null,
     val notice: TradeNotice? = null,
@@ -52,6 +60,10 @@ data class TradeUiState(
     /** Zeichnungen gehören zu einem Chart. Ihr Verlauf darf nicht in den nächsten übergehen. */
     internal fun withoutDrawings() =
         copy(drawings = emptyList(), sketch = null, selectedDrawing = null, history = DrawingHistory())
+
+    val selected: SavedDrawing? get() = drawings.find { it.id == selectedDrawing }
+
+    internal fun isVisible(drawing: SavedDrawing) = !hidesDrawings && !drawing.hidden
 
     val ledger: Ledger? get() = ledgerOf(mode)
 
@@ -154,7 +166,8 @@ internal fun TradeUiState.chart(series: PriceSeries): ChartData {
     val axis = axis(series)
     return ChartData(
         candles = series.candles,
-        drawings = drawings.mapNotNull { it.toDrawing(axis::indexAt) },
+        drawings = drawings.filter(::isVisible).mapNotNull { it.toDrawing(axis::indexAt) },
+        looks = drawings.associate { it.id to it.look() },
         indicators = indicators,
         lines = priceLines(),
         axis = axis.takeUnless { mode == AccountKind.REPLAY && replay.isHidden },
