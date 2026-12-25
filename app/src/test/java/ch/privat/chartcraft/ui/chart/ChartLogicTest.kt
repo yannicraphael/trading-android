@@ -86,4 +86,11 @@ class ChartLogicTest {
         assertEquals(5, readableLevels(levels, 10f, y).size)
         assertEquals(listOf(0.618, 0.382), readableLevels(levels, 20f, y).map { it.ratio })
     }
+
+    @Test
+    fun naheBeschriftungenRueckenZurSeite() {
+        assertEquals(listOf(0, 1, 0), labelColumns(listOf(100f, 105f, 140f), minDistance = 12f))
+        assertEquals(listOf(1, 0), labelColumns(listOf(105f, 100f), minDistance = 12f))
+        assertEquals(emptyList<Int>(), labelColumns(emptyList(), minDistance = 12f))
+    }
 }

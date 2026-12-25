@@ -139,7 +139,10 @@ def buch():
     shot('auswahl2'); print('PDF Auswahl', len(m))
     px, py = center(m[0]); sh('input', 'tap', str(px), str(py)); time.sleep(4)
     check('Buch verknüpft', has('Das Buch ist verknüpft')); shot('verknuepft'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
-    [swipe(W / 2, H * 0.75, W / 2, H * 0.3, 300) for _ in range(2)]; tap('Doppelboden', part=True, last=False)
+    for _ in range(20):
+        if 'Doppelboden' in texts(): break
+        swipe(W / 2, H * 0.3, W / 2, H * 0.6, 400)
+    tap('Doppelboden', last=False)
     for _ in range(25):
         if any(t.startswith('S. ') and 'öffnen' in t for t in texts()): break
         swipe(W / 2, H * 0.8, W / 2, H * 0.1, 150)

@@ -42,6 +42,8 @@ private val IMPORTANT_RATIOS = listOf(0.618, 0.382, 0.5, 1.0, 1.618)
 
 /** Rechts von den Fibonacci-Beschriftungen am linken Rand. */
 private const val LINE_LABEL_AT = 0.25f
+private const val LINE_LABEL_STEP = 0.33f
+private const val LINE_LABEL_COLUMNS = 2
 
 internal class ChartStyle(val colors: ColorScheme, val trading: TradingColors, val label: TextStyle)
 
@@ -135,7 +137,7 @@ internal fun DrawScope.drawChart(
         }
         data.drawings.forEach { drawDrawing(it, plot, style, measurer) }
         drawFibLevels(data.drawings, plot, style, measurer)
-        data.lines.forEach { drawPriceLine(it, plot, style, measurer) }
+        drawPriceLines(data.lines, plot, style, measurer)
     }
     drawAxisLabels(plot, style, measurer)
     panes.forEachIndexed { index, pane ->
@@ -329,7 +331,34 @@ private fun DrawScope.drawMeasure(measure: Drawing.Measure, plot: Plot, style: C
 }
 
 /** Der Text auf der Linie macht SL und TP auch ohne Farbe unterscheidbar. */
-private fun DrawScope.drawPriceLine(line: PriceLine, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+private fun DrawScope.drawPriceLines(lines: List<PriceLine>, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val visible = lines.filter { it.price in plot.range.low..plot.range.high }
+    val height = measurer.measure("0", style.label).size.height.toFloat()
+    val columns = labelColumns(visible.map { plot.y(it.price) }, height)
+    visible.forEachIndexed { index, line ->
+        drawPriceLine(line, LINE_LABEL_AT + columns[index] * LINE_LABEL_STEP, plot, style, measurer)
+    }
+}
+
+/** Spalte je Beschriftung: Liegen zwei Linien näher als [minDistance], rückt die zweite Beschriftung zur Seite. */
+internal fun labelColumns(heights: List<Float>, minDistance: Float): List<Int> {
+    val result = IntArray(heights.size)
+    val placed = mutableListOf<Int>()
+    heights.indices.sortedBy { heights[it] }.forEach { index ->
+        val taken = placed.filter { abs(heights[it] - heights[index]) < minDistance }.map { result[it] }
+        result[index] = (0 until LINE_LABEL_COLUMNS).firstOrNull { it !in taken } ?: 0
+        placed += index
+    }
+    return result.toList()
+}
+
+private fun DrawScope.drawPriceLine(
+    line: PriceLine,
+    labelAt: Float,
+    plot: Plot,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+) {
     val (color, name) = when (line.kind) {
         PriceLineKind.ENTRY -> style.colors.onSurface to "Einstieg"
         PriceLineKind.STOP_LOSS -> style.trading.bearish to "SL"
@@ -337,13 +366,12 @@ private fun DrawScope.drawPriceLine(line: PriceLine, plot: Plot, style: ChartSty
         PriceLineKind.LIQUIDATION -> style.trading.liquidation to "Liq."
         PriceLineKind.ORDER -> style.colors.onSurfaceVariant to "Auftrag"
     }
-    if (line.price !in plot.range.low..plot.range.high) return
     val y = plot.y(line.price)
     val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx()))
     drawLine(color, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), pathEffect = dash)
     val handle = if (line.canDrag) "↕\u00A0" else ""
     val text = "$handle$name\u00A0${NumberFormat.price(line.price)}"
-    drawLabel(text, plot.area.width * LINE_LABEL_AT, y, color, style, measurer, 0f)
+    drawLabel(text, plot.area.width * labelAt, y, color, style, measurer, 0f)
 }
 
 /** Gestrichelte Verbindung der gemessenen Punkte. */
