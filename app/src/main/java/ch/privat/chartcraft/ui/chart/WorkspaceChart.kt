@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -164,7 +165,12 @@ internal fun WorkspaceChart(
             if (data.candles.isEmpty()) return@Canvas
             drawBase(data, chartPlot(data, viewport(), size, axisWidth, state.manualRange), style, measurer)
         }
-        Canvas(Modifier.fillMaxSize()) {
+        // Viele Schilder in einem niedrigen Chart dürfen nicht über den Text darunter laufen.
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .clipToBounds(),
+        ) {
             if (data.candles.isEmpty()) return@Canvas
             val plot = chartPlot(data, viewport(), size, axisWidth, state.manualRange)
             drawMarks(data, state.shown(data.drawings), plot, style, measurer)

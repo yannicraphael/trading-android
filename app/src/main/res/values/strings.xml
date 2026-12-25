@@ -157,8 +157,8 @@
     <string name="loss_limit_note">Hast du an einem Tag so viele Trades mit Verlust abgeschlossen, nimmt die App in diesem Konto bis Mitternacht keine neuen Aufträge an. Offene Positionen kannst du weiter schliessen und anpassen.</string>
     <string name="loss_halt_short">Halt für heute: Deine Grenze an Verlusten ist erreicht. Neue Aufträge gehen ab morgen.</string>
     <plurals name="loss_halt">
-        <item quantity="one">Halt für heute nach %1$d Verlust. Das hast du dir in den Einstellungen selbst vorgenommen.</item>
-        <item quantity="other">Halt für heute nach %1$d Verlusten. Das hast du dir in den Einstellungen selbst vorgenommen.</item>
+        <item quantity="one">Halt für heute: deine Grenze von %1$d Verlust ist erreicht.</item>
+        <item quantity="other">Halt für heute: deine Grenze von %1$d Verlusten ist erreicht.</item>
     </plurals>
     <string name="line_at_price">Linie bei Kurs</string>
     <string name="line_add">Linie ergänzen</string>

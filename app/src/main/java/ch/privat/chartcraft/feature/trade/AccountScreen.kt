@@ -3,6 +3,7 @@ package ch.privat.chartcraft.feature.trade
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -71,8 +72,8 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.delay
 
-/** Welche Anteile einer Position sich einzeln schliessen lassen. */
-private val PART_SHARES = listOf(0.25, 0.5, 0.75)
+/** Welche Anteile einer Position in Prozent sich einzeln schliessen lassen. */
+private val PART_SHARES = listOf(25, 50, 75)
 
 private val DEPOSITS = listOf(1_000.0, 5_000.0, 10_000.0)
 private val SkeletonHeight = 160.dp
@@ -286,14 +287,20 @@ private fun RestartDialog(startBalance: String, onRestart: () -> Unit, onDismiss
 /** Richtung, Grösse und Hebel links, das Ergebnis rechts. */
 @Composable
 internal fun TradeTitle(position: Position, result: Double?, currency: Currency) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-        DirectionLabel(position.direction)
-        Text(
-            text = stringResource(R.string.leverage_value, position.leverage),
-            style = ChartCraftTheme.numbers.compact,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
+    // Bei grosser Schrift rückt der Betrag auf eine eigene Zeile.
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+            DirectionLabel(position.direction)
+            Text(
+                text = stringResource(R.string.leverage_value, position.leverage),
+                style = ChartCraftTheme.numbers.compact,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         MoneyChange(result, currency)
     }
 }
@@ -353,15 +360,15 @@ private fun PartButtons(position: Position, canTrade: Boolean, actions: AccountA
     }
     Note(stringResource(R.string.position_part_ask))
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        PART_SHARES.forEach { share ->
+        PART_SHARES.forEach { percent ->
             SecondaryButton(
                 onClick = {
                     isOpen = false
-                    actions.onClose(position.id, share)
+                    actions.onClose(position.id, percent / 100.0)
                 },
                 modifier = Modifier.weight(1f),
                 enabled = canTrade,
-            ) { LimitedFontScale { Text(NumberFormat.percent(share), maxLines = 1) } }
+            ) { LimitedFontScale { Text("$percent %", maxLines = 1) } }
         }
     }
 }

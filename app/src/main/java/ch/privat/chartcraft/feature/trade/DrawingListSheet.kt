@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.toDrawing
+import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.points
@@ -116,6 +117,8 @@ internal fun TradeUiState.spokenDrawings(): String {
 @Composable
 private fun DrawingRow(drawing: SavedDrawing, isVisible: Boolean, actions: TradeActions, onSelect: () -> Unit) {
     val tool = DrawingTool.entries.find { it.name == drawing.tool } ?: return
+    // Mehrere waagrechte Linien liessen sich sonst nicht unterscheiden.
+    val price = (drawing.toDrawing { 0 } as? Drawing.HorizontalLine)?.price
     Row(Modifier.padding(end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Row(
             modifier = Modifier
@@ -130,7 +133,7 @@ private fun DrawingRow(drawing: SavedDrawing, isVisible: Boolean, actions: Trade
             val color = if (isVisible) colors.onSurface else colors.onSurfaceVariant
             Icon(painterResource(tool.iconRes), contentDescription = null, tint = color)
             Text(
-                text = drawing.name,
+                text = listOfNotNull(drawing.name, price?.let(NumberFormat::price)).joinToString(" "),
                 style = MaterialTheme.typography.bodyLarge,
                 color = color,
                 maxLines = 2,

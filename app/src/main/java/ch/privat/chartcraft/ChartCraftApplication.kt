@@ -56,7 +56,7 @@ class AppContainer(application: Application) {
     val books = BookFiles(application.contentResolver, devicePreferences)
     val market = MarketRepository(ApiKeyStore(devicePreferences), content::loadBitcoin)
     val alerts = AlertRepository(database.alerts(), market::candlesSince)
-    val scheduleAlerts = { isNeeded: Boolean -> scheduleAlerts(application, isNeeded) }
+    val scheduleAlerts: (Boolean) -> Unit = { isNeeded -> scheduleAlerts(application, isNeeded) }
     val mood = MoodRepository()
     val backup = BackupRepository(database.backup())
     val lastBackup = LastBackup(devicePreferences)
