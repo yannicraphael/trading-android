@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +66,8 @@ import ch.privat.chartcraft.feature.simulator.SimulatorViewModel
 import ch.privat.chartcraft.feature.trade.AccountRoot
 import ch.privat.chartcraft.feature.trade.JournalRoot
 import ch.privat.chartcraft.feature.trade.OverviewRoot
+import ch.privat.chartcraft.feature.trade.SheetEnter
+import ch.privat.chartcraft.feature.trade.SheetExit
 import ch.privat.chartcraft.feature.trade.TradeRoot
 import ch.privat.chartcraft.feature.trade.TradeViewModel
 import ch.privat.chartcraft.feature.trade.isSheetOpen
@@ -182,7 +185,16 @@ fun ChartCraftApp(
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            if (!hidesBar && !isWide) AppNavigationBar(navigator.currentTab, navigator::selectTab)
+            if (!isWide) {
+                // Die Leiste weicht gleich schnell, wie das Auftragsblatt hochfährt. Ihr Platz wird nie kleiner als der
+                // Rand des Systems, sonst spränge der Inhalt am Ende der Bewegung.
+                val edge = if (hidesBar) WindowInsets.safeDrawing else WindowInsets.navigationBars
+                Box(Modifier.heightIn(min = edge.asPaddingValues().calculateBottomPadding())) {
+                    AnimatedVisibility(!hidesBar, enter = SheetEnter, exit = SheetExit) {
+                        AppNavigationBar(navigator.currentTab, navigator::selectTab)
+                    }
+                }
+            }
         },
     ) { innerPadding ->
         Row(

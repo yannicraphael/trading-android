@@ -145,8 +145,8 @@ private val SidePanelWidth = 320.dp
 
 /** Das Auftragsblatt fährt von unten hoch und wieder hinunter. */
 private const val SHEET_MS = 250
-private val SheetEnter = expandVertically(tween(SHEET_MS), expandFrom = Alignment.Top)
-private val SheetExit = shrinkVertically(tween(SHEET_MS), shrinkTowards = Alignment.Top)
+internal val SheetEnter = expandVertically(tween(SHEET_MS), expandFrom = Alignment.Top)
+internal val SheetExit = shrinkVertically(tween(SHEET_MS), shrinkTowards = Alignment.Top)
 
 /** Platz für das breiteste Schild einer Linie am linken Rand, «Einstieg». */
 private val LineTagWidth = 56.dp

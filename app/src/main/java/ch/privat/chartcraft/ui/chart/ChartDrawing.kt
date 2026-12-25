@@ -143,7 +143,7 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
     val lowerHeight = lowerAreaHeight(data, size)
     val bottom = size.height - timeAxisHeight(data)
 
-    val times = data.axis?.labels(plot.viewport, plot.candleWidth, TimeLabelDistance.toPx()).orEmpty()
+    val times = data.axis?.labels(plot.viewport, plot.candleWidth, TimeLabelDistance.toPx() * fontScale).orEmpty()
     drawGrid(plot, times, bottom, style)
     if (style.options.showsEvents) drawEvents(data, plot, style, measurer)
     val profile = if (Indicator.VOLUME_PROFILE in data.indicators) {
