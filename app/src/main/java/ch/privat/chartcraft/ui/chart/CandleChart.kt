@@ -42,6 +42,7 @@ import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.IndicatorValues
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.valuesFor
+import ch.privat.chartcraft.ui.components.signColor
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -51,8 +52,13 @@ private const val LAST_CANDLE = 0.999f
 
 enum class PriceLineKind { ENTRY, STOP_LOSS, TAKE_PROFIT, LIQUIDATION, ORDER }
 
-/** Waagrechte Marke eines Trades. Eine Marke mit [canDrag] folgt dem Finger. */
-data class PriceLine(val kind: PriceLineKind, val price: Double, val canDrag: Boolean = false)
+/** Waagrechte Marke eines Trades. Mit [canDrag] folgt sie dem Finger, mit [positionId] lässt sie sich antippen. */
+data class PriceLine(
+    val kind: PriceLineKind,
+    val price: Double,
+    val canDrag: Boolean = false,
+    val positionId: String? = null,
+)
 
 data class ChartData(
     val candles: List<Candle>,
@@ -63,6 +69,8 @@ data class ChartData(
     val lines: List<PriceLine> = emptyList(),
     /** null ohne Zeitachse, zum Beispiel in Übungen, wo die Zeit nichts verraten darf. */
     val axis: TimeAxis? = null,
+    /** Nummer der ersten Kerze in der ganzen Kursgeschichte. Links fallen beim Abspielen Kerzen weg. */
+    val origin: Int = 0,
     /** Freier Platz rechts in Kerzen, für Ziele und verlängerte Linien. */
     val room: Int = 0,
     /** Arbeits-Chart: Kursmarke, Massstab von Hand, Zeichnungen ohne Einfluss auf den Massstab. */
@@ -84,7 +92,8 @@ data class ChartData(
  * Senkrechtes Ziehen bleibt frei, damit sich der Screen darunter scrollen lässt.
  * [onTap] meldet die angetippte Kerze und den Preis, zum Beispiel beim Zeichnen.
  *
- * Der Arbeits-Chart hat eigene Gesten, siehe [WorkspaceChart]. [editor] und [onDragLine] gelten nur dort.
+ * Der Arbeits-Chart hat eigene Gesten, siehe [WorkspaceChart]. [editor], [onDragLine] und
+ * [onTapPosition] gelten nur dort.
  * Ändert [scaleKey], zum Beispiel mit der Zeiteinheit, passt sich der Massstab wieder selbst an.
  */
 @Composable
@@ -97,6 +106,7 @@ fun CandleChart(
     onTap: ((Anchor) -> Unit)? = null,
     editor: DrawingEditor? = null,
     onDragLine: ((PriceLineKind, Double) -> Unit)? = null,
+    onTapPosition: ((positionId: String) -> Unit)? = null,
     scaleKey: Any? = null,
 ) {
     val workspace = remember(scaleKey) { WorkspaceState() }
@@ -119,12 +129,14 @@ fun CandleChart(
     val total = data.total
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        val selected = (crosshair ?: workspace.crosshair)?.let { data.candles.getOrNull(viewport.indexAt(it.x)) }
-        CandleValues(selected ?: data.candles.lastOrNull())
+        val chosen = workspace.crosshair?.let { it.index - data.origin } ?: crosshair?.let { viewport.indexAt(it.x) }
+        val index = chosen?.takeIf { it in data.candles.indices } ?: data.candles.lastIndex
+        CandleValues(data.candles.getOrNull(index), data.candles.getOrNull(index - 1).takeIf { data.isWorkspace })
         if (data.indicators.isNotEmpty()) IndicatorNames(data)
         if (data.isWorkspace) {
             WorkspaceChart(
                 data, viewport, onViewportChange, workspace, description, axisWidth, style, textMeasurer, editor, onDragLine,
+                onTapPosition,
                 Modifier
                     .fillMaxWidth()
                     .weight(1f),
@@ -208,15 +220,23 @@ private fun IndicatorNames(data: ChartData) {
     )
 }
 
-/** Werte der gewählten oder letzten Kerze. Oben, damit der Finger sie nicht verdeckt. */
+/** Werte der gewählten oder letzten Kerze. Oben, damit der Finger sie nicht verdeckt. Mit [before] auch die Veränderung. */
 @Composable
-private fun CandleValues(candle: Candle?) {
+private fun CandleValues(candle: Candle?, before: Candle?) {
     if (candle == null) return
+    val change = before?.let { NumberFormat.signedPercent(candle.close / it.close - 1) }
+    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = change?.let { signColor(it, neutral) } ?: neutral
     Text(
-        text = listOf("O" to candle.open, "H" to candle.high, "L" to candle.low, "C" to candle.close)
-            .joinToString("  ") { (name, value) -> "$name\u00A0${NumberFormat.price(value)}" },
+        text = buildAnnotatedString {
+            append(
+                listOf("O" to candle.open, "H" to candle.high, "L" to candle.low, "C" to candle.close)
+                    .joinToString("  ") { (name, value) -> "$name\u00A0${NumberFormat.price(value)}" },
+            )
+            if (change != null) withStyle(SpanStyle(color)) { append("  $change") }
+        },
         style = ChartCraftTheme.numbers.small,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = neutral,
         // Für die Vorlesefunktion steht der Verlauf in der Beschreibung des Charts.
         modifier = Modifier.clearAndSetSemantics {},
     )

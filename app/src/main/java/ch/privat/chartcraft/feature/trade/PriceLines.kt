@@ -37,9 +37,13 @@ private fun Ticket.lines(check: TicketCheck): List<PriceLine> = listOfNotNull(
     check.liquidation?.takeIf { leverage > 1 }?.let { PriceLine(PriceLineKind.LIQUIDATION, it) },
 )
 
-private fun Position.lines(canDrag: Boolean = false): List<PriceLine> = listOfNotNull(
-    PriceLine(PriceLineKind.ENTRY, entry),
-    stopLoss?.let { PriceLine(PriceLineKind.STOP_LOSS, it, canDrag) },
-    takeProfit?.let { PriceLine(PriceLineKind.TAKE_PROFIT, it, canDrag) },
-    liquidationPrice?.takeIf { leverage > 1 }?.let { PriceLine(PriceLineKind.LIQUIDATION, it) },
-)
+/** Beim Anpassen ziehbar, sonst öffnet ein Tipp das Anpassen. */
+private fun Position.lines(canDrag: Boolean = false): List<PriceLine> {
+    val tapped = id.takeUnless { canDrag }
+    return listOfNotNull(
+        PriceLine(PriceLineKind.ENTRY, entry, positionId = tapped),
+        stopLoss?.let { PriceLine(PriceLineKind.STOP_LOSS, it, canDrag, tapped) },
+        takeProfit?.let { PriceLine(PriceLineKind.TAKE_PROFIT, it, canDrag, tapped) },
+        liquidationPrice?.takeIf { leverage > 1 }?.let { PriceLine(PriceLineKind.LIQUIDATION, it, positionId = tapped) },
+    )
+}

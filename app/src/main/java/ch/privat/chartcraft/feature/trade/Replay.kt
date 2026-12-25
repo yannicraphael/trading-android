@@ -54,6 +54,10 @@ internal fun CandleArchive.dayEnd(index: Int): Int = groupEnd(index, Timeframe.D
 private fun CandleArchive.groupEnd(index: Int, zoom: Timeframe): Int =
     (groupOf(index, zoom) + 1) * zoom.candles - missing(zoom) - 1
 
+/** Schluss des Tages vor der Kerze [cursor]. */
+internal fun CandleArchive.previousClose(cursor: Int): Double? =
+    candles.getOrNull(dayEnd(cursor) - Timeframe.D1.candles)?.close
+
 /** Letzte 4-Stunden-Kerze, die ein Schritt in dieser Zeiteinheit aufdeckt. */
 internal fun CandleArchive.stepEnd(cursor: Int, zoom: Timeframe): Int =
     groupEnd(cursor + 1, zoom).coerceAtMost(candles.lastIndex)

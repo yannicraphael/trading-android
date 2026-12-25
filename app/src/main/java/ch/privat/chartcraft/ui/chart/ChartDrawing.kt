@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.ChartForm
@@ -35,7 +36,6 @@ private const val VOLUME_SHARE = 0.18f
 /** Ein Indikator mit eigenem Feld ersetzt das Volumen und braucht mehr Höhe. */
 private const val PANE_SHARE = 0.28f
 private const val TWO_PANES_SHARE = 0.42f
-private val TimeAxisHeight = 18.dp
 /** Kleinster Abstand zweier Zeiten auf der Achse. */
 private val TimeLabelDistance = 72.dp
 private const val BODY_SHARE = 0.68f
@@ -49,11 +49,6 @@ private const val VOLUME_HEADROOM = 1.5f
 private const val VOLUME_ALPHA = 0.55f
 /** Reihenfolge, in der die Niveaus ihre Beschriftung bekommen. */
 private val IMPORTANT_RATIOS = listOf(0.618, 0.382, 0.5, 1.0, 1.618)
-
-/** Rechts von den Fibonacci-Beschriftungen am linken Rand. */
-private const val LINE_LABEL_AT = 0.25f
-private const val LINE_LABEL_STEP = 0.33f
-private const val LINE_LABEL_COLUMNS = 2
 
 internal class ChartStyle(val colors: ColorScheme, val trading: TradingColors, val label: TextStyle)
 
@@ -92,7 +87,8 @@ internal fun Density.chartPlot(
     return Plot(area, viewport, range, first until last)
 }
 
-private fun Density.timeAxisHeight(data: ChartData): Float = if (data.axis == null) 0f else TimeAxisHeight.toPx()
+/** Eine Zeile der kleinen Schrift, auch bei grosser Systemschrift. */
+private fun Density.timeAxisHeight(data: ChartData): Float = if (data.axis == null) 0f else 16.sp.toPx() + 2.dp.toPx()
 
 /** Höhe aller Felder unter dem Kurs. Im Arbeits-Chart liegt das Volumen hinter den Kerzen. */
 private fun lowerAreaHeight(data: ChartData, size: Size): Float = size.height * when (data.panes.size) {
@@ -154,8 +150,7 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
             drawOverlay(indicator, data.indicatorValues.getValue(indicator), shown, plot::x, plot::y, style)
         }
     }
-    val last = if (data.isWorkspace) plot.lastPriceY(data.candles.last()) else null
-    drawAxisLabels(plot, style, measurer, keepFree = last)
+    drawAxisLabels(plot, style, measurer, keepFree = priceTags(data, plot, style, measurer).map { it.y })
     panes.forEachIndexed { index, pane ->
         val height = lowerHeight / panes.size
         val top = bottom - lowerHeight + index * height
@@ -163,22 +158,27 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
         drawPane(pane, values, shown, Rect(0f, top, area.right, top + height), plot.candleWidth, plot::x, style, measurer)
     }
     times.forEach { (index, text) -> drawTime(text, plot.x(index), bottom, style.colors.onSurfaceVariant, style, measurer) }
-    if (data.isWorkspace) drawLastPrice(data.candles.last(), plot, style, measurer)
+    if (data.isWorkspace) drawLastPrice(data.candles.last(), plot, style)
 }
 
-/** Mittlere Schicht: Zeichnungen und die Marken der Trades. */
+/** Mittlere Schicht: Zeichnungen, die Marken der Trades und alle Schilder in der Preisspalte. */
 internal fun DrawScope.drawMarks(
     data: ChartData,
     drawings: List<Drawing>,
     plot: Plot,
     style: ChartStyle,
     measurer: TextMeasurer,
-) = clipRect(right = plot.area.right, bottom = plot.area.bottom) {
-    drawings.forEach { drawDrawing(it, data.looks[it.id], plot, style, measurer) }
-    drawFibLevels(drawings, data, plot, style, measurer)
-    // Beschriftete Kerzen stehen meist in der Mitte, dann weichen die Marken an den Rand aus.
-    val labelsAt = if (drawings.any { it is Drawing.Mark }) 0f else LINE_LABEL_AT
-    drawPriceLines(data.lines, labelsAt, plot, style, measurer)
+) {
+    clipRect(right = plot.area.right, bottom = plot.area.bottom) {
+        drawings.forEach { drawDrawing(it, data.looks[it.id], plot, style, measurer) }
+        drawFibLevels(drawings, data, plot, style, measurer)
+        plot.visible(data.lines).forEach { drawPriceLine(it, plot, style) }
+    }
+    priceTags(data, plot, style, measurer).forEach { tag ->
+        drawLabel(tag.text, size.width, tag.y, tag.color, style, measurer, 1f, tag.background)
+        // Der Name steht neben der Preisspalte. So sind SL und TP auch ohne Farbe unterscheidbar.
+        tag.name?.let { drawLabel(it, plot.area.right, tag.y, tag.background, style, measurer, 1f, right = plot.area.right) }
+    }
 }
 
 internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bottom: Float, style: ChartStyle) {
@@ -192,16 +192,16 @@ internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bott
     }
 }
 
-/** Um [keepFree] steht der aktuelle Kurs. Eine Beschriftung darunter schaute nur halb hervor. */
+/** Auf den Höhen [keepFree] stehen Schilder. Eine Beschriftung darunter schaute nur halb hervor. */
 internal fun DrawScope.drawAxisLabels(
     plot: Plot,
     style: ChartStyle,
     measurer: TextMeasurer,
-    keepFree: Float? = null,
+    keepFree: List<Float> = emptyList(),
 ) {
     val height = measurer.measure("0", style.label).size.height
     axisSteps(plot.range, GRID_LINES).forEach { price ->
-        if (keepFree != null && abs(plot.y(price) - keepFree) < height) return@forEach
+        if (keepFree.any { abs(plot.y(price) - it) < height }) return@forEach
         val color = style.colors.onSurfaceVariant
         drawLabel(NumberFormat.price(price), size.width, plot.y(price), color, style, measurer, 1f)
     }
@@ -220,20 +220,62 @@ private fun DrawScope.drawTime(
     drawText(layout, color, Offset(left, top + 1.dp.toPx()))
 }
 
-private fun Plot.lastPriceY(candle: Candle): Float = y(candle.close).coerceIn(area.top, area.bottom)
-
-/** Gepunktete Linie und Preis in der Farbe der letzten Kerze. Die Form unterscheidet sie von allen anderen Marken. */
-private fun DrawScope.drawLastPrice(candle: Candle, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
-    val trading = style.trading
-    val y = plot.lastPriceY(candle)
+/** Gepunktete Linie in der Farbe der letzten Kerze. Die Form unterscheidet sie von allen anderen Marken. */
+private fun DrawScope.drawLastPrice(candle: Candle, plot: Plot, style: ChartStyle) {
+    if (candle.close !in plot.range.low..plot.range.high) return
+    val y = plot.y(candle.close)
     val dots = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
-    val line = if (candle.isRising) trading.bullish else trading.bearish
-    if (candle.close in plot.range.low..plot.range.high) {
-        drawLine(line, Offset(0f, y), Offset(plot.area.right, y), 1.dp.toPx(), pathEffect = dots)
+    val color = if (candle.isRising) style.trading.bullish else style.trading.bearish
+    drawLine(color, Offset(0f, y), Offset(plot.area.right, y), 1.dp.toPx(), pathEffect = dots)
+}
+
+/** Schild in der Preisspalte. [name] fehlt beim aktuellen Kurs. */
+private class PriceTag(val y: Float, val text: String, val name: String?, val color: Color, val background: Color)
+
+/** Aktueller Kurs und Marken der Trades. Liegen sie eng beieinander, rücken die Schilder auseinander. */
+private fun DrawScope.priceTags(
+    data: ChartData,
+    plot: Plot,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+): List<PriceTag> {
+    val trading = style.trading
+    val tags = plot.visible(data.lines).map { line ->
+        val handle = if (line.canDrag) "↕\u00A0" else ""
+        val (color, name) = line.kind.look(style)
+        PriceTag(plot.y(line.price), NumberFormat.price(line.price), handle + name, style.colors.surface, color)
+    } + listOfNotNull(
+        data.candles.last().takeIf { data.isWorkspace }?.let {
+            val color = if (it.isRising) trading.onBullishContainer else trading.onBearishContainer
+            val background = if (it.isRising) trading.bullishContainer else trading.bearishContainer
+            PriceTag(plot.y(it.close), NumberFormat.price(it.close), null, color, background)
+        },
+    )
+    val height = measurer.measure("0", style.label).size.height + 1.dp.toPx()
+    return tags.zip(spread(tags.map { it.y }, height, plot.area.top + height / 2, plot.area.bottom - height / 2))
+        .map { (tag, y) -> PriceTag(y, tag.text, tag.name, tag.color, tag.background) }
+}
+
+/**
+ * Rückt Höhen auseinander, bis zwischen zweien mindestens [gap] liegt. Eng beieinander liegende weichen gemeinsam nach
+ * oben und unten aus, ihre Reihenfolge bleibt.
+ */
+internal fun spread(heights: List<Float>, gap: Float, top: Float, bottom: Float): List<Float> {
+    val order = heights.indices.sortedBy { heights[it] }
+    // Ohne die Abstände gerechnet heisst «zu eng» nur noch «kleiner als der Vorgänger». Solche teilen sich ihre Mitte.
+    val groups = mutableListOf<MutableList<Float>>()
+    order.forEachIndexed { rank, index ->
+        var group = mutableListOf(heights[index] - rank * gap)
+        while (groups.isNotEmpty() && groups.last().average() > group.average()) {
+            group = groups.removeAt(groups.lastIndex).apply { addAll(group) }
+        }
+        groups += group
     }
-    val background = if (candle.isRising) trading.bullishContainer else trading.bearishContainer
-    val color = if (candle.isRising) trading.onBullishContainer else trading.onBearishContainer
-    drawLabel(NumberFormat.price(candle.close), size.width, y, color, style, measurer, 1f, background)
+    val lowest = (bottom - (heights.size - 1) * gap).coerceAtLeast(top)
+    val result = FloatArray(heights.size)
+    groups.flatMap { group -> List(group.size) { group.average().toFloat().coerceIn(top, lowest) } }
+        .forEachIndexed { rank, y -> result[order[rank]] = y + rank * gap }
+    return result.toList()
 }
 
 /** Steigend ist hohl, fallend gefüllt. So bleibt die Richtung auch ohne Farbe erkennbar. */
@@ -353,7 +395,7 @@ internal fun DrawScope.drawDrawing(
     val pen = pen(look, color, style)
     fun label(price: Double, x: Float, y: Float, align: Float) {
         val text = look?.text(price).orEmpty()
-        if (text.isNotEmpty()) drawLabel(text, x, y, pen.color, style, measurer, align)
+        if (text.isNotEmpty()) drawLabel(text, x, y, pen.color, style, measurer, align, right = plot.area.right)
     }
     val swing = pen(look, style.trading.fibonacci, style)
     when (drawing) {
@@ -409,10 +451,7 @@ internal fun DrawScope.drawDrawing(
             if (point.x !in 0f..plot.area.right) return
             val gap = 12.dp.toPx()
             val y = (if (drawing.above) point.y - gap else point.y + gap).coerceIn(gap, plot.area.bottom - gap)
-            // Am Rand rückt der Text nach innen, sonst wäre er an der Preisachse abgeschnitten.
-            val half = measurer.measure(drawing.label, style.label).size.width / 2 + LabelPadding.toPx()
-            val x = point.x.coerceIn(half, (plot.area.right - half).coerceAtLeast(half))
-            drawLabel(drawing.label, x, y, color, style, measurer, 0.5f)
+            drawLabel(drawing.label, point.x, y, color, style, measurer, 0.5f, right = plot.area.right)
         }
     }
 }
@@ -434,7 +473,7 @@ private fun DrawScope.drawMeasure(measure: Drawing.Measure, plot: Plot, style: C
     drawBox(box(from, to), pen(null, color, style))
     val share = NumberFormat.signedPercent(if (measure.a.price == 0.0) null else change / measure.a.price)
     val text = "$share  ${NumberFormat.signedPrice(change)}  ${abs(measure.b.index - measure.a.index)} Kerzen"
-    drawLabel(text, (from.x + to.x) / 2, to.y, color, style, measurer, 0.5f)
+    drawLabel(text, (from.x + to.x) / 2, to.y, color, style, measurer, 0.5f, right = plot.area.right)
 }
 
 /** Gewinn und Verlust als zwei Flächen. SL und TP stehen dabei, damit es auch ohne Farbe verständlich ist. */
@@ -448,62 +487,29 @@ private fun DrawScope.drawPlan(plan: Drawing.Plan, plot: Plot, style: ChartStyle
         val share = NumberFormat.signedPercent(plan.direction.sign * (price / plan.entry.price - 1))
         val text = "$name\u00A0${NumberFormat.price(price)}  $share$extra"
         val gap = LabelGap.toPx()
-        // Bündig mit der Fläche, aber nie auf der Preisachse.
-        drawLabel(text, minOf(right, plot.area.right), if (y < entry) y - gap else y + gap, color, style, measurer, 1f)
+        val at = if (y < entry) y - gap else y + gap
+        drawLabel(text, right, at, color, style, measurer, 1f, right = plot.area.right)
     }
     side(plan.target.price, "TP", style.trading.bullish, "  ${NumberFormat.riskReward(plan.riskReward)}")
     side(plan.stop.price, "SL", style.trading.bearish, "")
     drawLine(style.colors.onSurface, Offset(left, entry), Offset(right, entry), 2.dp.toPx())
 }
 
-/** Der Text auf der Linie macht SL und TP auch ohne Farbe unterscheidbar. */
-private fun DrawScope.drawPriceLines(
-    lines: List<PriceLine>,
-    labelsAt: Float,
-    plot: Plot,
-    style: ChartStyle,
-    measurer: TextMeasurer,
-) {
-    val visible = lines.filter { it.price in plot.range.low..plot.range.high }
-    val height = measurer.measure("0", style.label).size.height.toFloat()
-    val columns = labelColumns(visible.map { plot.y(it.price) }, height)
-    visible.forEachIndexed { index, line ->
-        drawPriceLine(line, labelsAt + columns[index] * LINE_LABEL_STEP, plot, style, measurer)
-    }
+private fun Plot.visible(lines: List<PriceLine>) = lines.filter { it.price in range.low..range.high }
+
+private fun PriceLineKind.look(style: ChartStyle): Pair<Color, String> = when (this) {
+    PriceLineKind.ENTRY -> style.colors.onSurface to "Einstieg"
+    PriceLineKind.STOP_LOSS -> style.trading.bearish to "SL"
+    PriceLineKind.TAKE_PROFIT -> style.trading.bullish to "TP"
+    PriceLineKind.LIQUIDATION -> style.trading.liquidation to "Liq."
+    PriceLineKind.ORDER -> style.colors.onSurfaceVariant to "Auftrag"
 }
 
-/** Spalte je Beschriftung: Liegen zwei Linien näher als [minDistance], rückt die zweite Beschriftung zur Seite. */
-internal fun labelColumns(heights: List<Float>, minDistance: Float): List<Int> {
-    val result = IntArray(heights.size)
-    val placed = mutableListOf<Int>()
-    heights.indices.sortedBy { heights[it] }.forEach { index ->
-        val taken = placed.filter { abs(heights[it] - heights[index]) < minDistance }.map { result[it] }
-        result[index] = (0 until LINE_LABEL_COLUMNS).firstOrNull { it !in taken } ?: 0
-        placed += index
-    }
-    return result.toList()
-}
-
-private fun DrawScope.drawPriceLine(
-    line: PriceLine,
-    labelAt: Float,
-    plot: Plot,
-    style: ChartStyle,
-    measurer: TextMeasurer,
-) {
-    val (color, name) = when (line.kind) {
-        PriceLineKind.ENTRY -> style.colors.onSurface to "Einstieg"
-        PriceLineKind.STOP_LOSS -> style.trading.bearish to "SL"
-        PriceLineKind.TAKE_PROFIT -> style.trading.bullish to "TP"
-        PriceLineKind.LIQUIDATION -> style.trading.liquidation to "Liq."
-        PriceLineKind.ORDER -> style.colors.onSurfaceVariant to "Auftrag"
-    }
+private fun DrawScope.drawPriceLine(line: PriceLine, plot: Plot, style: ChartStyle) {
     val y = plot.y(line.price)
     val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx()))
-    drawLine(color, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), pathEffect = dash)
-    val handle = if (line.canDrag) "↕\u00A0" else ""
-    val text = "$handle$name\u00A0${NumberFormat.price(line.price)}"
-    drawLabel(text, plot.area.width * labelAt, y, color, style, measurer, 0f)
+    val (color, _) = line.kind.look(style)
+    drawLine(color, Offset(0f, y), Offset(plot.area.right, y), 1.5.dp.toPx(), pathEffect = dash)
 }
 
 /** Gestrichelte Verbindung der gemessenen Punkte. */
@@ -560,11 +566,14 @@ internal fun DrawScope.drawCrosshair(
     val bottom = size.height - timeAxisHeight(data)
     val index = plot.viewport.indexAt(at.x)
     val x = plot.x(index)
-    val y = (at.y * size.height).coerceIn(plot.area.top, plot.area.bottom)
     val color = style.colors.onSurface
     drawLine(color, Offset(x, 0f), Offset(x, bottom), 1.dp.toPx())
-    drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-    drawLabel(NumberFormat.price(plot.price(y)), size.width, y, color, style, measurer, 1f)
+    // Über dem Rand bliebe die Linie am falschen Preis kleben.
+    if (at.y >= 0) {
+        val y = (at.y * size.height).coerceIn(plot.area.top, plot.area.bottom)
+        drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+        drawLabel(NumberFormat.price(plot.price(y)), size.width, y, color, style, measurer, 1f)
+    }
     data.axis?.let {
         val middle = (bottom + size.height) / 2
         drawLabel(it.fullLabel(index), x, middle, color, style, measurer, 0.5f, style.colors.surfaceContainerHighest)
@@ -573,7 +582,7 @@ internal fun DrawScope.drawCrosshair(
 
 /**
  * Text mit Hintergrund, senkrecht um [y] zentriert. [align] ist der Anteil der Textbreite links von [x]:
- * 0 beginnt bei x, 1 endet dort.
+ * 0 beginnt bei x, 1 endet dort. Über [right] hinaus reicht er nie, damit ihn die Preisspalte nicht abschneidet.
  */
 internal fun DrawScope.drawLabel(
     text: String,
@@ -584,11 +593,12 @@ internal fun DrawScope.drawLabel(
     measurer: TextMeasurer,
     align: Float,
     background: Color = style.colors.surface.copy(alpha = 0.85f),
+    right: Float = size.width,
 ) {
     val layout = measurer.measure(text, style.label)
     val padding = LabelPadding.toPx()
     val width = layout.size.width + 2 * padding
-    val left = (x - width * align).coerceIn(0f, (size.width - width).coerceAtLeast(0f))
+    val left = (x - width * align).coerceIn(0f, (right - width).coerceAtLeast(0f))
     val top = (y - layout.size.height / 2f).coerceIn(0f, (size.height - layout.size.height).coerceAtLeast(0f))
     drawRect(
         color = background,

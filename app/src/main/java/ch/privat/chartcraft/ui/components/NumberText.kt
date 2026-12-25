@@ -9,6 +9,10 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,14 +47,18 @@ fun NumberText(
 ) {
     val spoken = contentDescription ?: spokenNumber(text)
     val smallest = with(LocalDensity.current) { SmallestNumberSize.toSp() }
+    // Mit Punkten am Ende gälte jede Grösse als passend und die Schrift bliebe gross. Sie kommen darum erst zuletzt.
+    var isTooWide by remember(text, style) { mutableStateOf(false) }
+    val size = if (isTooWide) minOf(style.fontSize.value, smallest.value).sp else style.fontSize
     BasicText(
         text = text,
         modifier = modifier.semantics { this.contentDescription = spoken },
-        style = style.copy(color = color),
+        style = style.copy(color = color, fontSize = size),
         maxLines = 1,
         softWrap = false,
-        overflow = TextOverflow.Ellipsis,
-        autoSize = if (style.fontSize.value > smallest.value) {
+        overflow = if (isTooWide) TextOverflow.Ellipsis else TextOverflow.Clip,
+        onTextLayout = { if (it.hasVisualOverflow) isTooWide = true },
+        autoSize = if (!isTooWide && style.fontSize.value > smallest.value) {
             TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 1.sp)
         } else {
             null
@@ -67,12 +75,15 @@ fun SignedValue(
     style: TextStyle = ChartCraftTheme.numbers.medium,
 ) {
     val text = format(value)
-    val color = when (text.first()) {
-        NumberFormat.PLUS -> ChartCraftTheme.trading.bullish
-        NumberFormat.MINUS -> ChartCraftTheme.trading.bearish
-        else -> LocalContentColor.current
-    }
-    NumberText(text = text, modifier = modifier, style = style, color = color)
+    NumberText(text = text, modifier = modifier, style = style, color = signColor(text))
+}
+
+/** Farbe zum Vorzeichen, mit dem [text] beginnt. Ohne Vorzeichen gilt [neutral]. */
+@Composable
+internal fun signColor(text: String, neutral: Color = LocalContentColor.current): Color = when (text.first()) {
+    NumberFormat.PLUS -> ChartCraftTheme.trading.bullish
+    NumberFormat.MINUS -> ChartCraftTheme.trading.bearish
+    else -> neutral
 }
 
 /** Gewinn oder Verlust in der Währung des Kontos. */
@@ -108,7 +119,7 @@ fun LabeledValue(label: String, modifier: Modifier = Modifier, value: @Composabl
 
 /** Die Vorlesefunktion übergeht «−» und «–» oft, darum stehen sie hier als Wort. */
 @Composable
-private fun spokenNumber(text: String): String = when {
+internal fun spokenNumber(text: String): String = when {
     text == NumberFormat.MISSING -> stringResource(R.string.number_missing)
     text.startsWith(NumberFormat.MINUS) -> stringResource(R.string.number_minus, text.drop(1))
     text.startsWith(NumberFormat.PLUS) -> stringResource(R.string.number_plus, text.drop(1))

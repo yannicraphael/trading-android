@@ -88,10 +88,14 @@ class ChartLogicTest {
     }
 
     @Test
-    fun naheBeschriftungenRueckenZurSeite() {
-        assertEquals(listOf(0, 1, 0), labelColumns(listOf(100f, 105f, 140f), minDistance = 12f))
-        assertEquals(listOf(1, 0), labelColumns(listOf(105f, 100f), minDistance = 12f))
-        assertEquals(emptyList<Int>(), labelColumns(emptyList(), minDistance = 12f))
+    fun engeSchilderRueckenAuseinander() {
+        fun spread(vararg y: Float) = spread(y.toList(), gap = 10f, top = 5f, bottom = 95f)
+        assertEquals("genug Platz", listOf(60f, 20f), spread(60f, 20f))
+        assertEquals("beide weichen gleich weit aus", listOf(45f, 55f, 80f), spread(49f, 51f, 80f))
+        assertEquals("die Reihenfolge bleibt", listOf(55f, 45f), spread(51f, 49f))
+        assertEquals("nicht über den Rand", listOf(5f, 15f), spread(0f, 4f))
+        assertEquals(listOf(85f, 95f), spread(94f, 99f))
+        assertEquals(emptyList<Float>(), spread())
     }
 
     @Test

@@ -23,8 +23,10 @@ import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.PriceChange
 import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.currency
+import ch.privat.chartcraft.domain.priceChange
 import ch.privat.chartcraft.feature.simulator.Sketch
 import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.chart.ChartData
@@ -85,6 +87,13 @@ data class TradeUiState(
     val canTrade: Boolean
         get() = ledger != null && price != null && (mode == AccountKind.REPLAY || live.problem == null)
 
+    /** Veränderung seit dem Beginn des gewählten Zeitraums, im Replay seit dem Schluss des Vortags. */
+    val change: PriceChange?
+        get() = when (mode) {
+            AccountKind.LIVE -> priceChange((live.series as? LoadState.Ready)?.data?.candles?.firstOrNull()?.open, price)
+            AccountKind.REPLAY -> priceChange(replay.previousClose, price)
+        }
+
     val series: PriceSeries?
         get() = if (mode == AccountKind.LIVE) (live.series as? LoadState.Ready)?.data else replay.series
 
@@ -109,6 +118,8 @@ data class ReplayState(
     val id: String? = null,
     val zoom: Timeframe = Timeframe.H4,
     val series: PriceSeries? = null,
+    /** Schlusskurs des Vortags (UTC). */
+    val previousClose: Double? = null,
     /** Zeitpunkt, bis zu dem der Verlauf aufgedeckt ist. */
     val time: Long? = null,
     val isHidden: Boolean = false,
@@ -188,6 +199,7 @@ internal fun TradeUiState.chart(series: PriceSeries): ChartData {
         indicators = indicators,
         lines = priceLines(),
         axis = axis.takeUnless { mode == AccountKind.REPLAY && replay.isHidden },
+        origin = series.times.firstOrNull()?.let { (it / series.stepMs).toInt() } ?: 0,
         room = ROOM,
         isWorkspace = true,
     )

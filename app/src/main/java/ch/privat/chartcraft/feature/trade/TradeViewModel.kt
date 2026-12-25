@@ -333,6 +333,7 @@ class TradeViewModel(
                 it.copy(
                     id = current.id,
                     series = candles.seriesUntil(cursor, it.zoom),
+                    previousClose = candles.previousClose(cursor),
                     time = candles.closeTime(cursor),
                     isHidden = current.hidden,
                     isAtEnd = cursor == candles.candles.lastIndex,

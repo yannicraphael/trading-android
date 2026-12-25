@@ -197,3 +197,12 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **R misst am ersten Stop-Loss:** 1 R ist der Verlust, der beim Eröffnen geplant war. Wer den Stop-Loss später verschiebt, ändert daran nichts. Trades ohne Stop-Loss haben kein R.
 - **Alte Trades bleiben ohne diese Werte:** Ihr erster Stop-Loss und ihre Spanne sind nicht gespeichert, geraten wird nicht.
 - **Datenbank Version 7, Sicherung Format 7:** Drei neue Spalten bei den Trades, alles Bestehende bleibt. Ältere Sicherungen bleiben lesbar.
+
+## 2026-12-25: Kurs, Preisspalte und Fadenkreuz
+
+- **Der Kurs steht gross im Kopf, darunter die Veränderung:** Live zählt sie ab dem Beginn des gewählten Zeitraums, im Replay ab dem Schluss des Vortags (UTC). So zeigt auch der Tages- und Wochenchart im Replay dieselbe Zahl.
+- **Ein einziger Kurs:** Live übernimmt die laufende Kerze den Kurs aus dem Kopf. Vorher standen zwei leicht verschiedene Kurse gleichzeitig da.
+- **Marken eines Trades stehen als Schild in der Preisspalte, der Name daneben:** Über den Kerzen verdeckten sie den Verlauf. Liegen sie eng, rücken alle Schilder gemeinsam auseinander, die Linien bleiben am richtigen Ort.
+- **Das Fadenkreuz bleibt nach dem langen Drücken stehen:** Es hängt an seiner Kerze und verschwindet mit dem nächsten Tipp. Die Zeile oben zeigt dazu die Veränderung der Kerze in Prozent.
+- **Ein Tipp auf eine Marke öffnet «Marken anpassen»:** Danach lassen sich Stop-Loss und Take-Profit im Chart ziehen. Direkt ziehbar sind sie nicht, sonst verschöbe man sie beim Bewegen des Charts aus Versehen. Eine Zeichnung an derselben Stelle geht vor.
+- **Zahlen schrumpfen bei grosser Schrift wirklich:** Bisher wurden sie mit Punkten abgeschnitten, obwohl Platz für eine kleinere Schrift war.
