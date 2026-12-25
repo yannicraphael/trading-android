@@ -2,6 +2,7 @@ package ch.privat.chartcraft.feature.trade
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.market.ChartRange
@@ -170,6 +171,18 @@ internal fun LedgerChange.notice(kind: AccountKind): TradeNotice? {
         positionId = exits.singleOrNull()?.id,
     )
 }
+
+/** Bestätigend bei Ausführung und Gewinnziel, ablehnend bei Verlust. Alles andere bleibt still. */
+internal val TradeNotice.haptic: HapticFeedbackType?
+    get() = when (this) {
+        is TradeNotice.Events -> when (reason) {
+            ExitReason.STOP_LOSS, ExitReason.LIQUIDATION -> HapticFeedbackType.Reject
+            ExitReason.TAKE_PROFIT -> HapticFeedbackType.Confirm
+            else -> HapticFeedbackType.Confirm.takeIf { filled > 0 }
+        }
+        is TradeNotice.Done -> HapticFeedbackType.Confirm.takeIf { positionId != null }
+        is TradeNotice.Text, is TradeNotice.Halted -> null
+    }
 
 @Composable
 internal fun TradeNotice.text(): String = when (this) {

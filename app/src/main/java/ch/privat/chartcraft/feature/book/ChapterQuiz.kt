@@ -115,7 +115,7 @@ private fun QuestionChart(question: QuizQuestion, answered: Boolean) {
     var viewport by rememberChartViewport(data.candles.size, key = question.id)
     CandleChart(
         data = data,
-        viewport = viewport,
+        viewport = { viewport },
         onViewportChange = { viewport = it },
         description = listOfNotNull(chartDescription(data), question.spoken).joinToString(" "),
         modifier = modifier,

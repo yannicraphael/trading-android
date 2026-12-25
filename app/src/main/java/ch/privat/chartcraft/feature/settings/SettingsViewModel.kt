@@ -42,10 +42,13 @@ class SettingsViewModel(
 
     val appearance: StateFlow<Appearance> = settings.appearance
     val startWith: StateFlow<StartWith> = settings.startWith
+    val vibrates: StateFlow<Boolean> = settings.vibrates
 
     fun setAppearance(value: Appearance) = settings.setAppearance(value)
 
     fun setStartWith(value: StartWith) = settings.setStartWith(value)
+
+    fun setVibrates(value: Boolean) = settings.setVibrates(value)
 
     val source: StateFlow<MarketSource> = market.source
     val keyLost: StateFlow<Boolean> = market.keyLost

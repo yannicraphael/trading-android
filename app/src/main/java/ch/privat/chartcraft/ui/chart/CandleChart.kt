@@ -92,14 +92,15 @@ data class ChartData(
  * Senkrechtes Ziehen bleibt frei, damit sich der Screen darunter scrollen lässt.
  * [onTap] meldet die angetippte Kerze und den Preis, zum Beispiel beim Zeichnen.
  *
- * Der Arbeits-Chart hat eigene Gesten, siehe [WorkspaceChart]. [editor], [onDragLine] und
- * [onTapPosition] gelten nur dort.
+ * Der Arbeits-Chart hat eigene Gesten, siehe [WorkspaceChart]. [editor], [onDragLine],
+ * [onTapPosition] und [onResetTime] gelten nur dort.
+ * [viewport] wird erst beim Zeichnen gelesen. So baut Verschieben nur das Bild neu auf, nicht die ganze Seite.
  * Ändert [scaleKey], zum Beispiel mit der Zeiteinheit, passt sich der Massstab wieder selbst an.
  */
 @Composable
 fun CandleChart(
     data: ChartData,
-    viewport: ChartViewport,
+    viewport: () -> ChartViewport,
     onViewportChange: (ChartViewport) -> Unit,
     description: String,
     modifier: Modifier = Modifier,
@@ -107,6 +108,7 @@ fun CandleChart(
     editor: DrawingEditor? = null,
     onDragLine: ((PriceLineKind, Double) -> Unit)? = null,
     onTapPosition: ((positionId: String) -> Unit)? = null,
+    onResetTime: (() -> Unit)? = null,
     scaleKey: Any? = null,
 ) {
     val workspace = remember(scaleKey) { WorkspaceState() }
@@ -129,14 +131,14 @@ fun CandleChart(
     val total = data.total
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        val chosen = workspace.crosshair?.let { it.index - data.origin } ?: crosshair?.let { viewport.indexAt(it.x) }
+        val chosen = workspace.crosshair?.let { it.index - data.origin } ?: crosshair?.let { viewport().indexAt(it.x) }
         val index = chosen?.takeIf { it in data.candles.indices } ?: data.candles.lastIndex
         CandleValues(data.candles.getOrNull(index), data.candles.getOrNull(index - 1).takeIf { data.isWorkspace })
         if (data.indicators.isNotEmpty()) IndicatorNames(data)
         if (data.isWorkspace) {
             WorkspaceChart(
                 data, viewport, onViewportChange, workspace, description, axisWidth, style, textMeasurer, editor, onDragLine,
-                onTapPosition,
+                onTapPosition, onResetTime,
                 Modifier
                     .fillMaxWidth()
                     .weight(1f),
@@ -153,7 +155,7 @@ fun CandleChart(
                     detectTapGestures { at ->
                         val fraction = at.x / (size.width - axisWidth)
                         if (fraction > 1f) return@detectTapGestures
-                        val anchor = chartPlot(currentData, currentViewport, size.toSize(), axisWidth)
+                        val anchor = chartPlot(currentData, currentViewport(), size.toSize(), axisWidth)
                             .anchorAt(fraction, at.y)
                         if (anchor.index in 0 until currentData.total) tap?.invoke(anchor)
                     }
@@ -161,14 +163,14 @@ fun CandleChart(
                 .pointerInput(total, axisWidth) {
                     detectHorizontalDragGestures { change, dragged ->
                         change.consume()
-                        val candles = -dragged / (size.width - axisWidth) * currentViewport.visibleCount
-                        changeViewport(currentViewport.panBy(candles, total))
+                        val candles = -dragged / (size.width - axisWidth) * currentViewport().visibleCount
+                        changeViewport(currentViewport().panBy(candles, total))
                     }
                 }
                 .pointerInput(total, axisWidth) {
                     detectPinch { zoom, x ->
                         val focus = (x / (size.width - axisWidth)).coerceIn(0f, 1f)
-                        changeViewport(currentViewport.zoomBy(zoom, focus, total))
+                        changeViewport(currentViewport().zoomBy(zoom, focus, total))
                     }
                 }
                 .pointerInput(total, axisWidth) {
@@ -183,7 +185,7 @@ fun CandleChart(
                     }
                 },
         ) {
-            drawChart(data, viewport, crosshair, axisWidth, style, textMeasurer)
+            drawChart(data, viewport(), crosshair, axisWidth, style, textMeasurer)
         }
     }
 }

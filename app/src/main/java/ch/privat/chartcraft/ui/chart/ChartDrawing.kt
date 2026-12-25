@@ -88,7 +88,7 @@ internal fun Density.chartPlot(
 }
 
 /** Eine Zeile der kleinen Schrift, auch bei grosser Systemschrift. */
-private fun Density.timeAxisHeight(data: ChartData): Float = if (data.axis == null) 0f else 16.sp.toPx() + 2.dp.toPx()
+internal fun Density.timeAxisHeight(data: ChartData): Float = if (data.axis == null) 0f else 16.sp.toPx() + 2.dp.toPx()
 
 /** Höhe aller Felder unter dem Kurs. Im Arbeits-Chart liegt das Volumen hinter den Kerzen. */
 private fun lowerAreaHeight(data: ChartData, size: Size): Float = size.height * when (data.panes.size) {

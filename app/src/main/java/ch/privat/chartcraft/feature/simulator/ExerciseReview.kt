@@ -159,7 +159,7 @@ private fun ReviewChart(review: SimulatorUiState.Review, selected: TradeReview?,
     var viewport by rememberChartViewport(data.candles.size, key = review.scenarioId)
     CandleChart(
         data = data,
-        viewport = viewport,
+        viewport = { viewport },
         onViewportChange = { viewport = it },
         description = chartDescription(data),
         modifier = Modifier

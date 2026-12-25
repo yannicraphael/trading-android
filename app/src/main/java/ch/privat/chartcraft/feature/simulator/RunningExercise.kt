@@ -86,7 +86,7 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, stake: Stake?, 
     val chartContent: @Composable (Modifier) -> Unit = { modifier ->
         CandleChart(
             data = chart,
-            viewport = viewport,
+            viewport = { viewport },
             onViewportChange = { viewport = it },
             description = chartDescription(chart),
             modifier = modifier,

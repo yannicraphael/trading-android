@@ -249,7 +249,7 @@ internal fun SchemaChart(chart: CardChart) {
     var viewport by rememberChartViewport(data.candles.size, key = chart)
     CandleChart(
         data = data,
-        viewport = viewport,
+        viewport = { viewport },
         onViewportChange = { viewport = it },
         description = chartDescription(data),
         modifier = Modifier
