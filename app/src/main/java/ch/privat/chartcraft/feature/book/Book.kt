@@ -72,5 +72,6 @@ val Topic.labelRes: Int
         Topic.INDICATORS -> R.string.topic_indicators
         Topic.FIBONACCI -> R.string.topic_fibonacci
         Topic.ELLIOTT -> R.string.topic_elliott
+        Topic.MARKET -> R.string.topic_market
         Topic.RISK -> R.string.topic_risk
     }

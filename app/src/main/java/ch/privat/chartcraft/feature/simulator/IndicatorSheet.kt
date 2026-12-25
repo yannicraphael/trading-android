@@ -1,46 +1,73 @@
 package ch.privat.chartcraft.feature.simulator
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.ui.chart.label
-import ch.privat.chartcraft.ui.components.ChecklistItem
+import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.PrimaryButton
-import ch.privat.chartcraft.ui.components.RuleChecklist
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
+/** Gruppen im Blatt, in der Reihenfolge, in der sie erscheinen. */
+private enum class IndicatorGroup(@StringRes val titleRes: Int, val indicators: List<Indicator>) {
+    AVERAGES(
+        R.string.indicators_averages,
+        listOf(
+            Indicator.SMA_10,
+            Indicator.SMA_20,
+            Indicator.SMA_50,
+            Indicator.SMA_200,
+            Indicator.EMA_50,
+            Indicator.EMA_200,
+        ),
+    ),
+    CHANNELS(R.string.indicators_channels, listOf(Indicator.BOLLINGER, Indicator.DONCHIAN, Indicator.PARABOLIC_SAR)),
+    PANES(R.string.indicators_panes, Indicator.entries.filter { it.ownPane }),
+}
+
 @get:StringRes
 private val Indicator.textRes: Int
     get() = when (this) {
-        Indicator.SMA_10 -> R.string.indicator_sma_10
-        Indicator.SMA_20 -> R.string.indicator_sma_20
-        Indicator.EMA_50 -> R.string.indicator_ema_50
-        Indicator.EMA_200 -> R.string.indicator_ema_200
-        Indicator.SMA_50 -> R.string.indicator_sma_50
-        Indicator.SMA_200 -> R.string.indicator_sma_200
+        Indicator.SMA_10, Indicator.SMA_20, Indicator.SMA_50, Indicator.SMA_200 -> R.string.indicator_sma
+        Indicator.EMA_50, Indicator.EMA_200 -> R.string.indicator_ema
         Indicator.BOLLINGER -> R.string.indicator_bollinger
+        Indicator.DONCHIAN -> R.string.indicator_donchian
+        Indicator.PARABOLIC_SAR -> R.string.indicator_sar
         Indicator.RSI -> R.string.indicator_rsi
         Indicator.STOCHASTIC -> R.string.indicator_stochastic
         Indicator.MACD -> R.string.indicator_macd
+        Indicator.ADX -> R.string.indicator_adx
+        Indicator.CCI -> R.string.indicator_cci
+        Indicator.MOMENTUM -> R.string.indicator_momentum
+        Indicator.ON_BALANCE_VOLUME -> R.string.indicator_obv
     }
 
-/** [onRead] öffnet das Kapitel zu einem gewählten Indikator. */
+/** [onRead] öffnet das Kapitel zu einem Indikator. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun IndicatorSheet(
@@ -52,35 +79,71 @@ internal fun IndicatorSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) { IndicatorList(selected, onToggle, onDismiss, onRead) }
+}
+
+@Composable
+internal fun ColumnScope.IndicatorList(
+    selected: List<Indicator>,
+    onToggle: (Indicator) -> Unit,
+    onDone: () -> Unit,
+    onRead: ((Indicator) -> Unit)?,
+) {
+    Column(
+        Modifier
+            .weight(1f, fill = false)
+            .verticalScroll(rememberScrollState()),
     ) {
-        Column(
-            Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.l),
+        IndicatorGroup.entries.forEach { group ->
+            SectionTitle(
+                text = stringResource(group.titleRes),
+                modifier = Modifier.padding(start = Spacing.l, end = Spacing.l, top = Spacing.m, bottom = Spacing.xs),
+            )
+            if (group == IndicatorGroup.PANES) {
+                Note(stringResource(R.string.indicators_note), Modifier.padding(horizontal = Spacing.l))
+            }
+            group.indicators.forEach { IndicatorRow(it, it in selected, { onToggle(it) }, onRead) }
+        }
+    }
+    PrimaryButton(
+        label = stringResource(R.string.done),
+        onClick = onDone,
+        modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+    )
+}
+
+@Composable
+private fun IndicatorRow(
+    indicator: Indicator,
+    isSelected: Boolean,
+    onToggle: () -> Unit,
+    onRead: ((Indicator) -> Unit)?,
+) {
+    Row(Modifier.padding(end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .toggleable(isSelected, role = Role.Checkbox) { onToggle() }
+                .heightIn(min = Sizes.row)
+                .padding(start = Spacing.l),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionTitle(stringResource(R.string.indicators))
-            Text(
-                text = stringResource(R.string.indicators_note),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            RuleChecklist(
-                items = Indicator.entries.map { ChecklistItem(it.name, stringResource(it.textRes), it in selected) },
-                onToggle = { onToggle(Indicator.valueOf(it)) },
-            )
-            if (onRead != null) {
-                selected.forEach { indicator ->
-                    TextButton(onClick = { onRead(indicator) }, Modifier.heightIn(min = Sizes.touchTarget)) {
-                        Text(stringResource(R.string.read_about, indicator.label))
-                    }
-                }
+            // Die ganze Zeile ist antippbar, das Kästchen zeigt nur den Stand.
+            Checkbox(isSelected, onCheckedChange = null)
+            Column {
+                Text(indicator.label, style = MaterialTheme.typography.labelLarge)
+                Note(stringResource(indicator.textRes))
             }
         }
-        PrimaryButton(
-            label = stringResource(R.string.done),
-            onClick = onDismiss,
-            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
-        )
+        if (onRead != null) {
+            IconButton(onClick = { onRead(indicator) }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_tab_book),
+                    contentDescription = stringResource(R.string.read_about, indicator.label),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }

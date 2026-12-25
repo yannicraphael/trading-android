@@ -64,8 +64,58 @@ class IndicatorsTest {
     @Test
     fun zuWenigeKerzenErgebenKeineWerteUndKeinenAbsturz() = Indicator.entries.forEach { indicator ->
         val series = indicator.valuesFor(rising.take(5)).let { it.lines + listOf(it.histogram) }
-        assertTrue(indicator.name, series.flatten().all { it == null })
+        // SAR und OBV rechnen ohne festes Fenster und beginnen darum sofort.
+        val startsAtOnce = indicator == Indicator.PARABOLIC_SAR || indicator == Indicator.ON_BALANCE_VOLUME
+        assertEquals(indicator.name, startsAtOnce, series.flatten().any { it != null })
         indicator.valuesFor(emptyList())
+        indicator.valuesFor(rising.take(1))
+    }
+
+    @Test
+    fun jedeLinieHatEinenWertProKerze() = Indicator.entries.forEach { indicator ->
+        listOf(0, 1, 5, 14, 60).forEach { size ->
+            val values = indicator.valuesFor(rising.take(size))
+            values.lines.forEach { assertEquals("${indicator.name} mit $size Kerzen", size, it.size) }
+        }
+    }
+
+    @Test
+    fun donchianKanalKenntDieAktuelleKerzeNicht() {
+        val (upper, lower) = Indicator.DONCHIAN.valuesFor(rising).lines
+        assertNull(upper[19])
+        // Kerzen 0 bis 19: höchstes Hoch 119 + 1, tiefstes Tief 100 - 1.
+        assertEquals(120.0, upper[20]!!, 1e-9)
+        assertEquals(99.0, lower[20]!!, 1e-9)
+    }
+
+    @Test
+    fun parabolicSarFolgtDemTrendUndWechseltDieSeite() {
+        val closes = List(30) { 100.0 + it } + List(30) { 129.0 - 2 * it }
+        val candles = candles(closes)
+        val stops = Indicator.PARABOLIC_SAR.valuesFor(candles).lines[0]
+        (2..29).forEach { assertTrue("Kerze $it", stops[it]!! < candles[it].low) }
+        (3..29).forEach { assertTrue("Kerze $it", stops[it]!! >= stops[it - 1]!!) }
+        (45..59).forEach { assertTrue("Kerze $it", stops[it]!! > candles[it].high) }
+    }
+
+    @Test
+    fun adxMisstDieStaerkeOhneRichtung() {
+        val falling = candles(List(60) { 200.0 - it })
+        val (strength, plus, minus) = Indicator.ADX.valuesFor(falling).lines
+        assertNull(strength[26])
+        assertEquals(100.0, strength[27]!!, 1e-9)
+        assertEquals(0.0, plus.last()!!, 1e-9)
+        // Bewegung 1 pro Kerze bei einer Spanne von 2.
+        assertEquals(50.0, minus.last()!!, 1e-9)
+    }
+
+    @Test
+    fun cciMomentumUndVolumenlinieRechnenNachBuch() {
+        // Der Kurs liegt 9.5 über dem Durchschnitt, die mittlere Abweichung beträgt 5: 9.5 / (0.015 * 5)
+        assertEquals(9.5 / 0.075, Indicator.CCI.valuesFor(rising).lines[0].last()!!, 1e-9)
+        assertEquals(100 * 10.0 / 149, Indicator.MOMENTUM.valuesFor(rising).lines[0].last()!!, 1e-9)
+        val volume = Indicator.ON_BALANCE_VOLUME.valuesFor(candles(listOf(10.0, 11.0, 11.0, 12.0, 9.0))).lines[0]
+        assertEquals(listOf(0.0, 100.0, 100.0, 200.0, 100.0), volume)
     }
 
     @Test

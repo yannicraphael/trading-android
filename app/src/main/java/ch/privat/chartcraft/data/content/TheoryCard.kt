@@ -36,6 +36,10 @@ data class CardChart(
     val form: ChartForm = ChartForm.CANDLES,
     /** Gleiche Prozente ergeben gleiche Abstände, statt gleiche Beträge. */
     val logarithmic: Boolean = false,
+    /** Höhe eines Kästchens, nur für [ChartForm.POINT_FIGURE]. Die Zeichnungen zählen dann Säulen statt Kerzen. */
+    val box: Double = 1.0,
+    /** Nötige Gegenbewegung in Kästchen, nur für [ChartForm.POINT_FIGURE]. */
+    val reversal: Int = 3,
 )
 
 @Serializable

@@ -129,6 +129,8 @@ internal fun DrawScope.drawChart(
             ChartForm.CANDLES -> visible.forEachIndexed { offset, it -> drawCandle(it, first + offset, plot, style) }
             ChartForm.BARS -> visible.forEachIndexed { offset, it -> drawBar(it, first + offset, plot, style) }
             ChartForm.LINE -> drawCloses(visible, first, plot, style)
+            // Eigener Chart ohne Zeit, siehe FigureChart.
+            ChartForm.POINT_FIGURE -> Unit
         }
     }
     clipRect(right = area.right, bottom = area.bottom) {
@@ -151,7 +153,7 @@ internal fun DrawScope.drawChart(
     if (crosshair != null) drawCrosshair(crosshair, data, plot, bottom, style, measurer)
 }
 
-private fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bottom: Float, style: ChartStyle) {
+internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bottom: Float, style: ChartStyle) {
     times.forEach { (index, _) ->
         val x = plot.x(index)
         drawLine(style.trading.chartGrid, Offset(x, 0f), Offset(x, bottom), 1.dp.toPx())
@@ -162,7 +164,7 @@ private fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, botto
     }
 }
 
-private fun DrawScope.drawAxisLabels(plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+internal fun DrawScope.drawAxisLabels(plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
     axisSteps(plot.range, GRID_LINES).forEach { price ->
         val color = style.colors.onSurfaceVariant
         drawLabel(NumberFormat.price(price), size.width, plot.y(price), color, style, measurer, 1f)
@@ -270,7 +272,7 @@ private fun DrawScope.drawZone(zone: Drawing.Zone, plot: Plot, style: ChartStyle
     }
 }
 
-private fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+internal fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
     val line = 2.dp.toPx()
     val color = style.trading.drawing
     when (drawing) {

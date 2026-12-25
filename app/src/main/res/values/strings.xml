@@ -159,6 +159,7 @@
     <string name="topic_indicators">Indikatoren</string>
     <string name="topic_fibonacci">Fibonacci</string>
     <string name="topic_elliott">Elliott-Wellen</string>
+    <string name="topic_market">Markt und Umfeld</string>
     <string name="topic_risk">Risiko</string>
     <string name="save_error">Das Speichern hat nicht geklappt. Bitte versuche es nochmals.</string>
     <string name="card_checklist">Checkliste</string>
@@ -267,16 +268,21 @@
 
     <string name="indicators">Indikatoren</string>
     <string name="indicators_note">Unter dem Kurs haben zwei eigene Felder Platz. Kommt ein drittes dazu, weicht das oberste.</string>
-    <string name="indicator_sma_10">SMA 10: Durchschnitt der letzten 10 Schlusskurse</string>
-    <string name="indicator_sma_20">SMA 20: Durchschnitt der letzten 20 Schlusskurse</string>
-    <string name="indicator_ema_50">EMA 50: Durchschnitt von 50 Kerzen, neue zählen mehr</string>
-    <string name="indicator_ema_200">EMA 200: langer Durchschnitt, neue Kerzen zählen mehr</string>
-    <string name="indicator_sma_50">SMA 50: Durchschnitt der letzten 50 Schlusskurse</string>
-    <string name="indicator_sma_200">SMA 200: Durchschnitt der letzten 200 Schlusskurse</string>
-    <string name="indicator_bollinger">Bollinger-Bänder: übliche Schwankung um den SMA 20</string>
-    <string name="indicator_rsi">RSI: Stärke der letzten 14 Kerzen, eigenes Feld</string>
-    <string name="indicator_stochastic">Stochastik: Lage in der Spanne von 14 Kerzen, eigenes Feld</string>
-    <string name="indicator_macd">MACD: Abstand zweier Durchschnitte, eigenes Feld</string>
+    <string name="indicators_averages">Durchschnitte</string>
+    <string name="indicators_channels">Bänder und Trendfolger</string>
+    <string name="indicators_panes">Eigene Felder unter dem Kurs</string>
+    <string name="indicator_sma">Einfacher Durchschnitt der Schlusskurse</string>
+    <string name="indicator_ema">Durchschnitt, in dem neue Kerzen mehr zählen</string>
+    <string name="indicator_bollinger">Übliche Schwankung um den SMA 20</string>
+    <string name="indicator_rsi">Stärke der letzten 14 Kerzen, 0 bis 100</string>
+    <string name="indicator_stochastic">Lage in der Spanne von 14 Kerzen</string>
+    <string name="indicator_donchian">Hoch und Tief der letzten 20 Kerzen</string>
+    <string name="indicator_sar">Punkte, die dem Trend als Stop folgen</string>
+    <string name="indicator_adx">Kraft des Trends, unabhängig von der Richtung</string>
+    <string name="indicator_cci">Abstand vom üblichen Kurs</string>
+    <string name="indicator_momentum">Veränderung in Prozent seit 10 Kerzen</string>
+    <string name="indicator_obv">Volumen steigender minus fallender Kerzen</string>
+    <string name="indicator_macd">Abstand zweier Durchschnitte</string>
 
     <string name="draw">Zeichnen</string>
     <string name="draw_choose">Was möchtest du zeichnen?</string>
@@ -347,6 +353,7 @@
     <string name="quiz_correct_answer">Richtig: %1$s</string>
     <string name="quiz_why_not">Warum nicht «%1$s»?</string>
 
+    <string name="figure_description">Point-&amp;-Figure-Chart mit %1$d Säulen, %2$d steigend und %3$d fallend.</string>
     <string name="chart_empty">Chart ohne Kerzen.</string>
     <string name="chart_description">Chart mit %1$d Kerzen. Der Kurs startet bei %2$s,&#160;</string>
     <string name="chart_rises">steigt auf %1$s</string>
