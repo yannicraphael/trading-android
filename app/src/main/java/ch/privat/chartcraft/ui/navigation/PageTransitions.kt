@@ -14,7 +14,8 @@ import androidx.compose.ui.unit.IntOffset
 
 private const val OPEN_MILLIS = 300
 private const val CLOSE_MILLIS = 250
-private const val TAB_MILLIS = 150
+private const val TAB_OUT_MILLIS = 60
+private const val TAB_IN_MILLIS = 90
 
 /** Die untere Seite bewegt sich nur um diesen Teil der Breite mit. */
 private const val LOWER_PAGE_SHARE = 4
@@ -34,9 +35,10 @@ internal fun closePage(): ContentTransform = closePage(tween(CLOSE_MILLIS, easin
 internal fun dragPageAway(toRight: Boolean): ContentTransform =
     closePage(tween(CLOSE_MILLIS, easing = LinearEasing), toRight)
 
-/** Tabs liegen nebeneinander, darum kein Vor und Zurück. */
+/** Tabs liegen nebeneinander, darum kein Vor und Zurück. Nacheinander, damit sich nie zwei Texte überdecken. */
 internal fun switchTab(): ContentTransform =
-    fadeIn(tween(TAB_MILLIS, easing = LinearEasing)) togetherWith fadeOut(tween(TAB_MILLIS, easing = LinearEasing))
+    fadeIn(tween(TAB_IN_MILLIS, delayMillis = TAB_OUT_MILLIS, easing = LinearEasing)) togetherWith
+        fadeOut(tween(TAB_OUT_MILLIS, easing = LinearEasing))
 
 private fun closePage(slide: FiniteAnimationSpec<IntOffset>, toRight: Boolean): ContentTransform {
     val side = if (toRight) 1 else -1

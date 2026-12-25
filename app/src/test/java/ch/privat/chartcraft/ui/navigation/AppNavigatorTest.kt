@@ -76,10 +76,8 @@ class AppNavigatorTest {
         assertTrue(navigator.hasSwitchedTab)
         navigator.open(ChapterRoute("double-top"))
         assertFalse(navigator.hasSwitchedTab)
-        assertFalse(navigator.leavesTabOnBack)
         navigator.goBack()
         assertFalse(navigator.hasSwitchedTab)
-        assertTrue(navigator.leavesTabOnBack)
         navigator.goBack()
         assertTrue(navigator.hasSwitchedTab)
     }

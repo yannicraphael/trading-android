@@ -86,27 +86,14 @@ def oeffne(titel):
 sh('cmd', 'overlay', 'enable-exclusive', '--category', 'com.android.internal.systemui.navbar.gestural'); time.sleep(4)
 
 def zurueck():
-    start(); check('Start im Chart', has('BTC')); tap('Wissen', 2)
-    oeffne('Point-&-Figure-Chart'); shot('kapitel'); geste('links'); check('zurueck in der Liste', not has('Buch')or has('Grundlagen')); shot('liste')
-    oeffne('Point-&-Figure-Chart'); geste('abbruch', los=False); shot('abgebrochen'); print('NEU nach Abbruch', texts()[:6])
-    geste('rechts', links=False); shot('liste2')
-    geste('tab'); check('Chart nach Tab-Geste', has('BTC')); shot('tab-danach')
+    start(); gefilmt('tabwechsel', lambda: tap('Wissen', 0.5)); geste('tab'); check('Chart nach Tab-Geste', has('BTC'))
+    tap('Wissen', 2); oeffne('Was Kurse bewegt'); geste('kapitel'); check('Liste', has('Dow-Theorie'))
+    oeffne('Was Kurse bewegt'); gefilmt('knopf', lambda: tap('Zurück', 0.5)); check('Liste nach Knopf', has('Dow-Theorie'))
+    tap('Einstellungen', 2); geste('einstellungen'); check('Liste nach Einstellungen', has('Dow-Theorie'))
 step('zurueck', zurueck)
-def tippen():
-    gefilmt('tabwechsel', lambda: tap('Wissen', 0.5))
-    x, y = suche('Harami'); gefilmt('oeffnen', lambda: sh('input', 'tap', str(x), str(y))); shot('harami')
-    tap('Chart', 2); tap('Wissen', 2); print('NEU Tab gemerkt', texts()[:5]); sh('input', 'keyevent', 'BACK'); time.sleep(2)
-    tap('Einstellungen', 2); geste('einstellungen'); tap('Chart', 2); tap('Indikatoren', 2); geste('blatt'); shot('blatt-danach')
-step('tippen', tippen)
-def kapitel():
-    tap('Wissen', 2)
-    for k, t in [('adx', 'ADX: Wie stark ist der Trend?'), ('gartley', 'Gartley-Muster'), ('zyklen', 'Zyklen'), ('pivot', 'Pivot-Punkte und Market Profile')]:
-        oeffne(t); swipe(W / 2, H * 0.8, W / 2, H * 0.25, 400); shot('k-' + k)
-        for _ in range(12): swipe(W / 2, H * 0.8, W / 2, H * 0.1, 150)
-        shot('k-' + k + '-ende'); check('Kapitel ' + k, not has('Einstellungen', 1)); sh('input', 'keyevent', 'BACK'); time.sleep(2)
-step('kapitel', kapitel)
-def dunkel():
-    sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); oeffne('Marktbreite'); geste('dunkel')
-step('dunkel', dunkel)
+def blatt():
+    tap('Chart', 2); tap('Indikatoren', 2); check('Blatt offen', has('RSI')); geste('blatt'); check('Blatt zu', not has('RSI', 1))
+    sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); tap('Wissen', 2); tap('Einstellungen', 2); geste('dunkel')
+step('blatt', blatt)
 print(subprocess.run('adb logcat -d -s AndroidRuntime:E | tail -20', shell=True, capture_output=True, text=True).stdout)
 check('App laeuft noch', sh('pidof', P).strip()); sys.exit(0 if ok else 1)

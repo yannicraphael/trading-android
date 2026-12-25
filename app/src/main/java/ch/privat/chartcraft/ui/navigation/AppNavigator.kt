@@ -27,9 +27,6 @@ class AppNavigator(currentTab: MutableState<AppTab>, val stacks: Map<AppTab, Mut
     var hasSwitchedTab = false
         private set
 
-    /** Ob «Zurück» zum Start-Tab führt statt zur vorherigen Seite. */
-    val leavesTabOnBack: Boolean get() = stacks.getValue(currentTab).size == 1
-
     /** Wechselt den Tab. Ein Tipp auf den aktiven Tab führt zu dessen erstem Screen. */
     fun selectTab(tab: AppTab) {
         if (tab == currentTab) {
@@ -68,7 +65,7 @@ class AppNavigator(currentTab: MutableState<AppTab>, val stacks: Map<AppTab, Mut
 
     fun goBack() {
         val stack = stacks.getValue(currentTab)
-        hasSwitchedTab = leavesTabOnBack
+        hasSwitchedTab = stack.size == 1
         if (stack.size > 1) {
             stack.removeAt(stack.lastIndex)
         } else {
