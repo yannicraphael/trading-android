@@ -72,7 +72,7 @@ private val DEPOSITS = listOf(1_000.0, 5_000.0, 10_000.0)
 private val SkeletonHeight = 160.dp
 
 /** So lange wartet «Wirklich schliessen?» auf den zweiten Tipp. */
-private const val ASK_MILLIS = 3_000L
+private const val ASK_MILLIS = 5_000L
 
 private val SidePadding = Modifier.padding(horizontal = Spacing.l)
 

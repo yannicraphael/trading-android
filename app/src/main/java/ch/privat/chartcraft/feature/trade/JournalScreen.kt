@@ -152,8 +152,9 @@ fun JournalScreen(
         if (position == null || ledger == null) return
         Column(
             Modifier
-                .verticalScroll(rememberScrollState())
+                // Vor dem Rollen, damit das Feld über die Tastatur rückt und die Kopfzeile stehen bleibt.
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.l, vertical = Spacing.s),
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {

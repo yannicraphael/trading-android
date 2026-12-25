@@ -90,7 +90,7 @@ import ch.privat.chartcraft.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 /** So lange steht eine Erfolgsmeldung da. */
-private const val NOTICE_MS = 5_000L
+private const val NOTICE_MS = 8_000L
 
 /** So viele Kerzen zeigt der Chart zu Beginn. */
 private const val START_CANDLES = 80f

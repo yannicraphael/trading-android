@@ -42,6 +42,7 @@ private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
 /** Abstand eines Textes über seiner Linie. */
 private val LabelGap = 12.dp
+private val LabelPadding = 3.dp
 private const val ZONE_ALPHA = 0.18f
 private const val VOLUME_PERCENTILE = 0.95f
 private const val VOLUME_HEADROOM = 1.5f
@@ -395,7 +396,10 @@ internal fun DrawScope.drawDrawing(
             val point = plot.point(drawing.at)
             val gap = 12.dp.toPx()
             val y = (if (drawing.above) point.y - gap else point.y + gap).coerceIn(gap, plot.area.bottom - gap)
-            drawLabel(drawing.label, point.x, y, color, style, measurer, 0.5f)
+            // Am Rand rückt der Text nach innen, sonst wäre er an der Preisachse abgeschnitten.
+            val half = measurer.measure(drawing.label, style.label).size.width / 2 + LabelPadding.toPx()
+            val x = point.x.coerceIn(half, (plot.area.right - half).coerceAtLeast(half))
+            drawLabel(drawing.label, x, y, color, style, measurer, 0.5f)
         }
     }
 }
@@ -569,7 +573,7 @@ internal fun DrawScope.drawLabel(
     background: Color = style.colors.surface.copy(alpha = 0.85f),
 ) {
     val layout = measurer.measure(text, style.label)
-    val padding = 3.dp.toPx()
+    val padding = LabelPadding.toPx()
     val width = layout.size.width + 2 * padding
     val left = (x - width * align).coerceIn(0f, (size.width - width).coerceAtLeast(0f))
     val top = (y - layout.size.height / 2f).coerceIn(0f, (size.height - layout.size.height).coerceAtLeast(0f))
