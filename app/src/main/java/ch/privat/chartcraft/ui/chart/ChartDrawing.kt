@@ -174,7 +174,9 @@ internal fun DrawScope.drawMarks(
 ) = clipRect(right = plot.area.right, bottom = plot.area.bottom) {
     drawings.forEach { drawDrawing(it, data.looks[it.id], plot, style, measurer) }
     drawFibLevels(drawings, data, plot, style, measurer)
-    drawPriceLines(data.lines, plot, style, measurer)
+    // Beschriftete Kerzen stehen meist in der Mitte, dann weichen die Marken an den Rand aus.
+    val labelsAt = if (drawings.any { it is Drawing.Mark }) 0f else LINE_LABEL_AT
+    drawPriceLines(data.lines, labelsAt, plot, style, measurer)
 }
 
 internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bottom: Float, style: ChartStyle) {
@@ -418,12 +420,18 @@ private fun DrawScope.drawMeasure(measure: Drawing.Measure, plot: Plot, style: C
 }
 
 /** Der Text auf der Linie macht SL und TP auch ohne Farbe unterscheidbar. */
-private fun DrawScope.drawPriceLines(lines: List<PriceLine>, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+private fun DrawScope.drawPriceLines(
+    lines: List<PriceLine>,
+    labelsAt: Float,
+    plot: Plot,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+) {
     val visible = lines.filter { it.price in plot.range.low..plot.range.high }
     val height = measurer.measure("0", style.label).size.height.toFloat()
     val columns = labelColumns(visible.map { plot.y(it.price) }, height)
     visible.forEachIndexed { index, line ->
-        drawPriceLine(line, LINE_LABEL_AT + columns[index] * LINE_LABEL_STEP, plot, style, measurer)
+        drawPriceLine(line, labelsAt + columns[index] * LINE_LABEL_STEP, plot, style, measurer)
     }
 }
 

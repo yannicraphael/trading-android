@@ -22,12 +22,14 @@ import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.JournalEntry
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.ReplaySession
 import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.TimePoint
 import ch.privat.chartcraft.data.user.closed
 import ch.privat.chartcraft.data.user.follow
+import ch.privat.chartcraft.data.user.isExercise
 import ch.privat.chartcraft.data.user.marks
 import ch.privat.chartcraft.data.user.movedTo
 import ch.privat.chartcraft.data.user.toDrawing
@@ -40,6 +42,7 @@ import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderStatus
+import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.PriceSpan
 import ch.privat.chartcraft.domain.averageTrueRange
 import ch.privat.chartcraft.domain.factoryStyle
@@ -617,6 +620,26 @@ class TradeViewModel(
                 Log.e("ChartCraft", "Journal nicht gespeichert", e)
                 show(R.string.save_error)
             }
+        }
+    }
+
+    /** Kursverlauf rund um einen Trade. null, wenn es zu ihm keinen gibt. */
+    suspend fun reviewSeries(position: Position): LoadState<PriceSeries>? {
+        if (position.isExercise) return null
+        return try {
+            if (position.replayId == null) {
+                rangeFor(position.openedAt, now())?.let { LoadState.Ready(market.candles(it)) }
+            } else {
+                // Erst danach ist bekannt, ob sein Replay noch läuft und wie weit es aufgedeckt ist.
+                prepareReplay()
+                replayJob?.join()
+                val candles = archive ?: return LoadState.Error(UiMessage(R.string.replay_error))
+                val running = session?.takeIf { it.id == position.replayId }
+                LoadState.Ready(candles.around(position, running?.let { candles.indexAt(it.currentTime) }))
+            }
+        } catch (e: MarketException) {
+            Log.w("ChartCraft", "Kein Chart zum Trade", e)
+            LoadState.Error(UiMessage(e.problem.textRes), details = e.toString())
         }
     }
 

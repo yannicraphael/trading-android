@@ -166,4 +166,5 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Feste Auswahl statt eigener Begriffe:** Acht Setups und acht Fehler. Nur mit gleichen Wörtern lässt sich auswerten, welcher Fehler am meisten kostet. Alles andere gehört in die Notiz.
 - **Fehler erst nach dem Schliessen:** Bei einer offenen Position fragt das Journal nur nach Setup und Notiz.
 - **Erfolgsmeldungen verschwinden nach fünf Sekunden:** Fehler und Ergebnisse von Trades bleiben, bis man sie schliesst.
+- **Trade im Chart:** Das Journal zeigt Einstieg, Ausstieg und Marken samt zwanzig Kerzen danach. Läuft das Replay noch, fehlt alles, was noch nicht aufgedeckt ist. Live-Trades gehen bis zu einem Jahr zurück, Trades aus Übungen haben dort ihre eigene Auswertung.
 - **Geleerte Einträge bleiben gespeichert:** Sonst brächte eine alte Sicherung sie zurück.

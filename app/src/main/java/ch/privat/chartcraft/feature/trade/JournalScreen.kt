@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -19,7 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -27,21 +31,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.JournalEntry
 import ch.privat.chartcraft.data.user.MAX_NOTE_LENGTH
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.isOpen
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Mistake
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.Setup
+import ch.privat.chartcraft.ui.chart.CandleChart
+import ch.privat.chartcraft.ui.chart.ViewportSaver
+import ch.privat.chartcraft.ui.chart.chartDescription
+import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.ScreenHeader
 import ch.privat.chartcraft.ui.components.SectionTitle
+import ch.privat.chartcraft.ui.components.SkeletonBlock
+import ch.privat.chartcraft.ui.components.StateContainer
 import ch.privat.chartcraft.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
@@ -49,6 +62,10 @@ import kotlinx.coroutines.delay
 private const val SAVE_DELAY_MS = 500L
 
 private const val NOTE_LINES = 4
+
+private val ChartSize = Modifier
+    .fillMaxWidth()
+    .height(260.dp)
 
 @get:StringRes
 internal val Setup.labelRes: Int
@@ -95,19 +112,44 @@ fun JournalRoot(positionId: String, onBack: () -> Unit, viewModel: TradeViewMode
         viewModel.watch()
         onStopOrDispose { viewModel.unwatch() }
     }
-    JournalScreen(state, positionId, onSave = { viewModel.saveNote(positionId, it) }, onBack = onBack)
+    val position = state.trade(positionId)?.second
+    var attempt by remember { mutableIntStateOf(0) }
+    // Eine offene Position ändert mit jedem Kurs. Neu geladen wird nur, wenn sie schliesst.
+    val series by produceState<LoadState<PriceSeries>?>(LoadState.Loading, position?.id, position?.closedAt, attempt) {
+        if (position == null) return@produceState
+        value = LoadState.Loading
+        value = viewModel.reviewSeries(position)
+    }
+    JournalScreen(
+        state = state,
+        positionId = positionId,
+        series = series,
+        onRetryChart = { attempt++ },
+        onSave = { viewModel.saveNote(positionId, it) },
+        onBack = onBack,
+    )
 }
 
+/** Der Trade und das Konto, zu dem er gehört. */
+private fun TradeUiState.trade(positionId: String): Pair<AccountKind, Position>? =
+    AccountKind.entries.firstNotNullOfOrNull { kind -> ledgerOf(kind)?.position(positionId)?.let { kind to it } }
+
 @Composable
-fun JournalScreen(state: TradeUiState, positionId: String, onSave: (JournalEntry) -> Unit, onBack: () -> Unit) {
-    val kind = AccountKind.entries.find { kind -> state.ledgerOf(kind)?.position(positionId) != null }
+fun JournalScreen(
+    state: TradeUiState,
+    positionId: String,
+    series: LoadState<PriceSeries>?,
+    onRetryChart: () -> Unit,
+    onSave: (JournalEntry) -> Unit,
+    onBack: () -> Unit,
+) {
+    val (kind, position) = state.trade(positionId) ?: (null to null)
     val ledger = kind?.let(state::ledgerOf)
-    val position = ledger?.position(positionId)
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.journal), onBack = onBack)
         state.notice?.let { ProblemRow(it.text(), onRetry = null) }
         // Nach dem Beenden durch Android ist das Konto kurz noch nicht geladen.
-        if (position == null) return
+        if (position == null || ledger == null) return
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
@@ -125,9 +167,27 @@ fun JournalScreen(state: TradeUiState, positionId: String, onSave: (JournalEntry
                 Value(R.string.take_profit) { Compact(NumberFormat.price(position.takeProfit)) }
                 Value(R.string.order_margin) { Compact(NumberFormat.money(position.margin, ledger.currency)) }
             }
+            if (series != null) {
+                StateContainer(series, onRetryChart, { SkeletonBlock(ChartSize) }) {
+                    TradeChart(it, position, hideDate = state.hidesDate(position))
+                }
+            }
             EntryFields(positionId, ledger.journal[positionId] ?: JournalEntry(), position.isOpen, onSave)
         }
     }
+}
+
+@Composable
+private fun TradeChart(series: PriceSeries, position: Position, hideDate: Boolean) {
+    val entryLabel = stringResource(R.string.trade_entry)
+    val exitLabel = stringResource(R.string.trade_exit)
+    val data = remember(series, position.closedAt, position.stopLoss, position.takeProfit, hideDate) {
+        series.review(position, hideDate, entryLabel, exitLabel)
+    }
+    var viewport by rememberSaveable(position.id, series.candles.size, saver = ViewportSaver) {
+        mutableStateOf(series.reviewViewport(position))
+    }
+    CandleChart(data, viewport, { viewport = it }, chartDescription(data), ChartSize)
 }
 
 /** Gespeichert wird von selbst, kurz nach der letzten Änderung und spätestens beim Verlassen. */
