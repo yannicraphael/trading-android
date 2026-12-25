@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,14 +42,15 @@ fun <T> TextTabs(
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
     equalWidth: Boolean = false,
+    hasTrack: Boolean = equalWidth,
+    trackColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     isEnabled: (T) -> Boolean = { true },
 ) {
-    val track = MaterialTheme.colorScheme.surfaceContainer
     val shape = MaterialTheme.shapes.medium
     Row(
         modifier = modifier
             .selectableGroup()
-            .then(if (equalWidth) Modifier.background(track, shape) else Modifier),
+            .then(if (hasTrack) Modifier.background(trackColor, shape) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         options.forEach { option ->
@@ -57,6 +59,11 @@ fun <T> TextTabs(
                 isSelected = option == selected,
                 enabled = isEnabled(option),
                 // Bei vielen gleich breiten Reitern zählt jeder Punkt Breite.
+                background = if (hasTrack) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
                 padding = if (equalWidth) Spacing.xs else Spacing.m,
                 modifier = if (equalWidth) Modifier.weight(1f) else Modifier,
                 onClick = { onSelect(option) },
@@ -74,6 +81,7 @@ internal fun TextTab(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     padding: Dp = Spacing.m,
+    background: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
     val colors = MaterialTheme.colorScheme
     val color = when {
@@ -92,7 +100,7 @@ internal fun TextTab(
                 // Die Fläche ist kleiner als das Ziel für den Finger, damit die Reiter nicht aneinanderkleben.
                 val inset = TabInset.toPx()
                 val area = Size(size.width - inset, size.height - 2 * inset)
-                drawRoundRect(colors.secondaryContainer, Offset(inset / 2, inset), area, CornerRadius(8.dp.toPx()))
+                drawRoundRect(background, Offset(inset / 2, inset), area, CornerRadius(8.dp.toPx()))
             },
         contentAlignment = Alignment.Center,
     ) {

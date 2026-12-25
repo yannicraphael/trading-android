@@ -56,7 +56,9 @@
     <string name="order_limit">Limit</string>
     <string name="order_stop">Stop</string>
     <string name="order_trigger">Auslösen bei</string>
-    <string name="order_risk">Risiko</string>
+    <string name="order_risk">Risiko vom Konto</string>
+    <string name="order_fee">Gebühr</string>
+    <string name="leverage_limit">bis %1$dx bei diesem Stop-Loss</string>
     <string name="order_stake">Einsatz</string>
     <string name="order_leverage">Hebel</string>
     <string name="leverage_lower">Hebel auf %1$dx senken</string>
@@ -238,6 +240,7 @@
         <item quantity="one">1 R ist der Verlust, den du beim Eröffnen mit dem Stop-Loss geplant hast. Gezählt ist %1$d Trade mit Stop-Loss.</item>
         <item quantity="other">1 R ist der Verlust, den du beim Eröffnen mit dem Stop-Loss geplant hast. Gezählt sind %1$d Trades mit Stop-Loss.</item>
     </plurals>
+    <string name="change_day">1 Tag</string>
     <string name="change_live">%1$s seit dem Beginn des Charts</string>
     <string name="change_replay">%1$s seit dem Schluss des Vortags</string>
     <string name="trade_best">Bester Stand</string>

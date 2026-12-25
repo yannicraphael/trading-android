@@ -1,21 +1,25 @@
 package ch.privat.chartcraft.feature.trade
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,10 +29,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.domain.Currency
@@ -63,6 +70,7 @@ internal val Direction.labelRes: Int
     get() = if (this == Direction.LONG) R.string.direction_long else R.string.direction_short
 
 private const val LARGE_FONT = 1.2f
+private val SheetCorner = 20.dp
 
 /** Auftragsblatt unter dem Chart. Der Chart bleibt sichtbar, damit sich die Marken dort ziehen lassen. */
 @Composable
@@ -81,12 +89,7 @@ internal fun OrderSheet(
     Sheet(
         modifier = modifier,
         header = {
-            TextTabs(
-                options = OrderType.entries,
-                selected = ticket.type,
-                onSelect = { onChange(ticket.withType(it, price)) },
-                label = { stringResource(it.labelRes) },
-            )
+            DirectionLabel(ticket.direction, Modifier.weight(1f))
             ReadButton(R.string.order_types, ORDER_CHAPTER, onOpenChapter)
         },
         onClose = onClose,
@@ -105,6 +108,12 @@ internal fun OrderSheet(
             )
         },
     ) {
+        Segments(
+            options = OrderType.entries,
+            selected = ticket.type,
+            onSelect = { onChange(ticket.withType(it, price)) },
+            label = { stringResource(it.labelRes) },
+        )
         if (ticket.type != OrderType.MARKET) {
             MarkField(R.string.order_trigger, ticket.trigger, { onChange(ticket.copy(trigger = it)) }, check.entryError)
             check.entryError?.let { FieldError(it) }
@@ -115,6 +124,7 @@ internal fun OrderSheet(
             stopError = check.stopError,
             targetError = check.targetError,
             onChange = { stop, target -> onChange(ticket.copy(stopLoss = stop, takeProfit = target)) },
+            gain = { check.gain?.let { MoneyChange(it, ledger.currency, style = ChartCraftTheme.numbers.small) } },
         )
         check.fittingLeverage?.let { leverage ->
             SecondaryButton(onClick = { onChange(ticket.copy(leverage = leverage)) }) {
@@ -122,31 +132,28 @@ internal fun OrderSheet(
             }
         }
         if (!check.hasStop) Warning(R.string.order_no_stop)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                if (check.hasStop) {
-                    Shares(R.string.order_risk, RISK_SHARES, ticket.riskShare) { onChange(ticket.copy(riskShare = it)) }
-                } else {
-                    Shares(R.string.order_stake, MARGIN_SHARES, ticket.marginShare) {
-                        onChange(ticket.copy(marginShare = it))
-                    }
-                }
+        val read = @Composable { ReadButton(R.string.stop_loss, STOP_CHAPTER, onOpenChapter) }
+        if (check.hasStop) {
+            Shares(R.string.order_risk, RISK_SHARES, ticket.riskShare, read) { onChange(ticket.copy(riskShare = it)) }
+        } else {
+            Shares(R.string.order_stake, MARGIN_SHARES, ticket.marginShare, read) {
+                onChange(ticket.copy(marginShare = it))
             }
-            ReadButton(R.string.stop_loss, STOP_CHAPTER, onOpenChapter)
         }
         Column {
-            // Bei grosser Schrift fehlte für «100x» der Platz, und «100» wäre abgeschnitten. Der Titel sagt, was es ist.
-            val isTight = LocalDensity.current.fontScale > LARGE_FONT
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Caption(R.string.order_leverage, Modifier.weight(1f))
+                Caption(stringResource(R.string.order_leverage))
+                Spacer(Modifier.weight(1f))
+                check.maxLeverage?.takeIf { canUseLeverage }?.let {
+                    Caption(stringResource(R.string.leverage_limit, it))
+                }
                 ReadButton(R.string.order_leverage, LEVERAGE_CHAPTER, onOpenChapter)
             }
-            TextTabs(
-                equalWidth = true,
+            Segments(
                 options = LEVERAGES,
                 selected = ticket.leverage,
                 onSelect = { onChange(ticket.copy(leverage = it)) },
-                label = { if (isTight) "$it" else stringResource(R.string.leverage_value, it) },
+                label = { "$it" },
                 isEnabled = { it == 1 || canUseLeverage },
             )
         }
@@ -219,14 +226,18 @@ internal fun EditSheet(
 @Composable
 private fun Sheet(
     modifier: Modifier,
-    header: @Composable () -> Unit,
+    header: @Composable RowScope.() -> Unit,
     onClose: () -> Unit,
     button: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
         Column {
-            Row(Modifier.padding(start = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = Spacing.l, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { header() }
                 IconButton(onClick = onClose) {
                     Icon(painterResource(R.drawable.ic_close), stringResource(R.string.cancel))
@@ -237,10 +248,10 @@ private fun Sheet(
                     .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Spacing.l),
-                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.m),
                 content = content,
             )
-            Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) { button() }
+            Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m)) { button() }
         }
     }
 }
@@ -253,6 +264,7 @@ private fun Marks(
     @StringRes stopError: Int?,
     @StringRes targetError: Int?,
     onChange: (stopLoss: String, takeProfit: String) -> Unit,
+    gain: @Composable () -> Unit = {},
 ) {
     // Unter dem schmalen Feld bräche eine Fehlermeldung in viele Zeilen um, darum steht sie über die ganze Breite.
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -264,6 +276,7 @@ private fun Marks(
             errorRes = targetError,
             modifier = Modifier.weight(1f),
             imeAction = ImeAction.Done,
+            extra = gain,
         )
     }
     listOfNotNull(stopError, targetError).distinct().forEach { FieldError(it) }
@@ -285,53 +298,101 @@ private fun MarkField(
     @StringRes errorRes: Int?,
     modifier: Modifier = Modifier,
     imeAction: ImeAction = ImeAction.Next,
+    extra: @Composable () -> Unit = {},
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        modifier = modifier.fillMaxWidth(),
-        textStyle = ChartCraftTheme.numbers.medium,
-        label = { Text(stringResource(labelRes), maxLines = 1) },
-        isError = errorRes != null,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
-        singleLine = true,
-    )
-}
-
-@Composable
-private fun Shares(@StringRes labelRes: Int, options: List<Double>, selected: Double, onSelect: (Double) -> Unit) {
-    Choice(labelRes) { TextTabs(options, selected, onSelect, label = { NumberFormat.percent(it) }) }
-}
-
-/** Beschriftung und Auswahl in einer Zeile. Reicht der Platz nicht, lässt sie sich verschieben. */
-@Composable
-private fun Choice(@StringRes labelRes: Int, options: @Composable () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Caption(labelRes, Modifier.padding(end = Spacing.s))
-        Row(
+    val label = stringResource(labelRes)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Caption(label, Modifier.clearAndSetSemantics {})
+            extra()
+        }
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
             modifier = Modifier
-                .weight(1f)
-                .horizontalScroll(rememberScrollState()),
-        ) { options() }
+                .fillMaxWidth()
+                .semantics { contentDescription = label },
+            textStyle = ChartCraftTheme.numbers.medium,
+            isError = errorRes != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                errorContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            ),
+        )
     }
 }
+
+/** Beschriftung links, Auswahl rechts. Bei grosser Schrift steht die Auswahl darunter. */
+@Composable
+private fun Shares(
+    @StringRes labelRes: Int,
+    options: List<Double>,
+    selected: Double,
+    read: @Composable () -> Unit,
+    onSelect: (Double) -> Unit,
+) {
+    val tabs = @Composable { modifier: Modifier ->
+        Segments(options, selected, onSelect, { NumberFormat.percent(it) }, modifier)
+    }
+    if (LocalDensity.current.fontScale > LARGE_FONT) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Caption(stringResource(labelRes), Modifier.weight(1f))
+                read()
+            }
+            tabs(Modifier)
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Caption(stringResource(labelRes))
+            read()
+            tabs(Modifier.weight(1f))
+        }
+    }
+}
+
+/** Auf dem helleren Grund des Blattes liegt die Fläche der Reiter tiefer. */
+@Composable
+private fun <T> Segments(
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: @Composable (T) -> String,
+    modifier: Modifier = Modifier,
+    isEnabled: (T) -> Boolean = { true },
+) = TextTabs(
+    options = options,
+    selected = selected,
+    onSelect = onSelect,
+    label = label,
+    modifier = modifier,
+    equalWidth = true,
+    trackColor = MaterialTheme.colorScheme.surface,
+    isEnabled = isEnabled,
+)
 
 /** Jeder Wert hat seinen festen Platz, auch wenn er noch fehlt. Sonst springen die Zahlen beim Tippen. */
 @Composable
 private fun Summary(ticket: Ticket, check: TicketCheck, currency: Currency) {
     val style = ChartCraftTheme.numbers.compact
     val liquidation = check.liquidation.takeIf { ticket.leverage > 1 }
+    val fee = check.fee.takeIf { it > 0 }
     ValueGrid(
         { Value(R.string.order_liquidation) { Compact(NumberFormat.price(liquidation)) } },
-        { Value(R.string.order_margin) { Compact(NumberFormat.money(check.margin.takeIf { it > 0 }, currency)) } },
-        { Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(check.quantity.takeIf { it > 0 })) } },
         {
             Value(if (check.hasStop) R.string.stake_loss else R.string.order_loss_max) {
                 MoneyChange(check.loss, currency, style = style)
             }
         },
-        { Value(R.string.stake_gain) { MoneyChange(check.gain, currency, style = style) } },
         { Value(R.string.risk_reward) { Compact(NumberFormat.riskReward(check.riskReward)) } },
+        { Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(check.quantity.takeIf { it > 0 })) } },
+        { Value(R.string.order_margin) { Compact(NumberFormat.money(check.margin.takeIf { it > 0 }, currency)) } },
+        { Value(R.string.order_fee) { Compact(NumberFormat.money(fee, currency)) } },
     )
 }
 
@@ -354,14 +415,14 @@ internal fun ValueGrid(vararg cells: @Composable () -> Unit, modifier: Modifier 
 @Composable
 internal fun Value(@StringRes labelRes: Int, value: @Composable () -> Unit) {
     Column {
-        Caption(labelRes)
+        Caption(stringResource(labelRes))
         value()
     }
 }
 
 @Composable
-private fun Caption(@StringRes labelRes: Int, modifier: Modifier = Modifier) = Text(
-    text = stringResource(labelRes),
+private fun Caption(text: String, modifier: Modifier = Modifier) = Text(
+    text = text,
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     modifier = modifier,

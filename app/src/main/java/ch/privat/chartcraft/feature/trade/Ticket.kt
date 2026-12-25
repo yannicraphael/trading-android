@@ -105,6 +105,10 @@ data class TicketCheck(
     @StringRes val targetError: Int?,
     /** Höchster Hebel, mit dem der Stop-Loss vor der Liquidation liegt. Nur gesetzt, wenn der gewählte zu hoch ist. */
     val fittingLeverage: Int?,
+    /** Höchster Hebel für diesen Stop-Loss, null ohne gültigen Stop-Loss. */
+    val maxLeverage: Int?,
+    /** Gebühr für Kauf und Verkauf zum Einstiegskurs. */
+    val fee: Double,
     val request: OrderRequest?,
 )
 
@@ -168,9 +172,17 @@ fun Ticket.check(ledger: Ledger, price: Double): TicketCheck {
         } else {
             null
         },
+        maxLeverage = if (entry != null && stop != null && isStopOnRightSide(entry, stop)) {
+            leverageFor(direction, entry, stop, LEVERAGES.last())
+        } else {
+            null
+        },
+        fee = 2 * quantity * (entry ?: 0.0) * FEE_RATE,
         request = request.takeIf { isComplete },
     )
 }
+
+private fun Ticket.isStopOnRightSide(entry: Double, stop: Double) = (stop < entry) == (direction == Direction.LONG)
 
 private fun Ticket.markError(value: Double?, entry: Double?, liquidation: Double?, isStop: Boolean): Int? =
     if (value == null) R.string.price_error else markError(direction, value, entry, liquidation, isStop)

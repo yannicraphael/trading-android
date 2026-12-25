@@ -65,8 +65,8 @@ fun DirectionButton(
     label: String = stringResource(if (direction == Direction.LONG) R.string.direction_long else R.string.direction_short),
 ) {
     val trading = ChartCraftTheme.trading
-    val color = if (direction == Direction.LONG) trading.bullishContainer else trading.bearishContainer
-    val textColor = if (direction == Direction.LONG) trading.onBullishContainer else trading.onBearishContainer
+    val color = if (direction == Direction.LONG) trading.bullish else trading.bearish
+    val textColor = if (direction == Direction.LONG) trading.onBullish else trading.onBearish
     Button(
         onClick = onClick,
         enabled = enabled,

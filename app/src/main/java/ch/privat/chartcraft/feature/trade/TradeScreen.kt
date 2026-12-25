@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -54,6 +55,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -107,6 +109,7 @@ import ch.privat.chartcraft.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 /** So lange steht eine Erfolgsmeldung da. */
+private val ChangeIconSize = 12.dp
 private const val NOTICE_MS = 8_000L
 
 /** So viele Kerzen zeigt der Chart zu Beginn. */
@@ -348,22 +351,44 @@ private fun priceFlash(state: TradeUiState): Modifier {
     }
 }
 
-/** Die Bezugsgrösse steht nur im vorgelesenen Text. Zu sehen ist sie an der gewählten Zeiteinheit. */
+/** Richtung, Prozent und Zeitraum. Der Betrag in der Währung steht nur im vorgelesenen Text. */
 @Composable
 private fun Change(change: PriceChange, state: TradeUiState) {
-    val text = "${NumberFormat.signedPrice(change.amount)}  ${NumberFormat.signedPercent(change.share)}"
-    val since = if (state.mode == AccountKind.LIVE) R.string.change_live else R.string.change_replay
-    NumberText(
-        text = text,
-        style = ChartCraftTheme.numbers.compact,
-        color = signColor(text),
-        contentDescription = stringResource(since, spokenNumber(text)),
-    )
+    val text = NumberFormat.signedPercent(change.share)
+    val spoken = "${NumberFormat.signedPrice(change.amount)}  $text"
+    val isLive = state.mode == AccountKind.LIVE
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        val color = signColor(text)
+        if (change.amount != 0.0) {
+            Icon(
+                painter = painterResource(if (change.amount > 0) R.drawable.ic_rising else R.drawable.ic_falling),
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(ChangeIconSize),
+            )
+        }
+        NumberText(
+            text = text,
+            style = ChartCraftTheme.numbers.compact,
+            color = color,
+            contentDescription = stringResource(
+                if (isLive) R.string.change_live else R.string.change_replay,
+                spokenNumber(spoken),
+            ),
+        )
+        Text(
+            text = stringResource(if (isLive) state.live.range.labelRes else R.string.change_day),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
 }
 
 @Composable
 internal fun ModeTabs(selected: AccountKind, onSelect: (AccountKind) -> Unit) =
-    TextTabs(AccountKind.entries, selected, onSelect, label = { stringResource(it.labelRes) })
+    TextTabs(AccountKind.entries, selected, onSelect, label = { stringResource(it.labelRes) }, hasTrack = true)
 
 @Composable
 private fun Toolbar(state: TradeUiState, actions: TradeActions) {

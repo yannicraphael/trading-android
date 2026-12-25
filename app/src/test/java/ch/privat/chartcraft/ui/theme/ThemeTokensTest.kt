@@ -64,8 +64,8 @@ class ThemeTokensTest {
         assertContrast("onPrimaryContainer", scheme.onPrimaryContainer, scheme.primaryContainer, TEXT_MINIMUM)
         assertContrast("onSecondaryContainer", scheme.onSecondaryContainer, scheme.secondaryContainer, TEXT_MINIMUM)
         assertContrast("onErrorContainer", scheme.onErrorContainer, scheme.errorContainer, TEXT_MINIMUM)
-        assertContrast("onBullishContainer", trading.onBullishContainer, trading.bullishContainer, TEXT_MINIMUM)
-        assertContrast("onBearishContainer", trading.onBearishContainer, trading.bearishContainer, TEXT_MINIMUM)
+        assertContrast("onBullish", trading.onBullish, trading.bullish, TEXT_MINIMUM)
+        assertContrast("onBearish", trading.onBearish, trading.bearish, TEXT_MINIMUM)
         assertContrast("onFibonacciContainer", trading.onFibonacciContainer, trading.fibonacciContainer, TEXT_MINIMUM)
     }
 

@@ -89,11 +89,10 @@ internal val LightScheme = lightColorScheme(
 @Immutable
 data class TradingColors(
     val bullish: Color,
-    val bullishContainer: Color,
-    val onBullishContainer: Color,
+    /** Schrift auf [bullish], für Knöpfe und Preisschilder. */
+    val onBullish: Color,
     val bearish: Color,
-    val bearishContainer: Color,
-    val onBearishContainer: Color,
+    val onBearish: Color,
     val fibonacci: Color,
     val fibonacciContainer: Color,
     val onFibonacciContainer: Color,
@@ -110,11 +109,9 @@ data class TradingColors(
 
 internal val DarkTradingColors = TradingColors(
     bullish = Color(0xFF2CC295),
-    bullishContainer = Color(0xFF0E4A3E),
-    onBullishContainer = Color(0xFFB6F2DE),
+    onBullish = Color(0xFF06130E),
     bearish = Color(0xFFFF6B7A),
-    bearishContainer = Color(0xFF6B1E33),
-    onBearishContainer = Color(0xFFFFD5DA),
+    onBearish = Color(0xFF22060A),
     fibonacci = Color(0xFFF2B84B),
     fibonacciContainer = Color(0xFF5C3A0A),
     onFibonacciContainer = Color(0xFFFCE3AE),
@@ -130,11 +127,9 @@ internal val DarkTradingColors = TradingColors(
 
 internal val LightTradingColors = TradingColors(
     bullish = Color(0xFF08704F),
-    bullishContainer = Color(0xFFD3F3E6),
-    onBullishContainer = Color(0xFF06402E),
+    onBullish = Color(0xFFFFFFFF),
     bearish = Color(0xFFBE2A38),
-    bearishContainer = Color(0xFFFCE1E4),
-    onBearishContainer = Color(0xFF7A1422),
+    onBearish = Color(0xFFFFFFFF),
     fibonacci = Color(0xFF8A5300),
     fibonacciContainer = Color(0xFFFCEFD2),
     onFibonacciContainer = Color(0xFF5C3700),
