@@ -3,6 +3,7 @@ package ch.privat.chartcraft.feature.trade
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -417,6 +420,7 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                     .padding(bottom = Spacing.xxl),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
+                if (state.floatsNotice) Notice(state, actions, MaterialTheme.shapes.medium)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     if (current.lastIndex < series.candles.size) {
                         ChartButton(R.drawable.ic_fit, R.string.chart_latest) { viewport = current.toLatest(data.total) }
@@ -455,10 +459,21 @@ private fun ChartButton(
     Icon(painterResource(iconRes), stringResource(labelRes))
 }
 
+/**
+ * Meldungen schweben über dem Chart. In einer eigenen Zeile stauchten sie ihn, und die Knöpfe rutschten unter dem
+ * Finger weg. Neben einem offenen Blatt fehlt dafür der Platz.
+ */
+private val TradeUiState.floatsNotice: Boolean get() = series != null && !isSheetOpen
+
+@Composable
+private fun Notice(state: TradeUiState, actions: TradeActions, shape: Shape = RectangleShape) {
+    state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, shape) }
+}
+
 /** Quelle und Alter des Kurses, Fehler und das, was gerade passiert ist. */
 @Composable
 private fun Messages(state: TradeUiState, actions: TradeActions) {
-    state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal) }
+    if (!state.floatsNotice) Notice(state, actions)
     if (state.ledgers is LoadState.Error) {
         ProblemRow(stringResource(R.string.account_error), actions.onRetryLedgers)
     }
@@ -483,7 +498,12 @@ private fun Messages(state: TradeUiState, actions: TradeActions) {
 }
 
 @Composable
-internal fun NoticeRow(notice: TradeNotice, onDismiss: () -> Unit, onOpenJournal: ((positionId: String) -> Unit)? = null) {
+internal fun NoticeRow(
+    notice: TradeNotice,
+    onDismiss: () -> Unit,
+    onOpenJournal: ((positionId: String) -> Unit)? = null,
+    shape: Shape = RectangleShape,
+) {
     val accessibility = LocalAccessibilityManager.current
     val dismiss by rememberUpdatedState(onDismiss)
     LaunchedEffect(notice) {
@@ -496,7 +516,9 @@ internal fun NoticeRow(notice: TradeNotice, onDismiss: () -> Unit, onOpenJournal
         modifier = Modifier
             .fillMaxWidth()
             .semantics { liveRegion = LiveRegionMode.Polite },
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = if (shape == RectangleShape) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(Modifier.padding(start = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
             Text(notice.text(), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

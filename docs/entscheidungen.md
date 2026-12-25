@@ -181,6 +181,7 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Nur im Replay:** Live prüft die App den Kurs nur, solange sie offen ist. Ein Alarm, auf den kein Verlass ist, wäre schlechter als keiner.
 - **Trendlinien laufen mit Glocke nach rechts weiter:** Sonst endeten sie vor den nächsten Kerzen und das Replay hielte nie an.
 - **Datenbank Version 6, Sicherung Format 6:** Eine neue Spalte bei den Zeichnungen, bestehende Linien bleiben ohne Glocke. Ältere Sicherungen bleiben lesbar.
+- **Meldungen schweben über dem Chart:** In einer eigenen Zeile stauchten sie den Chart. Verschwand eine Meldung, rutschten die Knöpfe genau dann, wenn man sie antippte.
 - **«Duplizieren» steht neu beim Aussehen:** Neben der Glocke fehlte in der Leiste der Platz für den Namen der Zeichnung.
 
 ## 2026-12-25: Wochenchart im Replay
