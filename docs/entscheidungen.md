@@ -292,3 +292,12 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Inhalt:** Stimmung (Angst und Gier), Funding, Open Interest und Bitcoin-Dominanz, jede Zeile führt zu ihrem Kapitel. Bewusst ohne Rot und Grün, weil keiner dieser Werte ein Signal ist.
 - **Quellen:** Stimmung von alternative.me, die übrigen Werte von CoinGecko, beide ohne Schlüssel. Beim Funding zählt der mittlere Satz aller erfassten Börsen, weil einzelne kleine Börsen weit daneben liegen. Fehlt eine Quelle, bleiben die anderen Werte stehen.
 - **Nur live:** Im Replay erscheint die Marktlage nicht. Der Funding-Satz im Demokonto bleibt fest bei 0.01 %.
+
+## 2026-12-25: Chart-Werkzeuge
+
+- **Yannic:** «Bringen mir diese Chart-Werkzeuge etwas? Sind sie auch in den Büchern erwähnt?» Gebaut wird darum zuerst, was in den Büchern vorkommt: ATR und Keltner-Kanäle (Murphy S. 452 bis 455), SuperTrend (Salomon S. 433 bis 438) und das Volumenprofil als Verwandter des Market Profile (Murphy S. 399 und ab S. 457). Dazu kommen Hoch und Tief von Vortag und Vorwoche. VWAP ist zurückgestellt, Heikin Ashi gestrichen.
+- **Vektorkerzen:** «was ist mit Vektorkerzen?» Sie stehen in keinem der Bücher, zeigen das Volumen aber direkt am Kurs. Es gilt die Regel von Traders Reality (10 Kerzen, 200 % und 150 %). Dass der Kurs immer zu ihnen zurückkehrt, ist nicht belegt. Darum gibt es dazu weder Signal noch Ziel.
+- **Stop-Loss:** Das Auftragsblatt vergleicht den Abstand mit der ATR über 14 Kerzen des gezeigten Charts. Unter einer ATR steht eine Warnung, der Auftrag bleibt möglich.
+- **Vortag und Vorwoche:** Es gilt die Weltzeit, die Woche beginnt am Montag. Fehlen Tage, zeigt die App keine Marke statt einer falschen. In Übungen gibt es sie nicht, weil dort die Zeit verdeckt ist.
+- **Volumenprofil:** Es gilt für den sichtbaren Ausschnitt. Weil Kerzen nicht verraten, zu welchem Preis gehandelt wurde, verteilt die App das Volumen gleichmässig über die Spanne der Kerze.
+- **Vorlagen:** Das freie Projekt ta4j (Lizenz MIT) kennt ähnliche Werkzeuge. Die Berechnungen sind eigener Code, es ist nichts daraus übernommen.

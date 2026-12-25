@@ -23,6 +23,16 @@ private const val PROFILE_SHARE = 0.3f
 private const val VALUE_ALPHA = 0.38f
 private const val OUTSIDE_ALPHA = 0.16f
 
+private const val DAY_HIGH = "Hoch Vortag"
+private const val DAY_LOW = "Tief Vortag"
+private const val WEEK_HIGH = "Hoch Vorwoche"
+private const val WEEK_LOW = "Tief Vorwoche"
+
+/** Alle bekannten Marken mit ihrem Namen, für die Vorlesefunktion. */
+internal fun KeyLevels.named(): List<Pair<String, Double>> =
+    day?.let { listOf(DAY_HIGH to it.high, DAY_LOW to it.low) }.orEmpty() +
+        week?.let { listOf(WEEK_HIGH to it.high, WEEK_LOW to it.low) }.orEmpty()
+
 /** Abstand der Beschriftung von ihrer Linie. */
 private val TextGap = 10.dp
 
@@ -87,12 +97,12 @@ internal fun DrawScope.drawKeyLevels(
         drawLabel(text, right * align, plot.y(price) + distance, color, style, measurer, align, right = right)
     }
     levels.week?.let {
-        level(it.high, "Hoch Vorwoche", 0f, -gap)
-        level(it.low, "Tief Vorwoche", 0f, gap)
+        level(it.high, WEEK_HIGH, 0f, -gap)
+        level(it.low, WEEK_LOW, 0f, gap)
     }
     levels.day?.let {
-        level(it.high, "Hoch Vortag", 1f, -gap)
-        level(it.low, "Tief Vortag", 1f, gap)
+        level(it.high, DAY_HIGH, 1f, -gap)
+        level(it.low, DAY_LOW, 1f, gap)
     }
 }
 

@@ -169,10 +169,10 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
         data.indicators.filterNot { it.ownPane }.forEach { indicator ->
             drawOverlay(indicator, data.indicatorValues.getValue(indicator), data.settingsOf(indicator), shown, plot::x, plot::y, style)
         }
-        profile?.let { drawProfilePeak(it, data.settingsOf(Indicator.VOLUME_PROFILE), plot, style, measurer) }
         if (Indicator.KEY_LEVELS in data.indicators) {
             drawKeyLevels(data.keyLevels, data.settingsOf(Indicator.KEY_LEVELS), plot, style, measurer)
         }
+        profile?.let { drawProfilePeak(it, data.settingsOf(Indicator.VOLUME_PROFILE), plot, style, measurer) }
     }
     drawAxisLabels(plot, style, measurer, keepFree = priceTags(data, plot, style, measurer).map { it.y })
     panes.forEachIndexed { index, pane ->
