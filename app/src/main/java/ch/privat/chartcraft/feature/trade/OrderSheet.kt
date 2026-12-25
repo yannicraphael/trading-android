@@ -81,9 +81,9 @@ internal fun OrderSheet(
                 options = OrderType.entries,
                 selected = ticket.type,
                 onSelect = { type ->
-                    // Der Kurs ist ein brauchbarer Anfang, von dort lässt sich die Marke ziehen.
-                    val trigger = ticket.trigger.ifBlank { NumberFormat.price(price) }
-                    onChange(ticket.copy(type = type, trigger = if (type == OrderType.MARKET) "" else trigger))
+                    val trigger = suggestTrigger(type, ticket.direction, price)
+                    val text = if (type == OrderType.MARKET) "" else NumberFormat.price(trigger)
+                    onChange(ticket.copy(type = type, trigger = text))
                 },
                 label = { stringResource(it.labelRes) },
             )

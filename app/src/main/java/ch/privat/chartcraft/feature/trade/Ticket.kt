@@ -6,6 +6,7 @@ import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.OrderRequest
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.FEE_RATE
+import ch.privat.chartcraft.domain.LEVERAGES
 import ch.privat.chartcraft.domain.Marks
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderType
@@ -21,6 +22,9 @@ import kotlin.math.abs
 /** Kleiner Unterschied, ab dem der Einsatz als begrenzt gilt. */
 private const val NOTICEABLE = 0.999
 
+/** Abstand des vorgeschlagenen Auslösers vom Kurs. */
+private const val TRIGGER_DISTANCE = 0.01
+
 /** Offenes Auftragsblatt mit den Texten, wie sie in den Feldern stehen. Leere Marken sind erlaubt. */
 data class Ticket(
     val direction: Direction,
@@ -34,6 +38,17 @@ data class Ticket(
     /** Margin als Anteil am freien Geld. Gilt ohne Stop-Loss. */
     val marginShare: Double,
 )
+
+/** Grösster Hebel bis [limit], bei dem der Stop-Loss noch vor der Liquidation liegt. */
+internal fun leverageFor(direction: Direction, entry: Double, stopLoss: Double, limit: Int): Int = LEVERAGES.lastOrNull {
+    it <= limit && markError(direction, stopLoss, entry, liquidationPrice(direction, entry, it), isStop = true) == null
+} ?: 1
+
+/** Vorschlag, der zu [type] passt: Ein Limit wartet auf einen besseren Kurs, ein Stop auf einen schlechteren. */
+internal fun suggestTrigger(type: OrderType, direction: Direction, price: Double): Double {
+    val better = 1 - direction.sign * TRIGGER_DISTANCE
+    return price * if (type == OrderType.LIMIT) better else 2 - better
+}
 
 /** Geprüftes Auftragsblatt. [request] ist null, solange etwas fehlt oder nicht stimmt. */
 data class TicketCheck(

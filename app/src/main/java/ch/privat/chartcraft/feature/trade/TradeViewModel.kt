@@ -443,7 +443,12 @@ class TradeViewModel(
             direction = direction,
             stopLoss = NumberFormat.price(plan.stopLoss),
             takeProfit = NumberFormat.price(plan.takeProfit),
-            leverage = if (current.canUseLeverage) settings.leverage else 1,
+            leverage = leverageFor(
+                direction = direction,
+                entry = current.price ?: return,
+                stopLoss = plan.stopLoss,
+                limit = if (current.canUseLeverage) settings.leverage else 1,
+            ),
             riskShare = settings.riskShare,
             marginShare = settings.marginShare,
         )

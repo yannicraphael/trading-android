@@ -11,6 +11,8 @@ import kotlin.math.abs
 /** Eine Wende zählt erst, wenn sich der Kurs um so viele mittlere Kerzen zurückbewegt. */
 private const val TURN_IN_RANGES = 2.5
 
+private const val MAX_DESCRIBED = 80
+
 /** Kurse, an denen der Verlauf dreht, samt erstem und letztem Schluss. Kleine Schwankungen fehlen. */
 internal fun turningPoints(candles: List<Candle>): List<Double> {
     if (candles.isEmpty()) return emptyList()
@@ -41,7 +43,9 @@ internal fun turningPoints(candles: List<Candle>): List<Double> {
 @Composable
 fun chartDescription(data: ChartData): String {
     val candles = data.candles
-    val points = turningPoints(candles)
+    // Im Arbeits-Chart liegen über tausend Kerzen. Vorgelesen wird nur der jüngste Teil.
+    val described = if (data.isWorkspace) candles.takeLast(MAX_DESCRIBED) else candles
+    val points = turningPoints(described)
     if (points.isEmpty()) return stringResource(R.string.chart_empty)
     val moves = points.zipWithNext().map { (from, to) ->
         stringResource(if (to >= from) R.string.chart_rises else R.string.chart_falls, NumberFormat.price(to))
@@ -50,6 +54,6 @@ fun chartDescription(data: ChartData): String {
         val latest = values.lines.first().lastOrNull() ?: return@mapNotNull null
         stringResource(R.string.chart_indicator, indicator.label, NumberFormat.price(latest))
     }
-    return stringResource(R.string.chart_description, candles.size, NumberFormat.price(points.first())) +
+    return stringResource(R.string.chart_description, described.size, NumberFormat.price(points.first())) +
         moves.joinToString(", ") + "." + indicators.joinToString("")
 }

@@ -7,6 +7,7 @@ import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.OrderType
+import ch.privat.chartcraft.domain.isTriggerValid
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -66,5 +67,20 @@ class TicketTest {
         val short = Ticket(Direction.SHORT, OrderType.LIMIT, "99", riskShare = 0.01, marginShare = 0.1)
         assertEquals(R.string.limit_error_short, errors(short).entryError)
         assertNotNull(limit.copy(trigger = "98").check(ledger, 100.0).request)
+    }
+
+    @Test
+    fun hebelPasstZumStopLoss() {
+        // Mit 10x liegt die Liquidation bei 90.5, mit 5x bei 80.5.
+        assertEquals(10, leverageFor(Direction.LONG, 100.0, 95.0, limit = 10))
+        assertEquals(5, leverageFor(Direction.LONG, 100.0, 90.0, limit = 100))
+        assertEquals(5, leverageFor(Direction.SHORT, 100.0, 110.0, limit = 25))
+    }
+
+    @Test
+    fun vorgeschlagenerAusloeserIstGueltig() = Direction.entries.forEach { direction ->
+        listOf(OrderType.LIMIT, OrderType.STOP).forEach { type ->
+            assertTrue(isTriggerValid(type, direction, suggestTrigger(type, direction, 100.0), 100.0))
+        }
     }
 }

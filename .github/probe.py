@@ -69,19 +69,19 @@ def replay():
 step('replay', replay)
 
 def auftrag():
-    tap('Long'); check('Auftragsblatt', has('Hebel')); shot('blatt'); print('BLATT', texts())
-    tap('10x'); shot('blatt-10x'); print('BLATT 10x', texts())
+    tap('Long'); check('Auftragsblatt', has('Hebel')); shot('blatt'); 
+    tap('10x'); shot('blatt-10x'); 
     sl = [n for n in nodes() if 'Stop-Loss' in labels(n)]; print('SL', sl[:3])
     tap('Long eröffnen', 3); check('Position offen', has('1 Position')); shot('position')
-    tap('Short'); tap('Limit'); print('LIMIT', texts()); shot('limit'); tap('Abbrechen')
-    tap('Short'); tap('Short eröffnen', 3); check('zwei Positionen', has('2 Positionen'))
-    tap('Abspielen', 6); shot('abspielen'); print('PLAY', texts())
+    tap('Short'); tap('Limit'); shot('limit'); tap('Abbrechen')
+    tap('Short'); tap('Short eröffnen', 3); check('zwei Positionen', has('2 Positionen')); tap('Long'); tap('Limit'); tap('Long mit Limit aufgeben', 2); check('Limit wartet', has('1 Auftrag')); shot('limit-wartet')
+    tap('Abspielen', 6); shot('abspielen'); 
 step('auftrag', auftrag)
 
 def konto():
     tap('Konto', 2); shot('konto-offen'); print('KONTO', texts())
     if has('Anpassen', 1):
-        tap('Anpassen', 2, last=False); check('Marken anpassen', has('Marken speichern')); shot('anpassen'); tap('Marken speichern', 2); print('SAVE', texts()); tap('Konto', 2)
+        tap('Anpassen', 2, last=False); check('Marken anpassen', has('Marken speichern')); shot('anpassen'); tap('Marken speichern', 2); check('Marken gespeichert', has('Die neuen Marken gelten')); tap('Konto', 2)
         tap('Schliessen', 3, last=False); print('CLOSE', texts())
     tap('Aufladen'); shot('aufladen'); tap('Aufladen', 2); check('aufgeladen', has('Das Spielgeld ist auf dem Konto')); print('KONTO2', texts()); shot('konto-danach')
 step('konto', konto)
@@ -114,6 +114,28 @@ step('neustart', neustart)
 def gross():
     tap('Zufällige Stelle, Datum verdeckt', 3); sh('settings', 'put', 'system', 'font_scale', '2.0'); time.sleep(4); shot('gross'); tap('Long'); shot('gross-blatt'); tap('Abbrechen'); tap('Konto'); shot('gross-konto')
 step('gross', gross)
+def buch():
+    sh('settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)
+    from PIL import Image, ImageDraw
+    seiten = []
+    for n in range(450):
+        i = Image.new('L', (300, 420), 255); ImageDraw.Draw(i).text((130, 200), f'PDF {n + 1}', fill=0); seiten.append(i)
+    seiten[0].save('/tmp/probe.pdf', save_all=True, append_images=seiten[1:])
+    subprocess.run('adb push /tmp/probe.pdf /sdcard/Download/probe.pdf', shell=True)
+    tap('Wissen'); tap('Einstellungen'); shot('einstellungen')
+    [swipe(W / 2, H * 0.7, W / 2, H * 0.4, 300) for _ in range(1 if has('PDF wählen', 1) else 3)]
+    tap('PDF wählen', 4, last=False); shot('auswahl')
+    sh('uiautomator', 'dump', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml')
+    m = [n for n in re.findall(r'<node[^>]*>', x) if 'probe.pdf' in n]; print('PDF Auswahl', len(m))
+    px, py = center(m[0]); sh('input', 'tap', str(px), str(py)); time.sleep(4)
+    check('Buch verknüpft', has('Das Buch ist verknüpft')); shot('verknuepft'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
+    [swipe(W / 2, H * 0.75, W / 2, H * 0.3, 300) for _ in range(2)]; tap('Doppeltop', part=True, last=False)
+    for _ in range(25):
+        if any(t.startswith('S. ') and 'öffnen' in t for t in texts()): break
+        swipe(W / 2, H * 0.8, W / 2, H * 0.1, 150)
+    shot('quellen'); tap('öffnen', 5, part=True, last=False); check('PDF offen', has('Stimmt nicht?')); shot('pdf'); print('PDF', texts())
+    tap('Nächste Seite', 3); print('PDF', texts())
+step('buch', buch)
 crash = subprocess.run('adb logcat -d -b crash', shell=True, capture_output=True, text=True).stdout
 check('kein Absturz', P not in crash)
 if P in crash: print(crash[-6000:])
