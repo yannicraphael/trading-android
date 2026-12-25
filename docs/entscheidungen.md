@@ -149,7 +149,7 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Rückgängig gilt bis zum Beenden der App:** Die letzten 50 Schritte lassen sich zurücknehmen. Sie werden nicht gespeichert, die Zeichnungen selbst schon.
 - **Schrift Inter:** Sie ist mitgeliefert, damit Zahlen auf jedem Gerät gleich breit sind. Die Lizenz (OFL) liegt in `docs/lizenzen/` und steht in den Einstellungen.
 - **Volumen:** Einzelne Ausreisser werden oben gekappt. Sonst drückt ein einziger Balken alle anderen flach.
-- **Schliessen mit zweitem Tipp:** Eine Position schliesst erst, wenn der Knopf innert drei Sekunden nochmals angetippt wird. Ein eigenes Fenster dafür wäre im Replay zu langsam.
+- **Schliessen mit zweitem Tipp:** Eine Position schliesst erst, wenn der Knopf innert fünf Sekunden nochmals angetippt wird. Ein eigenes Fenster dafür wäre im Replay zu langsam.
 
 ## 2026-12-25: Zeichenleiste, Stil und Übersicht
 
@@ -165,7 +165,7 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Eigene Tabelle `trade_note` (Datenbank Version 5):** Replay und Live schreiben eine Position bei jedem Kurs neu. In derselben Zeile könnte eine Notiz dabei verloren gehen. Die Sicherung enthält das Journal ab Format 5, ältere Dateien bleiben lesbar.
 - **Feste Auswahl statt eigener Begriffe:** Acht Setups und acht Fehler. Nur mit gleichen Wörtern lässt sich auswerten, welcher Fehler am meisten kostet. Alles andere gehört in die Notiz.
 - **Fehler erst nach dem Schliessen:** Bei einer offenen Position fragt das Journal nur nach Setup und Notiz.
-- **Erfolgsmeldungen verschwinden nach fünf Sekunden:** Fehler und Ergebnisse von Trades bleiben, bis man sie schliesst.
+- **Erfolgsmeldungen verschwinden nach acht Sekunden:** Fehler und Ergebnisse von Trades bleiben, bis man sie schliesst.
 - **Trade im Chart:** Das Journal zeigt Einstieg, Ausstieg und Marken samt zwanzig Kerzen danach. Läuft das Replay noch, fehlt alles, was noch nicht aufgedeckt ist. Live-Trades gehen bis zu einem Jahr zurück, Trades aus Übungen haben dort ihre eigene Auswertung.
 - **Geleerte Einträge bleiben gespeichert:** Sonst brächte eine alte Sicherung sie zurück.
 
