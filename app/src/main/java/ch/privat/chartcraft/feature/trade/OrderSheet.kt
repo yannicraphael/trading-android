@@ -1,6 +1,5 @@
 package ch.privat.chartcraft.feature.trade
 
-import ch.privat.chartcraft.ui.components.LARGE_FONT
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,8 +46,10 @@ import ch.privat.chartcraft.domain.MARGIN_SHARES
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.RISK_SHARES
+import ch.privat.chartcraft.domain.hasFunding
 import ch.privat.chartcraft.ui.components.DirectionButton
 import ch.privat.chartcraft.ui.components.DirectionLabel
+import ch.privat.chartcraft.ui.components.LARGE_FONT
 import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
@@ -384,7 +385,15 @@ private fun Summary(ticket: Ticket, check: TicketCheck, currency: Currency) {
     val style = ChartCraftTheme.numbers.compact
     val liquidation = check.liquidation.takeIf { ticket.leverage > 1 }
     val fee = check.fee.takeIf { it > 0 }
-    val funding = (-check.funding).takeIf { check.funding != 0.0 }
+    val funding: (@Composable () -> Unit)? = if (hasFunding(ticket.direction, ticket.leverage)) {
+        {
+            Value(R.string.order_funding) {
+                MoneyChange((-check.funding).takeIf { check.quantity > 0 }, currency, style = style)
+            }
+        }
+    } else {
+        null
+    }
     ValueGrid(
         { Value(R.string.order_liquidation) { Compact(NumberFormat.price(liquidation)) } },
         {
@@ -396,7 +405,8 @@ private fun Summary(ticket: Ticket, check: TicketCheck, currency: Currency) {
         { Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(check.quantity.takeIf { it > 0 })) } },
         { Value(R.string.order_margin) { Compact(NumberFormat.money(check.margin.takeIf { it > 0 }, currency)) } },
         { Value(R.string.order_fee) { Compact(NumberFormat.money(fee, currency)) } },
-        { Value(R.string.order_funding) { MoneyChange(funding, currency, style = style) } },
+        // Nur mit Funding braucht es die zusätzliche Zeile.
+        *listOfNotNull(funding).toTypedArray(),
     )
 }
 
