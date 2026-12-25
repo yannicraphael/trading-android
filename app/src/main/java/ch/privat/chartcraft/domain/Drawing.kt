@@ -1,7 +1,10 @@
 package ch.privat.chartcraft.domain
 
+import kotlin.math.abs
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+
+private const val MIN_PLAN_CANDLES = 3
 
 /** Punkt im Chart. [index] ist die Nummer der Kerze ab 0. */
 @Serializable
@@ -59,6 +62,20 @@ sealed interface Drawing {
     @SerialName("MEASURE")
     data class Measure(override val id: String, val a: Anchor, val b: Anchor) : Drawing
 
+    /**
+     * Trade-Plan vom Einstieg bis zum Ziel. Vom Stop-Loss zählt nur der Preis, er steht immer auf der Kerze des Einstiegs.
+     */
+    @Serializable
+    @SerialName("PLAN")
+    data class Plan(override val id: String, val entry: Anchor, val stop: Anchor, val target: Anchor) : Drawing {
+        val direction: Direction get() = if (stop.price < entry.price) Direction.LONG else Direction.SHORT
+
+        /** Letzte Kerze der Fläche. Sie behält eine Breite, damit sie sich antippen lässt. */
+        val end: Int get() = maxOf(target.index, entry.index + MIN_PLAN_CANDLES)
+
+        val riskReward: Double get() = abs(target.price - entry.price) / abs(entry.price - stop.price)
+    }
+
     /** Beschrifteter Preisbereich, zum Beispiel ein Cluster. */
     @Serializable
     @SerialName("ZONE")
@@ -99,6 +116,7 @@ val Drawing.points: List<Anchor>
         is Drawing.Rectangle -> listOf(a, b)
         is Drawing.Channel -> listOf(a, b, c)
         is Drawing.Measure -> listOf(a, b)
+        is Drawing.Plan -> listOf(entry, stop, target)
         is Drawing.Zone, is Drawing.Mark -> emptyList()
     }
 
@@ -114,6 +132,7 @@ val Drawing.tool: DrawingTool?
         is Drawing.Rectangle -> DrawingTool.RECTANGLE
         is Drawing.Channel -> DrawingTool.CHANNEL
         is Drawing.Measure -> DrawingTool.MEASURE
+        is Drawing.Plan -> DrawingTool.PLAN
         is Drawing.Zone, is Drawing.Mark -> null
     }
 

@@ -405,6 +405,11 @@
     <string name="tool_rectangle">Zone</string>
     <string name="tool_rectangle_text">Rechteck für einen Preisbereich, zwei Ecken.</string>
     <string name="tool_measure">Messen</string>
+    <string name="tool_plan">Trade-Plan</string>
+    <string name="tool_plan_text">Einstieg, Stop-Loss und Ziel mit Chance und Risiko, zwei Punkte. Daraus wird ein Auftrag.</string>
+    <string name="point_entry">Einstieg</string>
+    <string name="point_stop">Stop-Loss</string>
+    <string name="plan_order">Auftrag</string>
     <string name="tool_measure_text">Abstand in Prozent, Preis und Kerzen, zwei Punkte.</string>
     <string name="tool_fib_retracement">Fibonacci-Retracement</string>
     <string name="tool_fib_retracement_text">Wie weit korrigiert der Kurs? Zwei Punkte.</string>

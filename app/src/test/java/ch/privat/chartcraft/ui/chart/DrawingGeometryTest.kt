@@ -54,7 +54,7 @@ class DrawingGeometryTest {
     fun jedesWerkzeugIstAnSeinenGriffenAntippbar() {
         val points = listOf(Anchor(1, 200.0), Anchor(5, 600.0), Anchor(7, 400.0))
         DrawingTool.entries.forEach { tool ->
-            val drawing = checkNotNull(tool.create("x", points.take(tool.points)))
+            val drawing = checkNotNull(tool.create("x", tool.completed(points.take(tool.taps))))
             plot.handles(drawing).forEachIndexed { index, handle ->
                 assertEquals(index, plot.handleAt(handle, drawing, reach = 24f))
                 assertNotNull(tool.name, plot.drawingsAt(handle, listOf(drawing), reach = 24f).firstOrNull())

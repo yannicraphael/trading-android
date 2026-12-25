@@ -133,7 +133,7 @@ private val StartFavorites = listOf(
     DrawingTool.HORIZONTAL_LINE,
     DrawingTool.RECTANGLE,
     DrawingTool.FIB_RETRACEMENT,
-    DrawingTool.MEASURE,
+    DrawingTool.PLAN,
 )
 
 /** Was die Zeichenleiste zeigt. */

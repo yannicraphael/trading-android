@@ -36,6 +36,7 @@ import ch.privat.chartcraft.data.user.toDrawing
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.ExitReason
@@ -493,6 +494,23 @@ class TradeViewModel(
         _state.update { it.copy(ticket = ticket, edit = null, sketch = null, selectedDrawing = null, notice = null) }
     }
 
+    /** Macht aus einem gezeichneten Trade-Plan ein Auftragsblatt. Gekauft wird erst mit dem Knopf dort. */
+    fun openPlan(drawingId: String) {
+        val current = _state.value
+        val price = current.price ?: return
+        if (!current.canTrade) return show(R.string.order_no_price)
+        val axis = current.axis(current.series ?: return)
+        val plan = current.drawings.find { it.id == drawingId }?.toDrawing(axis::indexAt) as? Drawing.Plan ?: return
+        pausePlaying()
+        val ticket = plan.ticket(
+            price = price,
+            leverage = if (current.canUseLeverage) settings.leverage else 1,
+            riskShare = settings.riskShare,
+            marginShare = settings.marginShare,
+        )
+        _state.update { it.copy(ticket = ticket, edit = null, sketch = null, selectedDrawing = null, notice = null) }
+    }
+
     fun changeTicket(ticket: Ticket) {
         settings.riskShare = ticket.riskShare
         settings.marginShare = ticket.marginShare
@@ -679,11 +697,12 @@ class TradeViewModel(
         val current = _state.value
         val sketch = current.sketch ?: return
         val series = current.series ?: return
-        val points = sketch.points + at
-        if (points.size < sketch.tool.points) {
-            _state.update { it.copy(sketch = sketch.copy(points = points)) }
+        val tapped = sketch.points + at
+        if (tapped.size < sketch.tool.taps) {
+            _state.update { it.copy(sketch = sketch.copy(points = tapped)) }
             return
         }
+        val points = sketch.tool.completed(tapped)
         // Ergeben die Punkte keine Zeichnung, bleiben die ersten stehen und der letzte lässt sich neu wählen.
         if (sketch.tool.create("", points) == null) return
         val axis = current.axis(series)

@@ -52,7 +52,7 @@ class ChartDrawingsTest {
         val full = DrawingBar()
         assertEquals(MAX_FAVORITES, full.favorites.size)
         assertEquals(full, full.toggled(DrawingTool.RAY))
-        val changed = full.toggled(DrawingTool.MEASURE).toggled(DrawingTool.RAY)
+        val changed = full.toggled(DrawingTool.PLAN).toggled(DrawingTool.RAY)
         assertEquals(full.favorites.dropLast(1) + DrawingTool.RAY, changed.favorites)
     }
 }

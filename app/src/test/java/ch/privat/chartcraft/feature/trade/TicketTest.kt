@@ -4,8 +4,11 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.Account
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.isTriggerValid
 import org.junit.Assert.assertEquals
@@ -110,5 +113,23 @@ class TicketTest {
         assertEquals("", back.trigger)
         assertEquals("99.51", back.stopLoss)
         assertEquals("102.00", back.takeProfit)
+    }
+
+    @Test
+    fun ausDemPlanWirdDerPassendeAuftrag() {
+        fun ticketFor(entry: Double, stop: Double): Ticket {
+            val points = DrawingTool.PLAN.completed(listOf(Anchor(0, entry), Anchor(0, stop)))
+            val plan = DrawingTool.PLAN.create("x", points) as Drawing.Plan
+            return plan.ticket(price = 100.0, leverage = 100, riskShare = 0.01, marginShare = 0.1)
+        }
+        fun typeFor(entry: Double, stop: Double) = ticketFor(entry, stop).let { it.direction to it.type }
+        assertEquals(Direction.LONG to OrderType.MARKET, typeFor(100.05, 95.0))
+        assertEquals(Direction.LONG to OrderType.LIMIT, typeFor(98.0, 95.0))
+        assertEquals(Direction.LONG to OrderType.STOP, typeFor(102.0, 95.0))
+        assertEquals(Direction.SHORT to OrderType.LIMIT, typeFor(102.0, 105.0))
+        assertEquals(Direction.SHORT to OrderType.STOP, typeFor(98.0, 105.0))
+        listOf(100.05 to 95.0, 98.0 to 95.0, 102.0 to 105.0).forEach { (entry, stop) ->
+            assertNotNull(ticketFor(entry, stop).check(ledger, 100.0).request)
+        }
     }
 }

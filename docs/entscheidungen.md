@@ -168,3 +168,9 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Erfolgsmeldungen verschwinden nach fünf Sekunden:** Fehler und Ergebnisse von Trades bleiben, bis man sie schliesst.
 - **Trade im Chart:** Das Journal zeigt Einstieg, Ausstieg und Marken samt zwanzig Kerzen danach. Läuft das Replay noch, fehlt alles, was noch nicht aufgedeckt ist. Live-Trades gehen bis zu einem Jahr zurück, Trades aus Übungen haben dort ihre eigene Auswertung.
 - **Geleerte Einträge bleiben gespeichert:** Sonst brächte eine alte Sicherung sie zurück.
+
+## 2026-12-25: Trade-Plan im Chart
+
+- **Ein Werkzeug für Long und Short:** Die Richtung ergibt sich aus Einstieg und Stop-Loss. Das Ziel schlägt die App beim Doppelten des Risikos vor, danach lässt es sich ziehen.
+- **Der Plan löst nie selbst einen Auftrag aus:** «Auftrag» füllt nur das Auftragsblatt aus. Markt, Limit oder Stop ergibt sich aus dem Abstand zum Kurs.
+- **Trade-Plan statt «Messen» in der Vorgabe der Zeichenleiste:** Wer die Leiste schon angepasst hat, behält seine Auswahl.

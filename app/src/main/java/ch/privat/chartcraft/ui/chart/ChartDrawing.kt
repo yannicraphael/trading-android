@@ -382,6 +382,7 @@ internal fun DrawScope.drawDrawing(
             drawSegment(parallel, pen)
         }
         is Drawing.Measure -> drawMeasure(drawing, plot, style, measurer)
+        is Drawing.Plan -> drawPlan(drawing, plot, style, measurer)
         is Drawing.FibRetracement -> drawSwing(listOf(drawing.start, drawing.end), plot, swing)
         is Drawing.FibExtension -> drawSwing(listOf(drawing.start, drawing.end), plot, swing)
         is Drawing.FibExpansion -> drawSwing(listOf(drawing.start, drawing.end), plot, swing)
@@ -417,6 +418,25 @@ private fun DrawScope.drawMeasure(measure: Drawing.Measure, plot: Plot, style: C
     val share = NumberFormat.signedPercent(if (measure.a.price == 0.0) null else change / measure.a.price)
     val text = "$share  ${NumberFormat.signedPrice(change)}  ${abs(measure.b.index - measure.a.index)} Kerzen"
     drawLabel(text, (from.x + to.x) / 2, to.y, color, style, measurer, 0.5f)
+}
+
+/** Gewinn und Verlust als zwei Flächen. SL und TP stehen dabei, damit es auch ohne Farbe verständlich ist. */
+private fun DrawScope.drawPlan(plan: Drawing.Plan, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val left = plot.x(plan.entry.index)
+    val right = plot.x(plan.end)
+    val entry = plot.y(plan.entry.price)
+    fun side(price: Double, name: String, color: Color, extra: String) {
+        val y = plot.y(price)
+        drawBox(box(Offset(left, entry), Offset(right, y)), pen(null, color, style))
+        val share = NumberFormat.signedPercent(plan.direction.sign * (price / plan.entry.price - 1))
+        val text = "$name\u00A0${NumberFormat.price(price)}  $share$extra"
+        val gap = LabelGap.toPx()
+        // Bündig mit der Fläche, aber nie auf der Preisachse.
+        drawLabel(text, minOf(right, plot.area.right), if (y < entry) y - gap else y + gap, color, style, measurer, 1f)
+    }
+    side(plan.target.price, "TP", style.trading.bullish, "  ${NumberFormat.riskReward(plan.riskReward)}")
+    side(plan.stop.price, "SL", style.trading.bearish, "")
+    drawLine(style.colors.onSurface, Offset(left, entry), Offset(right, entry), 2.dp.toPx())
 }
 
 /** Der Text auf der Linie macht SL und TP auch ohne Farbe unterscheidbar. */

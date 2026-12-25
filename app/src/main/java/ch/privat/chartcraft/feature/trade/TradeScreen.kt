@@ -120,6 +120,7 @@ class TradeActions(
     val onMoveDrawing: (id: String, points: List<Anchor>) -> Unit,
     val onDeleteDrawing: (id: String) -> Unit,
     val onDuplicateDrawing: (id: String) -> Unit,
+    val onOpenPlan: (id: String) -> Unit,
     val onChangeDrawing: (SavedDrawing) -> Unit,
     /** Merkt sich das Aussehen für neue Zeichnungen. null gilt wieder die Vorgabe der App. */
     val onSetStandard: (DrawingTool, DrawingStyle?) -> Unit,
@@ -177,6 +178,7 @@ fun TradeRoot(
             onMoveDrawing = viewModel::moveDrawing,
             onDeleteDrawing = viewModel::deleteDrawing,
             onDuplicateDrawing = viewModel::duplicateDrawing,
+            onOpenPlan = viewModel::openPlan,
             onChangeDrawing = viewModel::changeDrawing,
             onSetStandard = viewModel::setStandard,
             onHideDrawings = viewModel::hideDrawings,

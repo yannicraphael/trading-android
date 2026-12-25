@@ -9,8 +9,13 @@ private const val CLUSTER_IN_RANGES = 0.25
 /** Weiter entfernte Cluster würden den Chart zusammendrücken. */
 private const val CLUSTER_REACH = 0.35
 
-/** Werkzeuge im Chart. [points] ist die Anzahl Punkte, die man antippt. */
-enum class DrawingTool(val points: Int) {
+/** Abstand des vorgeschlagenen Ziels vom Einstieg, gemessen am Stop-Loss, und Breite des Plans in Kerzen. */
+private const val PLAN_REWARD = 2
+private const val PLAN_CANDLES = 12
+private const val LOWEST_TARGET = 0.1
+
+/** Werkzeuge im Chart. [points] ist die Anzahl Punkte einer fertigen Zeichnung, [taps] die Anzahl, die man antippt. */
+enum class DrawingTool(val points: Int, val taps: Int = points) {
     TREND_LINE(2),
     HORIZONTAL_LINE(1),
     RAY(2),
@@ -21,7 +26,19 @@ enum class DrawingTool(val points: Int) {
     FIB_EXTENSION(2),
     FIB_PROJECTION(3),
     FIB_EXPANSION(2),
+
+    /** Das Ziel ergibt sich aus den ersten zwei Punkten und lässt sich danach ziehen. */
+    PLAN(3, taps = 2),
     ;
+
+    /** Alle Punkte der Zeichnung aus den angetippten. */
+    fun completed(tapped: List<Anchor>): List<Anchor> {
+        if (this != PLAN || tapped.size != taps) return tapped
+        val (entry, stop) = tapped
+        val target = entry.price + PLAN_REWARD * (entry.price - stop.price)
+        // Bei einem sehr weiten Short läge das Ziel sonst unter null.
+        return listOf(entry, stop, Anchor(entry.index + PLAN_CANDLES, target.coerceAtLeast(entry.price * LOWEST_TARGET)))
+    }
 
     /** null, wenn die Punkte keine sinnvolle Zeichnung ergeben, zum Beispiel zweimal derselbe Kurs. */
     fun create(id: String, at: List<Anchor>): Drawing? {
@@ -37,12 +54,15 @@ enum class DrawingTool(val points: Int) {
             FIB_EXTENSION -> Drawing.FibExtension(id, at[0], at[1])
             FIB_PROJECTION -> Drawing.FibProjection(id, at[0], at[1], at[2])
             FIB_EXPANSION -> Drawing.FibExpansion(id, at[0], at[1])
+            PLAN -> Drawing.Plan(id, at[0], at[1].copy(index = at[0].index), at[2])
         }
     }
 
     private fun isUsable(at: List<Anchor>): Boolean = when (this) {
         TREND_LINE, RAY, CHANNEL -> at[0].index != at[1].index
         MEASURE -> at[0] != at[1]
+        // Stop-Loss und Ziel liegen auf verschiedenen Seiten des Einstiegs, und kein Preis ist negativ.
+        PLAN -> (at[2].price - at[0].price) * (at[0].price - at[1].price) > 0 && at.all { it.price > 0 }
         else -> at[0].price != at[1].price
     }
 }
