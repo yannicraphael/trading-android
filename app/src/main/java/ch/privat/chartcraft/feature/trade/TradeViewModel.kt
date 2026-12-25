@@ -413,9 +413,13 @@ class TradeViewModel(
         updateReplay { it.copy(isPlaying = false) }
     }
 
-    /** Hält von selbst an, sobald etwas ausgeführt oder geschlossen wird oder die Daten enden. */
+    /**
+     * Hält von selbst an, sobald etwas ausgeführt oder geschlossen wird, der Kurs eine Linie mit Glocke berührt
+     * oder die Daten enden.
+     */
     private fun play() {
         if (session == null || busy) return
+        _state.update { it.copy(notice = null) }
         updateReplay { it.copy(isPlaying = true) }
         playJob = viewModelScope.launch {
             try {
@@ -448,6 +452,7 @@ class TradeViewModel(
         var ledger = before
         var cursor = start
         var notice: TradeNotice? = null
+        val lines = _state.value.run { drawings.filter(::isVisible) }
         while (cursor < candles.stepEnd(start, _state.value.replay.zoom) && notice == null) {
             cursor++
             val change = ledger.advance(
@@ -458,7 +463,9 @@ class TradeViewModel(
                 replayId = replay.id,
             )
             ledger = ledger.with(change)
+            // Ein ausgeführter Auftrag geht vor, dort ist mehr passiert.
             notice = change.notice(AccountKind.REPLAY)
+                ?: candles.haltAt(cursor, lines)?.let { TradeNotice.Halted(it.label, it.tool) }
         }
         if (cursor == start) return TradeNotice.Text(R.string.replay_end)
         val next = replay.copy(currentTime = candles.openTime(cursor))
@@ -737,6 +744,10 @@ class TradeViewModel(
         if (changed == before) return
         change(DrawingStep(before, changed))
         if (changed.hidden) _state.update { it.copy(selectedDrawing = null) }
+        if (changed.haltsReplay != before.haltsReplay) {
+            val textRes = if (changed.haltsReplay) R.string.halt_on_done else R.string.halt_off_done
+            _state.update { it.copy(notice = TradeNotice.Done(textRes)) }
+        }
     }
 
     /** Die Kopie liegt etwas daneben, sonst sähe man sie nicht. */

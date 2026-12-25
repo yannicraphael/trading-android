@@ -348,6 +348,12 @@
     <string name="show">Einblenden</string>
     <string name="lock">Sperren</string>
     <string name="unlock">Entsperren</string>
+    <string name="halt_on">Replay hier anhalten</string>
+    <string name="halt_off">Replay hier nicht mehr anhalten</string>
+    <string name="halt_on_done">Das Replay hält an, sobald der Kurs diese Linie berührt.</string>
+    <string name="halt_off_done">Das Replay hält hier nicht mehr an.</string>
+    <string name="halts_here">Replay hält hier an</string>
+    <string name="notice_halted">Angehalten: Der Kurs berührt «%1$s».</string>
     <string name="duplicate">Duplizieren</string>
     <string name="bar_up">Leiste nach oben</string>
     <string name="bar_down">Leiste nach unten</string>

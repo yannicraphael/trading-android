@@ -164,9 +164,11 @@ private fun FavoritesBar(state: TradeUiState, actions: TradeActions, onOpen: (Dr
 }
 
 /** Eigener Text oder der Name des Werkzeugs. */
-internal val SavedDrawing.name: String
-    @Composable get() = label?.takeIf { it.isNotBlank() }
-        ?: DrawingTool.entries.find { it.name == tool }?.let { stringResource(it.labelRes) }.orEmpty()
+@Composable
+internal fun drawingName(label: String?, tool: String): String = label?.takeIf { it.isNotBlank() }
+    ?: DrawingTool.entries.find { it.name == tool }?.let { stringResource(it.labelRes) }.orEmpty()
+
+internal val SavedDrawing.name: String @Composable get() = drawingName(label, tool)
 
 /** Was sich mit der gewählten Zeichnung tun lässt. */
 @Composable
@@ -182,15 +184,21 @@ private fun SelectionBar(drawing: SavedDrawing, actions: TradeActions, onStyle: 
                 .padding(start = Spacing.m)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
-        if (DrawingTool.entries.find { it.name == drawing.tool }?.hasStyle == true) {
-            BarButton(R.drawable.ic_style, R.string.style, onClick = onStyle)
+        val hasStyle = DrawingTool.entries.find { it.name == drawing.tool }?.hasStyle == true
+        if (hasStyle) BarButton(R.drawable.ic_style, R.string.style, onClick = onStyle)
+        if (drawing.canHalt) {
+            BarButton(
+                iconRes = if (drawing.haltsReplay) R.drawable.ic_bell_filled else R.drawable.ic_bell,
+                labelRes = if (drawing.haltsReplay) R.string.halt_off else R.string.halt_on,
+            ) { actions.onChangeDrawing(drawing.withHalt(!drawing.haltsReplay)) }
         }
         if (drawing.tool == DrawingTool.PLAN.name) {
             TextButton(onClick = { actions.onOpenPlan(drawing.id) }) {
                 LimitedFontScale { Text(stringResource(R.string.plan_order), maxLines = 1) }
             }
         }
-        BarButton(R.drawable.ic_copy, R.string.duplicate) { actions.onDuplicateDrawing(drawing.id) }
+        // Sonst steht «Duplizieren» beim Aussehen, neben der Glocke fehlte hier der Platz für den Namen.
+        if (!hasStyle) BarButton(R.drawable.ic_copy, R.string.duplicate) { actions.onDuplicateDrawing(drawing.id) }
         BarButton(
             iconRes = if (drawing.locked) R.drawable.ic_lock else R.drawable.ic_lock_open,
             labelRes = if (drawing.locked) R.string.unlock else R.string.lock,
