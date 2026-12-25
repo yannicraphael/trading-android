@@ -119,6 +119,8 @@
     <string name="search_hint">Im Buch suchen</string>
     <string name="search_clear">Suche löschen</string>
     <string name="search_empty">Zu dieser Suche gibt es kein Kapitel.</string>
+    <string name="part_open">aufgeklappt</string>
+    <string name="part_closed">zugeklappt</string>
     <string name="part_title">%1$d. %2$s</string>
     <string name="chapter_title">%1$s %2$s</string>
     <string name="chapter_missing">Dieses Kapitel gibt es nicht mehr.</string>
@@ -476,7 +478,8 @@
     <string name="quiz_position_spoken">Frage %1$d von %2$d</string>
     <string name="quiz_right">Richtig</string>
     <string name="quiz_wrong">Nicht richtig</string>
-    <string name="quiz_correct_answer">Richtig: %1$s</string>
+    <string name="quiz_mark_right">richtige Antwort</string>
+    <string name="quiz_mark_wrong">deine Antwort, nicht richtig</string>
     <string name="quiz_why_not">Warum nicht «%1$s»?</string>
 
     <string name="figure_description">Point-&amp;-Figure-Chart mit %1$d Säulen, %2$d steigend und %3$d fallend.</string>
@@ -515,6 +518,10 @@
     <string name="backup_preview_new_updated">%1$s, davon %2$d neu und %3$d aktualisiert</string>
     <string name="backup_preview_note">Vorhandene Daten bleiben. Bei gleichen Einträgen gilt der neuere Stand.</string>
     <string name="backup_preview_confirm">Einspielen</string>
+    <plurals name="part_chapters">
+        <item quantity="one">%1$d Kapitel</item>
+        <item quantity="other">%1$d Kapitel</item>
+    </plurals>
     <plurals name="quiz_session_count">
         <item quantity="one">%1$d Quiz</item>
         <item quantity="other">%1$d Quiz</item>

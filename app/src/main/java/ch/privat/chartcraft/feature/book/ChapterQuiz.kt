@@ -1,11 +1,14 @@
 package ch.privat.chartcraft.feature.book
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,9 +21,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -70,9 +75,16 @@ internal fun ChapterQuiz(questions: List<QuizQuestion>) {
             QuestionChart(question, answered = chosenId != null)
             Text(question.prompt, style = MaterialTheme.typography.titleMedium)
             val chosen = chosenId
-            if (chosen == null) {
-                question.shuffledChoices().forEach { QuizButton(it.label, onClick = { chosenId = it.id }) }
-            } else {
+            question.shuffledChoices().forEach { choice ->
+                val isRight = when {
+                    chosen == null -> null
+                    choice.id == question.correctId -> true
+                    choice.id == chosen -> false
+                    else -> null
+                }
+                Answer(choice.label, isRight, onClick = { chosenId = choice.id }.takeIf { chosen == null })
+            }
+            if (chosen != null) {
                 Resolution(question, chosen)
                 QuizButton(
                     label = stringResource(
@@ -132,19 +144,48 @@ private fun QuizButton(label: String, onClick: () -> Unit) {
     ) { Text(label) }
 }
 
+/** Bleibt nach der Antwort stehen, damit sich alle nochmals vergleichen lassen. [isRight] ist null ohne Urteil. */
+@Composable
+private fun Answer(label: String, isRight: Boolean?, onClick: (() -> Unit)?) {
+    val colors = MaterialTheme.colorScheme
+    val color = when (isRight) {
+        true -> ChartCraftTheme.trading.bullish
+        false -> ChartCraftTheme.trading.bearish
+        null -> if (onClick == null) colors.outlineVariant else colors.outline
+    }
+    val shape = MaterialTheme.shapes.medium
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(1.dp, color, shape)
+            .then(
+                if (onClick == null) {
+                    Modifier.semantics(mergeDescendants = true) {}
+                } else {
+                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                },
+            )
+            .heightIn(min = Sizes.touchTarget)
+            .padding(Spacing.m),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        if (isRight != null) {
+            Icon(
+                painter = painterResource(if (isRight) R.drawable.ic_check else R.drawable.ic_close),
+                contentDescription = stringResource(if (isRight) R.string.quiz_mark_right else R.string.quiz_mark_wrong),
+                tint = color,
+            )
+        }
+    }
+}
+
 @Composable
 private fun Resolution(question: QuizQuestion, chosenId: String) {
     val chosen = question.choices.first { it.id == chosenId }
     ResultTitle(isCorrect = chosenId == question.correctId)
-    if (chosenId != question.correctId) {
-        Text(
-            text = stringResource(
-                R.string.quiz_correct_answer,
-                question.choices.first { it.id == question.correctId }.label,
-            ),
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
     Text(question.rule, style = MaterialTheme.typography.bodyLarge)
     chosen.whyNot?.let {
         Text(stringResource(R.string.quiz_why_not, chosen.label), style = MaterialTheme.typography.titleMedium)

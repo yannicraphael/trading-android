@@ -2,6 +2,7 @@ package ch.privat.chartcraft.feature.book
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -136,22 +138,27 @@ private fun ChapterContent(
     onOpenChapter: (String) -> Unit,
 ) {
     val card = open.chapter.card
+    val marks = remember { SectionMarks() }
+    if (card.lesson != null) SectionBar(marks, scroll)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(scroll)
+            .onPlaced { marks.content = it }
             .padding(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
         BiasLabel(card.bias)
-        card.chart?.let { SchemaChart(it) }
+        card.chart?.takeUnless { card.lesson?.shows(it) == true }?.let { SchemaChart(it) }
         if (card.lesson != null) {
-            LessonContent(card.lesson)
+            LessonContent(card.lesson, marks)
         } else {
             Text(card.explanation, style = MaterialTheme.typography.bodyLarge)
         }
-        KeyPoints(card)
-        if (open.chapter.questions.isNotEmpty()) ChapterQuiz(open.chapter.questions)
+        KeyPoints(card, marks.mark(stringResource(R.string.key_points)))
+        if (open.chapter.questions.isNotEmpty()) {
+            Box(marks.mark(stringResource(R.string.quiz_title))) { ChapterQuiz(open.chapter.questions) }
+        }
         card.lesson?.let { Sources(it.sources, connected, onOpenPage) }
         PageTurner(open, onOpenChapter)
     }
@@ -159,8 +166,8 @@ private fun ChapterContent(
 
 /** Das Wichtigste zum Nachschlagen, abgesetzt vom Lauftext. */
 @Composable
-private fun KeyPoints(card: TheoryCard) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+private fun KeyPoints(card: TheoryCard, modifier: Modifier = Modifier) {
+    Surface(modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

@@ -5,7 +5,11 @@ import kotlinx.serialization.Serializable
 
 /** Ausführlicher Text zu einer Regelkarte, in eigenen Worten. [sources] nennt die Buchseiten zum Nachlesen. */
 @Serializable
-data class Lesson(val sections: List<LessonSection>, val sources: List<BookSource>)
+data class Lesson(val sections: List<LessonSection>, val sources: List<BookSource>) {
+    /** Zeigt der Text denselben Kursverlauf schon selbst? Dann steht er nicht zweimal im Kapitel. */
+    fun shows(chart: CardChart): Boolean =
+        sections.any { section -> section.blocks.any { it is LessonBlock.Chart && it.chart.path == chart.path } }
+}
 
 @Serializable
 data class LessonSection(val title: String, val blocks: List<LessonBlock>)

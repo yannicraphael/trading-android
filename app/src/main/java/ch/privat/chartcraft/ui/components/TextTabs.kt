@@ -52,7 +52,7 @@ fun <T> TextTabs(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         options.forEach { option ->
-            Tab(
+            TextTab(
                 text = label(option),
                 isSelected = option == selected,
                 enabled = isEnabled(option),
@@ -65,14 +65,15 @@ fun <T> TextTabs(
     }
 }
 
+/** Ein einzelner Reiter, für Leisten, die sich selbst verschieben. */
 @Composable
-private fun Tab(
+internal fun TextTab(
     text: String,
     isSelected: Boolean,
-    enabled: Boolean,
-    padding: Dp,
-    modifier: Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    padding: Dp = Spacing.m,
 ) {
     val colors = MaterialTheme.colorScheme
     val color = when {

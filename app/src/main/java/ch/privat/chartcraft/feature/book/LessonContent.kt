@@ -33,10 +33,10 @@ private const val TABULAR_NUMBERS = "tnum"
 private val MarkerWidth = 20.dp
 
 @Composable
-fun LessonContent(lesson: Lesson, modifier: Modifier = Modifier) {
+internal fun LessonContent(lesson: Lesson, marks: SectionMarks, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xl)) {
         lesson.sections.forEach { section ->
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Column(marks.mark(section.title), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 SectionTitle(section.title)
                 section.blocks.forEach { Block(it) }
             }
