@@ -2658,7 +2658,7 @@
             ]
           }
         ],
-        "sources": [{"book": "SALOMON", "pages": "235-241"}, {"book": "MURPHY", "pages": "156-160"}]
+        "sources": [{"book": "SALOMON", "pages": "236-241"}, {"book": "MURPHY", "pages": "156-160"}]
       }
     },
     {
@@ -3618,7 +3618,7 @@
             ]
           }
         ],
-        "sources": [{"book": "SALOMON", "pages": "278, 281-282"}, {"book": "MURPHY", "pages": "296-297"}]
+        "sources": [{"book": "SALOMON", "pages": "281-282"}, {"book": "MURPHY", "pages": "296-297"}]
       }
     },
     {
@@ -4187,7 +4187,7 @@
             ]
           }
         ],
-        "sources": [{"book": "MURPHY", "pages": "304-306"}, {"book": "SALOMON", "pages": "296"}, {"book": "ROLLER", "pages": "203-207"}]
+        "sources": [{"book": "MURPHY", "pages": "304-306"}, {"book": "SALOMON", "pages": "295"}, {"book": "ROLLER", "pages": "203-207"}]
       }
     },
     {
@@ -4318,7 +4318,7 @@
             "blocks": [{"type": "TEXT", "text": "Rechne bei drei möglichen Mustern die Mitte des ersten Körpers aus, bevor du dich festlegst."}]
           }
         ],
-        "sources": [{"book": "MURPHY", "pages": "298-306"}, {"book": "SALOMON", "pages": "299-310"}]
+        "sources": [{"book": "MURPHY", "pages": "298-306"}, {"book": "SALOMON", "pages": "298, 303, 308-309"}]
       }
     },
     {
@@ -5950,7 +5950,7 @@
             ]
           }
         ],
-        "sources": [{"book": "MURPHY", "pages": "165-186"}, {"book": "SALOMON", "pages": "48-49"}]
+        "sources": [{"book": "MURPHY", "pages": "165-186"}]
       }
     },
     {
@@ -6403,7 +6403,7 @@
             ]
           }
         ],
-        "sources": [{"book": "MURPHY", "pages": "206-226"}, {"book": "ROLLER", "pages": "27-30"}]
+        "sources": [{"book": "MURPHY", "pages": "206-226"}]
       }
     },
     {
@@ -7436,7 +7436,7 @@
             ]
           }
         ],
-        "sources": [{"book": "MURPHY", "pages": "220-223, 372-373"}]
+        "sources": [{"book": "MURPHY", "pages": "220-223, 475"}]
       }
     },
     {

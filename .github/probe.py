@@ -132,10 +132,12 @@ def schwung():
     shot('zeitachse'); print('NEU zurückgesetzt', not da('Zur neuesten Kerze'), flush=True); (tap('Zur neuesten Kerze', 1) if da('Zur neuesten Kerze') else None)
 step('schwung', schwung)
 def kerze():
+    (tap('Abbrechen', 1) if da('Marken anpassen') else None)
     gefilmt('kerze', lambda: tap('Eine Kerze weiter', 0.5)); [tap(t, 0.4) for t in ['2/s'] if da(t)]; gefilmt('abspielen', lambda: tap('Abspielen', 2)); tap('Anhalten', 1) if da('Anhalten') else None; shot('nach-abspielen')
     print('NEU jank', '\n'.join(l for l in sh('dumpsys', 'gfxinfo', P).splitlines() if 'anky' in l or 'percentile' in l or 'Total frames' in l), flush=True)
 step('kerze', kerze)
 def zeile_zeigen(label):
+    [swipe(W / 2, H * 0.3, W / 2, H * 0.8, 200) for _ in range(3)]
     for _ in range(6):
         m = [n for n in nodes() if label in labels(n)]
         if m and H * 0.15 < center(m[0])[1] < H * 0.85: return
@@ -144,7 +146,7 @@ def sicher():
     tap('Einstellungen', 2); shot('einst-1'); zeile_zeigen('Sicherung'); tap('Sicherung', 2, last=False); shot('sicherung-seite')
     tap('Sicherung erstellen', 3); node('Show roots'); node('Downloads?'); check('Speichern', node('SAVE|Save')); check('Gesichert', has('Gesichert.')); shot('gesichert')
     tap('Sicherung einspielen', 3); node('Show roots'); node('Downloads?'); check('Datei', node('chartcraft.*|ChartCraft.*')); shot('einspielen'); check('gelesen', has('Es wurde nichts geändert') or da('Einspielen')); print('NEU', texts()[-12:], flush=True)
-    (tap('Einspielen', 2) if da('Einspielen') else None); shot('eingespielt'); geste('zurueck-einst'); check('zurück im Menü', da('Kerzenfarben'))
+    (tap('Einspielen', 2) if da('Einspielen') else None); shot('eingespielt'); geste('zurueck-einst'); check('zurück im Menü', da('Über ChartCraft'))
 step('sicher', sicher)
 def waehle(zeile, wert): zeile_zeigen(zeile); tap(zeile, 1.5, last=False); shot('blatt-' + re.sub('[^a-z]', '', zeile.lower())); tap(wert, 1.5); check(f'{zeile}: {wert}', da(wert))
 def optionen():
@@ -178,8 +180,8 @@ def pdf():
     for _ in range(12):
         if da(zeile): break
         swipe(W / 2, H * 0.8, W / 2, H * 0.2, 200)
-    tap(zeile, 2); shot('buecher-seite'); [tap('PDF wählen', 3, last=False), node('Show roots'), node('Downloads?'), node('probe.pdf')]; check('verbunden', has('Das Buch ist verknüpft.')); sh('input', 'keyevent', 'BACK'); time.sleep(2)
-    n = [l for x in nodes() for l in labels(x) if re.match('S. .* öffnen', l)]; print('NEU', n, flush=True); shot('quellen'); tap(n[0], 4); shot('pdf-1'); seite = lambda: [t for t in texts() if re.fullmatch('Seite [0-9]+', t)]; v = seite(); print('NEU', v, flush=True)
+    tap(zeile, 2); shot('buecher-seite'); [tap('PDF wählen', 3), node('Show roots'), node('Downloads?'), node('probe.pdf')]; check('verbunden', has('Das Buch ist verknüpft.')); sh('input', 'keyevent', 'BACK'); time.sleep(2)
+    n = [l for x in nodes() for l in labels(x) if re.match('S. .* öffnen', l)]; print('NEU', n, flush=True); shot('quellen'); tap(n[0], 4); shot('pdf-1'); check('Buchseite 193', has('Seite 193')); seite = lambda: [t for t in texts() if re.fullmatch('Seite [0-9]+', t)]; v = seite(); print('NEU', v, flush=True)
     gefilmt('pdf-wisch', lambda: sh('input', 'swipe', str(int(W * 0.8)), str(int(H * 0.4)), str(int(W * 0.2)), str(int(H * 0.4)), '200')); shot('pdf-2'); check('geblättert', seite() != v); print('NEU', seite(), flush=True)
     open('/tmp/doppel.txt', 'w').write(f'type= raw events\ncount= 1\nspeed= 1.0\nstart data >>\nTap({int(W*0.2)},{int(H*0.3)},30)\nUserWait(80)\nTap({int(W*0.2)},{int(H*0.3)},30)\n')
     subprocess.run(['adb', 'push', '/tmp/doppel.txt', '/sdcard/doppel.txt'], capture_output=True); sh('monkey', '-p', P, '-f', '/sdcard/doppel.txt', '1'); time.sleep(1.5); shot('pdf-gross')
