@@ -6,7 +6,6 @@ import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
-import androidx.sqlite.use
 import ch.privat.chartcraft.data.user.backup.BackupDao
 import kotlinx.coroutines.Dispatchers
 

@@ -3,7 +3,6 @@ package ch.privat.chartcraft.data.user
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
-import androidx.sqlite.use
 import ch.privat.chartcraft.data.user.backup.UserData
 import ch.privat.chartcraft.data.user.backup.changesFor
 import ch.privat.chartcraft.data.user.backup.decodeBackup
