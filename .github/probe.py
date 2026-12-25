@@ -139,7 +139,10 @@ def achse():
     tap('Datum zeigen', 2); wisch(W * 0.3, W * 0.7); time.sleep(2); shot('achse-vorher'); check('hinten', da('Zur neuesten Kerze'))
     for yy in (yy0, yy0 + 20, yy0 + 40):
         if not da('Zur neuesten Kerze'): break
-        sh(f'input tap {int(W*0.4)} {int(yy)} & input tap {int(W*0.4)} {int(yy)}; wait'); time.sleep(1.5)
+        # Zwei einzelne «input tap» liegen im Emulator zu weit auseinander, darum beide in einem Monkey-Skript.
+        open('/tmp/doppel.txt', 'w').write(f'type= raw events\ncount= 1\nspeed= 1.0\nstart data >>\nTap({int(W*0.4)},{int(yy)},30)\nUserWait(80)\nTap({int(W*0.4)},{int(yy)},30)\n')
+        subprocess.run(['adb', 'push', '/tmp/doppel.txt', '/sdcard/doppel.txt'], capture_output=True)
+        print('NEU doppelt', sh('monkey', '-p', P, '-f', '/sdcard/doppel.txt', '1')[-200:], flush=True); time.sleep(1.5)
     shot('achse-nachher'); check('Zeitachse setzt zurück', not da('Zur neuesten Kerze'))
 step('achse', achse)
 def vib():
