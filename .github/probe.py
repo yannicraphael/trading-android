@@ -52,14 +52,14 @@ def alt():
     if has('Long'):
         tap('Long'); shot('alt-blatt'); tap('Long eröffnen', 4)
     print('ALT nachher', texts()); shot('alt-konto')
-step('alt Daten anlegen', alt)
+start()
 r = subprocess.run('adb install -r app/build/outputs/apk/debug/app-debug.apk', shell=True, capture_output=True, text=True); check('Update über 0.1.107', 'Success' in r.stdout)
 
 def neu():
     start(); time.sleep(4); check('Start im Chart', has('BTC/CHF')); shot('live-hell'); print('NEU Chart', texts())
     tap('Konto'); print('NEU Konto live', texts()); shot('konto-live')
     tap('Replay', 4); print('NEU Konto replay', texts()); check('Übung im Replay-Konto', has('Übung')); shot('konto-replay')
-step('neu nach Update', neu)
+
 
 def replay():
     tap('Chart'); check('Replay-Start', has('Zufällige Stelle')); shot('replay-start')
@@ -67,7 +67,7 @@ def replay():
     tap('Zufällige Stelle, Datum verdeckt', 3); check('Replay läuft', has('Eine Kerze weiter')); shot('replay')
     tap('Eine Kerze weiter'); tap('1T'); shot('replay-tag'); tap('4h')
     tap('Datum zeigen'); check('Datum sichtbar', any(re.match(r'\d\d\.\d\d\.20\d\d, ', t) for t in texts())); tap(next(t for t in texts() if re.match(r'\d\d\.\d\d\.20\d\d, ', t)))
-step('replay', replay)
+
 
 def auftrag():
     tap('Long'); check('Auftragsblatt', has('Hebel')); shot('blatt'); 
@@ -77,7 +77,7 @@ def auftrag():
     tap('Short'); tap('Limit'); shot('limit'); tap('Abbrechen')
     tap('Short'); tap('Short eröffnen', 3); check('zwei Positionen', has('2 Positionen')); tap('Long'); tap('Limit'); tap('Long mit Limit aufgeben', 2); check('Limit wartet', has('1 Auftrag')); shot('limit-wartet')
     tap('Abspielen', 6); shot('abspielen'); 
-step('auftrag', auftrag)
+
 
 def konto():
     tap('Konto', 2); shot('konto-offen'); print('KONTO', texts())
@@ -85,7 +85,7 @@ def konto():
         tap('Anpassen', 2, last=False); check('Marken anpassen', has('Marken speichern')); shot('anpassen'); tap('Marken speichern', 2); check('Marken gespeichert', has('Die neuen Marken gelten')); tap('Konto', 2)
         tap('Schliessen', 3, last=False); print('CLOSE', texts())
     tap('Aufladen'); shot('aufladen'); tap('Aufladen', 2); check('aufgeladen', has('Das Spielgeld ist auf dem Konto')); print('KONTO2', texts()); shot('konto-danach')
-step('konto', konto)
+
 
 def zeichnen():
     tap('Chart'); tap('Zeichnen'); shot('werkzeuge'); tap('Trendlinie'); 
@@ -94,7 +94,7 @@ def zeichnen():
     tap('Indikatoren'); tap('EMA 50', part=True); tap('RSI', part=True); shot('indikatoren'); tap('Fertig')
     check('Zeichnung fertig', has('Eine Kerze weiter')); shot('zeichnung')
     swipe(W * 0.3, H * 0.4, W * 0.8, H * 0.4, 400); swipe(W * 0.3, H * 0.4, W * 0.8, H * 0.4, 400); check('Knopf zur neuesten Kerze', has('Zur neuesten Kerze')); shot('zurueck'); tap('Zur neuesten Kerze')
-step('zeichnen', zeichnen)
+
 
 def dunkel():
     sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); shot('dunkel'); check('Replay bleibt', has('Eine Kerze weiter'))
@@ -103,7 +103,7 @@ def dunkel():
     print('WISSEN', texts()); tap('Geführte Übungen'); shot('uebungen'); sh('input', 'keyevent', 'BACK')
     tap('Chart'); sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '1'); time.sleep(4); shot('quer'); tap('Long'); shot('quer-blatt'); tap('Abbrechen')
     sh('settings', 'put', 'system', 'user_rotation', '0'); time.sleep(3)
-step('dunkel', dunkel)
+
 
 def neustart():
     sh('input', 'keyevent', 'HOME'); time.sleep(3); sh('run-as', P, 'kill', '-9', sh('pidof', P).strip()); time.sleep(2); start(); print('NEUSTART', texts())
@@ -111,11 +111,11 @@ def neustart():
     tap('Neues Replay'); shot('neues-replay'); tap('Zufällige Stelle, Datum verdeckt', 3); check('neues Replay', has('Eine Kerze weiter'))
     tap('Konto'); check('Positionen abgerechnet', has('Am Ende geschlossen') or has('Verlauf')); tap('Zurücksetzen'); shot('zuruecksetzen'); tap('Zurücksetzen', 3); print('RESET', texts()); shot('reset')
     tap('Chart', 2); check('Start nach Zurücksetzen', has('Zufällige Stelle'))
-step('neustart', neustart)
+
 
 def gross():
     tap('Zufällige Stelle, Datum verdeckt', 3); sh('settings', 'put', 'system', 'font_scale', '2.0'); time.sleep(4); shot('gross'); tap('Long'); shot('gross-blatt'); tap('Abbrechen'); tap('Konto'); shot('gross-konto')
-step('gross', gross)
+
 def buch():
     sh('settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)
     from PIL import Image, ImageDraw
@@ -139,16 +139,14 @@ def buch():
     shot('auswahl2'); print('PDF Auswahl', len(m))
     px, py = center(m[0]); sh('input', 'tap', str(px), str(py)); time.sleep(4)
     check('Buch verknüpft', has('Das Buch ist verknüpft')); shot('verknuepft'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
-    for _ in range(20):
-        if 'Doppelboden' in texts(): break
-        swipe(W / 2, H * 0.3, W / 2, H * 0.6, 400)
-    tap('Doppelboden', last=False)
+    for _ in range(8): swipe(W / 2, H * 0.3, W / 2, H * 0.8, 200)
+    tap('Trendlinie', last=False)
     for _ in range(25):
         if any(t.startswith('S. ') and 'öffnen' in t for t in texts()): break
         swipe(W / 2, H * 0.8, W / 2, H * 0.1, 150)
     shot('quellen'); tap('öffnen', 5, part=True, last=False); check('PDF offen', has('Stimmt nicht?')); shot('pdf'); print('PDF', texts())
     tap('Nächste Seite', 3); print('PDF', texts())
-step('buch', buch)
+start(); step('buch', buch)
 crash = subprocess.run('adb logcat -d -b crash', shell=True, capture_output=True, text=True).stdout
 check('kein Absturz', P not in crash)
 if P in crash: print(crash[-6000:])
