@@ -58,6 +58,9 @@ object NumberFormat {
     /** Ergebnis in R: 1.8 wird zu `+1.8 R`. */
     fun resultInR(value: Double?): String = format(value, decimals = 1, signed = true, unit = "R")
 
+    /** Schnitt mehrerer Trades in R, genauer als ein einzelnes Ergebnis: `+0.21 R`. */
+    fun averageInR(value: Double?): String = format(value, decimals = 2, signed = true, unit = "R")
+
     /** Betrag: `1'234.50 CHF`. */
     fun money(value: Double?, currency: Currency): String = format(value, decimals = 2, unit = currency.name)
 

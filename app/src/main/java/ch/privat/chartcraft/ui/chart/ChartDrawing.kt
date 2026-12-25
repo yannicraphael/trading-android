@@ -53,6 +53,7 @@ private val TagPadding = 2.dp
 private val TagCorner = 5.dp
 /** Abstand der Namen vom linken Rand. */
 private val TagInset = 4.dp
+private val TagGap = 4.dp
 private const val ZONE_ALPHA = 0.18f
 private const val VOLUME_PERCENTILE = 0.95f
 private const val VOLUME_HEADROOM = 1.5f
@@ -204,16 +205,32 @@ internal fun DrawScope.drawMarks(
         drawFibLevels(drawings, data, plot, style, measurer)
         plot.visible(data.lines).forEach { drawPriceLine(it, plot, style) }
     }
-    priceTags(data, plot, style, measurer).forEach { tag ->
+    val tags = priceTags(data, plot, style, measurer)
+    drawNames(tags.filter { it.name != null }, plot, style, measurer)
+    tags.forEach { tag ->
         if (tag.name == null) {
             drawTag(tag.text, size.width, tag.y, tag.color, tag.background, style, measurer, 1f)
         } else {
-            // Nur der aktuelle Kurs ist gefüllt. Der Name steht links, wo keine neue Kerze hinkommt.
+            // Nur der aktuelle Kurs ist gefüllt.
             drawTag(tag.text, size.width, tag.y, tag.background, style.colors.surface, style, measurer, 1f, tag.background)
-            drawTag(tag.name, TagInset.toPx(), tag.y, tag.color, tag.background, style, measurer, 0f)
         }
     }
 }
+
+/** Die Namen stehen links auf ihrer Linie, wo keine neue Kerze hinkommt. Enge Nachbarn stehen nebeneinander. */
+private fun DrawScope.drawNames(tags: List<PriceTag>, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+    val height = tagHeight(style, measurer)
+    val drawn = mutableListOf<Pair<Float, Float>>()
+    tags.forEach { tag ->
+        val y = tag.line.coerceIn(plot.area.top + height / 2, plot.area.bottom - height / 2)
+        val neighbours = drawn.filter { (other, _) -> abs(other - y) < height }
+        val x = neighbours.maxOfOrNull { (_, end) -> end + TagGap.toPx() } ?: TagInset.toPx()
+        drawn += y to x + drawTag(tag.name.orEmpty(), x, y, tag.color, tag.background, style, measurer, 0f)
+    }
+}
+
+private fun DrawScope.tagHeight(style: ChartStyle, measurer: TextMeasurer): Float =
+    measurer.measure("0", style.label).size.height + 2 * TagPadding.toPx() + 1.dp.toPx()
 
 internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bottom: Float, style: ChartStyle) {
     if (!style.options.showsGrid) return
@@ -264,8 +281,15 @@ private fun DrawScope.drawLastPrice(candle: Candle, plot: Plot, style: ChartStyl
     drawLine(color, Offset(0f, y), Offset(plot.area.right, y), 1.dp.toPx(), pathEffect = dots)
 }
 
-/** Schild in der Preisspalte. [name] fehlt beim aktuellen Kurs. */
-private class PriceTag(val y: Float, val text: String, val name: String?, val color: Color, val background: Color)
+/** Schild in der Preisspalte auf der Höhe [y], seine Linie liegt bei [line]. [name] fehlt beim aktuellen Kurs. */
+private class PriceTag(
+    val line: Float,
+    val text: String,
+    val name: String?,
+    val color: Color,
+    val background: Color,
+    val y: Float = line,
+)
 
 /** Aktueller Kurs und Marken der Trades. Liegen sie eng beieinander, rücken die Schilder auseinander. */
 private fun DrawScope.priceTags(
@@ -286,9 +310,9 @@ private fun DrawScope.priceTags(
             PriceTag(plot.y(it.close), NumberFormat.axisPrice(it.close), null, color, background)
         },
     )
-    val height = measurer.measure("0", style.label).size.height + 2 * TagPadding.toPx() + 1.dp.toPx()
-    return tags.zip(spread(tags.map { it.y }, height, plot.area.top + height / 2, plot.area.bottom - height / 2))
-        .map { (tag, y) -> PriceTag(y, tag.text, tag.name, tag.color, tag.background) }
+    val height = tagHeight(style, measurer)
+    return tags.zip(spread(tags.map { it.line }, height, plot.area.top + height / 2, plot.area.bottom - height / 2))
+        .map { (tag, y) -> PriceTag(tag.line, tag.text, tag.name, tag.color, tag.background, y) }
 }
 
 /**
@@ -630,6 +654,7 @@ internal fun DrawScope.drawCrosshair(
 }
 
 /** Abgerundetes Schild, senkrecht um [y] zentriert. [border] zeichnet einen Rand. */
+/** Gibt die Breite des Schilds zurück. */
 private fun DrawScope.drawTag(
     text: String,
     x: Float,
@@ -640,7 +665,7 @@ private fun DrawScope.drawTag(
     measurer: TextMeasurer,
     align: Float,
     border: Color? = null,
-) {
+): Float {
     val layout = measurer.measure(text, style.label)
     val padding = LabelPadding.toPx()
     val box = Size(layout.size.width + 2 * padding, layout.size.height + 2 * TagPadding.toPx())
@@ -653,6 +678,7 @@ private fun DrawScope.drawTag(
         drawRoundRect(border, at + inset, Size(box.width - stroke, box.height - stroke), corner, Stroke(stroke))
     }
     drawText(layout, color, at + Offset(padding, TagPadding.toPx()))
+    return box.width
 }
 
 /**

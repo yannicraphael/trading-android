@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.Book
+import ch.privat.chartcraft.data.user.TradeGroup
 import ch.privat.chartcraft.feature.settings.SettingsPage
 import kotlinx.serialization.Serializable
 
@@ -34,6 +35,10 @@ data object OverviewRoute : NavKey
 /** Ein Konto mit Positionen, Aufträgen, Auswertung und Verlauf. */
 @Serializable
 data object AccountRoute : NavKey
+
+/** Alle Trades mit demselben Fehler oder Setup. */
+@Serializable
+data class TradesRoute(val group: TradeGroup) : NavKey
 
 /** Ein Trade mit seinem Eintrag im Journal. */
 @Serializable

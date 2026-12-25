@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +40,7 @@ import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.JournalEntry
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.Position
+import ch.privat.chartcraft.data.user.TradeGroup
 import ch.privat.chartcraft.data.user.TradeOrder
 import ch.privat.chartcraft.data.user.isExercise
 import ch.privat.chartcraft.data.user.isPart
@@ -53,14 +53,12 @@ import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.components.DirectionLabel
-import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.MoreMenu
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.RowDivider
 import ch.privat.chartcraft.ui.components.ScreenHeader
-import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
@@ -70,18 +68,11 @@ import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 import java.time.ZoneId
 import java.time.ZoneOffset
-import kotlinx.coroutines.delay
-
-/** Welche Anteile einer Position in Prozent sich einzeln schliessen lassen. */
-private val PART_SHARES = listOf(25, 50, 75)
 
 private val DEPOSITS = listOf(1_000.0, 5_000.0, 10_000.0)
 private val SkeletonHeight = 160.dp
 
-/** So lange wartet «Wirklich schliessen?» auf den zweiten Tipp. */
-private const val ASK_MILLIS = 5_000L
-
-private val SidePadding = Modifier.padding(horizontal = Spacing.l)
+internal val SidePadding = Modifier.padding(horizontal = Spacing.l)
 
 /** Alles, was das Konto auslösen kann. */
 class AccountActions(
@@ -92,6 +83,7 @@ class AccountActions(
     val onCancelOrder: (orderId: String) -> Unit,
     val onRestoreOrder: () -> Unit,
     val onOpenJournal: (positionId: String) -> Unit,
+    val onOpenTrades: (TradeGroup) -> Unit,
     val onDeposit: (Double) -> Unit,
     val onRestart: () -> Unit,
     val onDismissNotice: () -> Unit,
@@ -108,6 +100,7 @@ fun AccountRoot(
     onBack: () -> Unit,
     onOpenChart: () -> Unit,
     onOpenJournal: (positionId: String) -> Unit,
+    onOpenTrades: (TradeGroup) -> Unit,
     viewModel: TradeViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -130,6 +123,7 @@ fun AccountRoot(
             onCancelOrder = { viewModel.cancelOrder(state.mode, it) },
             onRestoreOrder = viewModel::restoreOrder,
             onOpenJournal = onOpenJournal,
+            onOpenTrades = onOpenTrades,
             onDeposit = { viewModel.deposit(state.mode, it) },
             onRestart = { viewModel.restart(state.mode) },
             onDismissNotice = viewModel::dismissNotice,
@@ -188,11 +182,18 @@ private fun LedgerList(ledger: Ledger, state: TradeUiState, actions: AccountActi
             item(key = "risk") { RiskStats(it, SidePadding.padding(top = Spacing.xl)) }
         }
         if (ledger.setups.isNotEmpty() || ledger.mistakes.isNotEmpty()) {
-            item(key = "journal") { JournalStats(ledger, SidePadding.padding(top = Spacing.xl)) }
+            item(key = "journal") { JournalStats(ledger, actions.onOpenTrades, SidePadding.padding(top = Spacing.xl)) }
         }
         if (history.isNotEmpty()) section("history", R.string.positions_closed, isEmpty = false)
         items(history, key = { it.id }) {
-            HistoryRow(it, ledger, state.hidesDate(it), onOpen = { actions.onOpenJournal(it.tradeId) })
+            TradeRow(
+                position = it,
+                result = it.result,
+                currency = ledger.currency,
+                hideDate = state.hidesDate(it),
+                onOpen = { actions.onOpenJournal(it.tradeId) },
+                note = ledger.journal[it.tradeId].summary(),
+            )
         }
         item(key = "note") { Note(stringResource(R.string.account_note), SidePadding.padding(top = Spacing.xl)) }
     }
@@ -249,12 +250,6 @@ private fun Balance(ledger: Ledger, price: Double?, actions: AccountActions) {
         )
     }
 }
-
-@Composable
-private fun RowButton(labelRes: Int, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
-    SecondaryButton(onClick, modifier, enabled) {
-        LimitedFontScale { Text(stringResource(labelRes), maxLines = 1) }
-    }
 
 @Composable
 private fun DepositDialog(currency: Currency, onDeposit: (Double) -> Unit, onDismiss: () -> Unit) {
@@ -330,19 +325,9 @@ private fun PositionRow(
             { Value(R.string.order_liquidation) { Compact(NumberFormat.price(liquidation)) } },
         )
         JournalRow(ledger.journal[position.id], onOpen = { actions.onOpenJournal(position.id) })
-        // Der erste Tipp fragt nach, der zweite schliesst. Nach kurzer Zeit gilt wieder der Anfang.
-        var isAsking by remember { mutableStateOf(false) }
-        LaunchedEffect(isAsking) {
-            delay(ASK_MILLIS)
-            isAsking = false
-        }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
             RowButton(R.string.position_edit_action, Modifier.weight(1f), canTrade) { actions.onEdit(position.id) }
-            val closeLabel = if (isAsking) R.string.position_close_ask else R.string.position_close
-            RowButton(closeLabel, Modifier.weight(1f), canTrade) {
-                if (isAsking || !actions.asksToClose) actions.onClose(position.id, 1.0)
-                isAsking = actions.asksToClose && !isAsking
-            }
+            CloseButton(actions.asksToClose, canTrade, Modifier.weight(1f)) { actions.onClose(position.id, 1.0) }
         }
         PartButtons(position, canTrade, actions)
     }
@@ -358,18 +343,9 @@ private fun PartButtons(position: Position, canTrade: Boolean, actions: AccountA
         }
         return
     }
-    Note(stringResource(R.string.position_part_ask))
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        PART_SHARES.forEach { percent ->
-            SecondaryButton(
-                onClick = {
-                    isOpen = false
-                    actions.onClose(position.id, percent / 100.0)
-                },
-                modifier = Modifier.weight(1f),
-                enabled = canTrade,
-            ) { LimitedFontScale { Text("$percent %", maxLines = 1) } }
-        }
+    PartShares(canTrade, hasAll = false) {
+        isOpen = false
+        actions.onClose(position.id, it)
     }
 }
 
@@ -417,14 +393,21 @@ private fun JournalRow(entry: JournalEntry?, onOpen: () -> Unit) = Row(
 }
 
 @Composable
-private fun Chevron() = Icon(
+internal fun Chevron() = Icon(
     painterResource(R.drawable.ic_chevron_right),
     contentDescription = null,
     tint = MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
 @Composable
-private fun HistoryRow(position: Position, ledger: Ledger, hideDate: Boolean, onOpen: () -> Unit) {
+internal fun TradeRow(
+    position: Position,
+    result: Double?,
+    currency: Currency,
+    hideDate: Boolean,
+    onOpen: () -> Unit,
+    note: String? = null,
+) {
     RowDivider()
     Row(
         modifier = Modifier
@@ -435,9 +418,9 @@ private fun HistoryRow(position: Position, ledger: Ledger, hideDate: Boolean, on
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            TradeTitle(position, position.result, ledger.currency)
+            TradeTitle(position, result, currency)
             ExitLine(position, hideDate)
-            ledger.journal[position.tradeId].summary()?.let {
+            note?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }

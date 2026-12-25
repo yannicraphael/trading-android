@@ -8,7 +8,10 @@ import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.TradePlan
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -63,6 +66,28 @@ class AccountRepositoryTest {
         assertNotNull(accounts.place(live(), request.copy(quantity = 99.0), 100.0))
         assertNull(accounts.place(live(), request, 100.0))
         assertEquals(1, live().positions.size)
+    }
+
+    /** Eine Kursprüfung mit altem Stand darf eine inzwischen geschlossene Position nicht wieder öffnen. */
+    @Test
+    fun gleichzeitigeAenderungenUeberschreibenEinanderNicht() = runBlocking {
+        accounts.place(live(), request, 100.0)
+        val reading = CompletableDeferred<Unit>()
+        val check = launch {
+            accounts.edit(AccountKind.LIVE) { ledger ->
+                reading.complete(Unit)
+                delay(100)
+                accounts.save(ledger, LedgerChange(positions = ledger.open.map { it.copy(highest = 105.0) }))
+            }
+        }
+        reading.await()
+        accounts.edit(AccountKind.LIVE) { ledger ->
+            val closed = ledger.open.single().closed(104.0, ExitReason.MANUAL, at = 50)
+            accounts.save(ledger, LedgerChange(positions = listOf(closed)))
+        }
+        check.join()
+        assertTrue(live().open.isEmpty())
+        assertEquals("der Stand der Prüfung bleibt erhalten", 105.0, live().closed.single().highest)
     }
 
     @Test

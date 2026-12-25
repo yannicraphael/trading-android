@@ -316,3 +316,12 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Halt nach Verlusten:** 2, 3 oder 5 Verluste am Tag, in der Vorgabe aus. Es gilt der heutige Tag auf dem Handy, auch im Replay, weil es um die eigene Disziplin geht. Jedes Konto zählt für sich, Übungen zählen nicht. Schliessen und Anpassen bleiben immer möglich, wartende Aufträge laufen weiter.
 - **Linie statt Kerzen:** Der Chart zeigt 15 bis 500 Kerzen. Sind sie schmaler als 1.5 dp, erscheint die Linie der Schlusskurse. Das Audit schlug 3 dp vor, dann verschwänden die Kerzen aber schon im bisherigen Zoom.
 - **Tempo im Replay:** Ein Tipp öffnet alle vier Stufen. Das Audit schlug langes Drücken vor, das findet man schlechter.
+
+## 2026-12-25: Auswahl aus dem Optimierungsbericht
+
+- **Yannic:** «Ich nutze die App wirklich nur zum Lernen und üben.» Gebaut wird, was beim Üben hilft: Punkte 1 bis 10 der Auswahlliste und die kürzere Übersicht. Der Rest bleibt im Backlog. Alarme haben keine Priorität, weil kein echtes Geld auf dem Spiel steht.
+- **Tests:** Sie kommen gesammelt am Ende jedes Pakets, damit nicht jeder Schritt auf einen Build wartet.
+- **Entwürfe sind verbindlich:** Die App soll genau so aussehen. Vor jedem Pull Request werden Entwurf und App nebeneinander verglichen.
+- **Vorbild Phemex:** Aufträge erfassen, ändern und löschen soll sich anfühlen wie dort.
+- **Stop-Loss auf Einstieg:** Der Knopf rechnet Gebühren und bisheriges Funding ein. Genau auf dem Einstieg bliebe sonst ein kleiner Verlust.
+- **Änderungen am Konto laufen nacheinander:** Die Kursprüfung konnte eine Position mit altem Stand überschreiben, die gerade geschlossen wurde.

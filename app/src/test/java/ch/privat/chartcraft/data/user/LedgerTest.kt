@@ -5,10 +5,12 @@ import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
+import ch.privat.chartcraft.domain.FEE_RATE
+import ch.privat.chartcraft.domain.Mistake
 import ch.privat.chartcraft.domain.OrderStatus
 import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.PriceSpan
-import ch.privat.chartcraft.domain.FEE_RATE
+import ch.privat.chartcraft.domain.Setup
 import java.time.LocalDate
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
@@ -88,6 +90,34 @@ class LedgerTest {
         val gone = open.after(98.0, 98.0, 90.0, 97.0).closed.single()
         assertEquals(ExitReason.LIQUIDATION, gone.exitReason)
         assertEquals(-110.0, checkNotNull(gone.result), 1e-9)
+    }
+
+    /** Beim Ausstieg zu diesem Kurs bleibt nach Gebühren und Funding genau 0 übrig. */
+    @Test
+    fun stopLossAufEinstiegEndetBeiNull() {
+        Direction.entries.forEach { direction ->
+            val request = OrderRequest(OrderType.MARKET, direction, quantity = 100.0, leverage = 10)
+            val open = empty.placed(request).open.single()
+            listOf(open, open.copy(funding = 3.0)).forEach {
+                assertEquals("$direction, Funding ${it.funding}", 0.0, it.resultAt(it.breakEven), 1e-9)
+            }
+            val better = if (direction == Direction.LONG) open.breakEven > open.entry else open.breakEven < open.entry
+            assertTrue("die Gebühren sind gedeckt", better)
+        }
+    }
+
+    @Test
+    fun tradesEinerGruppeDerNeuesteZuerst() {
+        val done = empty.placed(market, "a").placed(market, "b").placed(market, "c").after(100.0, 111.0, 99.0, 104.0)
+        val entry = JournalEntry(Setup.BREAKOUT, setOf(Mistake.STOP_TOO_TIGHT))
+        val noted = done.copy(journal = mapOf("a" to entry, "b" to entry.copy(mistakes = emptySet())))
+        fun ids(group: TradeGroup) = noted.tradesIn(group).map { it.first().id }
+        assertEquals(done.closed.map { it.id }.filter { it != "c" }.reversed(), ids(TradeGroup.BySetup(Setup.BREAKOUT)))
+        assertEquals(listOf("a"), ids(TradeGroup.ByMistake(Mistake.STOP_TOO_TIGHT)))
+        assertEquals(emptyList<String>(), ids(TradeGroup.ByMistake(Mistake.NO_PLAN)))
+        val trade = noted.tradesIn(TradeGroup.ByMistake(Mistake.STOP_TOO_TIGHT)).single()
+        assertEquals((100 - 2.1) / 50, checkNotNull(trade.riskMultiple), 1e-9)
+        assertNull("ohne Stop-Loss kein R", trade.map { it.copy(plannedStop = null) }.riskMultiple)
     }
 
     private val eightHours = 8 * 60 * 60 * 1000L

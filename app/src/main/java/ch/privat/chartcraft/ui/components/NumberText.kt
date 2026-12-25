@@ -20,8 +20,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.privat.chartcraft.R
@@ -95,21 +98,41 @@ fun MoneyChange(
     style: TextStyle = ChartCraftTheme.numbers.medium,
 ) = SignedValue(value, { NumberFormat.signedMoney(it, currency) }, modifier, style)
 
+/** Schnitt mehrerer Trades in R. */
+@Composable
+fun RiskAverage(value: Double?, modifier: Modifier = Modifier, style: TextStyle = ChartCraftTheme.numbers.medium) =
+    SignedValue(value, NumberFormat::averageInR, modifier, style)
+
 /** Gewinn oder Verlust in R. */
 @Composable
 fun RiskChange(value: Double?, modifier: Modifier = Modifier, style: TextStyle = ChartCraftTheme.numbers.medium) =
     SignedValue(value, NumberFormat::resultInR, modifier, style)
 
-/** Beschriftung links, Wert rechts. Fehlt der Platz, rückt der Wert auf eine eigene Zeile. */
+/**
+ * Beschriftung links, dahinter zurückhaltend [detail], Wert rechts. Fehlt der Platz, rückt der Wert auf eine eigene
+ * Zeile.
+ */
 @Composable
-fun LabeledValue(label: String, modifier: Modifier = Modifier, value: @Composable () -> Unit) {
+fun LabeledValue(
+    label: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    color: Color = Color.Unspecified,
+    value: @Composable () -> Unit,
+) {
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = label,
+            text = buildAnnotatedString {
+                append(label)
+                if (detail != null) {
+                    withStyle(SpanStyle(MaterialTheme.colorScheme.onSurfaceVariant)) { append(" $detail") }
+                }
+            },
+            color = color,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(end = Spacing.s),
         )

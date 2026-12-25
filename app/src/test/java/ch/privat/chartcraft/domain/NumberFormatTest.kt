@@ -53,6 +53,7 @@ class NumberFormatTest {
         assertEquals("1:2.0", NumberFormat.riskReward(2.0))
         assertEquals("+1.8${space}R", NumberFormat.resultInR(1.8))
         assertEquals("−1.4${space}R", NumberFormat.resultInR(-1.4))
+        assertEquals("+0.21${space}R", NumberFormat.averageInR(0.214))
     }
 
     @Test

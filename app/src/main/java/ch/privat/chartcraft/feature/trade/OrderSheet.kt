@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +58,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.Ledger
+import ch.privat.chartcraft.data.user.breakEven
+import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.HIGH_LEVERAGE
@@ -69,6 +72,7 @@ import ch.privat.chartcraft.domain.hasFunding
 import ch.privat.chartcraft.ui.components.DirectionButton
 import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LARGE_FONT
+import ch.privat.chartcraft.ui.components.LabeledValue
 import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
@@ -221,14 +225,17 @@ private fun ReadButton(@StringRes labelRes: Int, chapterId: String, onOpen: (Str
     }
 }
 
-/** Neue Marken für eine offene Position. */
+/** Neue Marken für eine offene Position, darunter schliesst man sie. */
 @Composable
 internal fun EditSheet(
     edit: PositionEdit,
     ledger: Ledger,
     price: Double?,
+    canTrade: Boolean,
+    asksToClose: Boolean,
     onChange: (PositionEdit) -> Unit,
     onSave: () -> Unit,
+    onClosePosition: (share: Double) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -240,11 +247,19 @@ internal fun EditSheet(
     }
     val stopError = error(edit.stopLoss, isStop = true)
     val targetError = error(edit.takeProfit, isStop = false)
+    var showsParts by rememberSaveable(edit.positionId) { mutableStateOf(false) }
     Sheet(
         modifier = modifier,
         header = {
             Text(stringResource(R.string.position_edit), style = MaterialTheme.typography.titleSmall)
-            position?.let { DirectionLabel(it.direction, Modifier.padding(start = Spacing.m)) }
+            position?.let {
+                DirectionLabel(it.direction, Modifier.padding(start = Spacing.m, end = Spacing.s))
+                Text(
+                    text = stringResource(R.string.leverage_value, it.leverage),
+                    style = ChartCraftTheme.numbers.compact,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         },
         onClose = onClose,
         button = {
@@ -253,8 +268,23 @@ internal fun EditSheet(
                 onClick = onSave,
                 enabled = position != null && price != null && stopError == null && targetError == null,
             )
+            if (showsParts) {
+                PartShares(canTrade, hasAll = true, onClosePosition)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    RowButton(R.string.position_part, Modifier.weight(1f), canTrade) { showsParts = true }
+                    CloseButton(asksToClose, canTrade, Modifier.weight(1f)) { onClosePosition(1.0) }
+                }
+            }
         },
     ) {
+        LabeledValue(
+            label = stringResource(R.string.trade_now),
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        ) {
+            MoneyChange(position?.let { price?.let(it::resultAt) }, ledger.currency)
+        }
         Marks(
             stopLoss = edit.stopLoss,
             takeProfit = edit.takeProfit,
@@ -262,7 +292,17 @@ internal fun EditSheet(
             targetError = targetError,
             onChange = { stop, target -> onChange(edit.copy(stopLoss = stop, takeProfit = target)) },
         )
-        Note(stringResource(R.string.marks_hint))
+        // Erst im Plus liegt der Einstieg samt Gebühren auf der richtigen Seite des Kurses.
+        val breakEven = position?.breakEven?.takeIf {
+            markError(position.direction, it, price, position.liquidationPrice, isStop = true) == null
+        }?.let(NumberFormat::price)
+        if (breakEven != null) {
+            RowButton(R.string.stop_to_entry, Modifier.fillMaxWidth(), canTrade) {
+                onChange(edit.copy(stopLoss = breakEven))
+            }
+        }
+        val isAtEntry = breakEven != null && edit.stopLoss == breakEven
+        Note(stringResource(if (isAtEntry) R.string.stop_to_entry_note else R.string.marks_hint))
     }
 }
 
@@ -323,7 +363,10 @@ private fun Sheet(
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
                 content = content,
             )
-            Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m)) { button() }
+            Column(
+                Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
+                verticalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) { button() }
         }
     }
 }
