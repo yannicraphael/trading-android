@@ -20,7 +20,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -62,7 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
-import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.Ledger
@@ -77,10 +81,10 @@ import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceChange
 import ch.privat.chartcraft.domain.PriceSeries
-import ch.privat.chartcraft.domain.currency
 import ch.privat.chartcraft.domain.points
 import ch.privat.chartcraft.domain.withPrice
 import ch.privat.chartcraft.feature.simulator.IndicatorSheet
@@ -100,6 +104,7 @@ import ch.privat.chartcraft.ui.components.RowDivider
 import ch.privat.chartcraft.ui.components.SettingsButton
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
+import ch.privat.chartcraft.ui.components.TextTab
 import ch.privat.chartcraft.ui.components.TextTabs
 import ch.privat.chartcraft.ui.components.signColor
 import ch.privat.chartcraft.ui.components.spokenNumber
@@ -114,6 +119,12 @@ private const val NOTICE_MS = 8_000L
 
 /** So viele Kerzen zeigt der Chart zu Beginn. */
 private const val START_CANDLES = 80f
+
+/** So viele Kerzen vor dem linken Rand holt der Live-Chart ältere, damit sie beim Weiterwischen schon da sind. */
+private const val OLDER_AHEAD = 200f
+
+/** So viele Reiter stehen vor der gewählten Kerzenlänge. */
+private const val INTERVALS_BEFORE = 2
 
 /** Dauer der Bewegungen in Millisekunden. */
 private const val NEW_CANDLE_MS = 120
@@ -138,9 +149,11 @@ private const val SHEET_SHARE = 0.6f
 /** Alles, was der Chart auslösen kann. */
 class TradeActions(
     val onSelectMode: (AccountKind) -> Unit,
-    val onSelectRange: (ChartRange) -> Unit,
+    val onSelectInterval: (LiveInterval) -> Unit,
+    val onLoadOlder: () -> Unit,
     val onSelectZoom: (Timeframe) -> Unit,
     val onToggleIndicator: (Indicator) -> Unit,
+    val onChangeIndicator: (Indicator, IndicatorSettings) -> Unit,
     val onSelectTool: (DrawingTool?) -> Unit,
     val onNextMagnet: () -> Unit,
     val onPlacePoint: (Anchor) -> Unit,
@@ -198,9 +211,11 @@ fun TradeRoot(
     val actions = remember(viewModel, onOpenChapter, onOpenAccount, onOpenJournal, onOpenSettings) {
         TradeActions(
             onSelectMode = viewModel::selectMode,
-            onSelectRange = viewModel::selectRange,
+            onSelectInterval = viewModel::selectInterval,
+            onLoadOlder = viewModel::loadOlder,
             onSelectZoom = viewModel::selectZoom,
             onToggleIndicator = viewModel::toggleIndicator,
+            onChangeIndicator = viewModel::changeIndicator,
             onSelectTool = viewModel::selectTool,
             onNextMagnet = viewModel::nextMagnet,
             onPlacePoint = viewModel::placePoint,
@@ -333,27 +348,18 @@ internal val TradeUiState.isSheetOpen: Boolean get() = ticket != null || edit !=
 internal val AccountKind.labelRes: Int
     get() = if (this == AccountKind.LIVE) R.string.mode_live else R.string.mode_replay
 
-@get:StringRes
-internal val ChartRange.labelRes: Int
-    get() = when (this) {
-        ChartRange.DAY -> R.string.range_day
-        ChartRange.WEEK -> R.string.range_week
-        ChartRange.MONTH -> R.string.range_month
-        ChartRange.YEAR -> R.string.range_year
-    }
-
 /** Markt, Kurs und Umschalter für Live und Replay. */
 @Composable
 private fun Header(state: TradeUiState, actions: TradeActions) {
     Row(Modifier.padding(start = Spacing.l, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.market_pair, state.mode.currency.name),
+                text = stringResource(R.string.market_pair),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             NumberText(NumberFormat.price(state.price), priceFlash(state), ChartCraftTheme.numbers.large)
-            state.change?.let { Change(it, state.live.range.takeIf { state.mode == AccountKind.LIVE }) }
+            state.change?.let { Change(it) }
         }
         ModeTabs(state.mode, actions.onSelectMode)
         SettingsButton(actions.onOpenSettings)
@@ -384,11 +390,10 @@ private fun priceFlash(state: TradeUiState): Modifier {
 }
 
 /**
- * Richtung, Prozent und Zeitraum. Der Betrag in der Währung steht nur im vorgelesenen Text.
- * [range] ist im Replay null, dort zählt der Vortag.
+ * Richtung und Prozent seit dem Schluss des Vortags. Der Betrag in der Währung steht nur im vorgelesenen Text.
  */
 @Composable
-internal fun Change(change: PriceChange, range: ChartRange?) {
+internal fun Change(change: PriceChange) {
     val text = NumberFormat.signedPercent(change.share)
     val spoken = "${NumberFormat.signedPrice(change.amount)}  $text"
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
@@ -406,12 +411,12 @@ internal fun Change(change: PriceChange, range: ChartRange?) {
             style = ChartCraftTheme.numbers.compact,
             color = color,
             contentDescription = stringResource(
-                if (range != null) R.string.change_live else R.string.change_replay,
+                R.string.change_replay,
                 spokenNumber(spoken),
             ),
         )
         Text(
-            text = stringResource(range?.labelRes ?: R.string.change_day),
+            text = stringResource(R.string.change_day),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -431,7 +436,7 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
         Box(Modifier.weight(1f)) {
             when (state.mode) {
                 AccountKind.LIVE ->
-                    TextTabs(ChartRange.entries, state.live.range, actions.onSelectRange, { stringResource(it.labelRes) })
+                    Intervals(state.live.interval, actions.onSelectInterval)
                 AccountKind.REPLAY ->
                     TextTabs(Timeframe.entries, state.replay.zoom, actions.onSelectZoom, { it.label })
             }
@@ -448,6 +453,8 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
     if (showIndicators) {
         IndicatorSheet(
             selected = state.indicators,
+            settings = state.indicatorSettings,
+            onChange = actions.onChangeIndicator,
             onToggle = actions.onToggleIndicator,
             onDismiss = { showIndicators = false },
             onRead = {
@@ -458,13 +465,24 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
     }
 }
 
+/** Mehr Kerzenlängen, als nebeneinander Platz haben. Die gewählte ist immer zu sehen. */
+@Composable
+private fun Intervals(selected: LiveInterval, onSelect: (LiveInterval) -> Unit) {
+    val list = rememberLazyListState(maxOf(0, selected.ordinal - INTERVALS_BEFORE))
+    LazyRow(Modifier.selectableGroup(), list) {
+        items(LiveInterval.entries) { interval ->
+            TextTab(interval.label, interval == selected, onClick = { onSelect(interval) })
+        }
+    }
+}
+
 @Composable
 private fun ChartArea(state: TradeUiState, actions: TradeActions, modifier: Modifier) {
     when (state.mode) {
         AccountKind.LIVE -> StateContainer(state.live.series, actions.onRetry, { ChartSkeleton() }, modifier) {
             val price = state.live.price
             val series = remember(it, price) { if (price == null) it else it.withPrice(price.price, price.time) }
-            Chart(series, state, actions, key = "live-${state.live.source}-${state.live.range}")
+            Chart(series, state, actions, key = "live-${state.live.interval}")
         }
         AccountKind.REPLAY -> StateContainer(state.replay.status, actions.onRetry, { ChartSkeleton() }, modifier) {
             val series = state.replay.series
@@ -488,7 +506,15 @@ private fun ChartSkeleton() = SkeletonBlock(
 private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeActions, key: String) {
     // Der Zustand ändert sich öfter als der Chart, darum zählen nur die Teile, die man sieht.
     val lines = state.priceLines()
-    val data = remember(series, state.drawings, state.hidesDrawings, state.indicators, state.replay.isHidden, lines) {
+    val data = remember(
+        series,
+        state.drawings,
+        state.hidesDrawings,
+        state.indicators,
+        state.indicatorSettings,
+        state.replay.isHidden,
+        lines,
+    ) {
         state.chart(series)
     }
     val saved = rememberSaveable(key, saver = ViewportSaver) {
@@ -518,6 +544,11 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
         onChange = actions.onMoveDrawing,
     ).takeUnless { state.isSheetOpen }
     val total by rememberUpdatedState(data.total)
+    if (state.mode == AccountKind.LIVE && state.live.hasOlder) {
+        val isNearStart by remember(camera, series) { derivedStateOf { camera.viewport.firstIndex < OLDER_AHEAD } }
+        // Gescheiterte Abrufe wiederholen sich, wenn der Kurs das nächste Mal auffrischt.
+        LaunchedEffect(isNearStart, series) { if (isNearStart) actions.onLoadOlder() }
+    }
     val isBehind by remember(camera, series) { derivedStateOf { camera.destination.lastIndex < series.candles.size } }
     // Mit der Auswahl schliesst auch das Blatt, sonst öffnete es sich bei der nächsten Zeichnung von selbst.
     var sheet by rememberSaveable(state.selectedDrawing) { mutableStateOf<DrawingSheet?>(null) }
@@ -624,7 +655,11 @@ private fun Messages(state: TradeUiState, actions: TradeActions) {
                 stringResource(
                     when (state.live.source) {
                         MarketSource.COINGECKO -> R.string.source_coingecko
-                        MarketSource.BITPANDA -> R.string.source_bitpanda
+                        MarketSource.BITPANDA -> if (state.live.price?.isConverted == true) {
+                            R.string.source_bitpanda_converted
+                        } else {
+                            R.string.source_bitpanda
+                        }
                     },
                 ),
                 state.live.price?.let { stringResource(R.string.price_time, DateFormat.minute(it.time)) },
@@ -781,6 +816,7 @@ private fun SheetArea(state: TradeUiState, actions: TradeActions, modifier: Modi
             ticket = state.ticket,
             ledger = ledger,
             price = price,
+            rate = state.rate,
             canUseLeverage = state.canUseLeverage,
             onChange = actions.onChangeTicket,
             onOpenChapter = actions.onOpenChapter,

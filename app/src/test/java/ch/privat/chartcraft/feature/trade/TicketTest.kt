@@ -132,4 +132,16 @@ class TicketTest {
             assertNotNull(ticketFor(entry, stop).check(ledger, 100.0).request)
         }
     }
+
+    @Test
+    fun kontoInFrankenHandeltZuKursenInDollar() {
+        val dollars = ticket.check(ledger, 100.0)
+        val francs = ticket.check(ledger, 100.0, rate = 0.8)
+        assertEquals("ein Fünftel weniger wert, darum mehr Stück", dollars.quantity / 0.8, francs.quantity, 1e-9)
+        assertEquals(checkNotNull(dollars.loss), checkNotNull(francs.loss), 1e-9)
+        assertEquals(dollars.margin, francs.margin, 1e-9)
+        assertEquals(dollars.fee, francs.fee, 1e-9)
+        val request = checkNotNull(francs.request)
+        assertEquals(francs.margin, checkNotNull(ledger.place(request, 100.0, 0, "a", rate = 0.8)).positions.single().margin, 1e-9)
+    }
 }

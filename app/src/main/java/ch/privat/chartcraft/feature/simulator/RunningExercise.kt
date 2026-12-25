@@ -169,6 +169,8 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, stake: Stake?, 
     if (showIndicators) {
         IndicatorSheet(
             selected = exercise.indicators,
+            settings = exercise.indicatorSettings,
+            onChange = actions.onChangeIndicator,
             onToggle = actions.onToggleIndicator,
             onDismiss = { showIndicators = false },
         )
@@ -203,6 +205,7 @@ private fun SimulatorUiState.Running.chart(): ChartData {
         candles = visible,
         drawings = drawings + clusterZones(drawings, visible, "Cluster") + points,
         indicators = indicators,
+        indicatorSettings = indicatorSettings,
         lines = lines,
     )
 }

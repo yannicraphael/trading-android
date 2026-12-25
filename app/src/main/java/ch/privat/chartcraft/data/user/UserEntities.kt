@@ -164,7 +164,10 @@ data class ReplaySession(
     val updatedAt: Long,
 )
 
-/** Auftrag, der auf seinen Kurs wartet. [reserved] ist das Geld, das er bis dahin bindet. */
+/**
+ * Auftrag, der auf seinen Kurs wartet. [reserved] ist das Geld, das er bis dahin bindet, in der Währung des Kontos.
+ * Zu [rate] siehe [Position.rate].
+ */
 @Serializable
 @Entity(
     tableName = "trade_order",
@@ -193,10 +196,12 @@ data class TradeOrder(
     val checkedUntil: Long,
     val doneAt: Long?,
     val updatedAt: Long,
+    val rate: Double? = null,
 )
 
 /**
- * Offene oder geschlossene Position in der Währung ihres Kontos. [exit] und [closedAt] sind null, solange sie offen ist.
+ * Offene oder geschlossene Position. Kurse sind in Dollar, [margin] und [funding] in der Währung des Kontos.
+ * [exit] und [closedAt] sind null, solange sie offen ist.
  * [replayId] ist null am Live-Markt und in Übungen. Eine Position aus einer Übung hat dieselbe [id] wie ihr [SimTrade].
  */
 @Serializable
@@ -239,6 +244,13 @@ data class Position(
     /** Höchster und tiefster Kurs seit dem Eröffnen. null bei Trades von vor Version 7 und aus Übungen. */
     val highest: Double? = null,
     val lowest: Double? = null,
+    /** Bisher bezahltes Funding, negativ wenn es Geld einbrachte. 0 bei Trades von vor Version 8. */
+    @ColumnInfo(defaultValue = "0") val funding: Double = 0.0,
+    /**
+     * Wert eines Dollars in der Währung des Kontos beim Eröffnen. null, wenn die Kurse schon in dieser Währung stehen:
+     * im Replay und bei Live-Trades von vor Version 8, deren Kurse in Franken sind.
+     */
+    val rate: Double? = null,
 )
 
 /** Zeichnung im freien Chart. Die Punkte hängen an der Zeit, damit sie in jeder Zeiteinheit am selben Ort liegen. */
@@ -265,6 +277,8 @@ data class SavedDrawing(
     @ColumnInfo(defaultValue = "0") val position: Int = 0,
     /** Das Replay hält an, sobald der Kurs diese Linie berührt. */
     @ColumnInfo(defaultValue = "0") val haltsReplay: Boolean = false,
+    /** false bei Zeichnungen im Live-Chart, deren Punkte noch in Franken stehen. */
+    @ColumnInfo(defaultValue = "0") val inDollars: Boolean = false,
 )
 
 /** Eintrag im Journal zu einer [Position]. Ein geleerter Eintrag bleibt stehen, sonst brächte ihn ein Import zurück. */

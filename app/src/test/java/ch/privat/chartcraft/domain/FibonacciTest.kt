@@ -1,6 +1,7 @@
 package ch.privat.chartcraft.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** Geprüfte Werte aus dem Brief, Kapitel 4.2. */
@@ -48,5 +49,21 @@ class FibonacciTest {
     private fun assertPrices(expected: List<Double>, actual: List<Double>) {
         assertEquals("Anzahl", expected.size, actual.size)
         expected.zip(actual).forEach { (e, a) -> assertEquals(e, a, 0.000001) }
+    }
+
+    @Test
+    fun eigeneNiveausKommenDazu() {
+        val tool = DrawingTool.FIB_RETRACEMENT
+        val style = DrawingStyle()
+        val ratio = checkNotNull(style.newRatio("88.6", tool))
+        assertEquals(0.886, ratio, 0.0)
+        val own = style.copy(extraRatios = setOf(ratio))
+        assertEquals(RETRACEMENT_RATIOS + 0.886, own.ratiosOf(tool))
+        assertEquals(own, drawingStyle(own.toJson()))
+        val fib = Drawing.FibRetracement("a", Anchor(0, 100.0), Anchor(9, 200.0))
+        assertEquals(111.4, fib.fibLevels(own.ratiosOf(tool)).last().price, 1e-9)
+        listOf("", "61.8", "abc", "-5", "1001").forEach { assertNull(it, style.newRatio(it, tool)) }
+        assertNull(own.newRatio("88.6", tool))
+        assertEquals(emptyList<Double>(), own.ratiosOf(DrawingTool.TREND_LINE))
     }
 }

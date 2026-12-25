@@ -52,7 +52,7 @@ fun chartDescription(data: ChartData): String {
     }
     val indicators = data.indicatorValues.mapNotNull { (indicator, values) ->
         val latest = values.lines.first().lastOrNull() ?: return@mapNotNull null
-        stringResource(R.string.chart_indicator, indicator.label, NumberFormat.price(latest))
+        stringResource(R.string.chart_indicator, indicator.label(data.settingsOf(indicator)), NumberFormat.price(latest))
     }
     return stringResource(R.string.chart_description, described.size, NumberFormat.price(points.first())) +
         moves.joinToString(", ") + "." + indicators.joinToString("")

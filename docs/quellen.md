@@ -18,3 +18,9 @@ Diese Angaben gehören zur Lizenz und müssen im Repo und in der App bleiben (Ei
 - Binance Vision: CC BY-NC-SA 4.0 mit zusätzlichen Einschränkungen für die Weitergabe.
 - Coin Metrics: CC BY-NC 4.0 und nur ein Kurs pro Tag statt ganzer Kerzen.
 - Aktien und Indizes: noch keine Quelle mit klarer Lizenz gefunden.
+
+## Live-Chart
+
+- **Kerzen:** Öffentliche Schnittstelle der Börse Bitstamp (`https://www.bitstamp.net/api/v2/ohlc/btcusd/`), ohne Schlüssel, am 2026-12-25 getestet. Die Kerzen bleiben nur im Arbeitsspeicher. `[VERIFY IN CODE]` Nutzungsbedingungen für Kursdaten noch prüfen.
+- **Aktueller Kurs:** CoinGecko («Powered by CoinGecko») oder Bitpanda Fusion mit eigenem Schlüssel.
+- **Marktlage:** Stimmung vom «Crypto Fear & Greed Index» von alternative.me, Funding, Open Interest und Dominanz von CoinGecko. Beide Quellen stehen in der App neben den Werten.

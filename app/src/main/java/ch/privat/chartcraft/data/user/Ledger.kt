@@ -18,6 +18,7 @@ import ch.privat.chartcraft.domain.TradeStats
 import ch.privat.chartcraft.domain.costOf
 import ch.privat.chartcraft.domain.exitIn
 import ch.privat.chartcraft.domain.fillPrice
+import ch.privat.chartcraft.domain.fundingBetween
 import ch.privat.chartcraft.domain.isTriggerValid
 import ch.privat.chartcraft.domain.liquidationPrice
 import ch.privat.chartcraft.domain.margin
@@ -35,19 +36,28 @@ private const val ROUNDING = 1e-6
 /** Übungen laufen neben dem Konto her: Offen binden sie kein Geld, geschlossen zählt ihr Ergebnis. */
 val Position.isExercise: Boolean get() = market != BITCOIN
 
+/** Ein Live-Trade von vor der Umstellung auf Dollar. Seine Kurse stehen in Franken. */
+val Position.isInFrancs: Boolean get() = rate == null && replayId == null && !isExercise
+
 val Position.isOpen: Boolean get() = closedAt == null
 
 val Position.marks: Marks get() = Marks(direction, stopLoss, takeProfit, liquidationPrice)
 
-/** Gewinn oder Verlust nach Gebühren, wenn die Position bei [price] endet. Nie mehr als Margin und Kaufgebühr weg. */
+/** Rechnet einen Betrag in Dollar in die Währung des Kontos um. */
+val Position.money: Double get() = rate ?: 1.0
+
+/**
+ * Gewinn oder Verlust nach Gebühren und bisherigem Funding, wenn die Position bei [price] endet. Mehr als die Margin
+ * kostet der Kurs nie.
+ */
 fun Position.resultAt(price: Double, reason: ExitReason? = null): Double {
-    val entryFee = quantity * entry * feeRate
-    val gain = profit(direction, quantity, entry, price) - quantity * price * feeRate
+    val entryFee = quantity * entry * feeRate * money
+    val gain = (profit(direction, quantity, entry, price) - quantity * price * feeRate) * money
     return when {
         reason == ExitReason.LIQUIDATION -> -margin
         liquidationPrice != null -> maxOf(gain, -margin)
         else -> gain
-    } - entryFee
+    } - entryFee - funding
 }
 
 /** null, solange die Position offen ist. */
@@ -55,13 +65,20 @@ val Position.result: Double? get() = exit?.let { resultAt(it, exitReason) }
 
 /** Von der letzten Kerze zählt nur der Ausstieg. Ob ihr Hoch oder Tief davor oder danach kam, ist nicht bekannt. */
 fun Position.closed(price: Double, reason: ExitReason, at: Long, ambiguous: Boolean = false): Position =
-    seen(price, price).copy(exit = price, exitReason = reason, ambiguous = ambiguous, closedAt = at, checkedUntil = at)
+    seen(price, price).funded(price, at).copy(exit = price, exitReason = reason, ambiguous = ambiguous, closedAt = at, checkedUntil = at)
+
+/** Verbucht das Funding seit der letzten Prüfung. */
+private fun Position.funded(price: Double, until: Long): Position =
+    copy(
+        funding = funding +
+            fundingBetween(direction, leverage, quantity, price, from = checkedUntil, until = until) * money,
+    )
 
 private fun Position.seen(high: Double, low: Double): Position =
     copy(highest = highest?.let { maxOf(it, high) }, lowest = lowest?.let { minOf(it, low) })
 
 /** Geplanter Verlust am ersten Stop-Loss, ohne Gebühren. Das ist 1 R. null ohne Stop-Loss. */
-val Position.risk: Double? get() = plannedStop?.let { quantity * abs(entry - it) }?.takeIf { it > 0 }
+val Position.risk: Double? get() = plannedStop?.let { quantity * abs(entry - it) * money }?.takeIf { it > 0 }
 
 /** Ergebnis, wenn die Position an ihrem besten oder schlechtesten Kurs geendet hätte. */
 val Position.best: Double? get() = (if (direction == Direction.LONG) highest else lowest)?.let(::resultAt)
@@ -118,8 +135,11 @@ data class Ledger(
     val usedMargin: Double = open.sumOf { it.margin }
     val reserved: Double = pending.sumOf { it.reserved }
 
+    /** Funding offener Positionen ist schon bezahlt oder eingegangen. */
+    private val paidFunding: Double = open.sumOf { it.funding }
+
     /** Geld für neue Aufträge. */
-    val available: Double = (balance - usedMargin - reserved).coerceAtLeast(0.0)
+    val available: Double = (balance - usedMargin - reserved - paidFunding).coerceAtLeast(0.0)
 
     /** Einzahlungen zählen nicht mit, sonst sähen sie wie Gewinne aus. */
     val stats: TradeStats? = tradeStats(account.startBalance, closed.mapNotNull { it.result })
@@ -156,10 +176,20 @@ data class Ledger(
         )
     }
 
-    /** Position oder wartender Auftrag beim Kurs [price]. null, wenn der Auftrag nicht gültig ist oder das Geld fehlt. */
-    fun place(request: OrderRequest, price: Double, at: Long, id: String, replayId: String? = null): LedgerChange? {
+    /**
+     * Position oder wartender Auftrag beim Kurs [price]. null, wenn der Auftrag nicht gültig ist oder das Geld fehlt.
+     * [rate] ist der Wert eines Dollars in der Währung des Kontos.
+     */
+    fun place(
+        request: OrderRequest,
+        price: Double,
+        at: Long,
+        id: String,
+        replayId: String? = null,
+        rate: Double? = null,
+    ): LedgerChange? {
         val entry = request.trigger ?: price
-        val cost = costOf(request.quantity, entry, request.leverage)
+        val cost = costOf(request.quantity, entry, request.leverage) * (rate ?: 1.0)
         val isValid = request.quantity > 0 && cost <= available + ROUNDING &&
             isTriggerValid(request.type, request.direction, entry, price) && request.marksAt(entry).isValidAt(entry)
         if (!isValid) return null
@@ -181,6 +211,7 @@ data class Ledger(
             checkedUntil = at,
             doneAt = null,
             updatedAt = at,
+            rate = rate,
         )
         // Zum Marktpreis entsteht die Position sofort, ein Auftrag wäre nur eine Kopie davon.
         return if (request.type == OrderType.MARKET) {
@@ -214,7 +245,7 @@ data class Ledger(
                 doneOrders += order.copy(checkedUntil = until)
                 return@forEach
             }
-            val extra = costOf(order.quantity, price, order.leverage) - order.reserved
+            val extra = costOf(order.quantity, price, order.leverage) * (order.rate ?: 1.0) - order.reserved
             val position = order.toPosition(price, until)
             if (extra > free + ROUNDING || !position.marks.isValidAt(price)) {
                 doneOrders += order.copy(status = OrderStatus.REJECTED, checkedUntil = until, doneAt = until)
@@ -234,7 +265,7 @@ private fun Position.checked(candle: Candle, until: Long, hasGaps: Boolean, fill
     if (exit == null) {
         // Löst ein Auftrag mitten in der Kerze aus, zählt von ihr nur der Schluss. Der Rest kann davor gewesen sein.
         val after = if (filledBy == null) seen(candle.high, candle.low) else seen(candle.close, candle.close)
-        return after.copy(checkedUntil = until)
+        return after.funded(candle.close, until).copy(checkedUntil = until)
     }
     return closed(exit.price, exit.reason, until, exit.ambiguous)
 }
@@ -249,7 +280,7 @@ private fun TradeOrder.toPosition(entry: Double, at: Long) = Position(
     quantity = quantity,
     entry = entry,
     leverage = leverage,
-    margin = margin(quantity, entry, leverage),
+    margin = margin(quantity, entry, leverage) * (rate ?: 1.0),
     feeRate = FEE_RATE,
     liquidationPrice = liquidationPrice(direction, entry, leverage),
     stopLoss = stopLoss,
@@ -264,6 +295,7 @@ private fun TradeOrder.toPosition(entry: Double, at: Long) = Position(
     plannedStop = stopLoss,
     highest = entry,
     lowest = entry,
+    rate = rate,
 )
 
 /**
@@ -276,3 +308,30 @@ fun Ledger.follow(spans: List<PriceSpan>): LedgerChange {
     }
     return LedgerChange(after.orders - orders.toSet(), after.positions - positions.toSet())
 }
+
+/**
+ * Stellt offene Live-Positionen und wartende Aufträge von Franken auf Dollar um. Stückzahl, Margin und Ergebnis in
+ * Franken bleiben gleich. Abgeschlossene Trades behalten ihre Kurse, denn der damalige Wechselkurs ist nicht bekannt.
+ */
+fun Ledger.inDollars(rate: Double): LedgerChange = LedgerChange(
+    orders = pending.filter { it.rate == null }.map {
+        it.copy(
+            triggerPrice = it.triggerPrice?.div(rate),
+            stopLoss = it.stopLoss?.div(rate),
+            takeProfit = it.takeProfit?.div(rate),
+            rate = rate,
+        )
+    },
+    positions = open.filter { it.rate == null }.map {
+        it.copy(
+            entry = it.entry / rate,
+            liquidationPrice = it.liquidationPrice?.div(rate),
+            stopLoss = it.stopLoss?.div(rate),
+            takeProfit = it.takeProfit?.div(rate),
+            plannedStop = it.plannedStop?.div(rate),
+            highest = it.highest?.div(rate),
+            lowest = it.lowest?.div(rate),
+            rate = rate,
+        )
+    },
+)

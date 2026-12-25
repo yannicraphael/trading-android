@@ -13,9 +13,10 @@ import ch.privat.chartcraft.ChartCraftApplication
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.CandleArchive
 import ch.privat.chartcraft.data.content.ContentRepository
-import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
+import ch.privat.chartcraft.data.market.MoodRepository
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
@@ -31,7 +32,9 @@ import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.TimePoint
 import ch.privat.chartcraft.data.user.closed
 import ch.privat.chartcraft.data.user.follow
+import ch.privat.chartcraft.data.user.inDollars
 import ch.privat.chartcraft.data.user.isExercise
+import ch.privat.chartcraft.data.user.isInFrancs
 import ch.privat.chartcraft.data.user.marks
 import ch.privat.chartcraft.data.user.movedTo
 import ch.privat.chartcraft.data.user.toDrawing
@@ -43,6 +46,7 @@ import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderStatus
 import ch.privat.chartcraft.domain.PriceSeries
@@ -89,6 +93,9 @@ private const val GAP_MS = 2 * 60_000L
 
 private const val SECOND_MS = 1_000L
 
+/** So viele Kerzen lädt der Live-Chart am Anfang und bei jedem Zurückblättern dazu. */
+private const val LIVE_CANDLES = 1_000
+
 /** Gehört zur Activity, weil Chart und Konto denselben Stand zeigen. */
 class TradeViewModel(
     private val market: MarketRepository,
@@ -98,6 +105,7 @@ class TradeViewModel(
     private val chartSettings: SimulatorSettings,
     private val appSettings: AppSettings,
     private val lastBackup: LastBackup,
+    private val moods: MoodRepository,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -107,9 +115,10 @@ class TradeViewModel(
             live = LiveState(
                 source = market.source.value,
                 keyLost = market.keyLost.value,
-                range = appSettings.options.value.startRange,
+                interval = appSettings.interval,
             ),
             indicators = chartSettings.indicators,
+            indicatorSettings = chartSettings.indicatorSettings,
             magnet = chartSettings.magnet,
             bar = chartSettings.bar,
         ),
@@ -119,6 +128,9 @@ class TradeViewModel(
     private var ledgerJob: Job? = null
     private var watchJob: Job? = null
     private var candlesJob: Job? = null
+
+    /** So viele Kerzen zeigt der Live-Chart. Beim Zurückblättern werden es mehr. */
+    private var liveCount = LIVE_CANDLES
     private var playJob: Job? = null
     private var replayJob: Job? = null
 
@@ -143,7 +155,7 @@ class TradeViewModel(
         viewModelScope.launch {
             market.source.drop(1).collect { source ->
                 pricedAt = 0
-                updateLive { LiveState(source = source, keyLost = market.keyLost.value, range = it.range) }
+                updateLive { LiveState(source = source, keyLost = market.keyLost.value, interval = it.interval) }
                 if (watchers > 0) startWatching()
             }
         }
@@ -193,7 +205,9 @@ class TradeViewModel(
     fun watch() {
         watchers++
         // Indikatoren lassen sich auch in den Übungen ändern.
-        _state.update { it.copy(indicators = chartSettings.indicators) }
+        _state.update {
+            it.copy(indicators = chartSettings.indicators, indicatorSettings = chartSettings.indicatorSettings)
+        }
         if (watchers == 1) startWatching()
     }
 
@@ -218,6 +232,17 @@ class TradeViewModel(
         }
     }
 
+    /** Ein schon gezeigter Stand bleibt stehen, bis der neue da ist. */
+    fun loadMood() {
+        if (_state.value.mood is LoadState.Error) _state.update { it.copy(mood = LoadState.Loading) }
+        viewModelScope.launch {
+            val mood = moods.mood()
+            _state.update {
+                it.copy(mood = if (mood.isEmpty) LoadState.Error(UiMessage(R.string.mood_error)) else LoadState.Ready(mood))
+            }
+        }
+    }
+
     fun checkBackup() = _state.update { it.copy(isBackupDue = lastBackup.isDue(now())) }
 
     fun remindOfBackupLater() {
@@ -227,19 +252,32 @@ class TradeViewModel(
 
     fun setFullscreen(value: Boolean) = _state.update { it.copy(isFullscreen = value) }
 
-    fun selectRange(range: ChartRange) {
-        if (range == _state.value.live.range) return
-        updateLive { it.copy(range = range, series = LoadState.Loading) }
+    fun selectInterval(interval: LiveInterval) {
+        if (interval == _state.value.live.interval) return
+        appSettings.interval = interval
+        candlesJob?.cancel()
+        liveCount = LIVE_CANDLES
+        updateLive { it.copy(interval = interval, series = LoadState.Loading, hasOlder = false) }
+        loadCandles()
+    }
+
+    /** Lädt weiter zurück, wenn der Chart am linken Rand angekommen ist. */
+    fun loadOlder() {
+        val live = _state.value.live
+        val shown = (live.series as? LoadState.Ready)?.data?.candles?.size ?: return
+        if (!live.hasOlder || candlesJob?.isActive == true) return
+        liveCount = shown + LIVE_CANDLES
         loadCandles()
     }
 
     private fun updateLive(change: (LiveState) -> LiveState) = _state.update { it.copy(live = change(it.live)) }
 
     private suspend fun refresh() {
-        val price = loadPrice() ?: return
-        loadCandles()
         try {
-            checkLive(price)
+            val price = loadPrice()
+            // Die Kerzen kommen aus einer anderen Quelle und zeigen den Chart auch ohne aktuellen Kurs.
+            loadCandles()
+            if (price != null) checkLive(price)
         } catch (e: SQLException) {
             Log.e("ChartCraft", "Konto nicht gespeichert", e)
             show(R.string.save_error)
@@ -251,6 +289,8 @@ class TradeViewModel(
 
     private suspend fun loadPrice(): Double? = try {
         val price = market.price()
+        // Vor der Anzeige, sonst stünden Marken in Franken im Chart in Dollar.
+        convertToDollars(price.francs)
         pricedAt = now()
         updateLive { it.copy(price = price, problem = null) }
         price.price
@@ -260,21 +300,43 @@ class TradeViewModel(
         null
     }
 
+    private suspend fun convertToDollars(rate: Double) {
+        val ledger = accounts.ledger(AccountKind.LIVE).first()
+        val change = ledger.inDollars(rate)
+        if (change != LedgerChange()) accounts.save(ledger, change)
+        if (accounts.convertDrawings(rate) && _state.value.mode == AccountKind.LIVE) loadDrawings()
+    }
+
     private fun loadCandles() {
-        candlesJob?.cancel()
-        val range = _state.value.live.range
+        // Ein laufender Abruf darf fertig werden, sonst käme bei langsamem Netz nie etwas an.
+        if (candlesJob?.isActive == true) return
+        val interval = _state.value.live.interval
+        val count = liveCount
         candlesJob = viewModelScope.launch {
             val series = try {
-                LoadState.Ready(market.candles(range))
+                LoadState.Ready(market.candles(interval, count))
             } catch (e: MarketException) {
                 Log.w("ChartCraft", "Kein Chart", e)
                 LoadState.Error(UiMessage(e.problem.textRes), details = e.toString())
             }
             updateLive {
                 // Ein schon gezeigter Chart bleibt stehen, wenn nur das Auffrischen scheitert.
-                if (series is LoadState.Error && it.series is LoadState.Ready) it else it.copy(series = series)
+                if (series is LoadState.Error && it.series is LoadState.Ready) {
+                    it
+                } else {
+                    it.copy(series = series, hasOlder = series is LoadState.Ready && series.data.candles.size >= count)
+                }
             }
         }
+        viewModelScope.launch { loadPreviousClose() }
+    }
+
+    private suspend fun loadPreviousClose() = try {
+        val close = market.previousClose()
+        updateLive { it.copy(previousClose = close) }
+    } catch (e: MarketException) {
+        // Ohne ihn fehlt nur die Veränderung zum Vortag.
+        Log.w("ChartCraft", "Kein Schluss des Vortags", e)
     }
 
     /** Holt für Aufträge und Positionen den Verlauf seit der letzten Prüfung nach. false, wenn er fehlt. */
@@ -551,10 +613,11 @@ class TradeViewModel(
         if (price == null) return@act TradeNotice.Text(R.string.order_no_price)
         val ledger = accounts.ledger(mode).first()
         // Der Kurs kann sich seit der letzten Anzeige bewegt haben.
-        val request = ticket.check(ledger, price).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
+        val rate = _state.value.rate
+        val request = ticket.check(ledger, price, rate).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
         val replay = session.takeIf { mode == AccountKind.REPLAY }
         val at = if (replay == null) now() else _state.value.replay.time ?: return@act null
-        val id = accounts.place(ledger, request, price, at, replay?.id)
+        val id = accounts.place(ledger, request, price, at, replay?.id, rate.takeIf { mode == AccountKind.LIVE })
             ?: return@act TradeNotice.Text(R.string.order_no_money)
         closeSheet()
         if (request.trigger == null) TradeNotice.Done(R.string.order_done, id) else TradeNotice.Done(R.string.order_waiting)
@@ -678,10 +741,13 @@ class TradeViewModel(
 
     /** Kursverlauf rund um einen Trade. null, wenn es zu ihm keinen gibt. */
     suspend fun reviewSeries(position: Position): LoadState<PriceSeries>? {
-        if (position.isExercise) return null
+        if (position.isExercise || position.isInFrancs) return null
         return try {
             if (position.replayId == null) {
-                rangeFor(position.openedAt, now())?.let { LoadState.Ready(market.candles(it)) }
+                val end = position.closedAt ?: now()
+                val interval = intervalFor(position.openedAt, end)
+                val period = interval.around(position.openedAt, end)
+                LoadState.Ready(market.candlesBetween(interval, period.first, period.last))
             } else {
                 // Erst danach ist bekannt, ob sein Replay noch läuft und wie weit es aufgedeckt ist.
                 prepareReplay()
@@ -701,6 +767,11 @@ class TradeViewModel(
     fun toggleIndicator(indicator: Indicator) {
         chartSettings.indicators = chartSettings.indicators.toggled(indicator)
         _state.update { it.copy(indicators = chartSettings.indicators) }
+    }
+
+    fun changeIndicator(indicator: Indicator, settings: IndicatorSettings) {
+        chartSettings.setIndicator(indicator, settings)
+        _state.update { it.copy(indicatorSettings = chartSettings.indicatorSettings) }
     }
 
     fun selectTool(tool: DrawingTool?) = _state.update {
@@ -853,7 +924,8 @@ class TradeViewModel(
         if (mode == AccountKind.REPLAY && session == null) return
         viewModelScope.launch {
             try {
-                val drawings = accounts.drawings(drawingKey())
+                // Zeichnungen in Franken warten auf den ersten Kurs, erst dann lassen sie sich umrechnen.
+                val drawings = accounts.drawings(drawingKey()).filter { mode == AccountKind.REPLAY || it.inDollars }
                 _state.update { if (it.mode == mode) it.copy(drawings = drawings) else it }
             } catch (e: SQLException) {
                 // Der Chart bleibt auch ohne Zeichnungen brauchbar.
@@ -898,6 +970,7 @@ class TradeViewModel(
                     container.simulatorSettings,
                     container.appSettings,
                     container.lastBackup,
+                    container.mood,
                 )
             }
         }

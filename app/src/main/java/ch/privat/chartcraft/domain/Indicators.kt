@@ -1,6 +1,15 @@
 package ch.privat.chartcraft.domain
 
+import ch.privat.chartcraft.domain.IndicatorField.DEVIATION
+import ch.privat.chartcraft.domain.IndicatorField.FAST
+import ch.privat.chartcraft.domain.IndicatorField.LENGTH
+import ch.privat.chartcraft.domain.IndicatorField.MAX_STEP
+import ch.privat.chartcraft.domain.IndicatorField.SIGNAL
+import ch.privat.chartcraft.domain.IndicatorField.SLOW
+import ch.privat.chartcraft.domain.IndicatorField.SMOOTHING
+import ch.privat.chartcraft.domain.IndicatorField.START_STEP
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Indikatoren, die ein Chart zeigen kann. [ownPane] braucht ein eigenes Feld unter dem Kurs. */
@@ -37,36 +46,25 @@ fun List<Indicator>.toggled(indicator: Indicator): List<Indicator> {
 data class IndicatorValues(val lines: List<List<Double?>>, val histogram: List<Double?> = emptyList())
 
 private const val OSCILLATOR_PERIOD = 14
-private const val SMOOTHING = 3
-private const val BAND_PERIOD = 20
-private const val BAND_WIDTH = 2.0
-private const val CCI_PERIOD = 20
 private const val CCI_FACTOR = 0.015
-private const val MOMENTUM_PERIOD = 10
-private const val SAR_STEP = 0.02
-private const val SAR_MAX = 0.2
-private const val MACD_FAST = 12
-private const val MACD_SLOW = 26
-private const val MACD_SIGNAL = 9
 
-fun Indicator.valuesFor(candles: List<Candle>): IndicatorValues {
-    val closes = candles.map { it.close }
+fun Indicator.valuesFor(candles: List<Candle>, settings: IndicatorSettings = IndicatorSettings()): IndicatorValues {
+    val prices = candles.map { settings.source.of(it) }
+    fun number(field: IndicatorField) = value(field, settings)
+    fun count(field: IndicatorField) = value(field, settings).roundToInt()
     return when (this) {
-        Indicator.SMA_10 -> IndicatorValues(listOf(movingAverage(closes, 10)))
-        Indicator.SMA_20 -> IndicatorValues(listOf(movingAverage(closes, 20)))
-        Indicator.EMA_50 -> IndicatorValues(listOf(exponentialAverage(closes, 50)))
-        Indicator.EMA_200 -> IndicatorValues(listOf(exponentialAverage(closes, 200)))
-        Indicator.SMA_50 -> IndicatorValues(listOf(movingAverage(closes, 50)))
-        Indicator.SMA_200 -> IndicatorValues(listOf(movingAverage(closes, 200)))
-        Indicator.BOLLINGER -> bollingerBands(closes)
-        Indicator.RSI -> IndicatorValues(listOf(relativeStrength(closes)))
-        Indicator.STOCHASTIC -> stochastic(candles)
-        Indicator.MACD -> macd(closes)
-        Indicator.DONCHIAN -> donchianChannel(candles)
-        Indicator.PARABOLIC_SAR -> IndicatorValues(listOf(parabolicSar(candles)))
-        Indicator.ADX -> directionalMovement(candles)
-        Indicator.CCI -> IndicatorValues(listOf(commodityChannel(candles)))
-        Indicator.MOMENTUM -> IndicatorValues(listOf(rateOfChange(closes)))
+        Indicator.SMA_10, Indicator.SMA_20, Indicator.SMA_50, Indicator.SMA_200 ->
+            IndicatorValues(listOf(movingAverage(prices, count(LENGTH))))
+        Indicator.EMA_50, Indicator.EMA_200 -> IndicatorValues(listOf(exponentialAverage(prices, count(LENGTH))))
+        Indicator.BOLLINGER -> bollingerBands(prices, count(LENGTH), number(DEVIATION))
+        Indicator.RSI -> IndicatorValues(listOf(relativeStrength(prices, count(LENGTH))))
+        Indicator.STOCHASTIC -> stochastic(candles, count(LENGTH), count(SMOOTHING), count(SIGNAL))
+        Indicator.MACD -> macd(prices, count(FAST), count(SLOW), count(SIGNAL))
+        Indicator.DONCHIAN -> donchianChannel(candles, count(LENGTH))
+        Indicator.PARABOLIC_SAR -> IndicatorValues(listOf(parabolicSar(candles, number(START_STEP), number(MAX_STEP))))
+        Indicator.ADX -> directionalMovement(candles, count(LENGTH))
+        Indicator.CCI -> IndicatorValues(listOf(commodityChannel(candles, count(LENGTH))))
+        Indicator.MOMENTUM -> IndicatorValues(listOf(rateOfChange(prices, count(LENGTH))))
         Indicator.ON_BALANCE_VOLUME -> IndicatorValues(listOf(onBalanceVolume(candles)))
     }
 }
@@ -114,56 +112,56 @@ internal fun relativeStrength(closes: List<Double>, period: Int = OSCILLATOR_PER
 private fun strength(gain: Double, loss: Double) = if (gain + loss == 0.0) 50.0 else 100 * gain / (gain + loss)
 
 /** Langsamer Stochastik: zuerst %K, dann %D. */
-private fun stochastic(candles: List<Candle>): IndicatorValues {
+private fun stochastic(candles: List<Candle>, period: Int, smoothing: Int, signal: Int): IndicatorValues {
     val fast = candles.mapIndexed { index, candle ->
-        if (index < OSCILLATOR_PERIOD - 1) return@mapIndexed null
-        val window = candles.subList(index - OSCILLATOR_PERIOD + 1, index + 1)
+        if (index < period - 1) return@mapIndexed null
+        val window = candles.subList(index - period + 1, index + 1)
         val low = window.minOf { it.low }
         val range = window.maxOf { it.high } - low
         if (range == 0.0) 50.0 else 100 * (candle.close - low) / range
     }
-    val slow = movingAverage(fast, SMOOTHING)
-    return IndicatorValues(listOf(slow, movingAverage(slow, SMOOTHING)))
+    val slow = movingAverage(fast, smoothing)
+    return IndicatorValues(listOf(slow, movingAverage(slow, signal)))
 }
 
 /** Mitte, oberes und unteres Band. */
-private fun bollingerBands(closes: List<Double>): IndicatorValues {
-    val middle = movingAverage(closes, BAND_PERIOD)
+private fun bollingerBands(prices: List<Double>, period: Int, deviation: Double): IndicatorValues {
+    val middle = movingAverage(prices, period)
     val width = middle.mapIndexed { index, average ->
         if (average == null) return@mapIndexed null
-        val window = closes.subList(index - BAND_PERIOD + 1, index + 1)
-        BAND_WIDTH * sqrt(window.sumOf { (it - average) * (it - average) } / BAND_PERIOD)
+        val window = prices.subList(index - period + 1, index + 1)
+        deviation * sqrt(window.sumOf { (it - average) * (it - average) } / period)
     }
     val upper = middle.combine(width) { a, b -> a + b }
     val lower = middle.combine(width) { a, b -> a - b }
     return IndicatorValues(listOf(middle, upper, lower))
 }
 
-private fun macd(closes: List<Double>): IndicatorValues {
-    val fast = exponentialAverage(closes, MACD_FAST)
-    val line = fast.combine(exponentialAverage(closes, MACD_SLOW)) { a, b -> a - b }
-    val signal = exponentialAverage(line, MACD_SIGNAL)
+private fun macd(prices: List<Double>, fastPeriod: Int, slowPeriod: Int, signalPeriod: Int): IndicatorValues {
+    val fast = exponentialAverage(prices, fastPeriod)
+    val line = fast.combine(exponentialAverage(prices, slowPeriod)) { a, b -> a - b }
+    val signal = exponentialAverage(line, signalPeriod)
     return IndicatorValues(listOf(line, signal), histogram = line.combine(signal) { a, b -> a - b })
 }
 
 private fun List<Double?>.combine(other: List<Double?>, operation: (Double, Double) -> Double): List<Double?> =
     zip(other) { a, b -> if (a == null || b == null) null else operation(a, b) }
 
-/** Höchstes Hoch und tiefstes Tief der [BAND_PERIOD] Kerzen davor. So ist ein Ausbruch über das Band hinaus sichtbar. */
-private fun donchianChannel(candles: List<Candle>): IndicatorValues {
+/** Höchstes Hoch und tiefstes Tief der [period] Kerzen davor. So ist ein Ausbruch über das Band hinaus sichtbar. */
+private fun donchianChannel(candles: List<Candle>, period: Int): IndicatorValues {
     fun band(extreme: (List<Candle>) -> Double) = candles.indices.map { index ->
-        if (index < BAND_PERIOD) null else extreme(candles.subList(index - BAND_PERIOD, index))
+        if (index < period) null else extreme(candles.subList(index - period, index))
     }
     return IndicatorValues(listOf(band { all -> all.maxOf { it.high } }, band { all -> all.minOf { it.low } }))
 }
 
 /** Stop-and-Reverse nach Wilder: Der Punkt rückt mit jedem neuen Extrem schneller nach. */
-internal fun parabolicSar(candles: List<Candle>): List<Double?> {
+internal fun parabolicSar(candles: List<Candle>, step: Double, maximum: Double): List<Double?> {
     if (candles.size < 2) return candles.map { null }
     var isRising = candles[1].close >= candles[0].close
     var extreme = if (isRising) candles[0].high else candles[0].low
     var sar = if (isRising) candles[0].low else candles[0].high
-    var speed = SAR_STEP
+    var speed = step
     val result = mutableListOf<Double?>(null)
     for (index in 1 until candles.size) {
         val candle = candles[index]
@@ -175,10 +173,10 @@ internal fun parabolicSar(candles: List<Candle>): List<Double?> {
             sar = extreme
             isRising = !isRising
             extreme = if (isRising) candle.high else candle.low
-            speed = SAR_STEP
+            speed = step
         } else if (if (isRising) candle.high > extreme else candle.low < extreme) {
             extreme = if (isRising) candle.high else candle.low
-            speed = minOf(speed + SAR_STEP, SAR_MAX)
+            speed = minOf(speed + step, maximum)
         }
         result += sar
     }
@@ -186,7 +184,7 @@ internal fun parabolicSar(candles: List<Candle>): List<Double?> {
 }
 
 /** ADX, +DI und -DI nach Wilder. */
-private fun directionalMovement(candles: List<Candle>): IndicatorValues {
+private fun directionalMovement(candles: List<Candle>, period: Int): IndicatorValues {
     val moves = candles.zipWithNext { before, now ->
         val up = now.high - before.high
         val down = before.low - now.low
@@ -196,20 +194,20 @@ private fun directionalMovement(candles: List<Candle>): IndicatorValues {
             maxOf(now.high - now.low, abs(now.high - before.close), abs(now.low - before.close)),
         )
     }
-    val range = smoothed(moves.map { it.third })
+    val range = smoothed(moves.map { it.third }, period)
     fun share(values: List<Double>) =
-        smoothed(values).combine(range) { move, all -> if (all == 0.0) 0.0 else 100 * move / all }
+        smoothed(values, period).combine(range) { move, all -> if (all == 0.0) 0.0 else 100 * move / all }
     val plus = share(moves.map { it.first })
     val minus = share(moves.map { it.second })
     val distance = plus.combine(minus) { a, b -> if (a + b == 0.0) 0.0 else 100 * abs(a - b) / (a + b) }
     val known = distance.filterNotNull()
-    val average = List(distance.size - known.size) { null } + smoothed(known)
+    val average = List(distance.size - known.size) { null } + smoothed(known, period)
     // Die erste Kerze hat keine Vorgängerin.
     return IndicatorValues(listOf(average, plus, minus).map { listOf<Double?>(null).take(candles.size) + it })
 }
 
-/** Wilders Glättung: zuerst der einfache Durchschnitt, danach zählt jeder neue Wert ein Vierzehntel. */
-private fun smoothed(values: List<Double>, period: Int = OSCILLATOR_PERIOD): List<Double?> {
+/** Wilders Glättung: zuerst der einfache Durchschnitt, danach zählt jeder neue Wert einen Teil von [period]. */
+private fun smoothed(values: List<Double>, period: Int): List<Double?> {
     if (values.size < period) return values.map { null }
     var current = values.take(period).average()
     return List(period - 1) { null } + current + values.drop(period).map {
@@ -219,18 +217,18 @@ private fun smoothed(values: List<Double>, period: Int = OSCILLATOR_PERIOD): Lis
 }
 
 /** Abstand des mittleren Kurses vom Durchschnitt, geteilt durch die übliche Abweichung. */
-private fun commodityChannel(candles: List<Candle>): List<Double?> {
+private fun commodityChannel(candles: List<Candle>, period: Int): List<Double?> {
     val typical = candles.map { (it.high + it.low + it.close) / 3 }
-    return movingAverage(typical, CCI_PERIOD).mapIndexed { index, average ->
+    return movingAverage(typical, period).mapIndexed { index, average ->
         if (average == null) return@mapIndexed null
-        val deviation = typical.subList(index - CCI_PERIOD + 1, index + 1).sumOf { abs(it - average) } / CCI_PERIOD
+        val deviation = typical.subList(index - period + 1, index + 1).sumOf { abs(it - average) } / period
         if (deviation == 0.0) 0.0 else (typical[index] - average) / (CCI_FACTOR * deviation)
     }
 }
 
-/** Veränderung gegenüber dem Schluss vor [MOMENTUM_PERIOD] Kerzen in Prozent. */
-private fun rateOfChange(closes: List<Double>): List<Double?> = closes.mapIndexed { index, close ->
-    if (index < MOMENTUM_PERIOD) null else 100 * (close / closes[index - MOMENTUM_PERIOD] - 1)
+/** Veränderung gegenüber dem Kurs vor [period] Kerzen in Prozent. */
+private fun rateOfChange(prices: List<Double>, period: Int): List<Double?> = prices.mapIndexed { index, price ->
+    if (index < period) null else 100 * (price / prices[index - period] - 1)
 }
 
 /** Volumen steigender Kerzen zählt dazu, das fallender Kerzen weg. */

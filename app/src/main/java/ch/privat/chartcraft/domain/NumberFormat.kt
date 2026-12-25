@@ -14,6 +14,7 @@ object NumberFormat {
     const val MINUS = '−'
 
     private const val WHOLE_PRICES_FROM = 10_000
+    private const val BILLION = 1_000_000_000.0
     private const val THOUSANDS = '\''
     private const val FIXED_SPACE = '\u00A0'
     private val PRICE_INPUT = Regex("""\d+([.,]\d*)?|[.,]\d+""")
@@ -34,6 +35,13 @@ object NumberFormat {
 
     /** Anteil als Prozent ohne Vorzeichen: 0.333 wird zu `33.3 %`. */
     fun percent(fraction: Double?): String = format(fraction, decimals = 1, shift = 2, unit = "%")
+
+    /** Funding-Satz mit vier Stellen, weil er so klein ist: 0.00005 wird zu `+0.0050 %`. */
+    fun funding(fraction: Double?): String = format(fraction, decimals = 4, shift = 2, signed = true, unit = "%")
+
+    /** Betrag in Milliarden Dollar: `41.2 Mrd. USD`. */
+    fun billions(value: Double?): String =
+        format(value?.div(BILLION), decimals = 1, unit = "Mrd.${FIXED_SPACE}USD")
 
     /** Fibonacci-Verhältnis ohne Vorzeichen: 0.618 wird zu `61.8 %`. */
     fun fibLevel(ratio: Double?): String = percent(ratio)
@@ -62,6 +70,19 @@ object NumberFormat {
         val cleaned = text.filterNot { it.isWhitespace() || it == THOUSANDS || it == '’' }
         if (!PRICE_INPUT.matches(cleaned)) return null
         return cleaned.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+    }
+
+    /** Zahl ohne unnötige Stellen: `14`, `0.02`, `−100`. */
+    fun plain(value: Double): String {
+        val digits = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).abs().stripTrailingZeros().toPlainString()
+        return if (value < 0) "$MINUS$digits" else digits
+    }
+
+    /** Liest eine Zahl, auch mit Minuszeichen. null, wenn es keine ist. */
+    fun parseNumber(text: String): Double? {
+        val trimmed = text.trim()
+        val isNegative = trimmed.startsWith('-') || trimmed.startsWith(MINUS)
+        return parsePrice(if (isNegative) trimmed.drop(1) else trimmed)?.let { if (isNegative) -it else it }
     }
 
     private fun format(

@@ -23,6 +23,7 @@ import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.isValidAt
 import ch.privat.chartcraft.domain.snapToExtreme
@@ -175,6 +176,11 @@ class SimulatorViewModel(
         showState()
     }
 
+    fun changeIndicator(indicator: Indicator, changed: IndicatorSettings) {
+        settings.setIndicator(indicator, changed)
+        showState()
+    }
+
     fun order(plan: TradePlan, checked: Set<String>) {
         val exercise = active ?: return
         if (exercise.isFinished || exercise.current != null || !plan.isValidAt(exercise.visible.last().close)) return
@@ -260,7 +266,7 @@ class SimulatorViewModel(
     private fun showState() {
         // Sind die Übungen noch nicht geladen, bleibt der Ladezustand oder Fehler stehen.
         if (scenarios.isEmpty()) return
-        val running = active?.toUiState(settings.indicators, booked)
+        val running = active?.toUiState(settings.indicators, settings.indicatorSettings, booked)
         _state.value = LoadState.Ready(running ?: review ?: overviewOf(scenarios, runs, booked))
         _stake.value = ledger?.let { Stake(it.balance, accountSettings.exerciseRisk) }
     }

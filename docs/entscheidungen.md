@@ -255,3 +255,40 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Die App erinnert in der Übersicht nach 30 Tagen an die Sicherung:** Nur wenn es Trades gibt. Mit dem Kreuz ist wieder 30 Tage Ruhe. Automatisch sichert die App nie, der Speicherort bleibt deine Wahl.
 - **Im Querformat steht die Navigation links, dazu gibt es ein Vollbild für den Chart:** Die Leiste unten nahm rund ein Viertel der Höhe.
 - **Die Übungen sehen aus wie der Chart:** Werkzeuge oben, Short und Long in denselben Farben. Das eigene Auftragsblatt bleibt, weil eine Übung einen begründeten Plan verlangt und mit R rechnet.
+
+## 2026-12-25: Erweiterungen, zuerst der ehrliche Hebel
+
+- **Reihenfolge (Yannic):** «Hebel ehrlich, dann Marktlage». Zuerst Finanzierungskosten und Hebel-Vergleich, danach Stimmung, Funding und Dominanz in der Übersicht. Grundlage ist `docs/audit-erweiterungen-2026-12.md`.
+- **Funding:** Das Demokonto rechnet mit einem festen Satz von 0.01 % alle acht Stunden (0, 8 und 16 Uhr UTC) auf der ganzen Position. Long zahlt, Short erhält. Long ohne Hebel zahlt nichts, weil das einem gewöhnlichen Kauf entspricht. Der feste Satz ist eine Vereinfachung, weil es keine freie Quelle für die ganze Geschichte gibt.
+- **Datenbank Version 8:** Jede Position merkt sich das bezahlte Funding. Bestehende Trades behalten ihr Ergebnis und erhalten den Wert 0. Die Sicherung hat Format 8 und liest ältere Dateien weiterhin.
+- **Hebel-Vergleich:** Das Journal zeigt bei jedem abgeschlossenen Trade, wie er mit 1x, 10x und 100x geendet hätte. Massgebend ist der schlechteste Kurs während des Trades.
+- **Eigene Bücher:** «Wissen» öffnet die verbundenen PDFs direkt auf der letzten Seite. Ein Tipp auf die Seitenzahl springt zu einer beliebigen Seite. Die Dateien bleiben unverändert auf dem Gerät.
+- **Buchlücken:** Salomon S. 139 bis 194 und Murphy S. 447 bis 456 sind in die bestehenden Kapitel eingearbeitet. Murphy S. 441 bis 446 ist ein Nachwort ohne neue Methode und bleibt weg.
+
+## 2026-12-25: Kurse immer in Dollar
+
+- **Yannic:** «Auch wenn ich CHF einsetze, möchte ich die Kurse immer in USD.» Chart, Marken und Zeichnungen stehen in Dollar, das Live-Konto bleibt in Franken. Einsatz, Gebühren, Gewinn und Verlust rechnet die App um.
+- **Wechselkurs:** Er kommt von CoinGecko und gilt für einen Trade ab dem Eröffnen. Schwankungen zwischen Dollar und Franken während des Trades zählen nicht, damit das Ergebnis nur vom Bitcoin-Kurs abhängt.
+- **Bitpanda:** Führt Bitpanda Bitcoin nicht in Dollar, rechnet die App den Kurs aus Franken um. Ob das so ist, steht unter dem Chart.
+- **Bestehende Daten:** Offene Live-Trades, wartende Aufträge und Zeichnungen rechnet die App beim ersten Kurs um. Das Ergebnis in Franken bleibt gleich. Abgeschlossene Live-Trades behalten ihre Kurse in Franken, das Journal weist darauf hin.
+
+## 2026-12-25: Indikatoren und Fibonacci einstellen
+
+- **Yannic:** «Auch möchte ich wie bei Tradingview Indikatoren wo sinnvoll einstellen können», dazu eigene Levels bei Fibonacci. Das Zahnrad neben jedem Indikator öffnet Länge, Grenzen, Kursart, Farbe, Stärke und Linienart. Jede Änderung ist sofort im Chart zu sehen.
+- **Gültigkeit:** Die Werte gelten pro Indikator für Live, Replay und Übungen. Sie liegen bei den App-Einstellungen und nicht in der Sicherung, weil sie kein Lernstand sind.
+- **Fibonacci:** Eigene Levels von 0 bis 1000 % gehören zum Stil einer Zeichnung. «Als Vorgabe merken» übernimmt sie für alle neuen Zeichnungen desselben Werkzeugs. Mitgelieferte Levels lassen sich abwählen, eigene entfernen.
+
+## 2026-12-25: Live-Chart mit der ganzen Geschichte
+
+- **Yannic:** «Kannst du nicht auch bei Live den Kurs seit Beginn einfügen. Dann brauche ich die klassischen Intervallmöglichkeiten.» Statt vier Zeiträumen gibt es 14 Kerzenlängen von einer Minute bis zu einem Monat. Die App merkt sich die letzte Wahl, die Einstellung «Live-Chart zu Beginn» fällt darum weg.
+- **Quelle der Kerzen:** Alle Kerzen kommen von der Börse Bitstamp, ohne Schlüssel und in Dollar. Von dort stammt auch die mitgelieferte Geschichte ab 2013, darum passen beide ohne Sprung aneinander. Bitpanda hätte nur acht Längen und auf Yannics Konto nur Franken. CoinGecko liefert ohne Schlüssel nur wenige grobe Kerzen.
+- **Zurückblättern:** Beim Wischen nach links lädt die App ältere Kerzen nach. 10 Minuten und 3 Stunden setzt sie aus kürzeren Kerzen zusammen, 12 Stunden bis ein Monat aus der mitgelieferten Geschichte.
+- **Aktueller Kurs:** Er kommt weiterhin von Bitpanda oder CoinGecko und bestimmt das Demokonto. Zwischen den Börsen gibt es kleine Unterschiede, darum kann die laufende Kerze um wenige Dollar abweichen.
+- **Veränderung:** Live zählt neu wie im Replay seit dem Schluss des Vortags (UTC).
+- `[VERIFY IN CODE]` Die Nutzungsbedingungen von Bitstamp für Kursdaten waren nicht abrufbar. Vor einer Veröffentlichung der App ausserhalb des eigenen Handys sind sie zu prüfen.
+
+## 2026-12-25: Marktlage in der Übersicht
+
+- **Inhalt:** Stimmung (Angst und Gier), Funding, Open Interest und Bitcoin-Dominanz, jede Zeile führt zu ihrem Kapitel. Bewusst ohne Rot und Grün, weil keiner dieser Werte ein Signal ist.
+- **Quellen:** Stimmung von alternative.me, die übrigen Werte von CoinGecko, beide ohne Schlüssel. Beim Funding zählt der mittlere Satz aller erfassten Börsen, weil einzelne kleine Börsen weit daneben liegen. Fehlt eine Quelle, bleiben die anderen Werte stehen.
+- **Nur live:** Im Replay erscheint die Marktlage nicht. Der Funding-Satz im Demokonto bleibt fest bei 0.01 %.

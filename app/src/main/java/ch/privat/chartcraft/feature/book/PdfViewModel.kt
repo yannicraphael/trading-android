@@ -28,13 +28,19 @@ class PdfViewModel(private val files: BookFiles) : ViewModel() {
 
     private var book: SourceBook? = null
     private var number = 1
+
+    /** Gelesen wird vom Anfang an oder ab der letzten Seite, nicht ab einer Angabe in einem Kapitel. */
+    private var isReading = false
     private var width = 0
     private var job: Job? = null
 
-    /** Beginnt bei der gedruckten Seite [printed]. Eine Rotation behält die zuletzt gezeigte Seite. */
-    fun open(book: SourceBook, printed: Int, width: Int) {
+    /** Beginnt bei der gedruckten Seite [printed], mit null dort, wo zuletzt gelesen wurde. Eine Rotation behält die zuletzt gezeigte Seite. */
+    fun open(book: SourceBook, printed: Int?, width: Int) {
         val isNew = this.book != book
-        if (isNew) number = printed + files.offset(book)
+        if (isNew) {
+            isReading = printed == null
+            number = printed?.let { it + files.offset(book) } ?: files.lastPage(book)
+        }
         if (!isNew && width == this.width) return
         this.book = book
         this.width = width
@@ -48,12 +54,16 @@ class PdfViewModel(private val files: BookFiles) : ViewModel() {
         load()
     }
 
-    /** Auf der jetzt gezeigten Seite steht [printed]. Danach stimmen auch alle anderen Sprünge. */
-    fun correct(printed: Int, wanted: Int) {
+    fun goTo(printed: Int) {
+        number = printed + (book?.let(files::offset) ?: 0)
+        load()
+    }
+
+    /** Auf der jetzt gezeigten Seite steht [printed]. Danach stimmen auch alle anderen Sprünge, auch der zu [wanted]. */
+    fun correct(printed: Int, wanted: Int?) {
         val current = book ?: return
         files.saveOffset(current, number - printed)
-        number = wanted + files.offset(current)
-        load()
+        goTo(wanted ?: printed)
     }
 
     fun load() {
@@ -63,6 +73,7 @@ class PdfViewModel(private val files: BookFiles) : ViewModel() {
             _page.value = try {
                 val loaded = files.page(current, number, width)
                 number = loaded.number
+                if (isReading) files.saveLastPage(current, number)
                 LoadState.Ready(loaded)
             } catch (e: IOException) {
                 Log.w("ChartCraft", "PDF nicht lesbar", e)

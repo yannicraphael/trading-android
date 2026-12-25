@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.data.user
 
+import org.junit.Assert.assertTrue
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.DrawingColor
 import ch.privat.chartcraft.domain.DrawingLook
@@ -54,5 +55,13 @@ class ChartDrawingsTest {
         assertEquals(full, full.toggled(DrawingTool.RAY))
         val changed = full.toggled(DrawingTool.PLAN).toggled(DrawingTool.RAY)
         assertEquals(full.favorites.dropLast(1) + DrawingTool.RAY, changed.favorites)
+    }
+
+    @Test
+    fun zeichnungInFrankenWirdZuDollar() {
+        val old = SavedDrawing("f", null, "TREND_LINE", listOf(TimePoint(1, 80.0), TimePoint(2, 40.0)).toJson(), 1)
+        val new = old.inDollars(0.8)
+        assertEquals(listOf(TimePoint(1, 100.0), TimePoint(2, 50.0)).toJson(), new.anchorsJson)
+        assertTrue(new.inDollars)
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.Book
-import ch.privat.chartcraft.data.market.ChartRange
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.AppOptions
 import ch.privat.chartcraft.data.user.Appearance
@@ -29,7 +28,6 @@ import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.RISK_SHARES
 import ch.privat.chartcraft.feature.simulator.FavoriteRow
 import ch.privat.chartcraft.feature.trade.labelRes
-import ch.privat.chartcraft.feature.trade.startRange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.RowDivider
 import ch.privat.chartcraft.ui.components.TextTabs
@@ -45,7 +43,7 @@ enum class SettingsPage(@StringRes val titleRes: Int) {
 }
 
 /** Was sich mit einem Blatt wählen lässt. */
-private enum class Choice { CANDLES, START_WITH, RANGE, MAGNET, RISK, LEVERAGE }
+private enum class Choice { CANDLES, START_WITH, MAGNET, RISK, LEVERAGE }
 
 /** Alles, was das Menü anzeigt. */
 data class SettingsValues(
@@ -89,15 +87,6 @@ private val StartWith.labelRes: Int
         StartWith.CHART -> R.string.tab_chart
     }
 
-@get:StringRes
-private val ChartRange.nameRes: Int
-    get() = when (this) {
-        ChartRange.DAY -> R.string.range_day_long
-        ChartRange.WEEK -> R.string.range_week_long
-        ChartRange.MONTH -> R.string.range_month_long
-        ChartRange.YEAR -> R.string.range_year_long
-    }
-
 /** Das Menü in vier Gruppen. Schalter wirken sofort, die übrigen Zeilen öffnen ein Blatt oder eine Seite. */
 @Composable
 internal fun SettingsMenu(values: SettingsValues, actions: SettingsActions) {
@@ -105,8 +94,6 @@ internal fun SettingsMenu(values: SettingsValues, actions: SettingsActions) {
     val options = values.options
     Look(options, actions.onOptions) { choice = it }
     Group(R.string.settings_chart) {
-        ValueRow(R.string.start_range, stringResource(options.startRange.nameRes)) { choice = Choice.RANGE }
-        RowDivider()
         ToggleRow(R.string.grid, options.showsGrid) { actions.onOptions(options.copy(showsGrid = it)) }
         RowDivider()
         ValueRow(R.string.magnet, stringResource(values.magnet.labelRes)) { choice = Choice.MAGNET }
@@ -192,15 +179,6 @@ private fun Choices(choice: Choice, values: SettingsValues, actions: SettingsAct
             label = { stringResource(it.labelRes) },
             onSelect = { actions.onOptions(options.copy(startWith = it)) },
             onDismiss = onDismiss,
-        )
-        Choice.RANGE -> ChoiceSheet(
-            titleRes = R.string.start_range,
-            options = ChartRange.entries,
-            selected = options.startRange,
-            label = { stringResource(it.nameRes) },
-            onSelect = { actions.onOptions(options.copy(startRange = it)) },
-            onDismiss = onDismiss,
-            note = stringResource(R.string.start_range_note),
         )
         Choice.MAGNET -> ChoiceSheet(
             titleRes = R.string.magnet,

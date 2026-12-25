@@ -29,7 +29,7 @@ import kotlinx.coroutines.Dispatchers
         SavedDrawing::class,
         TradeNote::class,
     ],
-    version = 7,
+    version = 8,
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun simulator(): SimDao
@@ -203,6 +203,19 @@ private val TRADE_RANGE = object : Migration(6, 7) {
     }
 }
 
+/**
+ * Version 8 merkt sich das bezahlte Funding und den Wechselkurs. Alte Trades behalten so genau ihr Ergebnis. Kurse in
+ * Franken rechnet erst [inDollars] um, denn hier ist der Wechselkurs nicht bekannt.
+ */
+private val FUNDING = object : Migration(7, 8) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `position` ADD COLUMN `funding` REAL NOT NULL DEFAULT 0")
+        connection.execSQL("ALTER TABLE `position` ADD COLUMN `rate` REAL")
+        connection.execSQL("ALTER TABLE `trade_order` ADD COLUMN `rate` REAL")
+        connection.execSQL("ALTER TABLE `chart_drawing` ADD COLUMN `inDollars` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
     it.step()
     it.getLong(0)
@@ -214,6 +227,6 @@ private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
  */
 internal fun RoomDatabase.Builder<UserDatabase>.buildUserDatabase(): UserDatabase =
     setDriver(BundledSQLiteDriver())
-        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES, JOURNAL, REPLAY_HALT, TRADE_RANGE)
+        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES, JOURNAL, REPLAY_HALT, TRADE_RANGE, FUNDING)
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

@@ -105,6 +105,8 @@ fun ChartCraftApp(
                 onOpenChapter = { navigator.open(ChapterRoute(it)) },
                 onOpenReference = { navigator.open(ReferenceRoute) },
                 onOpenExercises = { navigator.open(SimulatorRoute) },
+                onOpenOwnBook = { navigator.open(PdfRoute(it, page = null, AppTab.KNOWLEDGE)) },
+                onConnectBooks = { navigator.open(SettingsRoute(AppTab.KNOWLEDGE, SettingsPage.BOOKS)) },
                 onOpenSettings = { navigator.open(SettingsRoute(AppTab.KNOWLEDGE)) },
             )
         }

@@ -1,7 +1,7 @@
 package ch.privat.chartcraft.feature.trade
 
 import ch.privat.chartcraft.data.content.CandleArchive
-import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Drawing
@@ -21,8 +21,6 @@ private const val AFTER = 20
 /** Dauert ein Trade länger, passt er nur mit Tageskerzen auf den Bildschirm. */
 private const val MAX_SHORT_CANDLES = 120
 
-private const val DAY_MS = 24 * 60 * 60 * 1_000L
-
 /**
  * Verlauf rund um einen Trade aus dem Replay. [known] ist die letzte aufgedeckte Kerze, solange dessen Replay noch läuft.
  * Spätere Kerzen fehlen dann, sonst sähe man die Zukunft.
@@ -39,14 +37,16 @@ internal fun CandleArchive.around(position: Position, known: Int?): PriceSeries 
     return seriesUntil(last.coerceAtMost(candles.lastIndex), zoom)
 }
 
-/** Kleinster Zeitraum, der einen Live-Trade ganz zeigt. null, wenn er zu weit zurückliegt. */
-internal fun rangeFor(openedAt: Long, now: Long): ChartRange? = when ((now - openedAt) / DAY_MS) {
-    in Long.MIN_VALUE..0L -> ChartRange.DAY
-    in 1L..6L -> ChartRange.WEEK
-    in 7L..29L -> ChartRange.MONTH
-    in 30L..364L -> ChartRange.YEAR
-    else -> null
-}
+/** Feinste Kerzen, mit denen ein Live-Trade ganz auf den Bildschirm passt. */
+internal fun intervalFor(openedAt: Long, end: Long): LiveInterval =
+    LiveInterval.entries.first {
+        // Nur Kerzen, welche die Quelle selbst anbietet, lassen sich für einen beliebigen Zeitraum abfragen.
+        it == LiveInterval.D1 || it.sourceMs == it.stepMs && (end - openedAt) / it.stepMs <= MAX_SHORT_CANDLES
+    }
+
+/** Zeitraum mit einigen Kerzen vor dem Einstieg und nach dem Ausstieg. */
+internal fun LiveInterval.around(openedAt: Long, end: Long): LongRange =
+    openedAt - BEFORE * stepMs..end + AFTER * stepMs
 
 /** Kerze, in der [time] liegt. Ein Kauf zum Schlusskurs gehört noch zur alten Kerze. */
 private fun PriceSeries.candleAt(time: Long): Int =

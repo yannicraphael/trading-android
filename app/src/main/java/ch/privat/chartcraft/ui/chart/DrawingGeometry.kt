@@ -8,6 +8,8 @@ import ch.privat.chartcraft.domain.FibLevel
 import ch.privat.chartcraft.domain.LineExtension
 import ch.privat.chartcraft.domain.fibLevels
 import ch.privat.chartcraft.domain.points
+import ch.privat.chartcraft.domain.ratiosOf
+import ch.privat.chartcraft.domain.tool
 import kotlin.math.max
 import kotlin.math.min
 
@@ -45,8 +47,10 @@ internal fun Plot.level(price: Double, from: Float = area.left) =
 internal fun Plot.levelStart(drawing: Drawing): Float =
     drawing.points.minOf { x(it.index) }.coerceIn(area.left, area.right)
 
-internal fun Drawing.shownLevels(look: DrawingLook?): List<FibLevel> =
-    fibLevels().filter { it.ratio !in look?.style?.hiddenRatios.orEmpty() }
+internal fun Drawing.shownLevels(look: DrawingLook?): List<FibLevel> {
+    val style = look?.style ?: return fibLevels()
+    return fibLevels(tool?.let(style::ratiosOf).orEmpty().filter { it !in style.hiddenRatios })
+}
 
 /** Trendlinie und Parallele. Deren Abstand ist senkrecht an der Stelle des dritten Punkts gemessen. */
 internal fun Plot.channel(channel: Drawing.Channel): List<Segment> {

@@ -48,7 +48,6 @@ import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.domain.NumberFormat
-import ch.privat.chartcraft.domain.currency
 import ch.privat.chartcraft.feature.book.BookViewModel
 import ch.privat.chartcraft.feature.book.Chapter
 import ch.privat.chartcraft.ui.components.DirectionLabel
@@ -80,6 +79,7 @@ class OverviewActions(
     val onOpenChapter: (chapterId: String) -> Unit,
     val onRetryLedgers: () -> Unit,
     val onRetryPrice: () -> Unit,
+    val onRetryMood: () -> Unit,
     val onDismissNotice: () -> Unit,
     val onOpenSettings: () -> Unit,
     val onOpenBackup: () -> Unit,
@@ -103,6 +103,7 @@ fun OverviewRoot(
     LaunchedEffect(tradeViewModel) {
         tradeViewModel.prepareReplay()
         tradeViewModel.checkBackup()
+        tradeViewModel.loadMood()
     }
     LifecycleStartEffect(tradeViewModel) {
         tradeViewModel.watch()
@@ -125,6 +126,7 @@ fun OverviewRoot(
             onOpenChapter = onOpenChapter,
             onRetryLedgers = tradeViewModel::loadLedgers,
             onRetryPrice = tradeViewModel::retryPrice,
+            onRetryMood = tradeViewModel::loadMood,
             onDismissNotice = tradeViewModel::dismissNotice,
             onOpenSettings = onOpenSettings,
             onOpenBackup = onOpenBackup,
@@ -165,6 +167,7 @@ fun OverviewScreen(state: TradeUiState, chapter: Chapter?, actions: OverviewActi
                     }
                 }
             }
+            Card { MoodRows(state.mood, actions.onRetryMood, actions.onOpenChapter) }
             if (chapter != null) {
                 Card {
                     CardText(stringResource(R.string.overview_chapter))
@@ -202,14 +205,16 @@ private fun PriceCard(live: LiveState, onClick: () -> Unit) = Card(
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            CardText(stringResource(R.string.market_pair, AccountKind.LIVE.currency.name))
+            CardText(stringResource(R.string.market_pair))
             LimitedFontScale { NumberText(NumberFormat.price(live.price?.price), style = ChartCraftTheme.numbers.large) }
-            live.change?.let { Change(it, live.range) }
+            live.change?.let { Change(it) }
         }
-        val candles = (live.series as? LoadState.Ready)?.data?.candles.orEmpty()
+        val candles = (live.series as? LoadState.Ready)?.data?.candles.orEmpty().takeLast(SPARKLINE_CANDLES)
         if (candles.size > 1) Sparkline(candles.map { it.close })
     }
 }
+
+private const val SPARKLINE_CANDLES = 120
 
 /** Verlauf ohne Achsen. Er zeigt nur die Form, die Zahlen stehen daneben. */
 @Composable

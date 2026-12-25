@@ -14,9 +14,18 @@ internal fun ChartViewport.follow(old: PriceSeries, new: PriceSeries, total: Int
     return panBy((new.times.size - old.times.size).toFloat(), total)
 }
 
-/** Derselbe Ausschnitt nach neuen Kerzen. Links können welche wegfallen, dann rutscht alles nach links. */
-internal fun ChartViewport.stay(old: PriceSeries, new: PriceSeries, total: Int): ChartViewport =
-    panBy(((old.times.first() - new.times.first()) / new.stepMs).toFloat(), total)
+/** Derselbe Ausschnitt nach neuen Kerzen. Links können welche wegfallen oder dazukommen, dann rutscht er mit. */
+internal fun ChartViewport.stay(old: PriceSeries, new: PriceSeries, total: Int): ChartViewport {
+    // Monate sind ungleich lang, darum zählt wenn möglich die Nummer und nicht die Zeit.
+    val before = new.times.binarySearch(old.times.first())
+    val removed = old.times.binarySearch(new.times.first())
+    val shift = when {
+        before >= 0 -> before
+        removed >= 0 -> -removed
+        else -> ((old.times.first() - new.times.first()) / new.stepMs).toInt()
+    }
+    return panBy(shift.toFloat(), total)
+}
 
 /** Ab diesem Tempo wäre eine Kerze schon da, bevor die Bewegung zur vorherigen endet. */
 private const val FAST = 4

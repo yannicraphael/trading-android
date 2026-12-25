@@ -5,7 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import ch.privat.chartcraft.R
-import ch.privat.chartcraft.data.market.ChartRange
+import ch.privat.chartcraft.data.market.LiveInterval
+import ch.privat.chartcraft.data.market.MarketMood
 import ch.privat.chartcraft.data.market.LivePrice
 import ch.privat.chartcraft.data.market.MarketProblem
 import ch.privat.chartcraft.data.market.MarketSource
@@ -23,6 +24,7 @@ import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceChange
@@ -47,6 +49,7 @@ data class TradeUiState(
     val live: LiveState,
     val replay: ReplayState = ReplayState(),
     val indicators: List<Indicator> = emptyList(),
+    val indicatorSettings: Map<Indicator, IndicatorSettings> = emptyMap(),
     /** Zeichnungen des gewählten Charts. */
     val drawings: List<SavedDrawing> = emptyList(),
     val sketch: Sketch? = null,
@@ -65,6 +68,8 @@ data class TradeUiState(
     val isFullscreen: Boolean = false,
     /** Die letzte Sicherung liegt lange zurück. */
     val isBackupDue: Boolean = false,
+    /** Stimmung und Funding für die Übersicht. */
+    val mood: LoadState<MarketMood> = LoadState.Loading,
 ) {
     /** Ohne Trades gibt es nichts, was eine Sicherung bräuchte. */
     val needsBackup: Boolean
@@ -93,11 +98,14 @@ data class TradeUiState(
 
     val price: Double? get() = priceOf(mode)
 
+    /** Wert eines Dollars in der Währung des gewählten Kontos. */
+    val rate: Double get() = if (mode == AccountKind.LIVE) live.price?.francs ?: 1.0 else 1.0
+
     /** Gehandelt wird nur mit einem aktuellen Kurs. */
     val canTrade: Boolean
         get() = ledger != null && price != null && (mode == AccountKind.REPLAY || live.problem == null)
 
-    /** Veränderung seit dem Beginn des gewählten Zeitraums, im Replay seit dem Schluss des Vortags. */
+    /** Veränderung seit dem Schluss des Vortags. */
     val change: PriceChange?
         get() = when (mode) {
             AccountKind.LIVE -> live.change
@@ -118,11 +126,15 @@ data class LiveState(
     val price: LivePrice? = null,
     /** Letzter Fehler beim Abfragen des Kurses. [price] kann dabei noch ein älterer Kurs sein. */
     val problem: MarketProblem? = null,
-    val range: ChartRange = ChartRange.MONTH,
+    val interval: LiveInterval = LiveInterval.H1,
     val series: LoadState<PriceSeries> = LoadState.Loading,
+    /** Weiter links gibt es noch ältere Kerzen. */
+    val hasOlder: Boolean = false,
+    /** Schlusskurs des Vortags (UTC). */
+    val previousClose: Double? = null,
 ) {
     val change: PriceChange?
-        get() = priceChange((series as? LoadState.Ready)?.data?.candles?.firstOrNull()?.open, price?.price)
+        get() = priceChange(previousClose, price?.price)
 }
 
 /** [time] und [series] sind null, solange kein Replay läuft. */
@@ -226,6 +238,7 @@ internal fun TradeUiState.chart(series: PriceSeries): ChartData {
         drawings = drawings.filter(::isVisible).mapNotNull { it.toDrawing(axis::indexAt) },
         looks = drawings.associate { it.id to it.look() },
         indicators = indicators,
+        indicatorSettings = indicatorSettings,
         lines = priceLines(),
         axis = axis.takeUnless { mode == AccountKind.REPLAY && replay.isHidden },
         origin = series.times.firstOrNull()?.let { (it / series.stepMs).toInt() } ?: 0,
