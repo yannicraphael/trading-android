@@ -112,3 +112,18 @@
 - **Neues Aussehen:** Bedienelemente sind grau, Farbe trägt nur noch Bedeutung (Long, Short, Fibonacci, Liquidation, eigene Zeichnung, Indikator). Kleine Radien, flache Zeilen mit Trennlinie statt Karten, Textreiter statt Pillen. Gewählt von Claude nach dem Audit, Kapitel 3.9.
 - **Liquidation in Violett:** Sie hat eine eigene Farbe und immer den Text «Liq.», damit man sie nicht mit dem Stop-Loss verwechselt.
 - **Zwei Felder unter dem Kurs:** RSI, MACD und Stochastik gleichzeitig wären auf dem Handy zu niedrig. Durchschnitte sind frei kombinierbar.
+
+## 2026-12-25: Umbau über Nacht in einem Pull Request (Welle 2 und Teile von Welle 3)
+
+Yannic hat gebeten, ohne einzelne Merges weiterzubauen. Alles liegt in einem Pull Request, mit einem Commit pro Schritt. Die folgenden Gestaltungsfragen hat Claude nach dem Audit entschieden. Yannic kann jede davon ändern.
+
+- **Drei Bereiche:** Die App startet im Chart, daneben liegen Konto und Wissen. Die geführten Übungen stehen im Bereich «Wissen», weil sie eine Auflösung haben und zum Lernen gehören.
+- **Live und Replay:** Ein Umschalter oben gilt für Chart und Konto zugleich. So passt das angezeigte Konto immer zum Chart.
+- **Replay rechnet in 4-Stunden-Kerzen:** Auch im Tageschart. Das Ergebnis hängt damit nicht von der Ansicht ab. Wird eine Marke erreicht, hält das Replay mitten im Tag an.
+- **Zufälliger Start verdeckt das Datum:** Sonst verrät die Erinnerung an bekannte Hochs den Verlauf. Das Datum lässt sich jederzeit einblenden. Auch der Verlauf im Konto zeigt es so lange nicht.
+- **Neues Replay beendet das alte:** Offene Positionen werden zum letzten Kurs geschlossen, wartende Aufträge gelöscht. Der Kontostand bleibt. Vorher fragt die App nach.
+- **Auftragsblatt statt Dialog:** Es liegt unter dem Chart, damit sich Einstieg, Stop-Loss und Take-Profit dort ziehen lassen. Zuerst kommt das Risiko, dann der Hebel.
+- **Hebel live nur mit Bitpanda:** Der Kurs von CoinGecko ist bis zu einer Minute alt. Eine Liquidation liesse sich damit nicht ehrlich berechnen. Im Replay geht Hebel immer.
+- **Zurücksetzen gilt pro Konto:** Das andere Konto bleibt unberührt. Die alten Daten bleiben gespeichert und in der Sicherung.
+- **Kapitel zu Hebel und Liquidation:** Dieses Kapitel stützt sich auf Murphys Angaben zur Margin und auf eigene Zählungen in der Bitcoin-Geschichte der App (Tage seit 2020).
+- **Eigene PDFs:** Gespeichert sind nur der Verweis und die Seitenverschiebung, beides auf dem Gerät. Weil jede Ausgabe anders viele Seiten vor der Seite 1 hat, lässt sich die Seitenzahl einmal pro Buch korrigieren.
