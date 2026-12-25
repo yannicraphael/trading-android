@@ -42,6 +42,8 @@ data class Ticket(
     val riskShare: Double,
     /** Margin als Anteil am freien Geld. Gilt ohne Stop-Loss. */
     val marginShare: Double,
+    /** Mehrere Limits statt eines. [trigger] ist dann leer. */
+    val scaled: ScaledOrder? = null,
 )
 
 /** Grösster Hebel bis [limit], bei dem der Stop-Loss noch vor der Liquidation liegt. */
@@ -76,6 +78,7 @@ internal fun suggestTrigger(type: OrderType, direction: Direction, price: Double
 
 /** Wechselt die Auftragsart. Stop-Loss und Take-Profit wandern mit dem Einstieg mit, ihr Abstand bleibt gleich. */
 internal fun Ticket.withType(type: OrderType, price: Double): Ticket {
+    scaled?.let { return withoutScaled(it, price).withType(type, price) }
     val before = NumberFormat.parsePrice(trigger)?.takeIf { this.type != OrderType.MARKET && it > 0 } ?: price
     val entry = if (type == OrderType.MARKET) price else suggestTrigger(type, direction, price)
     fun shifted(mark: String) = NumberFormat.parsePrice(mark)?.let { NumberFormat.price(it * entry / before) } ?: mark
@@ -87,7 +90,17 @@ internal fun Ticket.withType(type: OrderType, price: Double): Ticket {
     )
 }
 
-/** Geprüftes Auftragsblatt. [request] ist null, solange etwas fehlt oder nicht stimmt. */
+/** Der Stop-Loss lag hinter dem letzten Auftrag. Bei einem einzelnen gilt derselbe Abstand ab dem Kurs. */
+private fun Ticket.withoutScaled(scaled: ScaledOrder, price: Double): Ticket {
+    val last = NumberFormat.parsePrice(scaled.to)
+    val distance = NumberFormat.parsePrice(stopLoss)?.let { stop -> last?.let { abs(it - stop) } }
+    return copy(
+        scaled = null,
+        stopLoss = if (distance == null) stopLoss else NumberFormat.price(price - direction.sign * distance),
+    )
+}
+
+/** Geprüftes Auftragsblatt. */
 data class TicketCheck(
     val entry: Double?,
     val stopLoss: Double?,
@@ -114,25 +127,23 @@ data class TicketCheck(
     val fee: Double,
     /** Funding pro Tag, negativ wenn es Geld einbringt. */
     val funding: Double,
-    val request: OrderRequest?,
-)
+    /** Leer, solange etwas fehlt oder nicht stimmt. Mehrere sind es nur bei einer Scaled Order. */
+    val requests: List<OrderRequest>,
+    val legs: List<ScaledLeg> = emptyList(),
+) {
+    val request: OrderRequest? get() = requests.singleOrNull()
+}
 
 /** Rechnet das Blatt beim Kurs [price] durch. [rate] ist der Wert eines Dollars in der Währung des Kontos. */
 fun Ticket.check(ledger: Ledger, price: Double, rate: Double = 1.0): TicketCheck {
+    scaled?.let { return checkScaled(it, ledger, price, rate) }
     val triggerPrice = NumberFormat.parsePrice(trigger)?.takeIf { it > 0 }
     val entry = if (type == OrderType.MARKET) price else triggerPrice
     val stop = NumberFormat.parsePrice(stopLoss)
     val target = NumberFormat.parsePrice(takeProfit)
     val liquidation = entry?.let { liquidationPrice(direction, it, leverage) }
 
-    val entryError = when {
-        entry == null -> R.string.price_error
-        isTriggerValid(type, direction, entry, price) -> null
-        type == OrderType.LIMIT && direction == Direction.LONG -> R.string.limit_error_long
-        type == OrderType.LIMIT -> R.string.limit_error_short
-        direction == Direction.LONG -> R.string.stop_order_error_long
-        else -> R.string.stop_order_error_short
-    }
+    val entryError = triggerError(type, direction, entry, price)
     val stopError = if (stopLoss.isBlank()) null else markError(stop, entry, liquidation, isStop = true)
     val targetError = if (takeProfit.isBlank()) null else markError(target, entry, liquidation, isStop = false)
 
@@ -186,7 +197,7 @@ fun Ticket.check(ledger: Ledger, price: Double, rate: Double = 1.0): TicketCheck
         },
         fee = 2 * quantity * (entry ?: 0.0) * FEE_RATE * rate,
         funding = fundingPerDay(direction, leverage, quantity, entry ?: 0.0) * rate,
-        request = request.takeIf { isComplete },
+        requests = if (isComplete) listOf(request) else emptyList(),
     )
 }
 

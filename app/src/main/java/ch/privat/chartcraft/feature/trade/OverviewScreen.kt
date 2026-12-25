@@ -272,8 +272,8 @@ private fun AccountCard(kind: AccountKind, ledger: Ledger, state: TradeUiState, 
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        ledger.open.take(SHOWN_POSITIONS).forEach { PositionLine(it, price, ledger.currency) }
-        val hidden = ledger.open.size - SHOWN_POSITIONS
+        ledger.running.take(SHOWN_POSITIONS).forEach { PositionLine(it, price, ledger.currency) }
+        val hidden = ledger.running.size - SHOWN_POSITIONS
         if (hidden > 0) CardText(stringResource(R.string.overview_more_positions, hidden))
         val waiting = ledger.pending.size
         if (waiting > 0) CardText(pluralStringResource(R.plurals.order_count, waiting, waiting))

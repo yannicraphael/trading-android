@@ -69,17 +69,25 @@ class AccountRepository(
         positions.filter { it.isExercise }.associateBy { it.id }
     }
 
-    /** Speichert den Auftrag beim Kurs [price] und gibt seine ID zurück. null, wenn er ungültig ist oder das Geld fehlt. */
+    /**
+     * Speichert den Auftrag beim Kurs [price] und gibt seine ID zurück, mehrere zusammen als Scaled Order. null, wenn einer
+     * ungültig ist oder das Geld fehlt.
+     */
     suspend fun place(
         ledger: Ledger,
-        request: OrderRequest,
+        requests: List<OrderRequest>,
         price: Double,
         at: Long = now(),
         replayId: String? = null,
         rate: Double? = null,
     ): String? {
         val id = newId()
-        val change = ledger.place(request, price, at, id, replayId, rate) ?: return null
+        val single = requests.singleOrNull()
+        val change = if (single != null) {
+            ledger.place(single, price, at, id, replayId, rate)
+        } else {
+            ledger.placeScaled(requests, price, at, id, replayId, rate)
+        } ?: return null
         save(ledger, change)
         return id
     }

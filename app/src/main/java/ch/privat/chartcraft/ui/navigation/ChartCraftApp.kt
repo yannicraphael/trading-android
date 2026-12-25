@@ -149,7 +149,6 @@ fun ChartCraftApp(
             TradeRoot(
                 settings = settings,
                 onOpenChapter = { navigator.open(ChapterRoute(it, AppTab.CHART)) },
-                onOpenAccount = { navigator.openIn(AppTab.OVERVIEW, AccountRoute) },
                 onOpenJournal = { navigator.open(JournalRoute(it, AppTab.CHART)) },
                 onOpenSettings = { navigator.open(SettingsRoute(AppTab.CHART)) },
                 onOpenReview = { navigator.open(ReplayReviewRoute) },

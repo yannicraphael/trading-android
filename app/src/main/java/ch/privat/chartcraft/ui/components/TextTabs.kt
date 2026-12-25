@@ -45,6 +45,8 @@ fun <T> TextTabs(
     hasTrack: Boolean = equalWidth,
     trackColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     isEnabled: (T) -> Boolean = { true },
+    /** Zeichen vor dem Text, in dessen Farbe. */
+    icon: (@Composable (T, Color) -> Unit)? = null,
 ) {
     val shape = MaterialTheme.shapes.medium
     Row(
@@ -66,6 +68,7 @@ fun <T> TextTabs(
                 },
                 padding = if (equalWidth) Spacing.xs else Spacing.m,
                 modifier = if (equalWidth) Modifier.weight(1f) else Modifier,
+                icon = icon?.let { draw -> { color -> draw(option, color) } },
                 onClick = { onSelect(option) },
             )
         }
@@ -82,6 +85,7 @@ internal fun TextTab(
     enabled: Boolean = true,
     padding: Dp = Spacing.m,
     background: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    icon: (@Composable (Color) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val color = when {
@@ -105,13 +109,10 @@ internal fun TextTab(
         contentAlignment = Alignment.Center,
     ) {
         LimitedFontScale {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                color = color,
-                maxLines = 1,
-                modifier = Modifier.padding(horizontal = padding),
-            )
+            Row(Modifier.padding(horizontal = padding), verticalAlignment = Alignment.CenterVertically) {
+                icon?.invoke(color)
+                Text(text, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
+            }
         }
     }
 }

@@ -136,7 +136,10 @@ fun JournalRoot(positionId: String, onBack: () -> Unit, viewModel: TradeViewMode
         positionId = positionId,
         series = series,
         onRetryChart = { attempt++ },
-        onSave = { viewModel.saveNote(positionId, it) },
+        onSave = { entry ->
+            val noteId = state.trade(positionId)?.let { (kind, trade) -> state.ledgerOf(kind)?.noteId(trade) } ?: positionId
+            viewModel.saveNote(noteId, entry)
+        },
         onDismissNotice = viewModel::dismissNotice,
         onBack = onBack,
     )
@@ -195,7 +198,7 @@ fun JournalScreen(
                 }
             }
             LeverageComparison(position, ledger.currency)
-            EntryFields(positionId, ledger.journal[positionId] ?: JournalEntry(), position.isOpen, onSave)
+            EntryFields(positionId, ledger.noteOf(position) ?: JournalEntry(), position.isOpen, onSave)
         }
     }
 }
