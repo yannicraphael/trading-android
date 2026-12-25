@@ -20,21 +20,26 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
@@ -144,11 +149,18 @@ internal fun IndicatorOptions(
 /** Zahl zum Tippen, mit Knöpfen für kleine Schritte. Ein Wert ausserhalb der Grenzen gilt nicht. */
 @Composable
 private fun NumberField(field: IndicatorField, label: String, value: Double, onChange: (Double) -> Unit) {
-    var text by rememberSaveable { mutableStateOf(NumberFormat.plain(value)) }
-    val isValid = NumberFormat.parseNumber(text)?.let { it in field.min..field.max } == true
+    var input by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(NumberFormat.plain(value)))
+    }
+    var isFocused by remember { mutableStateOf(false) }
+    // Beim Antippen ist die alte Zahl markiert, damit das Tippen sie ersetzt.
+    LaunchedEffect(isFocused) {
+        if (isFocused) input = input.copy(selection = TextRange(0, input.text.length))
+    }
+    val isValid = NumberFormat.parseNumber(input.text)?.let { it in field.min..field.max } == true
     val step = { direction: Int ->
         val next = field.stepped(value, direction)
-        text = NumberFormat.plain(next)
+        input = TextFieldValue(NumberFormat.plain(next))
         onChange(next)
     }
     val fontScale = LocalDensity.current.fontScale
@@ -162,14 +174,15 @@ private fun NumberField(field: IndicatorField, label: String, value: Double, onC
                 Icon(painterResource(R.drawable.ic_minus), stringResource(R.string.field_less, label))
             }
             OutlinedTextField(
-                value = text,
+                value = input,
                 onValueChange = { typed ->
-                    text = typed
-                    val number = NumberFormat.parseNumber(typed)
+                    input = typed
+                    val number = NumberFormat.parseNumber(typed.text)
                     if (number != null && number in field.min..field.max) onChange(field.rounded(number))
                 },
                 modifier = Modifier
                     .width(FieldWidth * fontScale.coerceAtLeast(1f))
+                    .onFocusChanged { isFocused = it.isFocused }
                     .semantics { contentDescription = label },
                 textStyle = ChartCraftTheme.numbers.medium.copy(textAlign = TextAlign.Center),
                 isError = !isValid,

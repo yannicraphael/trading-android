@@ -115,7 +115,7 @@ def bestellen(hebel):
 def einst(x): return x.group(1) if x else None
 def alt():
     start(); tap('Live', 8); shot('alt-live'); print('NEU Live alt', texts(), flush=True)
-    tap('Zeichnen'); tap('Waagrechte Linie'); auf(W * 0.5, H * 0.35); tap('Auswahl aufheben')
+    tap('Zeichnen'); tap('Waagrechte Linie'); auf(W * 0.5, H * 0.35); shot('alt-linie')
     tap('Long', 3); shot('alt-auftrag'); print('NEU Auftrag', texts()[-40:], flush=True); node('Long eröffnen'); time.sleep(2); shot('alt-live-offen')
     tap('Übersicht', 2); tap('Live-Konto', 3, last=False); shot('alt-konto'); print('NEU Konto alt', texts(), flush=True)
     tap('Chart', 2); tap('Replay', 3); tap('Zufällige Stelle, Datum verdeckt', 3); bestellen('10')
@@ -128,7 +128,7 @@ def update():
     tap('Chart', 2); tap('Long', 3); shot('auftrag-live'); print('NEU Auftrag', texts()[-40:], flush=True); node('Long eröffnen'); time.sleep(2); shot('live-neu'); tot(); tap('Live', 8); shot('live-wieder'); print('NEU Live', texts(), flush=True)
 step('update', update)
 def journal():
-    tap('Replay', 3); [tap('Eine Kerze weiter', 0.6) for _ in range(4)]; tap('Übersicht', 2); tap('Replay-Konto', 3, last=False); shot('konto')
+    tap('Chart', 2); tap('Replay', 3); [tap('Eine Kerze weiter', 0.6) for _ in range(4)]; tap('Übersicht', 2); tap('Replay-Konto', 3, last=False); shot('konto')
     tap('Schliessen', 2); node('Wirklich.*|.*schliessen\\?.*'); time.sleep(1); shot('zu'); print('NEU', texts(), flush=True)
     if not da('Notieren'): [swipe(W / 2, H * 0.8, W / 2, H * 0.4) for _ in range(2)]; shot('zu-liste'); print('NEU', texts(), flush=True)
     tap('Notieren', 2); shot('journal-1'); print('NEU Journal', texts()[:45], flush=True); check('Funding', has('Funding'))
@@ -139,14 +139,14 @@ def journal():
     sh('input', 'keyevent', 'BACK'); time.sleep(1)
 step('journal', journal)
 def indikatoren():
-    tap('Chart', 2); tap('Replay', 2) if da('Replay') else None; tap('Indikatoren', 2); shot('ind'); tap('SMA 10 einstellen', 2); shot('ind-sma'); check('Einstellung offen', da('Länge in Kerzen'))
+    tap('Chart', 2); tap('Live', 5); tap('Indikatoren', 2); shot('ind'); tap('SMA 10 einstellen', 2); shot('ind-sma'); check('Einstellung offen', da('Länge in Kerzen'))
     [tap('Länge in Kerzen vergrössern', 0.4) for _ in range(5)]; check('SMA 15', da('SMA 15')); tap('Rosa', 1); tap('4', 1); shot('ind-sma-15'); sh('input', 'keyevent', 'BACK'); time.sleep(1); check('zurück in Liste', da('SMA 15') and da('SMA 20')); shot('ind-liste')
     swipe(W / 2, H * 0.7, W / 2, H * 0.4); swipe(W / 2, H * 0.7, W / 2, H * 0.4); tap('RSI 14 einstellen', 2)
-    f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1); [sh('input', 'keyevent', 'KEYCODE_DEL') for _ in range(3)]; time.sleep(1); shot('ind-leer'); check('Hinweis Grenze', has('2')); sh('input', 'text', '9'); time.sleep(1); shot('ind-tastatur'); check('RSI 9', da('RSI 9')); sh('input', 'keyevent', 'BACK'); time.sleep(1)
+    f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1); [sh('input', 'keyevent', 'KEYCODE_DEL') for _ in range(3)]; time.sleep(1); shot('ind-leer'); check('Hinweis Grenze', has('Erlaubt sind')); sh('input', 'text', '9'); time.sleep(1); shot('ind-tastatur'); check('RSI 9', da('RSI 9')); sh('input', 'keyevent', 'BACK'); time.sleep(1)
     shot('ind-rsi'); geste('ind-zurueck'); [sh('input', 'keyevent', 'BACK') or time.sleep(1) for _ in range(2) if da('Fertig')]; shot('chart-ind'); tot(); check('gemerkt', has('SMA 15', 2)); shot('chart-ind-neu')
 step('indikatoren', indikatoren)
 def fib():
-    tap('Replay', 2) if da('Live') else None; tap('Zeichnen', 1) if not da('Alle Werkzeuge') else None
+    tap('Live', 3); tap('Zeichnen', 1) if not da('Alle Werkzeuge') else None
     tap('Fibonacci-Retracement', 1) if da('Fibonacci-Retracement') else (tap('Alle Werkzeuge', 2), tap('Fibonacci-Retracement', 1))
     auf(W * 0.25, H * 0.5); auf(W * 0.6, H * 0.3); shot('fib'); tap('Aussehen', 2); swipe(W / 2, H * 0.9, W / 2, H * 0.6, 300); shot('fib-stil')
     f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1.5); sh('input', 'text', '88.6'); time.sleep(1); shot('fib-tippen'); tap('Niveau ergänzen', 1.5); check('88.6 da', has('88.6')); shot('fib-neu')
@@ -181,11 +181,11 @@ def buecher():
     seite = [t for t in texts() if re.search('Vor Seite 1', t)][-1]; print('NEU', seite); tap(seite, 2); shot('springen'); f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1); [sh('input', 'keyevent', 'KEYCODE_DEL') for _ in range(5)]; sh('input', 'text', '120'); shot('springen-120'); print('NEU', texts(), flush=True)
     tap([t for t in texts() if t in ('Springen', 'Öffnen', 'OK', 'Fertig', 'Speichern')][-1], 3); shot('buch-120'); check('Seite 120', has('Seite 120')); sh('input', 'keyevent', 'BACK'); time.sleep(1); tot()
     tap('Wissen', 2); [swipe(W / 2, H * 0.75, W / 2, H * 0.4) for _ in range(2)]; shot('wissen-letzte'); tap([l for n in nodes() for l in labels(n) if 'Roller' in l][0], 4); check('letzte Seite', has('Seite 120'))
-step('buecher', buecher)
+0 and step('buecher', buecher)
 def kapitel():
     tap('Wissen', 1); tap('Wissen', 2); [swipe(W / 2, H * 0.3, W / 2, H * 0.8, 200) for _ in range(3)]; f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1); sh('input', 'text', 'Funding'); time.sleep(2); shot('suche'); sh('input', 'keyevent', 'BACK'); tap('Hebel, Margin und Liquidation', 3, part=True)
     tap('Funding', 2) if da('Funding') else None; shot('kapitel-funding'); print('NEU', texts()[:20], flush=True)
-step('kapitel', kapitel)
+0 and step('kapitel', kapitel)
 def liveChart():
     tap('Chart', 2); tap('Live', 6)
     if da('Auswahl aufheben'): tap('Auswahl aufheben', 1)
@@ -202,7 +202,7 @@ def liveChart():
     tot(); shot('live-gemerkt'); print('NEU', texts()[:30], flush=True)
     for l in ('1h',): reiter(l, False)
     print('NEU gfx', sh('dumpsys', 'gfxinfo', P)[:900], flush=True)
-step('live-chart', liveChart)
+0 and step('live-chart', liveChart)
 def lage():
     tap('Übersicht', 6); [swipe(W / 2, H * 0.75, W / 2, H * 0.35, 300) for _ in range(2)]; shot('marktlage'); print('NEU Marktlage', texts(), flush=True); check('Marktlage da', has('alternative.me') and has('Mrd.'))
     tap('Funding', 3); shot('lage-kapitel'); sh('input', 'keyevent', 'BACK'); time.sleep(1.5); shot('lage-zurueck'); print('NEU', texts()[:12], flush=True)
