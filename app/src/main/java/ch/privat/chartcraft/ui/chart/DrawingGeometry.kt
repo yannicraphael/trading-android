@@ -58,14 +58,16 @@ internal fun Plot.channel(channel: Drawing.Channel): List<Segment> {
 internal fun box(a: Offset, b: Offset) = Rect(min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y))
 
 /** Alle sichtbaren Linien einer Zeichnung, an denen man sie antippen kann. */
-private fun Plot.segments(drawing: Drawing, look: DrawingLook?): List<Segment> {
+internal fun Plot.segments(drawing: Drawing, look: DrawingLook?): List<Segment> {
     val points = drawing.points.map(::point)
     return when (drawing) {
         is Drawing.HorizontalLine -> listOf(level(drawing.price))
         is Drawing.Ray -> listOf(ray(points[0], points[1]))
         is Drawing.Channel -> channel(drawing)
         is Drawing.TrendLine -> listOf(trendLine(drawing, look?.style?.extension ?: LineExtension.NONE))
-        is Drawing.Rectangle, is Drawing.Measure -> listOf(Segment(points[0], points[1]))
+        is Drawing.Rectangle, is Drawing.Measure -> with(box(points[0], points[1])) {
+            listOf(topLeft, topRight, bottomRight, bottomLeft, topLeft).zipWithNext(::Segment)
+        }
         is Drawing.Zone, is Drawing.Mark -> emptyList()
         else -> points.zipWithNext(::Segment) + drawing.shownLevels(look).map { level(it.price, levelStart(drawing)) }
     }

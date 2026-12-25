@@ -40,6 +40,8 @@ private val TimeAxisHeight = 18.dp
 private val TimeLabelDistance = 72.dp
 private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
+/** Abstand eines Textes über seiner Linie. */
+private val LabelGap = 12.dp
 private const val ZONE_ALPHA = 0.18f
 private const val VOLUME_PERCENTILE = 0.95f
 private const val VOLUME_HEADROOM = 1.5f
@@ -345,7 +347,7 @@ internal fun DrawScope.drawDrawing(
             val line = plot.trendLine(drawing, look?.style?.extension ?: LineExtension.NONE)
             drawSegment(line, pen)
             val middle = (plot.point(drawing.a) + plot.point(drawing.b)) / 2f
-            label(drawing.b.price, middle.x, middle.y, 0.5f)
+            label(drawing.b.price, middle.x, middle.y - LabelGap.toPx(), 0.5f)
         }
         is Drawing.HorizontalLine -> {
             drawSegment(plot.level(drawing.price), pen)
@@ -354,7 +356,7 @@ internal fun DrawScope.drawDrawing(
         is Drawing.Ray -> {
             drawSegment(plot.ray(plot.point(drawing.a), plot.point(drawing.b)), pen)
             val middle = (plot.point(drawing.a) + plot.point(drawing.b)) / 2f
-            label(drawing.b.price, middle.x, middle.y, 0.5f)
+            label(drawing.b.price, middle.x, middle.y - LabelGap.toPx(), 0.5f)
         }
         is Drawing.Rectangle -> {
             val box = box(plot.point(drawing.a), plot.point(drawing.b))
@@ -489,7 +491,9 @@ private fun DrawScope.drawFibLevels(
         val ratio = NumberFormat.fibLevel(level.ratio)
         val text = if (data.isWorkspace) "$ratio  ${NumberFormat.price(level.price)}" else ratio
         val color = pens.getValue(level.sourceId).color
-        drawLabel(text, starts.getValue(level.sourceId), plot.y(level.price), color, style, measurer, 0f)
+        // Rechts ist im Arbeits-Chart freier Platz, links lägen die Beschriftungen auf den Kerzen.
+        val (x, align) = if (data.isWorkspace) plot.area.right to 1f else 0f to 0f
+        drawLabel(text, x, plot.y(level.price), color, style, measurer, align)
     }
 }
 

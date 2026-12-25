@@ -16,6 +16,8 @@ import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.NumberFormat
 
 private val HandleRadius = 6.dp
+private val HaloWidth = 10.dp
+private const val HALO_ALPHA = 0.25f
 private val LoupeRadius = 56.dp
 
 /** Mitte der Lupe über dem Finger. */
@@ -46,9 +48,9 @@ internal fun DrawScope.drawTouchLayer(
     }
     set.forEach { drawHandle(plot.point(it), style) }
     val selected = drawings.find { it.id == editor.selectedId } ?: return@clipRect
-    // Etwas stärker als sonst. Eine gesperrte Zeichnung zeigt ihre Griffe grau, weil sie sich nicht ziehen lassen.
-    val look = looks[selected.id] ?: DrawingLook()
-    drawDrawing(selected, look.copy(look.style.copy(width = look.style.width + 1, fill = 0)), plot, style, measurer)
+    // Ein heller Saum hebt die Auswahl hervor. Gesperrt sind die Griffe grau, weil sie sich nicht ziehen lassen.
+    val halo = style.colors.primary.copy(alpha = HALO_ALPHA)
+    plot.segments(selected, looks[selected.id]).forEach { drawLine(halo, it.from, it.to, HaloWidth.toPx()) }
     plot.handles(selected).forEach { drawHandle(it, style, isLocked = editor.isLocked) }
 }
 
