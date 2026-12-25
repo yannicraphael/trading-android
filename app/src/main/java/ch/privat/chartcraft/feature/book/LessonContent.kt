@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.books.startPages
@@ -33,6 +35,9 @@ import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private const val TABULAR_NUMBERS = "tnum"
+
+/** Schmale Spalten trennen lange Wörter nach deutschen Regeln, unabhängig von der Sprache des Geräts. */
+private val ContentLocale = LocaleList("de-CH")
 private val MarkerWidth = 20.dp
 private val SketchWidth = 108.dp
 private val SketchHeight = 104.dp
@@ -125,14 +130,18 @@ private fun TableRow(cells: List<String>, style: TextStyle) {
         cells.forEach { cell ->
             Text(
                 text = cell,
-                style = style.copy(fontFeatureSettings = TABULAR_NUMBERS),
+                style = style.copy(
+                    fontFeatureSettings = TABULAR_NUMBERS,
+                    hyphens = Hyphens.Auto,
+                    localeList = ContentLocale,
+                ),
                 modifier = Modifier.weight(1f),
             )
         }
     }
 }
 
-/** Wo sich das Thema in den drei Büchern nachlesen lässt. Bei [connected] Büchern öffnet jede Seitenangabe das PDF. */
+/** Wo sich das Thema in den drei Büchern nachlesen lässt, oder der Hinweis, dass es dort nicht vorkommt. Bei [connected] Büchern öffnet jede Seitenangabe das PDF. */
 @Composable
 internal fun Sources(
     sources: List<BookSource>,
@@ -142,6 +151,14 @@ internal fun Sources(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         SectionTitle(stringResource(R.string.lesson_sources))
+        if (sources.isEmpty()) {
+            Text(
+                text = stringResource(R.string.lesson_no_sources),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            return@Column
+        }
         sources.forEach { source ->
             Text(
                 text = stringResource(R.string.lesson_source, stringResource(source.book.titleRes), source.pages),

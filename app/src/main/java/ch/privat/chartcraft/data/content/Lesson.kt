@@ -4,7 +4,10 @@ import ch.privat.chartcraft.domain.CandleShape
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Ausführlicher Text zu einer Regelkarte, in eigenen Worten. [sources] nennt die Buchseiten zum Nachlesen. */
+/**
+ * Ausführlicher Text zu einer Regelkarte, in eigenen Worten. [sources] nennt die Buchseiten zum Nachlesen und ist leer,
+ * wenn keines der drei Bücher das Thema behandelt.
+ */
 @Serializable
 data class Lesson(val sections: List<LessonSection>, val sources: List<BookSource>) {
     /** Zeigt der Text denselben Kursverlauf schon selbst? Dann steht er nicht zweimal im Kapitel. */
