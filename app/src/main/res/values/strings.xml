@@ -57,6 +57,7 @@
     <string name="source_name_bitpanda">Bitpanda</string>
     <string name="source_name_coingecko">CoinGecko</string>
     <string name="books_connected">%1$d von %2$d</string>
+    <string name="backup_due">Deine Trades liegen nur auf diesem Handy, und die letzte Sicherung ist mehr als 30 Tage her.</string>
     <string name="backup_none">Noch keine</string>
     <string name="key_remove_title">Schlüssel entfernen?</string>
     <string name="key_remove_text">Die Kurse kommen dann wieder von CoinGecko, und live gibt es keinen Hebel mehr. Für Bitpanda musst du den Schlüssel neu eingeben.</string>
@@ -249,7 +250,7 @@
     <string name="pdf_error">Das PDF lässt sich nicht mehr öffnen. Vielleicht wurde die Datei verschoben. Wähle sie in den Einstellungen neu aus.</string>
     <string name="pdf_open">S. %1$s öffnen</string>
     <string name="pdf_page">Seite %1$d</string>
-    <string name="pdf_page_check">Seite %1$d. Stimmt nicht?</string>
+    <string name="pdf_connect">Eigenes PDF verbinden</string>
     <string name="pdf_previous">Vorherige Seite</string>
     <string name="pdf_next">Nächste Seite</string>
     <string name="pdf_correct_title">Seitenzahl korrigieren</string>

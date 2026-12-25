@@ -73,6 +73,7 @@ fun ChapterRoot(
     onBack: () -> Unit,
     onOpenChapter: (String) -> Unit,
     onOpenPage: (SourceBook, page: Int) -> Unit,
+    onConnectBooks: () -> Unit,
     viewModel: BookViewModel = viewModel(factory = BookViewModel.Factory),
 ) {
     val book by viewModel.book.collectAsStateWithLifecycle()
@@ -83,6 +84,7 @@ fun ChapterRoot(
         onLeave = { settings.setReading(Reading(chapterId, it)) },
         connected = connected,
         onOpenPage = onOpenPage,
+        onConnectBooks = onConnectBooks,
         state = book.map { all -> all.chapter(chapterId)?.let { OpenChapter(it, all.before(it), all.after(it)) } },
         onBack = onBack,
         onOpenChapter = onOpenChapter,
@@ -96,6 +98,7 @@ fun ChapterScreen(
     state: LoadState<OpenChapter?>,
     connected: Set<SourceBook>,
     onOpenPage: (SourceBook, page: Int) -> Unit,
+    onConnectBooks: () -> Unit,
     onBack: () -> Unit,
     onOpenChapter: (String) -> Unit,
     onRetry: () -> Unit,
@@ -125,7 +128,7 @@ fun ChapterScreen(
                     val marks = remember { SectionMarks() }
                     Column {
                         if (open.chapter.card.lesson != null) SectionBar(marks, scroll)
-                        ChapterContent(open, connected, scroll, marks, onOpenPage, onOpenChapter)
+                        ChapterContent(open, connected, scroll, marks, onOpenPage, onConnectBooks, onOpenChapter)
                     }
                 }
             }
@@ -140,6 +143,7 @@ private fun ChapterContent(
     scroll: ScrollState,
     marks: SectionMarks,
     onOpenPage: (SourceBook, page: Int) -> Unit,
+    onConnectBooks: () -> Unit,
     onOpenChapter: (String) -> Unit,
 ) {
     val card = open.chapter.card
@@ -162,7 +166,7 @@ private fun ChapterContent(
         if (open.chapter.questions.isNotEmpty()) {
             Box(marks.mark(stringResource(R.string.quiz_title))) { ChapterQuiz(open.chapter.questions) }
         }
-        card.lesson?.let { Sources(it.sources, connected, onOpenPage) }
+        card.lesson?.let { Sources(it.sources, connected, onOpenPage, onConnectBooks) }
         PageTurner(open, onOpenChapter)
     }
 }

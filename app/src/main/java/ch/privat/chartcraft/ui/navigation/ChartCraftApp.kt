@@ -101,6 +101,7 @@ fun ChartCraftApp(
                 onBack = navigator::goBack,
                 onOpenChapter = { navigator.replace(ChapterRoute(it, route.tab)) },
                 onOpenPage = { book, page -> navigator.open(PdfRoute(book, page, route.tab)) },
+                onConnectBooks = { navigator.open(SettingsRoute(route.tab, SettingsPage.BOOKS)) },
             )
         }
         entry<PdfRoute> { route -> PdfRoot(route.book, route.page, onBack = navigator::goBack) }
@@ -130,6 +131,7 @@ fun ChartCraftApp(
                 onOpenChart = { navigator.openRoot(AppTab.CHART) },
                 onOpenChapter = { navigator.openIn(AppTab.KNOWLEDGE, ChapterRoute(it)) },
                 onOpenSettings = { navigator.open(SettingsRoute(AppTab.OVERVIEW)) },
+                onOpenBackup = { navigator.open(SettingsRoute(AppTab.OVERVIEW, SettingsPage.BACKUP)) },
                 tradeViewModel = tradeViewModel,
             )
         }

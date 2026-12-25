@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.trade
 
+import ch.privat.chartcraft.data.user.backup.LastBackup
 import ch.privat.chartcraft.domain.Magnet
 import android.database.SQLException
 import android.util.Log
@@ -96,6 +97,7 @@ class TradeViewModel(
     private val settings: AccountSettings,
     private val chartSettings: SimulatorSettings,
     private val appSettings: AppSettings,
+    private val lastBackup: LastBackup,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -214,6 +216,13 @@ class TradeViewModel(
                 delay(if (market.source.value == MarketSource.BITPANDA) BITPANDA_PAUSE_MS else COINGECKO_PAUSE_MS)
             }
         }
+    }
+
+    fun checkBackup() = _state.update { it.copy(isBackupDue = lastBackup.isDue(now())) }
+
+    fun remindOfBackupLater() {
+        lastBackup.remindLater(now())
+        _state.update { it.copy(isBackupDue = false) }
     }
 
     fun selectRange(range: ChartRange) {
@@ -886,6 +895,7 @@ class TradeViewModel(
                     container.accountSettings,
                     container.simulatorSettings,
                     container.appSettings,
+                    container.lastBackup,
                 )
             }
         }

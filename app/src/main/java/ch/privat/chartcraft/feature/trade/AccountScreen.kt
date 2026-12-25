@@ -1,9 +1,9 @@
 package ch.privat.chartcraft.feature.trade
 
+import ch.privat.chartcraft.ui.components.MoreMenu
 import ch.privat.chartcraft.data.user.AppSettings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,10 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -214,7 +211,8 @@ private fun Balance(ledger: Ledger, price: Double?, actions: AccountActions) {
                 NumberText(NumberFormat.money(equity, currency), style = ChartCraftTheme.numbers.large)
                 MoneyChange(equity - ledger.capital, currency)
             }
-            MoreMenu(onRestart = { showRestart = true })
+            // Zurücksetzen braucht man selten, darum steht es nicht neben dem Aufladen.
+            MoreMenu(stringResource(R.string.restart_open)) { showRestart = true }
         }
         ValueGrid(
             { Value(R.string.account_capital) { Compact(NumberFormat.money(ledger.capital, currency)) } },
@@ -242,26 +240,6 @@ private fun Balance(ledger: Ledger, price: Double?, actions: AccountActions) {
             },
             onDismiss = { showRestart = false },
         )
-    }
-}
-
-/** Zurücksetzen braucht man selten, darum steht es nicht neben dem Aufladen. */
-@Composable
-private fun MoreMenu(onRestart: () -> Unit) {
-    var isOpen by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { isOpen = true }) {
-            Icon(painterResource(R.drawable.ic_more), stringResource(R.string.account_more))
-        }
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.restart_open)) },
-                onClick = {
-                    isOpen = false
-                    onRestart()
-                },
-            )
-        }
     }
 }
 

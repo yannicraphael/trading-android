@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.trade
 
+import androidx.compose.material3.IconButton
 import ch.privat.chartcraft.data.user.resultAt
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -81,6 +82,8 @@ class OverviewActions(
     val onRetryPrice: () -> Unit,
     val onDismissNotice: () -> Unit,
     val onOpenSettings: () -> Unit,
+    val onOpenBackup: () -> Unit,
+    val onBackupLater: () -> Unit,
 )
 
 @Composable
@@ -90,13 +93,17 @@ fun OverviewRoot(
     onOpenChart: () -> Unit,
     onOpenChapter: (chapterId: String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenBackup: () -> Unit,
     tradeViewModel: TradeViewModel,
     bookViewModel: BookViewModel = viewModel(factory = BookViewModel.Factory),
 ) {
     val state by tradeViewModel.state.collectAsStateWithLifecycle()
     val book by bookViewModel.book.collectAsStateWithLifecycle()
     val reading by settings.reading.collectAsStateWithLifecycle()
-    LaunchedEffect(tradeViewModel) { tradeViewModel.prepareReplay() }
+    LaunchedEffect(tradeViewModel) {
+        tradeViewModel.prepareReplay()
+        tradeViewModel.checkBackup()
+    }
     LifecycleStartEffect(tradeViewModel) {
         tradeViewModel.watch()
         onStopOrDispose { tradeViewModel.unwatch() }
@@ -120,6 +127,8 @@ fun OverviewRoot(
             onRetryPrice = tradeViewModel::retryPrice,
             onDismissNotice = tradeViewModel::dismissNotice,
             onOpenSettings = onOpenSettings,
+            onOpenBackup = onOpenBackup,
+            onBackupLater = tradeViewModel::remindOfBackupLater,
         ),
     )
 }
@@ -137,6 +146,7 @@ fun OverviewScreen(state: TradeUiState, chapter: Chapter?, actions: OverviewActi
                 .padding(horizontal = Spacing.l, vertical = Spacing.s),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
+            if (state.needsBackup) BackupReminder(actions)
             PriceCard(state.live) { actions.onOpenChart(AccountKind.LIVE) }
             StateContainer(
                 state = state.ledgers,
@@ -167,6 +177,22 @@ fun OverviewScreen(state: TradeUiState, chapter: Chapter?, actions: OverviewActi
             }
         }
     }
+}
+
+/** Die Trades liegen nur auf diesem Handy. Mit dem Kreuz kommt der Hinweis erst in 30 Tagen wieder. */
+@Composable
+private fun BackupReminder(actions: OverviewActions) = Card {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(R.string.backup_due),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        IconButton(onClick = actions.onBackupLater) {
+            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.dismiss))
+        }
+    }
+    TonalButton(stringResource(R.string.backup_export), actions.onOpenBackup)
 }
 
 /** Der Kurs, wie ihn der Live-Chart zuletzt gezeigt hat, mit seinem Verlauf. */

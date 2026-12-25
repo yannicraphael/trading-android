@@ -61,7 +61,13 @@ data class TradeUiState(
     val ticket: Ticket? = null,
     val edit: PositionEdit? = null,
     val notice: TradeNotice? = null,
+    /** Die letzte Sicherung liegt lange zurück. */
+    val isBackupDue: Boolean = false,
 ) {
+    /** Ohne Trades gibt es nichts, was eine Sicherung bräuchte. */
+    val needsBackup: Boolean
+        get() = isBackupDue && (ledgers as? LoadState.Ready)?.data.orEmpty().values.any { it.positions.isNotEmpty() }
+
     /** Zeichnungen gehören zu einem Chart. Ihr Verlauf darf nicht in den nächsten übergehen. */
     internal fun withoutDrawings() =
         copy(drawings = emptyList(), sketch = null, selectedDrawing = null, history = DrawingHistory())
