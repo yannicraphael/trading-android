@@ -79,7 +79,7 @@ class SimRepositoryTest {
     @Test
     fun zeichnungenBleibenInDerReihenfolgeErhalten() = runBlocking {
         val id = repository.start("uebung-01", 60).session.id
-        val points = listOf(Anchor(1, 90.0), Anchor(9, 100.0), Anchor(12, 95.0))
+        val points = listOf(Anchor(1, 90.0), Anchor(9, 100.0), Anchor(12, 85.0))
         val drawings = DrawingTool.entries.map { checkNotNull(repository.draw(id, it, points.take(it.points))) }
         assertEquals(drawings, repository.drawings(id))
         repository.removeDrawing(drawings.last().id)
