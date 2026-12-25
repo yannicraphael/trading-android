@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.Book
+import ch.privat.chartcraft.feature.settings.SettingsPage
 import kotlinx.serialization.Serializable
 
 @Serializable
