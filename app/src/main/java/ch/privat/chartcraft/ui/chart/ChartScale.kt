@@ -20,6 +20,9 @@ private const val MAX_FIB_STRETCH = 0.35
 /** Weiter entfernte Marken liegen ausserhalb des Ausschnitts. */
 private const val MAX_LINE_STRETCH = 0.6
 
+/** Ab diesem Verhältnis von Hoch zu Tief zeigt die logarithmische Achse Zehnerpotenzen. */
+private const val DECADES_FROM = 500
+
 /** [logarithmic] setzt gleiche Prozente auf gleiche Abstände, dafür muss [low] über 0 liegen. */
 data class PriceRange(val low: Double, val high: Double, val logarithmic: Boolean = false) {
     val size: Double get() = high - low
@@ -96,6 +99,11 @@ private fun Drawing.anchorPrices(): List<Double> = when (this) {
 
 /** Runde Werte für die Preisachse, höchstens etwa [count]. */
 internal fun axisSteps(range: PriceRange, count: Int): List<Double> {
+    if (range.logarithmic && range.high / range.low > DECADES_FROM) {
+        // Über mehrere Zehnerpotenzen lägen gleiche Beträge oben alle aufeinander.
+        val powers = ceil(log10(range.low)).toInt()..floor(log10(range.high)).toInt()
+        return powers.map { 10.0.pow(it) }
+    }
     val raw = range.size / count
     val magnitude = 10.0.pow(floor(log10(raw)))
     val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).first { it * magnitude >= raw } * magnitude
