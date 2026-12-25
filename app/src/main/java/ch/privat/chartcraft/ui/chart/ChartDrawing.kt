@@ -154,7 +154,8 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
             drawOverlay(indicator, data.indicatorValues.getValue(indicator), shown, plot::x, plot::y, style)
         }
     }
-    drawAxisLabels(plot, style, measurer)
+    val last = if (data.isWorkspace) plot.lastPriceY(data.candles.last()) else null
+    drawAxisLabels(plot, style, measurer, keepFree = last)
     panes.forEachIndexed { index, pane ->
         val height = lowerHeight / panes.size
         val top = bottom - lowerHeight + index * height
@@ -191,8 +192,16 @@ internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bott
     }
 }
 
-internal fun DrawScope.drawAxisLabels(plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
+/** Um [keepFree] steht der aktuelle Kurs. Eine Beschriftung darunter schaute nur halb hervor. */
+internal fun DrawScope.drawAxisLabels(
+    plot: Plot,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+    keepFree: Float? = null,
+) {
+    val height = measurer.measure("0", style.label).size.height
     axisSteps(plot.range, GRID_LINES).forEach { price ->
+        if (keepFree != null && abs(plot.y(price) - keepFree) < height) return@forEach
         val color = style.colors.onSurfaceVariant
         drawLabel(NumberFormat.price(price), size.width, plot.y(price), color, style, measurer, 1f)
     }
@@ -211,10 +220,12 @@ private fun DrawScope.drawTime(
     drawText(layout, color, Offset(left, top + 1.dp.toPx()))
 }
 
+private fun Plot.lastPriceY(candle: Candle): Float = y(candle.close).coerceIn(area.top, area.bottom)
+
 /** Gepunktete Linie und Preis in der Farbe der letzten Kerze. Die Form unterscheidet sie von allen anderen Marken. */
 private fun DrawScope.drawLastPrice(candle: Candle, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
     val trading = style.trading
-    val y = plot.y(candle.close).coerceIn(plot.area.top, plot.area.bottom)
+    val y = plot.lastPriceY(candle)
     val dots = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
     val line = if (candle.isRising) trading.bullish else trading.bearish
     if (candle.close in plot.range.low..plot.range.high) {
