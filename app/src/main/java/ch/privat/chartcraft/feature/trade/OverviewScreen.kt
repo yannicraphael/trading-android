@@ -79,6 +79,7 @@ class OverviewActions(
     val onOpenChapter: (chapterId: String) -> Unit,
     val onRetryLedgers: () -> Unit,
     val onRetryPrice: () -> Unit,
+    val onRetryMood: () -> Unit,
     val onDismissNotice: () -> Unit,
     val onOpenSettings: () -> Unit,
     val onOpenBackup: () -> Unit,
@@ -102,6 +103,7 @@ fun OverviewRoot(
     LaunchedEffect(tradeViewModel) {
         tradeViewModel.prepareReplay()
         tradeViewModel.checkBackup()
+        tradeViewModel.loadMood()
     }
     LifecycleStartEffect(tradeViewModel) {
         tradeViewModel.watch()
@@ -124,6 +126,7 @@ fun OverviewRoot(
             onOpenChapter = onOpenChapter,
             onRetryLedgers = tradeViewModel::loadLedgers,
             onRetryPrice = tradeViewModel::retryPrice,
+            onRetryMood = tradeViewModel::loadMood,
             onDismissNotice = tradeViewModel::dismissNotice,
             onOpenSettings = onOpenSettings,
             onOpenBackup = onOpenBackup,
@@ -164,6 +167,7 @@ fun OverviewScreen(state: TradeUiState, chapter: Chapter?, actions: OverviewActi
                     }
                 }
             }
+            Card { MoodRows(state.mood, actions.onRetryMood, actions.onOpenChapter) }
             if (chapter != null) {
                 Card {
                     CardText(stringResource(R.string.overview_chapter))

@@ -286,3 +286,9 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Aktueller Kurs:** Er kommt weiterhin von Bitpanda oder CoinGecko und bestimmt das Demokonto. Zwischen den Börsen gibt es kleine Unterschiede, darum kann die laufende Kerze um wenige Dollar abweichen.
 - **Veränderung:** Live zählt neu wie im Replay seit dem Schluss des Vortags (UTC).
 - `[VERIFY IN CODE]` Die Nutzungsbedingungen von Bitstamp für Kursdaten waren nicht abrufbar. Vor einer Veröffentlichung der App ausserhalb des eigenen Handys sind sie zu prüfen.
+
+## 2026-12-25: Marktlage in der Übersicht
+
+- **Inhalt:** Stimmung (Angst und Gier), Funding, Open Interest und Bitcoin-Dominanz, jede Zeile führt zu ihrem Kapitel. Bewusst ohne Rot und Grün, weil keiner dieser Werte ein Signal ist.
+- **Quellen:** Stimmung von alternative.me, die übrigen Werte von CoinGecko, beide ohne Schlüssel. Beim Funding zählt der mittlere Satz aller erfassten Börsen, weil einzelne kleine Börsen weit daneben liegen. Fehlt eine Quelle, bleiben die anderen Werte stehen.
+- **Nur live:** Im Replay erscheint die Marktlage nicht. Der Funding-Satz im Demokonto bleibt fest bei 0.01 %.

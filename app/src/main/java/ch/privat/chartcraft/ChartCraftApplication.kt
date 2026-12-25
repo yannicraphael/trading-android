@@ -8,6 +8,7 @@ import ch.privat.chartcraft.data.books.BookFiles
 import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.market.ApiKeyStore
 import ch.privat.chartcraft.data.market.MarketRepository
+import ch.privat.chartcraft.data.market.MoodRepository
 import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
 import ch.privat.chartcraft.data.user.AppSettings
@@ -52,6 +53,7 @@ class AppContainer(application: Application) {
     val accountSettings = AccountSettings(devicePreferences)
     val books = BookFiles(application.contentResolver, devicePreferences)
     val market = MarketRepository(ApiKeyStore(devicePreferences), content::loadBitcoin)
+    val mood = MoodRepository()
     val backup = BackupRepository(database.backup())
     val lastBackup = LastBackup(devicePreferences)
 }

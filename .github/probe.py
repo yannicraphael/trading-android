@@ -203,6 +203,10 @@ def liveChart():
     for l in ('1h',): reiter(l, False)
     print('NEU gfx', sh('dumpsys', 'gfxinfo', P)[:900], flush=True)
 step('live-chart', liveChart)
+def lage():
+    tap('Übersicht', 6); [swipe(W / 2, H * 0.75, W / 2, H * 0.35, 300) for _ in range(2)]; shot('marktlage'); print('NEU Marktlage', texts(), flush=True); check('Marktlage da', has('alternative.me') and has('Mrd.'))
+    tap('Funding', 3); shot('lage-kapitel'); sh('input', 'keyevent', 'BACK'); time.sleep(1.5); shot('lage-zurueck'); print('NEU', texts()[:12], flush=True)
+step('lage', lage)
 def aussehen():
     sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); tap('Chart', 2); shot('dunkel'); tap('Indikatoren', 2); tap('SMA 15 einstellen', 2) if da('SMA 15 einstellen') else tap('SMA 10 einstellen', 2); shot('dunkel-ind')
     sh('settings', 'put', 'system', 'font_scale', '2.0'); time.sleep(4); shot('gross-ind'); sh('settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)

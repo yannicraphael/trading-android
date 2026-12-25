@@ -6,6 +6,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.market.LiveInterval
+import ch.privat.chartcraft.data.market.MarketMood
 import ch.privat.chartcraft.data.market.LivePrice
 import ch.privat.chartcraft.data.market.MarketProblem
 import ch.privat.chartcraft.data.market.MarketSource
@@ -67,6 +68,8 @@ data class TradeUiState(
     val isFullscreen: Boolean = false,
     /** Die letzte Sicherung liegt lange zurück. */
     val isBackupDue: Boolean = false,
+    /** Stimmung und Funding für die Übersicht. */
+    val mood: LoadState<MarketMood> = LoadState.Loading,
 ) {
     /** Ohne Trades gibt es nichts, was eine Sicherung bräuchte. */
     val needsBackup: Boolean
@@ -102,7 +105,7 @@ data class TradeUiState(
     val canTrade: Boolean
         get() = ledger != null && price != null && (mode == AccountKind.REPLAY || live.problem == null)
 
-    /** Veränderung seit dem Beginn des gewählten Zeitraums, im Replay seit dem Schluss des Vortags. */
+    /** Veränderung seit dem Schluss des Vortags. */
     val change: PriceChange?
         get() = when (mode) {
             AccountKind.LIVE -> live.change

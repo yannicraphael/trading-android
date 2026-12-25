@@ -16,6 +16,7 @@ import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.market.LiveInterval
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
+import ch.privat.chartcraft.data.market.MoodRepository
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
@@ -104,6 +105,7 @@ class TradeViewModel(
     private val chartSettings: SimulatorSettings,
     private val appSettings: AppSettings,
     private val lastBackup: LastBackup,
+    private val moods: MoodRepository,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -226,6 +228,17 @@ class TradeViewModel(
             while (true) {
                 refresh()
                 delay(if (market.source.value == MarketSource.BITPANDA) BITPANDA_PAUSE_MS else COINGECKO_PAUSE_MS)
+            }
+        }
+    }
+
+    /** Ein schon gezeigter Stand bleibt stehen, bis der neue da ist. */
+    fun loadMood() {
+        if (_state.value.mood is LoadState.Error) _state.update { it.copy(mood = LoadState.Loading) }
+        viewModelScope.launch {
+            val mood = moods.mood()
+            _state.update {
+                it.copy(mood = if (mood.isEmpty) LoadState.Error(UiMessage(R.string.mood_error)) else LoadState.Ready(mood))
             }
         }
     }
@@ -957,6 +970,7 @@ class TradeViewModel(
                     container.simulatorSettings,
                     container.appSettings,
                     container.lastBackup,
+                    container.mood,
                 )
             }
         }
