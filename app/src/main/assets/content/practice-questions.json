@@ -57,17 +57,17 @@
    "choices": [
     {
      "id": "a",
-     "label": "Noch kein Doppeltop, die Bestätigung fehlt"
+     "label": "Noch kein Double Top, die Bestätigung fehlt"
     },
     {
      "id": "b",
-     "label": "Fertiges Doppeltop, Short eröffnen",
+     "label": "Fertiges Double Top, Short eröffnen",
      "whyNot": "Der Kurs hat noch nicht unter 117.00 geschlossen. Bis dahin ist es nur eine Möglichkeit."
     },
     {
      "id": "c",
-     "label": "Doppelboden",
-     "whyNot": "Ein Doppelboden hat zwei Tiefs nach einem Rückgang. Hier siehst du zwei Hochs nach einem Anstieg."
+     "label": "Double Bottom",
+     "whyNot": "Ein Double Bottom hat zwei Tiefs nach einem Rückgang. Hier siehst du zwei Hochs nach einem Anstieg."
     },
     {
      "id": "d",
@@ -76,7 +76,7 @@
     }
    ],
    "correctId": "a",
-   "rule": "Erst ein Schluss unter dem Zwischentief bestätigt ein Doppeltop. Hier drehte der Kurs vorher und stieg über beide Hochs."
+   "rule": "Erst ein Schluss unter dem Zwischentief bestätigt ein Double Top. Hier drehte der Kurs vorher und stieg über beide Hochs."
   },
   {
    "id": "form-double-top-target",
@@ -261,7 +261,7 @@
    "type": "PATTERN",
    "topic": "FORMATIONS",
    "cardId": "flag-pennant",
-   "prompt": "Der Mast reicht von 100.00 bis 124.00, der Kurs bricht bei 121.00 aus der Flagge aus. Wo liegt das Ziel?",
+   "prompt": "Der Mast reicht von 100.00 bis 124.00, der Kurs bricht bei 121.00 aus der Flag aus. Wo liegt das Ziel?",
    "chart": {
     "path": {
      "points": [
@@ -434,19 +434,19 @@
     },
     {
      "id": "d",
-     "label": "Ein Doppeltop entsteht",
+     "label": "Ein Double Top entsteht",
      "whyNot": "Dafür bräuchte es ein zweites Hoch auf ähnlicher Höhe."
     }
    ],
    "correctId": "a",
-   "rule": "Wenig Handel im Rücksetzer heisst, dass kaum jemand verkaufen will. So sieht eine Flagge vor der Fortsetzung oft aus."
+   "rule": "Wenig Handel im Rücksetzer heisst, dass kaum jemand verkaufen will. So sieht eine Flag vor der Fortsetzung oft aus."
   },
   {
    "id": "form-rectangle-target",
    "type": "PATTERN",
    "topic": "FORMATIONS",
    "cardId": "rectangle",
-   "prompt": "Das Rechteck liegt zwischen 100.00 und 110.00. Der Kurs schliesst darüber. Wo liegt das Ziel?",
+   "prompt": "Das Rectangle liegt zwischen 100.00 und 110.00. Der Kurs schliesst darüber. Wo liegt das Ziel?",
    "chart": {
     "path": {
      "points": [
@@ -518,7 +518,7 @@
     {
      "id": "b",
      "label": "115.00",
-     "whyNot": "Das wäre nur die halbe Höhe des Rechtecks."
+     "whyNot": "Das wäre nur die halbe Höhe des Rectangle."
     },
     {
      "id": "c",
@@ -3085,8 +3085,8 @@
     },
     {
      "id": "d",
-     "label": "Ein Dreieck",
-     "whyNot": "Ein Dreieck hat fünf Teile, die immer enger werden."
+     "label": "Ein Triangle",
+     "whyNot": "Ein Triangle hat fünf Teile, die immer enger werden."
     }
    ],
    "correctId": "a",

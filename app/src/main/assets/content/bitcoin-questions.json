@@ -150,22 +150,22 @@
    "choices": [
     {
      "id": "triangle",
-     "label": "Dreieck"
+     "label": "Triangle"
     },
     {
      "id": "rectangle",
-     "label": "Rechteck",
-     "whyNot": "Bei einem Rechteck liegen Hochs und Tiefs je auf ähnlicher Höhe. Hier wird die Spanne immer enger."
+     "label": "Rectangle",
+     "whyNot": "Bei einem Rectangle liegen Hochs und Tiefs je auf ähnlicher Höhe. Hier wird die Spanne immer enger."
     },
     {
      "id": "double-bottom",
-     "label": "Doppelboden",
-     "whyNot": "Für einen Doppelboden müsste der Kurs über das Hoch zwischen den Tiefs steigen. Das geschah hier nicht."
+     "label": "Double Bottom",
+     "whyNot": "Für einen Double Bottom müsste der Kurs über das Hoch zwischen den Tiefs steigen. Das geschah hier nicht."
     },
     {
      "id": "flag",
-     "label": "Flagge",
-     "whyNot": "Eine Flagge ist eine kurze Pause nach einem steilen Mast. Diese Phase dauerte über zwei Monate."
+     "label": "Flag",
+     "whyNot": "Eine Flag ist eine kurze Pause nach einem steilen Mast. Diese Phase dauerte über zwei Monate."
     }
    ],
    "correctId": "triangle",
@@ -331,21 +331,21 @@
    "choices": [
     {
      "id": "rectangle",
-     "label": "Rechteck"
+     "label": "Rectangle"
     },
     {
      "id": "triangle",
-     "label": "Dreieck",
-     "whyNot": "Bei einem Dreieck laufen die Linien zusammen. Hier blieb die Spanne über drei Monate breit."
+     "label": "Triangle",
+     "whyNot": "Bei einem Triangle laufen die Linien zusammen. Hier blieb die Spanne über drei Monate breit."
     },
     {
      "id": "flag",
-     "label": "Flagge",
-     "whyNot": "Eine Flagge ist kurz und klein. Hier pendelte der Kurs über drei Monate in einer breiten Spanne."
+     "label": "Flag",
+     "whyNot": "Eine Flag ist kurz und klein. Hier pendelte der Kurs über drei Monate in einer breiten Spanne."
     },
     {
      "id": "head-shoulders",
-     "label": "Schulter-Kopf-Schulter",
+     "label": "Head and Shoulders",
      "whyNot": "Es fehlt ein Hoch, das klar über den Hochs links und rechts davon liegt."
     }
    ],
@@ -546,22 +546,22 @@
    "choices": [
     {
      "id": "head-shoulders",
-     "label": "Schulter-Kopf-Schulter"
+     "label": "Head and Shoulders"
     },
     {
      "id": "double-top",
-     "label": "Doppeltop",
-     "whyNot": "Ein Doppeltop hat zwei Hochs. Hier sind es drei, und das mittlere liegt am höchsten."
+     "label": "Double Top",
+     "whyNot": "Ein Double Top hat zwei Hochs. Hier sind es drei, und das mittlere liegt am höchsten."
     },
     {
      "id": "triangle",
-     "label": "Dreieck",
-     "whyNot": "Bei einem Dreieck laufen die Linien zusammen. Hier wurde die Spanne eher breiter."
+     "label": "Triangle",
+     "whyNot": "Bei einem Triangle laufen die Linien zusammen. Hier wurde die Spanne eher breiter."
     },
     {
      "id": "flag",
-     "label": "Flagge",
-     "whyNot": "Eine Flagge ist eine kurze Pause nach einem steilen Mast. Diese Formation dauerte rund zwei Monate."
+     "label": "Flag",
+     "whyNot": "Eine Flag ist eine kurze Pause nach einem steilen Mast. Diese Formation dauerte rund zwei Monate."
     }
    ],
    "correctId": "head-shoulders",
