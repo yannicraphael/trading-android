@@ -2,6 +2,9 @@ package ch.privat.chartcraft.feature.trade
 
 import ch.privat.chartcraft.data.content.CandleArchive
 import ch.privat.chartcraft.domain.Candle
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -31,6 +34,19 @@ class ReplayTest {
         assertEquals(listOf(0L, 6 * step), series.times)
         val open = archive.seriesUntil(7, Timeframe.D1).candles.last()
         assertEquals("Tag läuft noch", Candle(6.5, 9.0, 4.0, 8.0, 20), open)
+    }
+
+    /** Die Kursgeschichte des Tests beginnt an einem Donnerstag. Bis zum Montag sind es 24 Kerzen. */
+    @Test
+    fun wocheBeginntAmMontag() {
+        val series = archive.seriesUntil(70, Timeframe.W1)
+        assertEquals(listOf(0.5, 24.5, 66.5), series.candles.map { it.open })
+        assertEquals(listOf(24.0, 66.0, 71.0), series.candles.map { it.close })
+        assertEquals(24 * step, series.times[1])
+        assertEquals(DayOfWeek.MONDAY, Instant.ofEpochMilli(series.times[2]).atZone(ZoneOffset.UTC).dayOfWeek)
+        assertEquals(42 * step, series.stepMs)
+        assertEquals(107, archive.stepEnd(70, Timeframe.W1))
+        assertEquals(149, archive.stepEnd(107, Timeframe.W1))
     }
 
     @Test

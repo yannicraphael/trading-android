@@ -182,3 +182,9 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Trendlinien laufen mit Glocke nach rechts weiter:** Sonst endeten sie vor den nächsten Kerzen und das Replay hielte nie an.
 - **Datenbank Version 6, Sicherung Format 6:** Eine neue Spalte bei den Zeichnungen, bestehende Linien bleiben ohne Glocke. Ältere Sicherungen bleiben lesbar.
 - **«Duplizieren» steht neu beim Aussehen:** Neben der Glocke fehlte in der Leiste der Platz für den Namen der Zeichnung.
+
+## 2026-12-25: Wochenchart im Replay
+
+- **Wochenkerzen von Montag bis Sonntag (UTC):** So zählen auch TradingView und die Börsen für Bitcoin. Die laufende Woche ist unvollständig, sonst sähe man die Zukunft.
+- **Ein Schritt deckt eine Woche auf:** Gerechnet wird weiterhin in 4-Stunden-Kerzen. Ein Auftrag, ein Stop-Loss oder eine Linie mit Glocke hält das Replay darum auch mitten in der Woche an.
+- **Früh im Replay gibt es wenige Wochenkerzen:** Die Kursgeschichte beginnt 2013. Lange Durchschnitte erscheinen im Wochenchart erst nach genügend Wochen.

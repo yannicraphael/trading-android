@@ -350,7 +350,7 @@ class TradeViewModel(
             val cursor = if (time == null) {
                 candles.randomStart()
             } else {
-                dayEnd(candles.indexAt(time).coerceIn(candles.startRange))
+                candles.dayEnd(candles.indexAt(time).coerceIn(candles.startRange))
             }
             session = accounts.startReplay(
                 ledger = ledger,
