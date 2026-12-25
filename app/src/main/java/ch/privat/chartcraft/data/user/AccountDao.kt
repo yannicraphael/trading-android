@@ -5,7 +5,7 @@ import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Transaction
-import androidx.room3.Upsert
+import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -17,14 +17,23 @@ interface AccountDao {
     @Insert
     suspend fun addDeposit(deposit: AccountDeposit)
 
-    @Upsert
-    suspend fun saveReplay(replay: ReplaySession)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addReplay(replay: ReplaySession)
 
-    @Upsert
-    suspend fun saveOrders(orders: List<TradeOrder>)
+    @Update
+    suspend fun updateReplay(replay: ReplaySession)
 
-    @Upsert
-    suspend fun savePositions(positions: List<Position>)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addOrders(orders: List<TradeOrder>)
+
+    @Update
+    suspend fun updateOrders(orders: List<TradeOrder>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addPositions(positions: List<Position>)
+
+    @Update
+    suspend fun updatePositions(positions: List<Position>)
 
     @Insert
     suspend fun addDrawing(drawing: SavedDrawing)
@@ -57,7 +66,7 @@ interface AccountDao {
     @Query("SELECT * FROM chart_drawing WHERE replayId IS :replayId ORDER BY updatedAt")
     suspend fun drawings(replayId: String?): List<SavedDrawing>
 
-    /** Konto, Einzahlung: Das Konto wird erst mit der ersten Buchung angelegt. */
+    /** Das Konto wird erst mit der ersten Buchung angelegt. */
     @Transaction
     suspend fun deposit(account: Account, deposit: AccountDeposit) {
         addAccount(account)
@@ -68,8 +77,14 @@ interface AccountDao {
     @Transaction
     suspend fun save(account: Account, replay: ReplaySession?, orders: List<TradeOrder>, positions: List<Position>) {
         addAccount(account)
-        if (replay != null) saveReplay(replay)
-        saveOrders(orders)
-        savePositions(positions)
+        if (replay != null) {
+            addReplay(replay)
+            updateReplay(replay)
+        }
+        // Neue Zeilen kommen dazu, bestehende werden danach aktualisiert.
+        addOrders(orders)
+        updateOrders(orders)
+        addPositions(positions)
+        updatePositions(positions)
     }
 }
