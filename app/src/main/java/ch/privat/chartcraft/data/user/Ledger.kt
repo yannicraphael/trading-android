@@ -18,6 +18,7 @@ import ch.privat.chartcraft.domain.TradeStats
 import ch.privat.chartcraft.domain.costOf
 import ch.privat.chartcraft.domain.exitIn
 import ch.privat.chartcraft.domain.fillPrice
+import ch.privat.chartcraft.domain.fundingBetween
 import ch.privat.chartcraft.domain.isTriggerValid
 import ch.privat.chartcraft.domain.liquidationPrice
 import ch.privat.chartcraft.domain.margin
@@ -39,7 +40,10 @@ val Position.isOpen: Boolean get() = closedAt == null
 
 val Position.marks: Marks get() = Marks(direction, stopLoss, takeProfit, liquidationPrice)
 
-/** Gewinn oder Verlust nach Gebühren, wenn die Position bei [price] endet. Nie mehr als Margin und Kaufgebühr weg. */
+/**
+ * Gewinn oder Verlust nach Gebühren und bisherigem Funding, wenn die Position bei [price] endet. Mehr als die Margin
+ * kostet der Kurs nie.
+ */
 fun Position.resultAt(price: Double, reason: ExitReason? = null): Double {
     val entryFee = quantity * entry * feeRate
     val gain = profit(direction, quantity, entry, price) - quantity * price * feeRate
@@ -47,7 +51,7 @@ fun Position.resultAt(price: Double, reason: ExitReason? = null): Double {
         reason == ExitReason.LIQUIDATION -> -margin
         liquidationPrice != null -> maxOf(gain, -margin)
         else -> gain
-    } - entryFee
+    } - entryFee - funding
 }
 
 /** null, solange die Position offen ist. */
@@ -55,7 +59,11 @@ val Position.result: Double? get() = exit?.let { resultAt(it, exitReason) }
 
 /** Von der letzten Kerze zählt nur der Ausstieg. Ob ihr Hoch oder Tief davor oder danach kam, ist nicht bekannt. */
 fun Position.closed(price: Double, reason: ExitReason, at: Long, ambiguous: Boolean = false): Position =
-    seen(price, price).copy(exit = price, exitReason = reason, ambiguous = ambiguous, closedAt = at, checkedUntil = at)
+    seen(price, price).funded(price, at).copy(exit = price, exitReason = reason, ambiguous = ambiguous, closedAt = at, checkedUntil = at)
+
+/** Verbucht das Funding seit der letzten Prüfung. */
+private fun Position.funded(price: Double, until: Long): Position =
+    copy(funding = funding + fundingBetween(direction, leverage, quantity, price, from = checkedUntil, until = until))
 
 private fun Position.seen(high: Double, low: Double): Position =
     copy(highest = highest?.let { maxOf(it, high) }, lowest = lowest?.let { minOf(it, low) })
@@ -118,8 +126,11 @@ data class Ledger(
     val usedMargin: Double = open.sumOf { it.margin }
     val reserved: Double = pending.sumOf { it.reserved }
 
+    /** Funding offener Positionen ist schon bezahlt oder eingegangen. */
+    private val paidFunding: Double = open.sumOf { it.funding }
+
     /** Geld für neue Aufträge. */
-    val available: Double = (balance - usedMargin - reserved).coerceAtLeast(0.0)
+    val available: Double = (balance - usedMargin - reserved - paidFunding).coerceAtLeast(0.0)
 
     /** Einzahlungen zählen nicht mit, sonst sähen sie wie Gewinne aus. */
     val stats: TradeStats? = tradeStats(account.startBalance, closed.mapNotNull { it.result })
@@ -234,7 +245,7 @@ private fun Position.checked(candle: Candle, until: Long, hasGaps: Boolean, fill
     if (exit == null) {
         // Löst ein Auftrag mitten in der Kerze aus, zählt von ihr nur der Schluss. Der Rest kann davor gewesen sein.
         val after = if (filledBy == null) seen(candle.high, candle.low) else seen(candle.close, candle.close)
-        return after.copy(checkedUntil = until)
+        return after.funded(candle.close, until).copy(checkedUntil = until)
     }
     return closed(exit.price, exit.reason, until, exit.ambiguous)
 }

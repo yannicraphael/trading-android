@@ -87,6 +87,46 @@ class LedgerTest {
         assertEquals(-110.0, checkNotNull(gone.result), 1e-9)
     }
 
+    private val eightHours = 8 * 60 * 60 * 1000L
+
+    @Test
+    fun longMitHebelZahltFundingAlleAchtStunden() {
+        val request = OrderRequest(OrderType.MARKET, Direction.LONG, quantity = 100.0, leverage = 10)
+        val open = empty.placed(request, at = 0)
+        val flat = Candle(100.0, 100.0, 100.0, 100.0, 0)
+        val half = open.with(open.advance(flat, 0, eightHours / 2, hasGaps = true))
+        assertEquals("noch keine Zahlung", 0.0, half.open.single().funding, 0.0)
+        val paid = half.with(half.advance(flat, eightHours / 2, eightHours, hasGaps = true))
+        assertEquals(1.0, paid.open.single().funding, 1e-9)
+        assertEquals("schon bezahlt", half.available - 1, paid.available, 1e-9)
+        val closed = paid.open.single().closed(100.0, ExitReason.MANUAL, at = 3 * eightHours)
+        assertEquals(3.0, closed.funding, 1e-9)
+        assertEquals("zwei Gebühren und Funding", -23.0, checkNotNull(closed.result), 1e-9)
+    }
+
+    @Test
+    fun shortErhaeltFundingUndKaufOhneHebelZahltKeines() {
+        fun after(direction: Direction, leverage: Int) =
+            empty.placed(OrderRequest(OrderType.MARKET, direction, quantity = 10.0, leverage = leverage), at = 0)
+                .open.single().closed(100.0, ExitReason.MANUAL, at = eightHours).funding
+        assertEquals(-0.1, after(Direction.SHORT, 1), 1e-9)
+        assertEquals(0.0, after(Direction.LONG, 1), 0.0)
+    }
+
+    @Test
+    fun hebelVergleichZeigtWannDieLiquidationKommt() {
+        val request = OrderRequest(OrderType.MARKET, Direction.LONG, quantity = 20.0, leverage = 2)
+        val open = empty.placed(request, at = 0)
+        assertEquals("erst nach dem Trade", emptyList<LeverageResult>(), open.open.single().leverageComparison())
+        val dipped = open.with(open.advance(Candle(100.0, 111.0, 95.0, 110.0, 0), 0, 1, hasGaps = true))
+        val results = dipped.open.single().closed(110.0, ExitReason.MANUAL, at = 2).leverageComparison()
+        assertEquals(listOf(1, 2, 10, 100), results.map { it.leverage })
+        assertEquals("Tief bei 95, 100x endet bei 99.5", listOf(false, false, false, true), results.map { it.isLiquidated })
+        assertEquals(listOf(false, true, false, false), results.map { it.isOwn })
+        assertEquals("ganze Margin und Gebühr", -1_100.0, results.last().result, 1e-9)
+        assertEquals(1_000 - 10 - 11.0, results[2].result, 1e-9)
+    }
+
     @Test
     fun limitReserviertGeldUndWirdZurPosition() {
         val waiting = empty.placed(market.copy(type = OrderType.LIMIT, trigger = 98.0))

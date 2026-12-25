@@ -104,6 +104,12 @@
     <string name="order_trigger">Auslösen bei</string>
     <string name="order_risk">Risiko vom Konto</string>
     <string name="order_fee">Gebühr</string>
+    <string name="order_funding">Funding/Tag</string>
+    <string name="funding">Funding</string>
+    <string name="leverage_comparison">Derselbe Trade mit anderem Hebel</string>
+    <string name="leverage_own">%1$dx, dein Trade</string>
+    <string name="leverage_liquidated">Liquidiert</string>
+    <string name="leverage_comparison_note">Gleiche Margin, gleicher Ein- und Ausstieg. Funding ist mit 0.01 % alle acht Stunden gerechnet.</string>
     <string name="leverage_limit">bis %1$dx bei diesem Stop-Loss</string>
     <string name="order_stake">Einsatz</string>
     <string name="order_leverage">Hebel</string>

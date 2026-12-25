@@ -239,6 +239,8 @@ data class Position(
     /** Höchster und tiefster Kurs seit dem Eröffnen. null bei Trades von vor Version 7 und aus Übungen. */
     val highest: Double? = null,
     val lowest: Double? = null,
+    /** Bisher bezahltes Funding, negativ wenn es Geld einbrachte. 0 bei Trades von vor Version 8. */
+    @ColumnInfo(defaultValue = "0") val funding: Double = 0.0,
 )
 
 /** Zeichnung im freien Chart. Die Punkte hängen an der Zeit, damit sie in jeder Zeiteinheit am selben Ort liegen. */

@@ -13,6 +13,7 @@ import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.affordable
 import ch.privat.chartcraft.domain.costOf
+import ch.privat.chartcraft.domain.fundingPerDay
 import ch.privat.chartcraft.domain.isTriggerValid
 import ch.privat.chartcraft.domain.liquidationPrice
 import ch.privat.chartcraft.domain.margin
@@ -109,6 +110,8 @@ data class TicketCheck(
     val maxLeverage: Int?,
     /** Gebühr für Kauf und Verkauf zum Einstiegskurs. */
     val fee: Double,
+    /** Funding pro Tag, negativ wenn es Geld einbringt. */
+    val funding: Double,
     val request: OrderRequest?,
 )
 
@@ -178,6 +181,7 @@ fun Ticket.check(ledger: Ledger, price: Double): TicketCheck {
             null
         },
         fee = 2 * quantity * (entry ?: 0.0) * FEE_RATE,
+        funding = fundingPerDay(direction, leverage, quantity, entry ?: 0.0),
         request = request.takeIf { isComplete },
     )
 }

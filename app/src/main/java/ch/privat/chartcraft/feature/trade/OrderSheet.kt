@@ -384,6 +384,7 @@ private fun Summary(ticket: Ticket, check: TicketCheck, currency: Currency) {
     val style = ChartCraftTheme.numbers.compact
     val liquidation = check.liquidation.takeIf { ticket.leverage > 1 }
     val fee = check.fee.takeIf { it > 0 }
+    val funding = (-check.funding).takeIf { check.funding != 0.0 }
     ValueGrid(
         { Value(R.string.order_liquidation) { Compact(NumberFormat.price(liquidation)) } },
         {
@@ -395,6 +396,7 @@ private fun Summary(ticket: Ticket, check: TicketCheck, currency: Currency) {
         { Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(check.quantity.takeIf { it > 0 })) } },
         { Value(R.string.order_margin) { Compact(NumberFormat.money(check.margin.takeIf { it > 0 }, currency)) } },
         { Value(R.string.order_fee) { Compact(NumberFormat.money(fee, currency)) } },
+        { Value(R.string.order_funding) { MoneyChange(funding, currency, style = style) } },
     )
 }
 

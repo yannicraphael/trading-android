@@ -45,6 +45,7 @@ import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.data.user.risk
 import ch.privat.chartcraft.data.user.worst
+import ch.privat.chartcraft.data.user.leverageComparison
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Mistake
@@ -176,6 +177,12 @@ fun JournalScreen(
                 { Value(R.string.take_profit) { Compact(NumberFormat.price(position.takeProfit)) } },
                 { Value(R.string.trade_exit) { Compact(NumberFormat.price(position.exit)) } },
                 { Value(R.string.order_margin) { Compact(NumberFormat.money(position.margin, ledger.currency)) } },
+                {
+                    Value(R.string.funding) {
+                        val received = (-position.funding).takeIf { position.funding != 0.0 }
+                        MoneyChange(received, ledger.currency, style = ChartCraftTheme.numbers.compact)
+                    }
+                },
             )
             TradeRange(position, position.result ?: price?.let(position::resultAt), ledger.currency)
             if (series != null) {
@@ -183,6 +190,7 @@ fun JournalScreen(
                     TradeChart(it, position, hideDate = state.hidesDate(position))
                 }
             }
+            LeverageComparison(position, ledger.currency)
             EntryFields(positionId, ledger.journal[positionId] ?: JournalEntry(), position.isOpen, onSave)
         }
     }
@@ -205,6 +213,25 @@ private fun TradeRange(position: Position, result: Double?, currency: Currency) 
         row(R.string.trade_best, best)
         row(R.string.trade_worst, worst)
         if (result != null) row(if (position.isOpen) R.string.trade_now else R.string.trade_result, result)
+    }
+}
+
+/** Zeigt am eigenen Trade, was der Hebel ausmacht. */
+@Composable
+private fun LeverageComparison(position: Position, currency: Currency) {
+    val results = remember(position) { position.leverageComparison() }.ifEmpty { return }
+    Column(Modifier.padding(top = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        SectionTitle(stringResource(R.string.leverage_comparison))
+        results.forEach {
+            val label = stringResource(if (it.isOwn) R.string.leverage_own else R.string.leverage_value, it.leverage)
+            LabeledValue(label, Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    if (it.isLiquidated) Compact(stringResource(R.string.leverage_liquidated))
+                    MoneyChange(it.result, currency, style = ChartCraftTheme.numbers.compact)
+                }
+            }
+        }
+        Note(stringResource(R.string.leverage_comparison_note))
     }
 }
 
