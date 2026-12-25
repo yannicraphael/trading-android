@@ -33,6 +33,9 @@ class ContentRepository(private val open: (path: String) -> InputStream) {
     suspend fun loadScenarios(): List<Scenario> =
         scenarioPaths().map { read(it, ::parseScenario) }
 
+    /** Bitcoin in US-Dollar ab 2013. Fehler wie bei [read]. */
+    suspend fun loadBitcoin(): CandleArchive = read(BITCOIN_4H_PATH, ::parseCandleArchive)
+
     /**
      * @throws java.io.IOException wenn die Datei fehlt
      * @throws IllegalArgumentException wenn der Inhalt nicht dem erwarteten Format entspricht

@@ -301,7 +301,7 @@
     </plurals>
 
     <string name="version_label">Version %1$s</string>
-    <string name="price_source">Bitcoin-Kurse der Börse Bitstamp, umgerechnet und zu Tageskerzen zusammengefasst. Quelle bis 7. Januar 2025: Zielak (mczielinski), Bitcoin Historical Data, Kaggle. Danach: Bitstamp BTC/USD minute data, github.com/ff137/bitstamp-btcusd-minute-data. Lizenz: CC BY-SA 4.0, creativecommons.org/licenses/by-sa/4.0.</string>
+    <string name="price_source">Bitcoin-Kurse der Börse Bitstamp, zu 4-Stunden- und Tageskerzen zusammengefasst und in den Übungen umgerechnet. Quelle bis 7. Januar 2025: Zielak (mczielinski), Bitcoin Historical Data, Kaggle. Danach: Bitstamp BTC/USD minute data, github.com/ff137/bitstamp-btcusd-minute-data. Lizenz: CC BY-SA 4.0, creativecommons.org/licenses/by-sa/4.0.</string>
     <string name="disclaimer">Lern-App, keine Anlageberatung.</string>
 
     <string name="direction_long">Long</string>
