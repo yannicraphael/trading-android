@@ -292,9 +292,11 @@
     <string name="redo">Wiederholen</string>
     <string name="draw_delete">Zeichnung löschen</string>
     <string name="draw_deselect">Auswahl aufheben</string>
-    <string name="magnet_off">Magnet aus</string>
-    <string name="magnet_weak">Magnet schwach</string>
-    <string name="magnet_strong">Magnet stark</string>
+    <string name="draw_cancel">Zeichnen abbrechen</string>
+    <string name="magnet">Magnet</string>
+    <string name="magnet_off">Aus</string>
+    <string name="magnet_weak">Schwach</string>
+    <string name="magnet_strong">Stark</string>
     <string name="chart_auto_scale">Auto</string>
     <string name="draw_snap">Einrasten</string>
     <string name="draw_next_point">%1$s: Tippe %2$s an.</string>

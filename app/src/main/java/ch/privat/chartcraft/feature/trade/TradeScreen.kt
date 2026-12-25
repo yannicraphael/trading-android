@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -72,6 +72,7 @@ import ch.privat.chartcraft.ui.chart.PriceLineKind
 import ch.privat.chartcraft.ui.chart.ViewportSaver
 import ch.privat.chartcraft.ui.chart.chartDescription
 import ch.privat.chartcraft.ui.components.DirectionButton
+import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.NumberText
@@ -94,6 +95,9 @@ private val SidePanelWidth = 320.dp
 /** Ist die Tastatur offen, bleibt darunter kein Platz für Chart und Auftragsblatt zugleich. */
 private val MinHeightForBoth = 440.dp
 private const val SHEET_SHARE = 0.52f
+
+/** Platz für das längste Wort unter dem Magnet. */
+private val MagnetWidth = 64.dp
 
 /** Alles, was der Chart auslösen kann. */
 class TradeActions(
@@ -382,20 +386,23 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 onDragLine = actions.onDragLine.takeIf { state.isSheetOpen },
                 scaleKey = key,
             )
-            Row(
+            // Schwebt über dem Chart. Daneben würde jede Auswahl den Chart stauchen und die Linie verschieben.
+            Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = Spacing.s, bottom = Spacing.xxl),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    .padding(horizontal = Spacing.s)
+                    .padding(bottom = Spacing.xxl),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
-                if (current.lastIndex < series.candles.size) {
-                    ChartButton(R.drawable.ic_fit, R.string.chart_latest) { viewport = current.toLatest(data.total) }
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    if (current.lastIndex < series.candles.size) {
+                        ChartButton(R.drawable.ic_fit, R.string.chart_latest) { viewport = current.toLatest(data.total) }
+                    }
+                    if (editor != null) HistoryButtons(state.history, actions)
                 }
-                if (editor != null) HistoryButtons(state.history, actions)
+                state.drawings.find { it.id == state.selectedDrawing }?.let { SelectionBar(it, actions) }
             }
         }
-        state.sketch?.let { SketchBar(it, state.magnet, actions) }
-        state.drawings.find { it.id == state.selectedDrawing }?.let { SelectionBar(it, actions) }
     }
 }
 
@@ -419,12 +426,16 @@ private fun ChartButton(
 
 /** Was sich mit der gewählten Zeichnung tun lässt. */
 @Composable
-private fun SelectionBar(drawing: SavedDrawing, actions: TradeActions) {
+private fun SelectionBar(drawing: SavedDrawing, actions: TradeActions) = Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+) {
     val name = DrawingTool.entries.find { it.name == drawing.tool }?.let { stringResource(it.labelRes) }.orEmpty()
-    Row(Modifier.padding(start = Spacing.l, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(start = Spacing.m), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = name,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
@@ -450,8 +461,8 @@ private val Magnet.labelRes: Int
 
 /** Sagt, welcher Punkt als Nächstes anzutippen ist. */
 @Composable
-private fun SketchBar(sketch: Sketch, magnet: Magnet, actions: TradeActions) {
-    Column(Modifier.padding(horizontal = Spacing.l)) {
+private fun SketchBar(sketch: Sketch, magnet: Magnet, actions: TradeActions, modifier: Modifier) = Surface(modifier) {
+    Row(Modifier.padding(start = Spacing.l, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(
                 R.string.draw_next_point,
@@ -459,23 +470,40 @@ private fun SketchBar(sketch: Sketch, magnet: Magnet, actions: TradeActions) {
                 stringResource(sketch.tool.hints[sketch.points.size]),
             ),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier
+                .weight(1f)
+                .semantics { liveRegion = LiveRegionMode.Polite },
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(
-                selected = magnet != Magnet.OFF,
-                onClick = actions.onNextMagnet,
-                label = { Text(stringResource(magnet.labelRes)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_magnet), contentDescription = null) },
-            )
-            IconButton(onClick = actions.onRemoveLastPoint, enabled = sketch.points.isNotEmpty()) {
-                Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.draw_undo_point))
-            }
-            TextButton(
-                onClick = { actions.onSelectTool(null) },
-                modifier = Modifier.heightIn(min = Sizes.touchTarget),
-            ) { Text(stringResource(R.string.cancel)) }
+        MagnetButton(magnet, actions.onNextMagnet)
+        IconButton(onClick = actions.onRemoveLastPoint, enabled = sketch.points.isNotEmpty()) {
+            Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.draw_undo_point))
         }
+        IconButton(onClick = { actions.onSelectTool(null) }) {
+            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.draw_cancel))
+        }
+    }
+}
+
+/** Jeder Tipp schaltet eine Stufe weiter. */
+@Composable
+private fun MagnetButton(magnet: Magnet, onNext: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val description = stringResource(R.string.magnet)
+    Column(
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onNext)
+            .heightIn(min = Sizes.touchTarget)
+            .width(MagnetWidth),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_magnet),
+            contentDescription = description,
+            tint = if (magnet == Magnet.OFF) colors.onSurfaceVariant else colors.primary,
+        )
+        LimitedFontScale { Text(stringResource(magnet.labelRes), style = MaterialTheme.typography.labelMedium, maxLines = 1) }
     }
 }
 
@@ -544,7 +572,16 @@ internal fun ProblemRow(text: String, onRetry: (() -> Unit)?) {
 /** Replay-Leiste, offene Positionen und die beiden Knöpfe für neue Aufträge. */
 @Composable
 private fun Controls(state: TradeUiState, actions: TradeActions) {
-    if (state.sketch != null || state.series == null) return
+    if (state.series == null) return
+    Box {
+        TradeControls(state, actions)
+        // Deckt die Bedienung ab statt sie zu entfernen, sonst wächst der Chart beim Zeichnen und springt danach zurück.
+        state.sketch?.let { SketchBar(it, state.magnet, actions, Modifier.matchParentSize()) }
+    }
+}
+
+@Composable
+private fun TradeControls(state: TradeUiState, actions: TradeActions) = Column {
     var showNew by rememberSaveable { mutableStateOf(false) }
     RowDivider()
     if (state.mode == AccountKind.REPLAY) ReplayBar(state.replay, actions, onNew = { showNew = true })

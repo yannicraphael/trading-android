@@ -71,6 +71,9 @@ internal class WorkspaceState {
 
     /** Lage des Fingers, solange er einen Punkt setzt oder verschiebt. */
     var finger by mutableStateOf<Offset?>(null)
+
+    /** Wo der Punkt wirklich liegt. Der Magnet rückt ihn vom Finger weg. */
+    var target by mutableStateOf<Anchor?>(null)
     var newPoint by mutableStateOf<Anchor?>(null)
     private var edited by mutableStateOf<Drawing?>(null)
     private var editedIn: List<Drawing> = emptyList()
@@ -142,7 +145,7 @@ internal fun WorkspaceChart(
             drawTouchLayer(drawings, state.newPoint, editor, plot, style, measurer)
             state.crosshair?.let { drawCrosshair(it, data, plot, style, measurer) }
             if (finger != null) {
-                drawFingerPrice(plot.price(finger.y), plot, style, measurer)
+                state.target?.let { drawFingerPrice(it.price, plot, style, measurer) }
                 drawLoupe(finger, plot, style) {
                     drawBase(data, plot, style, measurer)
                     drawMarks(data, drawings, plot, style, measurer)
@@ -262,12 +265,15 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
             Grab.NewPoint -> {
                 state.finger = at
                 state.newPoint = anchorAt(at, now)
+                state.target = state.newPoint
             }
             Grab.Crosshair -> state.crosshair = Offset(at.x / now.area.width, at.y / size().height)
             is Grab.Line -> input.onDragLine?.invoke(grab.kind, now.price(at.y))
             is Grab.Handle -> {
                 state.finger = at
-                original?.withPoint(grab.index, anchorAt(at, now))?.let { state.edit(it, input.data.drawings) }
+                val target = anchorAt(at, now)
+                state.target = target
+                original?.withPoint(grab.index, target)?.let { state.edit(it, input.data.drawings) }
             }
             Grab.Body -> {
                 val candles = ((at.x - startedAt.x) / now.candleWidth).roundToInt()
@@ -284,6 +290,7 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
         state.finger = null
         state.crosshair = null
         state.newPoint = null
+        state.target = null
         when (grab) {
             Grab.NewPoint -> if (point != null) input.editor?.onPoint?.invoke(point)
             Grab.Body, is Grab.Handle ->
@@ -300,6 +307,7 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
         state.finger = null
         state.crosshair = null
         state.newPoint = null
+        state.target = null
         if (grab == Grab.Body || grab is Grab.Handle) state.stopEditing()
     }
 
