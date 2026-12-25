@@ -7,8 +7,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.data.user.Appearance
 import ch.privat.chartcraft.ui.navigation.ChartCraftApp
@@ -32,7 +36,15 @@ class MainActivity : ComponentActivity() {
                 val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark }
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
-            ChartCraftTheme(isDark) { ChartCraftApp(container.appSettings) }
+            val vibrates by container.appSettings.vibrates.collectAsStateWithLifecycle()
+            CompositionLocalProvider(LocalHapticFeedback provides if (vibrates) LocalHapticFeedback.current else Still) {
+                ChartCraftTheme(isDark) { ChartCraftApp(container.appSettings) }
+            }
         }
     }
+}
+
+/** Für alle, die in den Einstellungen keine Vibration wollen. */
+private object Still : HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
 }

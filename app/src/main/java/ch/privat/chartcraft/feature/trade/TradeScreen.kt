@@ -3,6 +3,9 @@ package ch.privat.chartcraft.feature.trade
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,17 +32,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -75,6 +84,7 @@ import ch.privat.chartcraft.domain.withPrice
 import ch.privat.chartcraft.feature.simulator.IndicatorSheet
 import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.chart.CandleChart
+import ch.privat.chartcraft.ui.chart.ChartCamera
 import ch.privat.chartcraft.ui.chart.ChartViewport
 import ch.privat.chartcraft.ui.chart.DrawingEditor
 import ch.privat.chartcraft.ui.chart.PriceLineKind
@@ -101,6 +111,13 @@ private const val NOTICE_MS = 8_000L
 
 /** So viele Kerzen zeigt der Chart zu Beginn. */
 private const val START_CANDLES = 80f
+
+/** Dauer der Bewegungen in Millisekunden. */
+private const val NEW_CANDLE_MS = 120
+private const val TO_LATEST_MS = 300
+private const val RESET_MS = 200
+private const val FLASH_MS = 400
+private const val FLASH_ALPHA = 0.25f
 
 /** Ab dieser Breite steht der Chart im Querformat neben der Bedienung. */
 private val SideBySideWidth = 560.dp
@@ -223,6 +240,8 @@ fun TradeRoot(
 
 @Composable
 fun TradeScreen(state: TradeUiState, actions: TradeActions) {
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(state.notice) { state.notice?.haptic?.let(haptics::performHapticFeedback) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight && maxWidth >= SideBySideWidth) {
             Row {
@@ -298,11 +317,34 @@ private fun Header(state: TradeUiState, actions: TradeActions) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            NumberText(NumberFormat.price(state.price), style = ChartCraftTheme.numbers.large)
+            NumberText(NumberFormat.price(state.price), priceFlash(state), ChartCraftTheme.numbers.large)
             state.change?.let { Change(it, state) }
         }
         ModeTabs(state.mode, actions.onSelectMode)
         SettingsButton(actions.onOpenSettings)
+    }
+}
+
+/** Der Grund leuchtet bei einem neuen Kurs kurz auf. Die Zahl selbst springt sofort, sie darf nie nachlaufen. */
+@Composable
+private fun priceFlash(state: TradeUiState): Modifier {
+    val flash = remember { Animatable(0f) }
+    var color by remember { mutableStateOf(Color.Transparent) }
+    val trading = ChartCraftTheme.trading
+    val chart = state.mode to state.replay.id
+    var last by remember(chart) { mutableStateOf(state.price) }
+    val price = state.price
+    LaunchedEffect(chart, price) {
+        val before = last
+        last = price
+        flash.snapTo(0f)
+        if (before == null || price == null || before == price || state.replay.isFast) return@LaunchedEffect
+        color = if (price > before) trading.bullish else trading.bearish
+        flash.snapTo(FLASH_ALPHA)
+        flash.animateTo(0f, tween(FLASH_MS))
+    }
+    return Modifier.drawBehind {
+        if (flash.value > 0f) drawRoundRect(color.copy(alpha = flash.value), cornerRadius = CornerRadius(4.dp.toPx()))
     }
 }
 
@@ -390,12 +432,19 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
     val data = remember(series, state.drawings, state.hidesDrawings, state.indicators, state.replay.isHidden, lines) {
         state.chart(series)
     }
-    var viewport by rememberSaveable(key, saver = ViewportSaver) {
+    val saved = rememberSaveable(key, saver = ViewportSaver) {
         mutableStateOf(ChartViewport.latest(data.total, START_CANDLES))
     }
+    val scope = rememberCoroutineScope()
+    val camera = remember(saved) { ChartCamera(saved, scope) }
     var shown by remember(key) { mutableStateOf(series) }
     if (shown !== series) {
-        viewport = viewport.follow(shown, series, data.total)
+        val old = shown
+        val to = camera.destination.follow(old, series, data.total)
+        val isEmpty = old.times.isEmpty() || series.times.isEmpty()
+        val from = if (isEmpty) to else camera.destination.stay(old, series, data.total)
+        camera.jumpTo(if (state.mode == AccountKind.REPLAY && state.replay.glides(from, to)) from else to)
+        if (camera.viewport != to) camera.moveTo(to, NEW_CANDLE_MS, LinearEasing)
         shown = series
     }
     val editor = DrawingEditor(
@@ -409,13 +458,15 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
         onSelect = actions.onSelectDrawing,
         onChange = actions.onMoveDrawing,
     ).takeUnless { state.isSheetOpen }
-    val current = viewport.panBy(0f, data.total)
+    val total by rememberUpdatedState(data.total)
+    val isBehind by remember(camera, series) { derivedStateOf { camera.destination.lastIndex < series.candles.size } }
     val bars = @Composable {
         if (editor != null) {
             DrawingBars(state, actions) { id ->
                 // Eine waagrechte Linie ist überall, dafür muss sich der Chart nicht bewegen.
                 data.drawings.find { it.id == id && it !is Drawing.HorizontalLine }?.let { drawing ->
-                    viewport = current.centeredOn(drawing.points.map { it.index }.average().toFloat(), data.total)
+                    val middle = drawing.points.map { it.index }.average().toFloat()
+                    camera.moveTo(camera.viewport.centeredOn(middle, data.total), TO_LATEST_MS)
                 }
             }
         }
@@ -424,8 +475,8 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
         Box(Modifier.weight(1f)) {
             CandleChart(
                 data = data,
-                viewport = current,
-                onViewportChange = { viewport = it },
+                viewport = { camera.viewport.panBy(0f, total) },
+                onViewportChange = camera::jumpTo,
                 description = chartDescription(data),
                 modifier = Modifier
                     .fillMaxSize()
@@ -433,6 +484,7 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 editor = editor,
                 onDragLine = actions.onDragLine.takeIf { state.isSheetOpen },
                 onTapPosition = actions.onEditPosition,
+                onResetTime = { camera.moveTo(ChartViewport.latest(total, START_CANDLES), RESET_MS) },
                 scaleKey = key,
             )
             // Schwebt über dem Chart. Daneben würde jede Auswahl den Chart stauchen und die Linie verschieben.
@@ -445,8 +497,10 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
             ) {
                 if (state.floatsNotice) Notice(state, actions, MaterialTheme.shapes.medium)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    if (current.lastIndex < series.candles.size) {
-                        ChartButton(R.drawable.ic_fit, R.string.chart_latest) { viewport = current.toLatest(data.total) }
+                    if (isBehind) {
+                        ChartButton(R.drawable.ic_fit, R.string.chart_latest) {
+                            camera.moveTo(camera.viewport.toLatest(data.total), TO_LATEST_MS)
+                        }
                     }
                     if (editor != null) HistoryButtons(state.history, actions)
                 }

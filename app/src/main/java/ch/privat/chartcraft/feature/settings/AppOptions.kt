@@ -9,6 +9,7 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.Appearance
 import ch.privat.chartcraft.data.user.StartWith
 import ch.privat.chartcraft.ui.components.SectionTitle
+import ch.privat.chartcraft.ui.components.SwitchRow
 import ch.privat.chartcraft.ui.components.TextTabs
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -33,12 +34,15 @@ private val StartWith.labelRes: Int
 internal fun AppOptions(
     appearance: Appearance,
     startWith: StartWith,
+    vibrates: Boolean,
     onAppearance: (Appearance) -> Unit,
     onStartWith: (StartWith) -> Unit,
+    onVibrates: (Boolean) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xl)) {
         Option(R.string.appearance, Appearance.entries, appearance, onAppearance) { stringResource(it.labelRes) }
         Option(R.string.start_with, StartWith.entries, startWith, onStartWith) { stringResource(it.labelRes) }
+        SwitchRow(stringResource(R.string.vibrates), vibrates, onVibrates)
     }
 }
 

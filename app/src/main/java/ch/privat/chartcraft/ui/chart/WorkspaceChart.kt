@@ -1,6 +1,9 @@
 package ch.privat.chartcraft.ui.chart
 
 import android.os.SystemClock
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.animateDecay
+import androidx.compose.animation.splineBasedDecay
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,10 +14,12 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -42,6 +47,9 @@ import ch.privat.chartcraft.domain.withPoint
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /** So nah muss der Finger an einer Linie oder einem Griff aufsetzen. Der Stift trifft genauer. */
 private val FingerReach = 24.dp
@@ -50,6 +58,13 @@ private val StylusReach = 12.dp
 /** Ab hier zieht ein schwacher Magnet. */
 private val MagnetReach = 16.dp
 private const val AXIS_SPEED = 2f
+
+/** Kürzester Abstand zweier Vibrationen beim Einrasten. */
+private const val TICK_MS = 50L
+
+private object FullMotion : MotionDurationScale {
+    override val scaleFactor = 1f
+}
 
 /** Zeichnen und Bearbeiten im Arbeits-Chart. */
 class DrawingEditor(
@@ -107,11 +122,12 @@ internal class WorkspaceState {
 /**
  * Drei Schichten übereinander: Kerzen, Zeichnungen, Finger. Beim Zeichnen ändert nur die oberste.
  * [onDragLine] meldet den neuen Preis einer gezogenen Marke, [onTapPosition] den Trade einer angetippten.
+ * [onResetTime] folgt auf einen Doppeltipp auf die Zeitachse.
  */
 @Composable
 internal fun WorkspaceChart(
     data: ChartData,
-    viewport: ChartViewport,
+    viewport: () -> ChartViewport,
     onViewportChange: (ChartViewport) -> Unit,
     state: WorkspaceState,
     description: String,
@@ -121,40 +137,42 @@ internal fun WorkspaceChart(
     editor: DrawingEditor?,
     onDragLine: ((PriceLineKind, Double) -> Unit)?,
     onTapPosition: ((positionId: String) -> Unit)?,
+    onResetTime: (() -> Unit)?,
     modifier: Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
     val doubleTapMillis = LocalViewConfiguration.current.doubleTapTimeoutMillis
-    val touch = remember(state) { ChartTouch(state) }
+    val scope = rememberCoroutineScope()
+    val touch = remember(state) { ChartTouch(state, scope) }
     val latest by rememberUpdatedState(
-        ChartTouch.Input(data, viewport, onViewportChange, axisWidth, editor, onDragLine, onTapPosition),
+        ChartTouch.Input(data, viewport, onViewportChange, axisWidth, editor, onDragLine, onTapPosition, onResetTime),
     )
     Box(
         modifier
             .semantics { contentDescription = description }
             .pointerInput(touch) {
-                touch.connect(this, doubleTapMillis, { size.toSize() }, { latest }) {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                }
+                touch.connect(this, doubleTapMillis, { size.toSize() }, { latest }, haptics::performHapticFeedback)
                 detectWorkspaceTouch(touch)
             },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             if (data.candles.isEmpty()) return@Canvas
-            drawBase(data, chartPlot(data, viewport, size, axisWidth, state.manualRange), style, measurer)
+            drawBase(data, chartPlot(data, viewport(), size, axisWidth, state.manualRange), style, measurer)
         }
         Canvas(Modifier.fillMaxSize()) {
             if (data.candles.isEmpty()) return@Canvas
-            val plot = chartPlot(data, viewport, size, axisWidth, state.manualRange)
+            val plot = chartPlot(data, viewport(), size, axisWidth, state.manualRange)
             drawMarks(data, state.shown(data.drawings), plot, style, measurer)
         }
         Canvas(Modifier.fillMaxSize()) {
             if (data.candles.isEmpty()) return@Canvas
-            val plot = chartPlot(data, viewport, size, axisWidth, state.manualRange)
+            val plot = chartPlot(data, viewport(), size, axisWidth, state.manualRange)
             val drawings = state.shown(data.drawings)
             val finger = state.finger
             drawTouchLayer(drawings, data.looks, state.newPoint, editor, plot, style, measurer)
-            state.crosshair?.let { plot.fractionOf(it.copy(index = it.index - data.origin), size) }?.let { drawCrosshair(it, data, plot, style, measurer) }
+            state.crosshair?.let { it.copy(index = it.index - data.origin) }
+                ?.let { plot.fractionOf(it, size) }
+                ?.let { drawCrosshair(it, data, plot, style, measurer) }
             if (finger != null) {
                 state.target?.let { drawFingerPrice(it.price, plot, style, measurer) }
                 drawLoupe(finger, plot, style) {
@@ -183,24 +201,35 @@ private fun Plot.fractionOf(anchor: Anchor, size: Size): Offset? =
     }
 
 /** Übersetzt Berührungen in Ausschnitt, Massstab, Marken und Zeichnungen. */
-private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
+private class ChartTouch(private val state: WorkspaceState, private val scope: CoroutineScope) : WorkspaceTouch {
 
     class Input(
         val data: ChartData,
-        val viewport: ChartViewport,
+        private val currentViewport: () -> ChartViewport,
         val onViewportChange: (ChartViewport) -> Unit,
         val axisWidth: Float,
         val editor: DrawingEditor?,
         val onDragLine: ((PriceLineKind, Double) -> Unit)?,
         val onTapPosition: ((positionId: String) -> Unit)?,
-    )
+        val onResetTime: (() -> Unit)?,
+    ) {
+        val viewport: ChartViewport get() = currentViewport()
+    }
 
     private var density: Density = Density(1f)
     private var doubleTapMillis = 0L
     private var size: () -> Size = { Size.Zero }
     private lateinit var latest: () -> Input
-    private var vibrate: () -> Unit = {}
+    private var vibrate: (HapticFeedbackType) -> Unit = {}
     private var lastAxisTap = 0L
+    private var lastTimeTap = 0L
+    private var lastTick = 0L
+
+    /** Schwung nach dem Loslassen. */
+    private var fling: Job? = null
+
+    /** Dieser Finger hat nur den Schwung angehalten. */
+    private var hasStoppedFling = false
 
     /** Beginn einer Verschiebung: die Zeichnung, wie sie war, und der Punkt unter dem Finger. */
     private var original: Drawing? = null
@@ -211,7 +240,7 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
         doubleTapMillis: Long,
         size: () -> Size,
         latest: () -> Input,
-        vibrate: () -> Unit,
+        vibrate: (HapticFeedbackType) -> Unit,
     ) {
         this.density = density
         this.doubleTapMillis = doubleTapMillis
@@ -240,6 +269,32 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
             ?.takeIf { abs(plot.y(it.price) - at.y) < reach(type) }
     }
 
+    /** Spürbar einrasten, aber nie als Dauerbrummen. */
+    private fun tick() {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastTick < TICK_MS) return
+        lastTick = now
+        vibrate(HapticFeedbackType.SegmentTick)
+    }
+
+    /** Meldet, wenn der Magnet den Punkt neu an einen Kurs gezogen hat. */
+    private fun tickIfSnapped(target: Anchor, at: Offset, plot: Plot) {
+        val isSnapped = target.price != plot.anchorAt(at.x / plot.area.width, at.y).price
+        if (isSnapped && target != state.target) tick()
+    }
+
+    private fun dragLine(kind: PriceLineKind, price: Double, input: Input) {
+        val old = input.data.lines.find { it.kind == kind }?.price
+        val crossed = input.data.lines.filter { it.kind == PriceLineKind.ENTRY || it.kind == PriceLineKind.LIQUIDATION }
+            .any { it.kind != kind && old != null && (old > it.price) != (price > it.price) }
+        if (crossed) tick()
+        input.onDragLine?.invoke(kind, price)
+    }
+
+    private fun isTimeAxis(at: Offset) = latest().data.let { data ->
+        data.axis != null && at.y > size().height - with(density) { timeAxisHeight(data) }
+    }
+
     private fun isAxis(at: Offset) = at.x > size().width - latest().axisWidth
 
     private fun anchorAt(at: Offset, plot: Plot): Anchor {
@@ -252,6 +307,8 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
 
     override fun grabAt(at: Offset, type: PointerType): Grab {
         val input = latest()
+        hasStoppedFling = fling?.isActive == true
+        fling?.cancel()
         if (input.data.candles.isEmpty()) return Grab.Chart
         if (isAxis(at)) return Grab.PriceAxis
         if (input.editor?.tool != null) return Grab.NewPoint
@@ -274,7 +331,7 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
                 onDrag(grab, at, Offset.Zero)
             }
             Grab.Crosshair -> {
-                vibrate()
+                vibrate(HapticFeedbackType.LongPress)
                 onDrag(grab, at, Offset.Zero)
             }
             else -> Unit
@@ -297,17 +354,20 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
                 state.manualRange = now.range.scaledBy(exp(moved.y / size().height * AXIS_SPEED).toDouble())
             Grab.NewPoint -> {
                 state.finger = at
-                state.newPoint = anchorAt(at, now)
-                state.target = state.newPoint
+                val target = anchorAt(at, now)
+                tickIfSnapped(target, at, now)
+                state.newPoint = target
+                state.target = target
             }
             Grab.Crosshair -> {
                 val index = now.viewport.indexAt(at.x / now.area.width).coerceIn(0, input.data.total - 1)
                 state.crosshair = Anchor(index + input.data.origin, now.price(at.y.coerceIn(now.area.top, now.area.bottom)))
             }
-            is Grab.Line -> input.onDragLine?.invoke(grab.kind, now.price(at.y))
+            is Grab.Line -> dragLine(grab.kind, now.price(at.y), input)
             is Grab.Handle -> {
                 state.finger = at
                 val target = anchorAt(at, now)
+                tickIfSnapped(target, at, now)
                 state.target = target
                 original?.withPoint(grab.index, target)?.let { state.edit(it, input.data.drawings) }
             }
@@ -319,7 +379,24 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
         }
     }
 
-    override fun onEnd(grab: Grab) {
+    /** Läuft wie eine Liste in Android aus und hält am Rand. */
+    private fun startFling(velocity: Float) {
+        val decay = splineBasedDecay<Float>(density)
+        // Der Schwung gehört zum Finger und bleibt darum auch bei abgeschalteten Animationen.
+        fling = scope.launch(FullMotion) {
+            var last = 0f
+            AnimationState(0f, velocity).animateDecay(decay) {
+                val input = latest()
+                val before = input.viewport
+                val after = before.panBy(-(value - last) / plot().candleWidth, input.data.total)
+                last = value
+                input.onViewportChange(after)
+                if (after == before && value != 0f) cancelAnimation()
+            }
+        }
+    }
+
+    override fun onEnd(grab: Grab, velocity: Offset) {
         val input = latest()
         val point = state.newPoint
         val changed = original?.id?.let { id -> state.shown(input.data.drawings).find { it.id == id } }
@@ -334,6 +411,7 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
                 } else {
                     input.editor?.onChange?.invoke(changed.id, changed.points)
                 }
+            Grab.Chart -> if (input.data.candles.isNotEmpty()) startFling(velocity.x)
             else -> Unit
         }
     }
@@ -347,11 +425,16 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
     }
 
     override fun onTap(at: Offset, type: PointerType) {
+        if (hasStoppedFling) return
         val input = latest()
         if (isAxis(at)) {
             val now = SystemClock.uptimeMillis()
             if (now - lastAxisTap < doubleTapMillis) state.manualRange = null
             lastAxisTap = now
+        } else if (isTimeAxis(at)) {
+            val now = SystemClock.uptimeMillis()
+            if (now - lastTimeTap < doubleTapMillis) input.onResetTime?.invoke()
+            lastTimeTap = now
         } else if (state.crosshair != null) {
             state.crosshair = null
         } else if (input.data.candles.isNotEmpty()) {
@@ -359,7 +442,7 @@ private class ChartTouch(private val state: WorkspaceState) : WorkspaceTouch {
                 .after(input.editor?.selectedId)
             // Eine Zeichnung geht vor. Sie ist kürzer als eine Marke, die über die ganze Breite reicht.
             val line = if (hit == null) lineAt(at, type) { it.positionId != null } else null
-            if (hit != null || line != null) vibrate()
+            if (hit != null || line != null) vibrate(HapticFeedbackType.LongPress)
             line?.positionId?.let { input.onTapPosition?.invoke(it) } ?: input.editor?.onSelect?.invoke(hit?.id)
         }
     }

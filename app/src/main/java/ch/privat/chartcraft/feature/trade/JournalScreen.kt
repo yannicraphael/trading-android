@@ -218,7 +218,7 @@ private fun TradeChart(series: PriceSeries, position: Position, hideDate: Boolea
     var viewport by rememberSaveable(position.id, series.candles.size, saver = ViewportSaver) {
         mutableStateOf(series.reviewViewport(position))
     }
-    CandleChart(data, viewport, { viewport = it }, chartDescription(data), ChartSize)
+    CandleChart(data, { viewport }, { viewport = it }, chartDescription(data), ChartSize)
 }
 
 /** Gespeichert wird von selbst, kurz nach der letzten Änderung und spätestens beim Verlassen. */

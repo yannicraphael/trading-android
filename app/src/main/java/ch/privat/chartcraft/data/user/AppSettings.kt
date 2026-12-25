@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 private const val APPEARANCE = "appearance"
 private const val START_WITH = "startWith"
+private const val VIBRATES = "vibrates"
 private const val PLACE_TAB = "placeTab"
 private const val PLACE_PAGE = "placePage"
 private const val MODE = "chartMode"
@@ -35,6 +36,9 @@ class AppSettings(private val preferences: SharedPreferences) {
     private val _startWith = MutableStateFlow(read(START_WITH, StartWith.entries) ?: StartWith.LAST_PLACE)
     val startWith: StateFlow<StartWith> = _startWith.asStateFlow()
 
+    private val _vibrates = MutableStateFlow(preferences.getBoolean(VIBRATES, true))
+    val vibrates: StateFlow<Boolean> = _vibrates.asStateFlow()
+
     private val _reading = MutableStateFlow(
         preferences.getString(CHAPTER, null)?.let { Reading(it, preferences.getInt(SCROLL, 0)) },
     )
@@ -48,6 +52,11 @@ class AppSettings(private val preferences: SharedPreferences) {
     fun setStartWith(value: StartWith) {
         preferences.edit().putString(START_WITH, value.name).apply()
         _startWith.value = value
+    }
+
+    fun setVibrates(value: Boolean) {
+        preferences.edit().putBoolean(VIBRATES, value).apply()
+        _vibrates.value = value
     }
 
     fun setReading(value: Reading) {

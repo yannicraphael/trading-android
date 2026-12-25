@@ -8,6 +8,8 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 
 /** Was der Finger beim Aufsetzen gegriffen hat. */
 internal sealed interface Grab {
@@ -28,7 +30,9 @@ internal interface WorkspaceTouch {
     fun grabAt(at: Offset, type: PointerType): Grab
     fun onStart(grab: Grab, at: Offset)
     fun onDrag(grab: Grab, at: Offset, moved: Offset)
-    fun onEnd(grab: Grab)
+
+    /** [velocity] in Bildpunkten pro Sekunde. */
+    fun onEnd(grab: Grab, velocity: Offset)
 
     /** Ein zweiter Finger oder das System hat übernommen. Nichts davon wird gespeichert. */
     fun onCancel(grab: Grab)
@@ -49,6 +53,7 @@ internal suspend fun PointerInputScope.detectWorkspaceTouch(touch: WorkspaceTouc
     var isLifted = false
     if (isDragging) touch.onStart(grab, down.position)
     var last = down
+    val tracker = VelocityTracker().apply { addPointerInputChange(down) }
     while (true) {
         val wait = viewConfiguration.longPressTimeoutMillis - (last.uptimeMillis - down.uptimeMillis)
         val event = when {
@@ -73,6 +78,7 @@ internal suspend fun PointerInputScope.detectWorkspaceTouch(touch: WorkspaceTouc
             // Hat das System die Berührung übernommen, etwa für die Zurück-Geste, gilt sie hier nicht mehr.
             if (change.isConsumed) break
             isLifted = !change.pressed
+            tracker.addPointerInputChange(change)
             if (!isDragging && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                 isDragging = true
                 touch.onStart(grab, down.position)
@@ -88,7 +94,7 @@ internal suspend fun PointerInputScope.detectWorkspaceTouch(touch: WorkspaceTouc
     when {
         isPinching -> Unit
         !isLifted -> if (isDragging) touch.onCancel(grab)
-        isDragging -> touch.onEnd(grab)
+        isDragging -> touch.onEnd(grab, tracker.calculateVelocity().let { Offset(it.x, it.y) })
         else -> touch.onTap(down.position, down.type)
     }
 }

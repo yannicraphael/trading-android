@@ -206,3 +206,12 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Das Fadenkreuz bleibt nach dem langen Drücken stehen:** Es hängt an seiner Kerze und verschwindet mit dem nächsten Tipp. Die Zeile oben zeigt dazu die Veränderung der Kerze in Prozent.
 - **Ein Tipp auf eine Marke öffnet «Marken anpassen»:** Danach lassen sich Stop-Loss und Take-Profit im Chart ziehen. Direkt ziehbar sind sie nicht, sonst verschöbe man sie beim Bewegen des Charts aus Versehen. Eine Zeichnung an derselben Stelle geht vor.
 - **Zahlen schrumpfen bei grosser Schrift wirklich:** Bisher wurden sie mit Punkten abgeschnitten, obwohl Platz für eine kleinere Schrift war.
+
+## 2026-12-25: Bewegung und Vibration im Chart
+
+- **Der Chart läuft nach dem Loslassen aus wie jede Liste in Android:** Eine Berührung hält ihn sofort an, am Rand bleibt er stehen. Dieser Tipp wählt nichts aus.
+- **Eine einzelne neue Kerze gleitet in 120 ms herein:** Ab vier Kerzen pro Sekunde steht sie sofort da, sonst liefe die Bewegung dem Kurs hinterher.
+- **Der Kurs im Kopf springt sofort, nur sein Grund leuchtet kurz grün oder rot:** Eine nachlaufende Zahl zeigte einen Kurs, den es nie gab. Das Vorzeichen darunter sagt dasselbe ohne Farbe.
+- **Vibration nur, wo sie etwas bedeutet:** leicht beim Einrasten des Magneten und wenn eine Marke den Einstieg oder die Liquidation überquert, bestätigend bei Ausführung und Take-Profit, ablehnend bei Stop-Loss und Liquidation. Eine neue Kerze vibriert nie. In den Einstellungen lässt sie sich abschalten.
+- **Abgeschaltete Animationen im Handy gelten auch hier:** Nur der Schwung bleibt, weil er zum Finger gehört.
+- **Der Ausschnitt wird erst beim Zeichnen gelesen:** Vorher baute jedes Verschieben die ganze Seite neu auf, das hätte den Schwung ruckeln lassen.

@@ -50,6 +50,7 @@ fun SettingsRoot(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val appearance by viewModel.appearance.collectAsStateWithLifecycle()
     val startWith by viewModel.startWith.collectAsStateWithLifecycle()
+    val vibrates by viewModel.vibrates.collectAsStateWithLifecycle()
     val source by viewModel.source.collectAsStateWithLifecycle()
     val keyLost by viewModel.keyLost.collectAsStateWithLifecycle()
     val connectedBooks by viewModel.connectedBooks.collectAsStateWithLifecycle()
@@ -64,7 +65,14 @@ fun SettingsRoot(
                 .padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            AppOptions(appearance, startWith, viewModel::setAppearance, viewModel::setStartWith)
+            AppOptions(
+                appearance = appearance,
+                startWith = startWith,
+                vibrates = vibrates,
+                onAppearance = viewModel::setAppearance,
+                onStartWith = viewModel::setStartWith,
+                onVibrates = viewModel::setVibrates,
+            )
             PriceSource(source, keyLost, state, onSave = viewModel::saveKey, onRemove = viewModel::removeKey)
             OwnBooks(connectedBooks, state.bookMessage, viewModel)
             BackupSection(backup, backupActions)
