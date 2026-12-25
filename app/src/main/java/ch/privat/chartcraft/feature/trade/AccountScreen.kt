@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +86,8 @@ fun AccountRoot(onOpenChart: () -> Unit, onOpenSettings: () -> Unit, viewModel: 
         viewModel.watch()
         onStopOrDispose { viewModel.unwatch() }
     }
+    // Eine Meldung gehört zu ihrem Bereich und soll im nächsten keinen Platz mehr brauchen.
+    DisposableEffect(viewModel) { onDispose(viewModel::dismissNotice) }
     AccountScreen(
         state = state,
         actions = AccountActions(

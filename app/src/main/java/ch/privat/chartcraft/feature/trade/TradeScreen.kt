@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -130,6 +131,8 @@ fun TradeRoot(
         viewModel.watch()
         onStopOrDispose { viewModel.unwatch() }
     }
+    // Eine Meldung gehört zu ihrem Bereich und soll im nächsten keinen Platz mehr brauchen.
+    DisposableEffect(viewModel) { onDispose(viewModel::dismissNotice) }
     val actions = remember(viewModel, onOpenChapter, onOpenAccount, onOpenSettings) {
         TradeActions(
             onSelectMode = viewModel::selectMode,

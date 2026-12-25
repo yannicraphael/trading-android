@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.ui.chart
 
+import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -130,14 +131,21 @@ fun CandleChart(
                 .fillMaxWidth()
                 .weight(1f)
                 .semantics { contentDescription = description }
-                .pointerInput(axisWidth, onTap != null) {
-                    if (onTap != null) {
-                        detectTapGestures { at ->
-                            val fraction = at.x / (size.width - axisWidth)
-                            val anchor = chartPlot(currentData, currentViewport, size.toSize(), axisWidth, manualRange)
-                                .anchorAt(fraction, at.y)
-                            if (fraction <= 1f && anchor.index in 0 until currentData.total) tap?.invoke(anchor)
+                .pointerInput(axisWidth, data.isWorkspace, onTap != null) {
+                    if (!data.isWorkspace && onTap == null) return@pointerInput
+                    // Ein einziger Empfänger für alle Tipper: Zwei hintereinander nehmen sich die Berührung weg.
+                    var lastAxisTap = 0L
+                    detectTapGestures { at ->
+                        val fraction = at.x / (size.width - axisWidth)
+                        if (fraction > 1f) {
+                            val now = SystemClock.uptimeMillis()
+                            if (now - lastAxisTap < viewConfiguration.doubleTapTimeoutMillis) manualRange = null
+                            lastAxisTap = now
+                            return@detectTapGestures
                         }
+                        val anchor = chartPlot(currentData, currentViewport, size.toSize(), axisWidth, manualRange)
+                            .anchorAt(fraction, at.y)
+                        if (anchor.index in 0 until currentData.total) tap?.invoke(anchor)
                     }
                 }
                 .pointerInput(data.isWorkspace, axisWidth) {
@@ -151,10 +159,6 @@ fun CandleChart(
                         onRange = { range, isAxis -> if (isAxis || manualRange != null) manualRange = range },
                         onLine = { kind, price -> dragLine?.invoke(kind, price) },
                     )
-                }
-                .pointerInput(data.isWorkspace, axisWidth) {
-                    if (!data.isWorkspace) return@pointerInput
-                    detectTapGestures(onDoubleTap = { if (it.x > size.width - axisWidth) manualRange = null })
                 }
                 .pointerInput(total, axisWidth, data.isWorkspace) {
                     if (data.isWorkspace) return@pointerInput

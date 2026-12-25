@@ -90,6 +90,7 @@ step('konto', konto)
 def zeichnen():
     tap('Chart'); tap('Zeichnen'); shot('werkzeuge'); tap('Trendlinie'); 
     for x, y in ((0.25, 0.4), (0.6, 0.35)): sh('input', 'tap', str(int(W * x)), str(int(H * y))); time.sleep(1.5)
+    check('Trendlinie gesetzt', not has('Tippe den', 1)); shot('trendlinie')
     tap('Indikatoren'); tap('EMA 50', part=True); tap('RSI', part=True); shot('indikatoren'); tap('Fertig')
     check('Zeichnung fertig', has('Eine Kerze weiter')); shot('zeichnung')
     swipe(W * 0.3, H * 0.4, W * 0.8, H * 0.4, 400); swipe(W * 0.3, H * 0.4, W * 0.8, H * 0.4, 400); check('Knopf zur neuesten Kerze', has('Zur neuesten Kerze')); shot('zurueck'); tap('Zur neuesten Kerze')
@@ -138,7 +139,7 @@ def buch():
     shot('auswahl2'); print('PDF Auswahl', len(m))
     px, py = center(m[0]); sh('input', 'tap', str(px), str(py)); time.sleep(4)
     check('Buch verknüpft', has('Das Buch ist verknüpft')); shot('verknuepft'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
-    [swipe(W / 2, H * 0.75, W / 2, H * 0.3, 300) for _ in range(2)]; tap('Doppeltop', part=True, last=False)
+    [swipe(W / 2, H * 0.75, W / 2, H * 0.3, 300) for _ in range(2)]; tap('Doppelboden', part=True, last=False)
     for _ in range(25):
         if any(t.startswith('S. ') and 'öffnen' in t for t in texts()): break
         swipe(W / 2, H * 0.8, W / 2, H * 0.1, 150)
