@@ -3,12 +3,11 @@ package ch.privat.chartcraft.feature.trade
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,7 +48,6 @@ import ch.privat.chartcraft.ui.components.PrimaryButton
 import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.TextTabs
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
-import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 @get:StringRes
@@ -90,6 +87,7 @@ internal fun OrderSheet(
                 onSelect = { onChange(ticket.withType(it, price)) },
                 label = { stringResource(it.labelRes) },
             )
+            ReadButton(R.string.order_types, ORDER_CHAPTER, onOpenChapter)
         },
         onClose = onClose,
         button = {
@@ -124,15 +122,25 @@ internal fun OrderSheet(
             }
         }
         if (!check.hasStop) Warning(R.string.order_no_stop)
-        if (check.hasStop) {
-            Shares(R.string.order_risk, RISK_SHARES, ticket.riskShare) { onChange(ticket.copy(riskShare = it)) }
-        } else {
-            Shares(R.string.order_stake, MARGIN_SHARES, ticket.marginShare) { onChange(ticket.copy(marginShare = it)) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                if (check.hasStop) {
+                    Shares(R.string.order_risk, RISK_SHARES, ticket.riskShare) { onChange(ticket.copy(riskShare = it)) }
+                } else {
+                    Shares(R.string.order_stake, MARGIN_SHARES, ticket.marginShare) {
+                        onChange(ticket.copy(marginShare = it))
+                    }
+                }
+            }
+            ReadButton(R.string.stop_loss, STOP_CHAPTER, onOpenChapter)
         }
         Column {
             // Bei grosser Schrift fehlte für «100x» der Platz, und «100» wäre abgeschnitten. Der Titel sagt, was es ist.
             val isTight = LocalDensity.current.fontScale > LARGE_FONT
-            Caption(R.string.order_leverage)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Caption(R.string.order_leverage, Modifier.weight(1f))
+                ReadButton(R.string.order_leverage, LEVERAGE_CHAPTER, onOpenChapter)
+            }
             TextTabs(
                 equalWidth = true,
                 options = LEVERAGES,
@@ -148,18 +156,18 @@ internal fun OrderSheet(
         }
         Summary(ticket, check, ledger.currency)
         if (check.isCapped) Note(stringResource(R.string.order_capped))
-        FlowRow {
-            ReadButton(R.string.order_types, ORDER_CHAPTER, onOpenChapter)
-            ReadButton(R.string.stop_loss, STOP_CHAPTER, onOpenChapter)
-            ReadButton(R.string.order_leverage, LEVERAGE_CHAPTER, onOpenChapter)
-        }
     }
 }
 
+/** Öffnet das passende Kapitel. Ein kleines Buch genügt, damit die Werte darunter Platz haben. */
 @Composable
 private fun ReadButton(@StringRes labelRes: Int, chapterId: String, onOpen: (String) -> Unit) {
-    TextButton(onClick = { onOpen(chapterId) }, Modifier.heightIn(min = Sizes.touchTarget)) {
-        Text(stringResource(R.string.read_about, stringResource(labelRes)))
+    IconButton(onClick = { onOpen(chapterId) }) {
+        Icon(
+            painter = painterResource(R.drawable.ic_tab_book),
+            contentDescription = stringResource(R.string.read_about, stringResource(labelRes)),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -308,23 +316,36 @@ private fun Choice(@StringRes labelRes: Int, options: @Composable () -> Unit) {
     }
 }
 
+/** Jeder Wert hat seinen festen Platz, auch wenn er noch fehlt. Sonst springen die Zahlen beim Tippen. */
 @Composable
 private fun Summary(ticket: Ticket, check: TicketCheck, currency: Currency) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-    ) {
-        Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(check.quantity.takeIf { it > 0 })) }
-        Value(R.string.order_margin) { Compact(NumberFormat.money(check.margin.takeIf { it > 0 }, currency)) }
-        Value(if (check.hasStop) R.string.stake_loss else R.string.order_loss_max) {
-            MoneyChange(check.loss, currency, style = ChartCraftTheme.numbers.compact)
-        }
-        check.gain?.let {
-            Value(R.string.stake_gain) { MoneyChange(it, currency, style = ChartCraftTheme.numbers.compact) }
-        }
-        check.riskReward?.let { Value(R.string.risk_reward) { Compact(NumberFormat.riskReward(it)) } }
-        if (ticket.leverage > 1) {
-            Value(R.string.order_liquidation) { Compact(NumberFormat.price(check.liquidation)) }
+    val style = ChartCraftTheme.numbers.compact
+    val liquidation = check.liquidation.takeIf { ticket.leverage > 1 }
+    ValueGrid(
+        { Value(R.string.order_liquidation) { Compact(NumberFormat.price(liquidation)) } },
+        { Value(R.string.order_margin) { Compact(NumberFormat.money(check.margin.takeIf { it > 0 }, currency)) } },
+        { Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(check.quantity.takeIf { it > 0 })) } },
+        {
+            Value(if (check.hasStop) R.string.stake_loss else R.string.order_loss_max) {
+                MoneyChange(check.loss, currency, style = style)
+            }
+        },
+        { Value(R.string.stake_gain) { MoneyChange(check.gain, currency, style = style) } },
+        { Value(R.string.risk_reward) { Compact(NumberFormat.riskReward(check.riskReward)) } },
+    )
+}
+
+private const val GRID_COLUMNS = 3
+
+/** Werte in gleich breiten Spalten, bei grosser Schrift in zweien. */
+@Composable
+internal fun ValueGrid(vararg cells: @Composable () -> Unit, modifier: Modifier = Modifier) {
+    val columns = if (LocalDensity.current.fontScale > LARGE_FONT) GRID_COLUMNS - 1 else GRID_COLUMNS
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        cells.toList().chunked(columns).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                repeat(columns) { index -> Box(Modifier.weight(1f)) { row.getOrNull(index)?.invoke() } }
+            }
         }
     }
 }

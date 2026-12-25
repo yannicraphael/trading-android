@@ -170,13 +170,13 @@ fun JournalScreen(
             val price = state.priceOf(kind)
             TradeTitle(position, position.result ?: price?.let(position::resultAt), ledger.currency)
             ExitLine(position, hideDate = state.hidesDate(position))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
-                Value(R.string.trade_entry) { Compact(NumberFormat.price(position.entry)) }
-                position.exit?.let { Value(R.string.trade_exit) { Compact(NumberFormat.price(it)) } }
-                Value(R.string.stop_loss) { Compact(NumberFormat.price(position.stopLoss)) }
-                Value(R.string.take_profit) { Compact(NumberFormat.price(position.takeProfit)) }
-                Value(R.string.order_margin) { Compact(NumberFormat.money(position.margin, ledger.currency)) }
-            }
+            ValueGrid(
+                { Value(R.string.trade_entry) { Compact(NumberFormat.price(position.entry)) } },
+                { Value(R.string.stop_loss) { Compact(NumberFormat.price(position.stopLoss)) } },
+                { Value(R.string.take_profit) { Compact(NumberFormat.price(position.takeProfit)) } },
+                { Value(R.string.trade_exit) { Compact(NumberFormat.price(position.exit)) } },
+                { Value(R.string.order_margin) { Compact(NumberFormat.money(position.margin, ledger.currency)) } },
+            )
             TradeRange(position, position.result ?: price?.let(position::resultAt), ledger.currency)
             if (series != null) {
                 StateContainer(series, onRetryChart, { SkeletonBlock(ChartSize) }) {

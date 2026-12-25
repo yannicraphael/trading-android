@@ -14,6 +14,7 @@ import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
 import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.SavedDrawing
+import ch.privat.chartcraft.data.user.TradeOrder
 import ch.privat.chartcraft.data.user.look
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.toDrawing
@@ -141,6 +142,9 @@ sealed interface TradeNotice {
     /** Es hat geklappt. Diese Meldung verschwindet von selbst. */
     data class Done(@StringRes val textRes: Int, override val positionId: String? = null) : TradeNotice
 
+    /** Ein wartender Auftrag ist gelöscht. Solange die Meldung steht, lässt er sich zurückholen. */
+    data class Cancelled(val order: TradeOrder) : TradeNotice
+
     /** Das Replay steht, weil der Kurs diese Linie berührt. */
     data class Halted(val label: String?, val tool: String, val price: Double) : TradeNotice
 
@@ -181,13 +185,14 @@ internal val TradeNotice.haptic: HapticFeedbackType?
             else -> HapticFeedbackType.Confirm.takeIf { filled > 0 }
         }
         is TradeNotice.Done -> HapticFeedbackType.Confirm.takeIf { positionId != null }
-        is TradeNotice.Text, is TradeNotice.Halted -> null
+        is TradeNotice.Text, is TradeNotice.Cancelled, is TradeNotice.Halted -> null
     }
 
 @Composable
 internal fun TradeNotice.text(): String = when (this) {
     is TradeNotice.Text -> stringResource(textRes)
     is TradeNotice.Done -> stringResource(textRes)
+    is TradeNotice.Cancelled -> stringResource(R.string.order_cancelled)
     is TradeNotice.Halted -> stringResource(R.string.notice_halted, drawingName(label, tool), NumberFormat.price(price))
     is TradeNotice.Events -> listOfNotNull(
         if (filled > 0) stringResource(R.string.notice_filled) else null,

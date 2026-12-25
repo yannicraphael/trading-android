@@ -221,3 +221,11 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Das Release wird beim Bauen optimiert (R8):** Das Werkzeug von Android entfernt ungenutzten Code und beschleunigt den Rest. Die App wird kleiner, startet schneller und der Chart läuft flüssiger.
 - **Die Namen im Code bleiben lesbar:** Verkürzte Namen sparten noch etwas Platz, machten aber jede Fehlermeldung vom Handy unverständlich.
 - **Geprüft wird die Release-Version selbst, nicht die Debug-Version:** Fehler durch das Entfernen von Code zeigen sich nur dort.
+
+## 2026-12-25: Konto und Auftragsblatt als Raster
+
+- **Jeder Wert hat seinen festen Platz, in drei gleich breiten Spalten:** Vorher sprangen die Zahlen beim Tippen, weil Werte dazukamen oder umbrachen. Fehlt ein Wert, steht ein Strich. Bei grosser Schrift sind es zwei Spalten.
+- **Im Auftragsblatt steht die Liquidation zuerst, die Werte beginnen links:** Das Audit schlug rechtsbündige Zahlen vor. Untereinander stehen aber Kurs, Geld und Bitcoin, die man nicht Stelle für Stelle vergleicht.
+- **Das passende Kapitel öffnet ein kleines Buch neben der Beschriftung:** Drei Textknöpfe am Ende brauchten zu viel Platz.
+- **Ein gelöschter Auftrag lässt sich mit «Rückgängig» zurückholen,** solange die Meldung steht (8 Sekunden). Eine Rückfrage vor jedem Löschen wäre lästiger.
+- **«Konto zurücksetzen» steht im Menü mit den drei Punkten:** Man braucht es selten, und neben «Aufladen» lag es zu nahe.

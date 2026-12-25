@@ -69,6 +69,8 @@
     <string name="order_submit_waiting">%1$s mit %2$s aufgeben</string>
     <string name="order_waiting">Der Auftrag wartet auf seinen Kurs. Du findest ihn im Konto.</string>
     <string name="order_cancelled">Der Auftrag ist gelöscht.</string>
+    <string name="order_restored">Der Auftrag wartet wieder.</string>
+    <string name="order_not_restored">Der Auftrag lässt sich nicht zurückholen, sein Geld ist nicht mehr frei.</string>
     <string name="order_gone">Dieser Auftrag wartet nicht mehr.</string>
     <string name="order_cancel">Löschen</string>
     <string name="order_capped">Für dieses Risiko reicht das freie Geld nicht. Die Position fällt kleiner aus. Mit mehr Hebel braucht sie weniger Margin.</string>
@@ -102,6 +104,8 @@
     <string name="deposit_text">Spielgeld in %1$s. Es zählt nicht als Gewinn.</string>
     <string name="deposit_done">Das Spielgeld ist auf dem Konto.</string>
     <string name="restart">Zurücksetzen</string>
+    <string name="account_more">Weitere Optionen</string>
+    <string name="restart_open">Konto zurücksetzen</string>
     <string name="restart_title">Dieses Konto zurücksetzen?</string>
     <string name="restart_text">Du beginnst wieder mit %1$s. Offene Positionen, Aufträge und der Verlauf dieses Kontos werden nicht mehr angezeigt, bleiben aber gespeichert und in der Sicherung. Das andere Konto ändert sich nicht.</string>
     <string name="restart_done">Das Konto beginnt neu.</string>
@@ -145,8 +149,8 @@
     <string name="order_no_money">Dafür ist nicht genug Geld frei. Schliesse eine Position oder lade das Konto auf.</string>
     <string name="stake_title">Risiko pro Trade</string>
     <string name="stake_amount">Einsatz</string>
-    <string name="stake_loss">Verlust am Stop-Loss</string>
-    <string name="stake_gain">Gewinn am Take-Profit</string>
+    <string name="stake_loss">Verlust am SL</string>
+    <string name="stake_gain">Gewinn am TP</string>
     <string name="stake_note">Anteil am Kontostand. Daraus ergibt sich der Einsatz, höchstens so viel, wie verfügbar ist.</string>
     <string name="trade_result_in_r">Im Verhältnis zum Risiko</string>
     <string name="stats_title">Auswertung</string>

@@ -544,7 +544,7 @@ private val TradeUiState.floatsNotice: Boolean get() = series != null && !isShee
 
 @Composable
 private fun Notice(state: TradeUiState, actions: TradeActions, shape: Shape = RectangleShape) {
-    state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, shape) }
+    state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, shape = shape) }
 }
 
 /** Quelle und Alter des Kurses, Fehler und das, was gerade passiert ist. */
@@ -579,12 +579,13 @@ internal fun NoticeRow(
     notice: TradeNotice,
     onDismiss: () -> Unit,
     onOpenJournal: ((positionId: String) -> Unit)? = null,
+    onUndo: (() -> Unit)? = null,
     shape: Shape = RectangleShape,
 ) {
     val accessibility = LocalAccessibilityManager.current
     val dismiss by rememberUpdatedState(onDismiss)
     LaunchedEffect(notice) {
-        if (notice !is TradeNotice.Done) return@LaunchedEffect
+        if (notice !is TradeNotice.Done && notice !is TradeNotice.Cancelled) return@LaunchedEffect
         // Wer mit Hilfen bedient, kann in den Einstellungen des Handys mehr Zeit verlangen.
         delay(accessibility?.calculateRecommendedTimeoutMillis(NOTICE_MS, containsControls = true) ?: NOTICE_MS)
         dismiss()
@@ -602,6 +603,9 @@ internal fun NoticeRow(
             val positionId = notice.positionId
             if (positionId != null && onOpenJournal != null) {
                 TextButton(onClick = { onOpenJournal(positionId) }) { Text(stringResource(R.string.journal_open)) }
+            }
+            if (notice is TradeNotice.Cancelled && onUndo != null) {
+                TextButton(onClick = onUndo) { Text(stringResource(R.string.undo)) }
             }
             IconButton(onClick = onDismiss) {
                 Icon(painterResource(R.drawable.ic_close), stringResource(R.string.dismiss))

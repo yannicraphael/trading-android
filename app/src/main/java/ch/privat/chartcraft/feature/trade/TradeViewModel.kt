@@ -549,7 +549,18 @@ class TradeViewModel(
         val order = ledger.pending.find { it.id == orderId } ?: return@act TradeNotice.Text(R.string.order_gone)
         val at = timeOf(kind) ?: return@act null
         accounts.save(ledger, LedgerChange(listOf(order.copy(status = OrderStatus.CANCELLED, doneAt = at))))
-        TradeNotice.Done(R.string.order_cancelled)
+        TradeNotice.Cancelled(order)
+    }
+
+    /** Holt den zuletzt gelöschten Auftrag zurück, sofern sein Geld noch frei ist. */
+    fun restoreOrder() {
+        val order = (_state.value.notice as? TradeNotice.Cancelled)?.order ?: return
+        act {
+            val ledger = AccountKind.entries.map { accounts.ledger(it).first() }.find { it.account.id == order.accountId }
+            if (ledger == null || ledger.available < order.reserved) return@act TradeNotice.Text(R.string.order_not_restored)
+            accounts.save(ledger, LedgerChange(listOf(order)))
+            TradeNotice.Done(R.string.order_restored)
+        }
     }
 
     /** Schliesst zum aktuellen Kurs. Live zählt vorher, ob inzwischen eine Marke erreicht wurde. */
