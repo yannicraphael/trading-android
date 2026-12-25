@@ -417,7 +417,19 @@ Heute gibt es nur Kurse, Bücher, Sicherung und «Über» [Code]. Vorschlag: vie
 
 **Bewusst weglassen:** freie Farbwahl für die Oberfläche, Schriftgrösse (gilt vom Gerät), wählbare App-Icons, Sprache. Sie machen die Liste lang und bringen beim Üben nichts.
 
-### 7.4 Einbau
+### 7.4 Ist der Chart die richtige Einstiegsseite?
+
+**Befund [Code]:** Die App öffnet nach dem Beenden immer im Live-Chart (`AppTab.START`, `TradeUiState.mode`). Ein begonnenes Replay bleibt gespeichert, man muss es aber jedes Mal selbst wieder aufrufen. Offene Positionen des anderen Kontos und das zuletzt gelesene Kapitel sieht man nicht. Wer übt oder liest, landet also am falschen Ort.
+
+| Möglichkeit | Dafür | Dagegen |
+|---|---|---|
+| Heutiger Live-Chart | Sofort am Kurs | Passt nur, wenn man live handeln will |
+| **Dort weiter, wo man aufgehört hat** (Empfehlung) | Kein zusätzlicher Tipp, Replay und Kapitel stehen bereit | Nach langer Pause fehlt der Überblick |
+| Übersicht als Startseite | Beide Konten, Replay und Kapitel auf einen Blick | Vor jedem Chart ein Tipp mehr. Mit nur einem Markt gibt es wenig zu überblicken |
+
+**Empfehlung:** Die App öffnet am letzten Ort. «Konto» wird zur **Übersicht** mit beiden Konten, laufendem Replay und letztem Kapitel. Der Verlauf und die Auswertung liegen eine Ebene darunter. Es bleiben drei Bereiche. In den Einstellungen lässt sich «Start mit» auf Übersicht oder Chart festlegen. Eine Begrüssung, Tagesziele oder Lernstände gehören nicht dazu, das ist bereits entschieden.
+
+### 7.5 Einbau
 
 Farben, Schrift, Reiter und Icons kommen **zusammen mit dem ersten Zeichen-PR**, damit die neuen Leisten gleich im neuen Aussehen entstehen. Die Einstellungen folgen mit den Funktionen, zu denen sie gehören. Ein Schalter ohne Wirkung wird nie eingebaut.
 
