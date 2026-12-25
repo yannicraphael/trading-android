@@ -10,11 +10,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.data.user.Appearance
+import ch.privat.chartcraft.ui.chart.ChartOptions
+import ch.privat.chartcraft.ui.chart.LocalChartOptions
 import ch.privat.chartcraft.ui.navigation.ChartCraftApp
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 
