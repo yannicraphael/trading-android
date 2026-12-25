@@ -83,4 +83,23 @@ class TicketTest {
             assertTrue(isTriggerValid(type, direction, suggestTrigger(type, direction, 100.0), 100.0))
         }
     }
+
+    @Test
+    fun markenWandernMitDemEinstieg() {
+        val market = Ticket(
+            direction = Direction.LONG,
+            stopLoss = "99.50",
+            takeProfit = "102.00",
+            riskShare = 0.01,
+            marginShare = 0.1,
+        )
+        val limit = market.withType(OrderType.LIMIT, 100.0)
+        assertEquals("99.00", limit.trigger)
+        assertEquals("98.51", limit.stopLoss)
+        assertEquals("100.98", limit.takeProfit)
+        val back = limit.withType(OrderType.MARKET, 100.0)
+        assertEquals("", back.trigger)
+        assertEquals("99.51", back.stopLoss)
+        assertEquals("102.00", back.takeProfit)
+    }
 }

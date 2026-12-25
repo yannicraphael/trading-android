@@ -80,11 +80,7 @@ internal fun OrderSheet(
             TextTabs(
                 options = OrderType.entries,
                 selected = ticket.type,
-                onSelect = { type ->
-                    val trigger = suggestTrigger(type, ticket.direction, price)
-                    val text = if (type == OrderType.MARKET) "" else NumberFormat.price(trigger)
-                    onChange(ticket.copy(type = type, trigger = text))
-                },
+                onSelect = { onChange(ticket.withType(it, price)) },
                 label = { stringResource(it.labelRes) },
             )
         },

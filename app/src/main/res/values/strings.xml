@@ -58,7 +58,7 @@
     <string name="order_cancel">Löschen</string>
     <string name="order_capped">Für dieses Risiko reicht das freie Geld nicht. Die Position fällt kleiner aus. Mit mehr Hebel braucht sie weniger Margin.</string>
     <string name="order_no_stop">Ohne Stop-Loss kann der ganze Einsatz verloren gehen.</string>
-    <string name="leverage_high">Bei diesem Hebel genügen höchstens 3.5&#160;% bis zur Liquidation. So weit fällt Bitcoin im Schnitt an jedem fünften Tag.</string>
+    <string name="leverage_high">Bei diesem Hebel liegt die Liquidation höchstens 3.5&#160;% vom Einstieg entfernt. So weit fällt Bitcoin im Schnitt an jedem fünften Tag.</string>
     <string name="leverage_needs_key">Live gibt es Hebel nur mit den Kursen von Bitpanda, weil die von CoinGecko dafür zu grob sind. Den Schlüssel gibst du in den Einstellungen ein. Im Replay geht es immer.</string>
 
     <string name="position_edit">Marken anpassen</string>

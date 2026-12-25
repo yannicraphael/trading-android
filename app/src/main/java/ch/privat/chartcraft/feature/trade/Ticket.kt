@@ -50,6 +50,19 @@ internal fun suggestTrigger(type: OrderType, direction: Direction, price: Double
     return price * if (type == OrderType.LIMIT) better else 2 - better
 }
 
+/** Wechselt die Auftragsart. Stop-Loss und Take-Profit wandern mit dem Einstieg mit, ihr Abstand bleibt gleich. */
+internal fun Ticket.withType(type: OrderType, price: Double): Ticket {
+    val before = NumberFormat.parsePrice(trigger)?.takeIf { this.type != OrderType.MARKET && it > 0 } ?: price
+    val entry = if (type == OrderType.MARKET) price else suggestTrigger(type, direction, price)
+    fun shifted(mark: String) = NumberFormat.parsePrice(mark)?.let { NumberFormat.price(it * entry / before) } ?: mark
+    return copy(
+        type = type,
+        trigger = if (type == OrderType.MARKET) "" else NumberFormat.price(entry),
+        stopLoss = shifted(stopLoss),
+        takeProfit = shifted(takeProfit),
+    )
+}
+
 /** Geprüftes Auftragsblatt. [request] ist null, solange etwas fehlt oder nicht stimmt. */
 data class TicketCheck(
     val entry: Double?,

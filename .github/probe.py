@@ -38,6 +38,7 @@ def step(name, f):
     try: f()
     except Exception as e:
         check(name, False); print(traceback.format_exc()[-1500:], flush=True); shot('fehler-' + name.split()[0])
+        if has('Abbrechen', 1): sh('input', 'keyevent', 'BACK'); time.sleep(1)
 def swipe(*a): sh('input', 'swipe', *map(str, a)); time.sleep(1)
 W, H = map(int, re.search(r'(\d+)x(\d+)', sh('wm', 'size')).groups())
 
@@ -121,12 +122,20 @@ def buch():
     for n in range(450):
         i = Image.new('L', (300, 420), 255); ImageDraw.Draw(i).text((130, 200), f'PDF {n + 1}', fill=0); seiten.append(i)
     seiten[0].save('/tmp/probe.pdf', save_all=True, append_images=seiten[1:])
-    subprocess.run('adb push /tmp/probe.pdf /sdcard/Download/probe.pdf', shell=True)
+    subprocess.run('adb push /tmp/probe.pdf /sdcard/Download/probe.pdf', shell=True); print(sh('content', 'call', '--uri', 'content://media', '--method', 'scan_volume', '--arg', 'external_primary')); time.sleep(4)
     tap('Wissen'); tap('Einstellungen'); shot('einstellungen')
     [swipe(W / 2, H * 0.7, W / 2, H * 0.4, 300) for _ in range(1 if has('PDF wählen', 1) else 3)]
     tap('PDF wählen', 4, last=False); shot('auswahl')
-    sh('uiautomator', 'dump', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml')
-    m = [n for n in re.findall(r'<node[^>]*>', x) if 'probe.pdf' in n]; print('PDF Auswahl', len(m))
+    def liste():
+        sh('uiautomator', 'dump', '/sdcard/u.xml'); return re.findall(r'<node[^>]*>', sh('cat', '/sdcard/u.xml'))
+    def finde(t): return [n for n in liste() if t in n]
+    m = finde('"probe.pdf"')
+    for t in ['Show roots', 'text="Downloads"', '"probe.pdf"']:
+        if m: break
+        k = finde(t); print('Auswahl', t, len(k))
+        if t == '"probe.pdf"': m = k; break
+        a, b = center(k[-1]); sh('input', 'tap', str(a), str(b)); time.sleep(3)
+    shot('auswahl2'); print('PDF Auswahl', len(m))
     px, py = center(m[0]); sh('input', 'tap', str(px), str(py)); time.sleep(4)
     check('Buch verknüpft', has('Das Buch ist verknüpft')); shot('verknuepft'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
     [swipe(W / 2, H * 0.75, W / 2, H * 0.3, 300) for _ in range(2)]; tap('Doppeltop', part=True, last=False)
