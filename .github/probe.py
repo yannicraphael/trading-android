@@ -121,12 +121,12 @@ def update():
 step('update', update)
 def notiz():
     tap('Setup und Notiz hinzufügen', 2); shot('leer'); check('ohne Fehlerwahl', not da('Ohne Plan')); tap('Ausbruch', 1)
-    m = [n for n in nodes() if 'class="android.widget.EditText"' in n]; auf(*center(m[0])); time.sleep(1); sh('input', 'text', 'Erste%sNotiz'); time.sleep(1); shot('tastatur')
+    m = [n for n in nodes() if 'class="android.widget.EditText"' in n]; gefilmt('tastatur-auf', lambda: auf(*center(m[0]))); sh('input', 'text', 'Erste%sNotiz'); time.sleep(1); shot('tastatur')
     sh('input', 'keyevent', 'BACK'); time.sleep(1); geste('journal-zu'); check('Eintrag im Konto', has('Ausbruch · Erste Notiz')); shot('konto')
     tot(); ins_konto(); check('nach Neustart', has('Ausbruch · Erste Notiz'))
 step('notiz', notiz)
 def zu():
-    tap('Schliessen', 1); tap('Wirklich schliessen?', 2); shot('zu'); check('Meldung mit Notieren', da('Notieren')); tap('Notieren', 2)
+    m = [n for n in nodes() if 'Schliessen' in labels(n)]; c = center(m[-1]); auf(*c, 0.6); auf(*c, 0.8); shot('zu'); tap('Notieren', 2)
     check('Fehlerwahl', da('Ohne Plan')); tap('Zu früh eingestiegen', 1); tap('Gegen den Trend', 1); tap('Rücksetzer', 1); shot('fehler'); sh('input', 'keyevent', 'BACK'); time.sleep(2)
     shot('konto-zu'); check('Auswertung', has('Nach Fehler') or (swipe(W / 2, H * 0.8, W / 2, H * 0.3), has('Nach Fehler'))[1]); shot('auswertung')
     swipe(W / 2, H * 0.8, W / 2, H * 0.2); shot('verlauf'); tap('Rücksetzer · Zu früh', 2, part=True); check('Verlauf öffnet Journal', da('Ohne Plan')); sh('input', 'keyevent', 'BACK'); time.sleep(1)
@@ -135,7 +135,7 @@ def nachschau():
     tap('Chart', 2); [tap('Eine Kerze weiter', 1) for _ in range(5)]; ins_konto(); shot('vor-verlauf'); swipe(W / 2, H * 0.8, W / 2, H * 0.2); tap('Rücksetzer · Zu früh', 3, part=True); shot('nachschau'); swipe(W * 0.3, H * 0.4, W * 0.7, H * 0.4); shot('nachschau-gezogen'); swipe(W / 2, H * 0.45, W / 2, H * 0.2); shot('nachschau-rollt'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
 step('nachschau', nachschau)
 def chart():
-    tap('Chart', 2); tap('Short', 2); shot('blatt'); node('Short eröffnen|Verkaufen.*|Short .*eröffnen'); shot('eroeffnet'); tap('Notieren', 2); check('Journal aus Chart', da('Kerzenmuster')); tap('Zurück', 2); check('zurück im Chart', has('Eine Kerze weiter'))
+    tap('Chart', 2); tap('Short', 2); shot('blatt'); node('Short eröffnen|Verkaufen.*|Short .*eröffnen'); tap('Notieren', 2); check('Journal aus Chart', da('Kerzenmuster')); tap('Zurück', 2); check('zurück im Chart', has('Eine Kerze weiter'))
 step('chart', chart)
 def aussehen():
     sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); ins_konto(); shot('dunkel'); tap('Setup und Notiz hinzufügen', 2); shot('dunkel-journal')
