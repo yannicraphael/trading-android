@@ -122,6 +122,7 @@ def update():
 step('update', update)
 def kreuz():
     x, y = W * 0.4, H * 0.3; me('DOWN', x, y); time.sleep(1); me('MOVE', x + 5, y + 30); time.sleep(0.5); shot('kreuz-finger'); me('UP', x + 5, y + 30); time.sleep(1); shot('kreuz-steht')
+    [tap('Eine Kerze weiter', 0.8) for _ in range(3)]; shot('kreuz-nach-kerzen')
     swipe(W * 0.3, H * 0.4, W * 0.5, H * 0.4, 500); shot('kreuz-gezogen'); auf(W * 0.5, H * 0.35, 1); shot('kreuz-weg'); check('Tipp öffnet nichts', not da('Marken anpassen'))
     (tap('Zur neuesten Kerze', 1.5) if da('Zur neuesten Kerze') else None)
 step('kreuz', kreuz)
@@ -131,8 +132,8 @@ def marke():
     print('NEU Marke bei', y / H, flush=True); check('Tipp auf Marke', da('Marken anpassen')); shot('anpassen')
     f = lambda: [labels(n)[0] for n in nodes() if 'class="android.widget.EditText"' in n]
     vor = f()
-    for k in range(18):
-        swipe(W * 0.1, H * 0.2 + k * 45, W * 0.1, H * 0.2 + k * 45 + 60, 400)
+    for k in range(30):
+        swipe(W * 0.1, H * 0.16 + k * 45, W * 0.1, H * 0.16 + k * 45 + 60, 400)
         if f() != vor: break
     print('NEU', vor, f(), flush=True); check('Marke gezogen', f() != vor); shot('gezogen'); tap('Marken speichern', 2); shot('gespeichert')
 step('marke', marke)
