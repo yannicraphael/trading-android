@@ -17,6 +17,7 @@ import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
+import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
@@ -88,11 +89,13 @@ class TradeViewModel(
     private val accounts: AccountRepository,
     private val settings: AccountSettings,
     private val chartSettings: SimulatorSettings,
+    private val appSettings: AppSettings,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
         TradeUiState(
+            mode = appSettings.mode,
             live = LiveState(source = market.source.value, keyLost = market.keyLost.value),
             indicators = chartSettings.indicators,
             magnet = chartSettings.magnet,
@@ -105,6 +108,7 @@ class TradeViewModel(
     private var watchJob: Job? = null
     private var candlesJob: Job? = null
     private var playJob: Job? = null
+    private var replayJob: Job? = null
 
     /** Anzahl sichtbarer Screens, die den Live-Kurs brauchen. */
     private var watchers = 0
@@ -122,6 +126,7 @@ class TradeViewModel(
 
     init {
         loadLedgers()
+        if (_state.value.mode == AccountKind.REPLAY) loadReplay()
         viewModelScope.launch {
             market.source.drop(1).collect { source ->
                 pricedAt = 0
@@ -155,12 +160,19 @@ class TradeViewModel(
     fun selectMode(mode: AccountKind) {
         if (mode == _state.value.mode) return
         pausePlaying()
+        appSettings.mode = mode
         _state.update { it.withClearChart().copy(mode = mode) }
-        if (mode == AccountKind.REPLAY && archive == null) loadReplay() else loadDrawings()
+        if (mode == AccountKind.REPLAY) prepareReplay()
+        loadDrawings()
     }
 
     private fun TradeUiState.withClearChart() =
         copy(ticket = null, edit = null, notice = null).withoutDrawings()
+
+    /** Die Übersicht zeigt das laufende Replay auch dann, wenn im Chart gerade Live gewählt ist. */
+    fun prepareReplay() {
+        if (archive == null && replayJob?.isActive != true) loadReplay()
+    }
 
     // Live
 
@@ -180,6 +192,8 @@ class TradeViewModel(
 
     /** Fragt sofort nochmals ab, zum Beispiel nach einem Fehler. */
     fun retry() = if (_state.value.mode == AccountKind.LIVE) startWatching() else loadReplay()
+
+    fun retryPrice() = startWatching()
 
     private fun startWatching() {
         watchJob?.cancel()
@@ -270,7 +284,8 @@ class TradeViewModel(
             val next = it.copy(replay = ReplayState(zoom = it.replay.zoom, speed = it.replay.speed))
             if (it.mode == AccountKind.REPLAY) next.withoutDrawings() else next
         }
-        viewModelScope.launch {
+        replayJob?.cancel()
+        replayJob = viewModelScope.launch {
             try {
                 val candles = archive ?: content.loadBitcoin().also { archive = it }
                 session = accounts.openReplay(accounts.ledger(AccountKind.REPLAY).first())
@@ -782,6 +797,7 @@ class TradeViewModel(
                     container.accounts,
                     container.accountSettings,
                     container.simulatorSettings,
+                    container.appSettings,
                 )
             }
         }

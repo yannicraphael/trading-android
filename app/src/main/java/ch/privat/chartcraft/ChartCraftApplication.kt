@@ -10,6 +10,7 @@ import ch.privat.chartcraft.data.market.ApiKeyStore
 import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
+import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.SimRepository
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.UserDatabase
@@ -43,6 +44,7 @@ class AppContainer(application: Application) {
     private val devicePreferences = application.getSharedPreferences("device", Context.MODE_PRIVATE)
 
     val startedVersion = StartedVersion(devicePreferences, BuildConfig.VERSION_CODE)
+    val appSettings = AppSettings(devicePreferences)
     val content = ContentRepository(application.assets::open)
     val simulator = SimRepository(database.simulator())
     val simulatorSettings = SimulatorSettings(devicePreferences)

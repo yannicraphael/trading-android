@@ -3,7 +3,20 @@
     <string name="app_name">ChartCraft</string>
 
     <string name="tab_chart">Chart</string>
-    <string name="tab_account">Konto</string>
+    <string name="tab_overview">Übersicht</string>
+    <string name="account">Konto</string>
+    <string name="overview_live">Live-Konto</string>
+    <string name="overview_replay_account">Replay-Konto</string>
+    <string name="overview_replay">Laufendes Replay</string>
+    <string name="overview_date_hidden">Datum verdeckt</string>
+    <string name="overview_price">Letzter Kurs %1$s</string>
+    <string name="overview_chapter">Zuletzt gelesen</string>
+    <string name="appearance">Darstellung</string>
+    <string name="appearance_device">Wie Handy</string>
+    <string name="appearance_light">Hell</string>
+    <string name="appearance_dark">Dunkel</string>
+    <string name="start_with">Start mit</string>
+    <string name="start_last">Letzter Ort</string>
     <string name="tab_knowledge">Wissen</string>
     <string name="mode_live">Live</string>
     <string name="mode_replay">Replay</string>

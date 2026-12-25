@@ -14,6 +14,9 @@ import ch.privat.chartcraft.data.content.Book
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.market.MarketSource
+import ch.privat.chartcraft.data.user.AppSettings
+import ch.privat.chartcraft.data.user.Appearance
+import ch.privat.chartcraft.data.user.StartWith
 import ch.privat.chartcraft.feature.trade.textRes
 import java.security.GeneralSecurityException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,7 +34,18 @@ data class SettingsUiState(
 
 data class SettingsMessage(@StringRes val textRes: Int, val isError: Boolean)
 
-class SettingsViewModel(private val market: MarketRepository, private val books: BookFiles) : ViewModel() {
+class SettingsViewModel(
+    private val market: MarketRepository,
+    private val books: BookFiles,
+    private val settings: AppSettings,
+) : ViewModel() {
+
+    val appearance: StateFlow<Appearance> = settings.appearance
+    val startWith: StateFlow<StartWith> = settings.startWith
+
+    fun setAppearance(value: Appearance) = settings.setAppearance(value)
+
+    fun setStartWith(value: StartWith) = settings.setStartWith(value)
 
     val source: StateFlow<MarketSource> = market.source
     val keyLost: StateFlow<Boolean> = market.keyLost
@@ -89,7 +103,7 @@ class SettingsViewModel(private val market: MarketRepository, private val books:
         val Factory = viewModelFactory {
             initializer {
                 val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
-                SettingsViewModel(container.market, container.books)
+                SettingsViewModel(container.market, container.books, container.appSettings)
             }
         }
     }

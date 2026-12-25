@@ -28,6 +28,10 @@ data object SimulatorRoute : NavKey
 data object ChartRoute : NavKey
 
 @Serializable
+data object OverviewRoute : NavKey
+
+/** Ein Konto mit Positionen, Aufträgen, Auswertung und Verlauf. */
+@Serializable
 data object AccountRoute : NavKey
 
 @Serializable
@@ -36,7 +40,7 @@ data class SettingsRoute(val tab: AppTab) : NavKey
 /** Die drei Tabs in der Reihenfolge der unteren Leiste. */
 enum class AppTab(val root: NavKey, @StringRes val labelRes: Int, @DrawableRes val iconRes: Int) {
     CHART(ChartRoute, R.string.tab_chart, R.drawable.ic_tab_simulator),
-    ACCOUNT(AccountRoute, R.string.tab_account, R.drawable.ic_tab_account),
+    OVERVIEW(OverviewRoute, R.string.tab_overview, R.drawable.ic_tab_overview),
     KNOWLEDGE(ContentsRoute, R.string.tab_knowledge, R.drawable.ic_tab_book),
     ;
 

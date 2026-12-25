@@ -48,6 +48,7 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.market.ChartRange
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.DrawingBar
+import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.domain.AccountKind
@@ -548,6 +549,13 @@ private fun TradeControls(state: TradeUiState, actions: TradeActions) = Column {
     }
 }
 
+/** Zum Beispiel «2 Positionen, 1 Auftrag», leer ohne offene Trades. */
+@Composable
+internal fun Ledger.openTrades(): String = listOfNotNull(
+    open.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.position_count, it, it) },
+    pending.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.order_count, it, it) },
+).joinToString(", ")
+
 /** Führt zum Konto, wo sich Positionen und Aufträge bearbeiten lassen. */
 @Composable
 private fun PositionsRow(state: TradeUiState, onOpen: () -> Unit) {
@@ -563,10 +571,7 @@ private fun PositionsRow(state: TradeUiState, onOpen: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = listOfNotNull(
-                ledger.open.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.position_count, it, it) },
-                ledger.pending.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.order_count, it, it) },
-            ).joinToString(", "),
+            text = ledger.openTrades(),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )
