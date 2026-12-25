@@ -136,7 +136,7 @@ val List<Position>.sum: Double get() = sumOf { it.result ?: 0.0 }
 /** Ergebnis eines Trades in R. null, wenn ein Teil ohne Stop-Loss begann. */
 val List<Position>.riskMultiple: Double? get() = sum / sumOf { it.risk ?: return null }
 
-/** Trades mit derselben Angabe im Journal. */
+/** Trades, die etwas gemeinsam haben: eine Angabe im Journal oder das Replay. */
 @Serializable
 sealed interface TradeGroup {
     @Serializable
@@ -144,11 +144,9 @@ sealed interface TradeGroup {
 
     @Serializable
     data class BySetup(val setup: Setup) : TradeGroup
-}
 
-private operator fun TradeGroup.contains(entry: JournalEntry): Boolean = when (this) {
-    is TradeGroup.ByMistake -> mistake in entry.mistakes
-    is TradeGroup.BySetup -> setup == entry.setup
+    @Serializable
+    data class InReplay(val replayId: String) : TradeGroup
 }
 
 /** Wann der Trade wirklich endete. Im Replay liegt [Position.closedAt] in der Kursgeschichte. */
@@ -214,7 +212,14 @@ data class Ledger(
 
     /** Abgeschlossene Trades dieser Gruppe, der neueste zuerst. */
     fun tradesIn(group: TradeGroup): List<List<Position>> =
-        trades.filter { parts -> journal[parts.first().tradeId]?.let { it in group } == true }.asReversed()
+        trades.filter { parts ->
+            val entry = journal[parts.first().tradeId]
+            when (group) {
+                is TradeGroup.ByMistake -> entry != null && group.mistake in entry.mistakes
+                is TradeGroup.BySetup -> entry?.setup == group.setup
+                is TradeGroup.InReplay -> parts.first().replayId == group.replayId
+            }
+        }.asReversed()
 
     /** Trades, die am Tag [day] mit Verlust endeten. Übungen zählen nicht. */
     fun lossesOn(day: LocalDate, zone: ZoneId): Int = trades.count { parts ->

@@ -36,9 +36,13 @@ data object OverviewRoute : NavKey
 @Serializable
 data object AccountRoute : NavKey
 
-/** Alle Trades mit demselben Fehler oder Setup. */
+/** Bilanz des laufenden Replays. */
 @Serializable
-data class TradesRoute(val group: TradeGroup) : NavKey
+data object ReplayReviewRoute : NavKey
+
+/** Alle Trades mit demselben Fehler oder Setup oder aus einem Replay. */
+@Serializable
+data class TradesRoute(val group: TradeGroup, val tab: AppTab) : NavKey
 
 /** Ein Trade mit seinem Eintrag im Journal. */
 @Serializable

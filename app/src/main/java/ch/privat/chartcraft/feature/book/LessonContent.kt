@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -25,12 +27,15 @@ import ch.privat.chartcraft.data.content.Book as SourceBook
 import ch.privat.chartcraft.data.content.BookSource
 import ch.privat.chartcraft.data.content.Lesson
 import ch.privat.chartcraft.data.content.LessonBlock
+import ch.privat.chartcraft.ui.chart.CandleSketch
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private const val TABULAR_NUMBERS = "tnum"
 private val MarkerWidth = 20.dp
+private val SketchWidth = 108.dp
+private val SketchHeight = 104.dp
 
 @Composable
 internal fun LessonContent(lesson: Lesson, marks: SectionMarks, modifier: Modifier = Modifier) {
@@ -56,6 +61,24 @@ private fun Block(block: LessonBlock) = when (block) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+    is LessonBlock.Pattern -> Pattern(block)
+}
+
+/** Das Bild ist nur eine Skizze. Alles Nötige steht im Text daneben. */
+@Composable
+private fun Pattern(block: LessonBlock.Pattern) = Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    HorizontalDivider()
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CandleSketch(block.candles, Modifier.size(SketchWidth, SketchHeight))
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(block.name, style = MaterialTheme.typography.titleMedium)
+            Text(block.text, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 

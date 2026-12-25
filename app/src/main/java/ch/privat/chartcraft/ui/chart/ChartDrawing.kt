@@ -59,6 +59,8 @@ private const val VOLUME_PERCENTILE = 0.95f
 private const val VOLUME_HEADROOM = 1.5f
 private const val VOLUME_ALPHA = 0.55f
 /** Reihenfolge, in der die Niveaus ihre Beschriftung bekommen. */
+/** Ring um einen Berührungspunkt, für Marken ohne Text. */
+private const val RING_RADIUS = 7
 private val IMPORTANT_RATIOS = listOf(0.618, 0.382, 0.5, 1.0, 1.618)
 
 internal class ChartStyle(
@@ -345,7 +347,7 @@ private fun Candle.color(strength: VolumeStrength?, style: ChartStyle): Color = 
 }
 
 /** Steigend ist hohl, fallend gefüllt. So bleibt die Richtung auch ohne Farbe erkennbar. */
-private fun DrawScope.drawCandle(candle: Candle, index: Int, plot: Plot, style: ChartStyle, color: Color) {
+internal fun DrawScope.drawCandle(candle: Candle, index: Int, plot: Plot, style: ChartStyle, color: Color) {
     val x = plot.x(index)
     val stroke = 1.5.dp.toPx().coerceAtMost(plot.candleWidth / 3)
     val top = plot.y(maxOf(candle.open, candle.close))
@@ -521,6 +523,10 @@ internal fun DrawScope.drawDrawing(
             val point = plot.point(drawing.at)
             // Aus dem Bild geschoben, zeigte der Text am Rand auf die falsche Kerze.
             if (point.x !in 0f..plot.area.right) return
+            if (drawing.label.isEmpty()) {
+                drawCircle(color, RING_RADIUS.dp.toPx(), point, style = Stroke(1.5.dp.toPx()))
+                return
+            }
             val gap = 12.dp.toPx()
             val y = (if (drawing.above) point.y - gap else point.y + gap).coerceIn(gap, plot.area.bottom - gap)
             drawLabel(drawing.label, point.x, y, color, style, measurer, 0.5f, right = plot.area.right)

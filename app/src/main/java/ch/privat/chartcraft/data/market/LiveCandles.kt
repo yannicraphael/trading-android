@@ -2,6 +2,7 @@ package ch.privat.chartcraft.data.market
 
 import ch.privat.chartcraft.data.content.CandleArchive
 import ch.privat.chartcraft.domain.PriceSeries
+import ch.privat.chartcraft.domain.PriceSpan
 import java.io.IOException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -11,6 +12,9 @@ private const val BEGIN_MS = 1_313_625_600_000L
 
 /** Länger bleibt auch eine lange Kerze nicht ohne neuen Abruf. */
 private const val MAX_AGE_MS = 5 * MINUTE_MS
+
+/** Alle Längen, die Bitstamp selbst anbietet. */
+private val ALERT_STEPS = listOf(LiveInterval.M1, LiveInterval.M5, LiveInterval.M30, LiveInterval.H4)
 
 /**
  * Bitcoin-Kerzen in Dollar bis zurück zum Anfang. Ab vier Stunden kommt die Vergangenheit aus der mitgelieferten
@@ -42,6 +46,35 @@ internal class LiveCandles(
         val limit = ((to - from) / interval.stepMs + 1).toInt().coerceIn(1, BITSTAMP_PAGE)
         val candles = bitstamp.candles(interval.stepMs, limit, to.coerceAtMost(now()))
         return PriceSeries(candles.map { it.candle }, candles.map { it.time }, interval.stepMs)
+    }
+
+    /**
+     * Kerzen ab [since], so fein wie in einem Abruf möglich. Sie zeigen auch einen Kurs, der nur kurz erreicht wurde.
+     */
+    suspend fun since(since: Long): PriceSeries {
+        val passed = now() - since
+        val step = ALERT_STEPS.firstOrNull { passed / it.stepMs < BITSTAMP_PAGE - 1 } ?: ALERT_STEPS.last()
+        val count = (passed / step.stepMs + 2).coerceIn(2, BITSTAMP_PAGE.toLong()).toInt()
+        val found = bitstamp.candles(step.stepMs, count)
+        return PriceSeries(found.map { it.candle }, found.map { it.time }, step.stepMs)
+    }
+
+    /**
+     * Verlauf seit [since] aus denselben Kerzen wie im Chart. Die Kerze, in der [since] liegt, enthält auch ältere
+     * Kurse und zählt nicht. Ist sie länger als eine Minute, füllen Minutenkerzen ihren Rest.
+     */
+    suspend fun spans(since: Long): List<PriceSpan> {
+        val series = since(since)
+        val first = series.times.firstOrNull { it >= since }
+        val minute = LiveInterval.M1.stepMs
+        val start = if (series.stepMs == minute || first == null || first - since < minute) {
+            emptyList()
+        } else {
+            bitstamp.candles(minute, limit = ((first - since) / minute + 1).toInt(), end = first)
+                .filter { it.time in since..<first }
+        }
+        val rest = series.times.zip(series.candles, ::TimedCandle).filter { it.time >= since }
+        return (start + rest).map { (time, candle) -> PriceSpan(time, candle.low, candle.high, candle.close) }
     }
 
     private suspend fun recent(interval: LiveInterval): Block {

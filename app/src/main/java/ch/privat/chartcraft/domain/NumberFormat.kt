@@ -36,6 +36,9 @@ object NumberFormat {
     /** Anteil als Prozent ohne Vorzeichen: 0.333 wird zu `33.3 %`. */
     fun percent(fraction: Double?): String = format(fraction, decimals = 1, shift = 2, unit = "%")
 
+    /** Grober Anteil, zum Beispiel aus wenigen Trades: 0.667 wird zu `67 %`. */
+    fun wholePercent(fraction: Double?): String = format(fraction, decimals = 0, shift = 2, unit = "%")
+
     /** Funding-Satz mit vier Stellen, weil er so klein ist: 0.00005 wird zu `+0.0050 %`. */
     fun funding(fraction: Double?): String = format(fraction, decimals = 4, shift = 2, signed = true, unit = "%")
 

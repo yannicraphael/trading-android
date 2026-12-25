@@ -39,9 +39,10 @@ private val TradeGroup.labelRes: Int
     get() = when (this) {
         is TradeGroup.ByMistake -> mistake.labelRes
         is TradeGroup.BySetup -> setup.labelRes
+        is TradeGroup.InReplay -> R.string.review_group
     }
 
-/** Alle Trades mit demselben Fehler oder Setup, dazu das Kapitel, das weiterhilft. */
+/** Alle Trades mit demselben Fehler oder Setup oder aus einem Replay, dazu das Kapitel, das weiterhilft. */
 @Composable
 fun TradesRoot(
     group: TradeGroup,
@@ -56,7 +57,7 @@ fun TradesRoot(
     TradesScreen(
         state = state,
         group = group,
-        chapter = (book as? LoadState.Ready)?.data?.chapter(group.chapterId)?.card?.title,
+        chapter = group.chapterId?.let { (book as? LoadState.Ready)?.data?.chapter(it)?.card?.title },
         onBack = onBack,
         onOpenJournal = onOpenJournal,
         onOpenChapter = onOpenChapter,
@@ -97,9 +98,10 @@ fun TradesScreen(
                     modifier = SidePadding,
                 )
             }
-            if (chapter != null) {
+            val chapterId = group.chapterId
+            if (chapter != null && chapterId != null) {
                 item(key = "chapter") {
-                    ChapterCard(group is TradeGroup.ByMistake, chapter) { onOpenChapter(group.chapterId) }
+                    ChapterCard(group is TradeGroup.ByMistake, chapter) { onOpenChapter(chapterId) }
                 }
             }
             item(key = "title") {

@@ -34,7 +34,7 @@ class CardContentTest {
         val expected = mapOf(
             Topic.BASICS to 7,
             Topic.FORMATIONS to 15,
-            Topic.CANDLESTICKS to 10,
+            Topic.CANDLESTICKS to 11,
             Topic.TREND_VOLUME to 9,
             Topic.INDICATORS to 12,
             Topic.FIBONACCI to 13,
@@ -81,6 +81,7 @@ class CardContentTest {
                 chart.path.candles().forEach { assertTrue(where, it.low > 0) }
                 listOf(caption)
             }
+            is LessonBlock.Pattern -> listOf(name, text).also { assertTrue(where, candles.size in 3..8) }
         }
         texts.forEach { assertTrue("$where: «$it»", it.isNotBlank() && it == it.trim()) }
     }

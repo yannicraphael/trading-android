@@ -7,7 +7,7 @@
 5. Bekannt: Jeder Debug-Build aus GitHub Actions hat eine andere Signatur. Vor einer neuen Debug-Version muss die alte Debug-App deinstalliert werden. Die echte App ist davon nicht betroffen.
 6. Erledigt: `CLAUDE.md`, Abschnitt 1, beschreibt das Redesign.
 7. Die Vorlesefunktion nennt Zeichnungen mit ihren Kursen. Waagrechte Linien lassen sich mit einem Kurs eintippen, alle anderen Zeichnungen gehen weiterhin nur mit dem Finger.
-8. Kapitel aus den drei Büchern. Erledigt: alle 90 Kapitel mit eigenen Grafiken und Fragen.
+8. Kapitel aus den drei Büchern. Erledigt: alle 91 Kapitel mit eigenen Grafiken und Fragen.
 9. Erledigt: Auftragsblatt fährt sanft ein und aus, Positionen teilweise schliessen. Später: Spread, weitere Kryptowährungen, geführte Übungen mit 4-Stunden-Kerzen.
 10. Erledigt: siehe Punkt 6.
 11. Bitpanda Fusion läuft auf dem Handy mit echtem Schlüssel, Bitcoin gibt es dort in Franken (Bild vom 25. Dezember 2026). Der zu grosse letzte Volumenbalken ist behoben (Audit, Punkt B1b).
@@ -17,5 +17,5 @@
 15. Auswahl vom 25. Dezember 2026 aus `docs/optimierung-2026-12-25.md`, in drei Paketen mit je einem Pull Request:
     - Paket 1, erledigt: Geschlossene Trades bleiben geschlossen, Alarm und Schliessmeldung nacheinander, im Chart schliessen, Stop-Loss auf Einstieg, vom Fehler zu seinen Trades und zum Kapitel.
     - Paket 2, offen: wartende Aufträge ändern, Trade auf mehrere Fibonacci-Levels verteilen. Vorbild für die Bedienung ist Phemex, vorher gibt es einen Entwurf.
-    - Paket 3, offen: Bilanz am Ende eines Replays, Sicherung mit einem Tipp, seltene Kerzenmuster und interne Trendlinien im Wissen, verpasste Stop-Loss genauer nachrechnen, Übersicht kürzen.
+    - Paket 3, erledigt: Bilanz am Ende eines Replays, Sicherung mit einem Tipp, seltene Kerzenmuster und interne Trendlinien im Wissen, verpasste Stop-Loss genauer nachrechnen, Übersicht kürzen.
 16. Vorerst zurückgestellt: Alarm auf einer schrägen Linie, Gegenbeispiele für die übrigen Kapitel, schnellerer Start und Chart, Erinnerung an Termine, Zeichnen nur mit dem S Pen, Live-Trades im Hintergrund prüfen, Kurse im Replay verdecken.
