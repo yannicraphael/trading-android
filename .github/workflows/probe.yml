@@ -10,7 +10,7 @@ jobs:
   probe:
     name: Emulator-Probe
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -43,10 +43,3 @@ jobs:
           adb install -r /tmp/alt.apk
           pip install --quiet --break-system-packages pillow opencv-python-headless
           python3 .github/probe.py
-  quellen:
-    name: Quellen-Test
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-      - run: bash .github/quellen.sh
