@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -35,6 +34,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.Ledger
@@ -89,7 +89,7 @@ internal fun OrderSheet(
     Sheet(
         modifier = modifier,
         header = {
-            DirectionLabel(ticket.direction, Modifier.weight(1f))
+            DirectionLabel(ticket.direction, Modifier.weight(1f), MaterialTheme.typography.titleMedium)
             ReadButton(R.string.order_types, ORDER_CHAPTER, onOpenChapter)
         },
         onClose = onClose,
@@ -142,11 +142,13 @@ internal fun OrderSheet(
         }
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Caption(stringResource(R.string.order_leverage))
-                Spacer(Modifier.weight(1f))
-                check.maxLeverage?.takeIf { canUseLeverage }?.let {
-                    Caption(stringResource(R.string.leverage_limit, it))
-                }
+                Caption(stringResource(R.string.order_leverage), Modifier.padding(end = Spacing.m))
+                val limit = check.maxLeverage?.takeIf { canUseLeverage }
+                Caption(
+                    text = limit?.let { stringResource(R.string.leverage_limit, it) }.orEmpty(),
+                    modifier = Modifier.weight(1f),
+                    align = TextAlign.End,
+                )
                 ReadButton(R.string.order_leverage, LEVERAGE_CHAPTER, onOpenChapter)
             }
             Segments(
@@ -267,7 +269,7 @@ private fun Marks(
     gain: @Composable () -> Unit = {},
 ) {
     // Unter dem schmalen Feld bräche eine Fehlermeldung in viele Zeilen um, darum steht sie über die ganze Breite.
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.Bottom) {
         MarkField(R.string.stop_loss, stopLoss, { onChange(it, takeProfit) }, stopError, Modifier.weight(1f))
         MarkField(
             labelRes = R.string.take_profit,
@@ -421,8 +423,9 @@ internal fun Value(@StringRes labelRes: Int, value: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Caption(text: String, modifier: Modifier = Modifier) = Text(
+private fun Caption(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = Text(
     text = text,
+    textAlign = align,
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     modifier = modifier,

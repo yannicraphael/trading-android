@@ -74,5 +74,7 @@ fun DirectionButton(
         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = textColor),
         contentPadding = TightPadding,
         modifier = modifier.heightIn(min = Sizes.primaryButton),
-    ) { Text(label, color = if (enabled) textColor else Color.Unspecified) }
+    ) {
+        Text(label, color = if (enabled) textColor else Color.Unspecified, style = MaterialTheme.typography.titleMedium)
+    }
 }

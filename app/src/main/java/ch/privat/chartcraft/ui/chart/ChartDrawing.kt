@@ -371,18 +371,22 @@ private fun DrawScope.drawZone(zone: Drawing.Zone, plot: Plot, style: ChartStyle
 /** Farbe, Stärke und Strichart einer Zeichnung, fertig zum Zeichnen. */
 private class Pen(val color: Color, val width: Float, val effect: PathEffect?, val fill: Float)
 
+/** Strichart im Verhältnis zur Stärke, null bei einer durchgezogenen Linie. */
+internal fun Density.dashEffect(style: DrawingStyle): PathEffect? {
+    val width = style.width.dp.toPx()
+    return when (style.dash) {
+        LineDash.SOLID -> null
+        LineDash.DASHED -> PathEffect.dashPathEffect(floatArrayOf(4 * width, 3 * width))
+        LineDash.DOTTED -> PathEffect.dashPathEffect(floatArrayOf(width, 2 * width))
+    }
+}
+
 private fun DrawScope.pen(look: DrawingLook?, standard: Color, style: ChartStyle): Pen {
     val chosen = look?.style ?: DrawingStyle()
-    val width = chosen.width.dp.toPx()
-    val dash = when (chosen.dash) {
-        LineDash.SOLID -> null
-        LineDash.DASHED -> floatArrayOf(4 * width, 3 * width)
-        LineDash.DOTTED -> floatArrayOf(width, 2 * width)
-    }
     return Pen(
         color = chosen.color?.let { style.trading.drawingColors[it.ordinal] } ?: standard,
-        width = width,
-        effect = dash?.let { PathEffect.dashPathEffect(it) },
+        width = chosen.width.dp.toPx(),
+        effect = dashEffect(chosen),
         fill = chosen.fill / 100f,
     )
 }

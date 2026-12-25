@@ -131,7 +131,6 @@ private val MinHeightForBoth = 440.dp
 private const val SHEET_SHARE = 0.52f
 
 /** Unter den Kurswerten und dem Knopf für den Massstab. */
-private val TopBarDistance = 72.dp
 
 /** Alles, was der Chart auslösen kann. */
 class TradeActions(
@@ -485,18 +484,20 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
     ).takeUnless { state.isSheetOpen }
     val total by rememberUpdatedState(data.total)
     val isBehind by remember(camera, series) { derivedStateOf { camera.destination.lastIndex < series.candles.size } }
-    val bars = @Composable {
-        if (editor != null) {
-            DrawingBars(state, actions) { id ->
-                // Eine waagrechte Linie ist überall, dafür muss sich der Chart nicht bewegen.
-                data.drawings.find { it.id == id && it !is Drawing.HorizontalLine }?.let { drawing ->
-                    val middle = drawing.points.map { it.index }.average().toFloat()
-                    camera.moveTo(camera.viewport.centeredOn(middle, data.total), TO_LATEST_MS)
-                }
+    // Mit der Auswahl schliesst auch das Blatt, sonst öffnete es sich bei der nächsten Zeichnung von selbst.
+    var sheet by rememberSaveable(state.selectedDrawing) { mutableStateOf<DrawingSheet?>(null) }
+    val showsBar = state.bar.isShown && editor != null
+    if (editor != null) {
+        DrawingSheets(sheet, state, actions, onDismiss = { sheet = null }) { id ->
+            // Eine waagrechte Linie ist überall, dafür muss sich der Chart nicht bewegen.
+            data.drawings.find { it.id == id && it !is Drawing.HorizontalLine }?.let { drawing ->
+                val middle = drawing.points.map { it.index }.average().toFloat()
+                camera.moveTo(camera.viewport.centeredOn(middle, data.total), TO_LATEST_MS)
             }
         }
     }
     Column {
+        if (showsBar && state.bar.isOnTop) FavoritesBar(state, actions, onOpen = { sheet = it })
         Box(Modifier.weight(1f)) {
             CandleChart(
                 data = data,
@@ -512,7 +513,6 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 onResetTime = { camera.moveTo(ChartViewport.latest(total, START_CANDLES), RESET_MS) },
                 scaleKey = key,
             )
-            // Schwebt über dem Chart. Daneben würde jede Auswahl den Chart stauchen und die Linie verschieben.
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -529,17 +529,18 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                     }
                     if (editor != null) HistoryButtons(state.history, actions)
                 }
-                if (!state.bar.isOnTop) bars()
             }
-            if (state.bar.isOnTop) {
+            val selected = state.selected
+            if (selected != null && editor != null) {
+                // Schwebt über dem Chart. Daneben würde jede Auswahl ihn stauchen und die Linie verschieben.
                 Box(
                     Modifier
                         .align(Alignment.TopStart)
-                        .padding(horizontal = Spacing.s)
-                        .padding(top = TopBarDistance),
-                ) { bars() }
+                        .padding(horizontal = Spacing.m),
+                ) { SelectionBar(selected, actions, onMore = { sheet = DrawingSheet.STYLE }) }
             }
         }
+        if (showsBar && !state.bar.isOnTop) FavoritesBar(state, actions, onOpen = { sheet = it })
     }
 }
 
