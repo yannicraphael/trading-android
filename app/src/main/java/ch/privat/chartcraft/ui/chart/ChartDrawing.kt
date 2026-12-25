@@ -394,6 +394,8 @@ internal fun DrawScope.drawDrawing(
         }
         is Drawing.Mark -> {
             val point = plot.point(drawing.at)
+            // Aus dem Bild geschoben, zeigte der Text am Rand auf die falsche Kerze.
+            if (point.x !in 0f..plot.area.right) return
             val gap = 12.dp.toPx()
             val y = (if (drawing.above) point.y - gap else point.y + gap).coerceIn(gap, plot.area.bottom - gap)
             // Am Rand rückt der Text nach innen, sonst wäre er an der Preisachse abgeschnitten.
