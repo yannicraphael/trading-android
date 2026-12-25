@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -19,9 +20,13 @@ import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingLook
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.FibLevel
+import ch.privat.chartcraft.domain.LineDash
+import ch.privat.chartcraft.domain.LineExtension
 import ch.privat.chartcraft.domain.NumberFormat
-import ch.privat.chartcraft.domain.fibLevels
+import ch.privat.chartcraft.domain.hasLevels
 import ch.privat.chartcraft.ui.theme.TradingColors
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -35,6 +40,8 @@ private val TimeAxisHeight = 18.dp
 private val TimeLabelDistance = 72.dp
 private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
+/** Abstand eines Textes über seiner Linie. */
+private val LabelGap = 12.dp
 private const val ZONE_ALPHA = 0.18f
 private const val VOLUME_PERCENTILE = 0.95f
 private const val VOLUME_HEADROOM = 1.5f
@@ -165,8 +172,8 @@ internal fun DrawScope.drawMarks(
     style: ChartStyle,
     measurer: TextMeasurer,
 ) = clipRect(right = plot.area.right, bottom = plot.area.bottom) {
-    drawings.forEach { drawDrawing(it, plot, style, measurer) }
-    drawFibLevels(drawings, plot, style, measurer)
+    drawings.forEach { drawDrawing(it, data.looks[it.id], plot, style, measurer) }
+    drawFibLevels(drawings, data, plot, style, measurer)
     drawPriceLines(data.lines, plot, style, measurer)
 }
 
@@ -296,23 +303,87 @@ private fun DrawScope.drawZone(zone: Drawing.Zone, plot: Plot, style: ChartStyle
     }
 }
 
-internal fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
-    val line = 2.dp.toPx()
+/** Farbe, Stärke und Strichart einer Zeichnung, fertig zum Zeichnen. */
+private class Pen(val color: Color, val width: Float, val effect: PathEffect?, val fill: Float)
+
+private fun DrawScope.pen(look: DrawingLook?, standard: Color, style: ChartStyle): Pen {
+    val chosen = look?.style ?: DrawingStyle()
+    val width = chosen.width.dp.toPx()
+    val dash = when (chosen.dash) {
+        LineDash.SOLID -> null
+        LineDash.DASHED -> floatArrayOf(4 * width, 3 * width)
+        LineDash.DOTTED -> floatArrayOf(width, 2 * width)
+    }
+    return Pen(
+        color = chosen.color?.let { style.trading.drawingColors[it.ordinal] } ?: standard,
+        width = width,
+        effect = dash?.let { PathEffect.dashPathEffect(it) },
+        fill = chosen.fill / 100f,
+    )
+}
+
+/** Eigener Text und Preis, sofern gewünscht. */
+private fun DrawingLook.text(price: Double): String =
+    listOfNotNull(label.takeIf { it.isNotBlank() }, if (style.showsPrice) NumberFormat.price(price) else null)
+        .joinToString("  ")
+
+/** [look] ist null, wo es keine Auswahl gibt, zum Beispiel in den Kapiteln. */
+internal fun DrawScope.drawDrawing(
+    drawing: Drawing,
+    look: DrawingLook?,
+    plot: Plot,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+) {
     val color = style.trading.drawing
+    val pen = pen(look, color, style)
+    fun label(price: Double, x: Float, y: Float, align: Float) {
+        val text = look?.text(price).orEmpty()
+        if (text.isNotEmpty()) drawLabel(text, x, y, pen.color, style, measurer, align)
+    }
+    val swing = pen(look, style.trading.fibonacci, style)
     when (drawing) {
-        is Drawing.TrendLine -> drawLine(color, plot.point(drawing.a), plot.point(drawing.b), line)
-        is Drawing.HorizontalLine -> {
-            val y = plot.y(drawing.price)
-            drawLine(color, Offset(0f, y), Offset(size.width, y), line)
+        is Drawing.TrendLine -> {
+            val line = plot.trendLine(drawing, look?.style?.extension ?: LineExtension.NONE)
+            drawSegment(line, pen)
+            val middle = (plot.point(drawing.a) + plot.point(drawing.b)) / 2f
+            label(drawing.b.price, middle.x, middle.y - LabelGap.toPx(), 0.5f)
         }
-        is Drawing.Ray -> drawSegment(plot.ray(plot.point(drawing.a), plot.point(drawing.b)), color)
-        is Drawing.Rectangle -> drawBox(plot.point(drawing.a), plot.point(drawing.b), color)
-        is Drawing.Channel -> plot.channel(drawing).forEach { drawSegment(it, color) }
+        is Drawing.HorizontalLine -> {
+            drawSegment(plot.level(drawing.price), pen)
+            label(drawing.price, plot.area.right, plot.y(drawing.price), 1f)
+        }
+        is Drawing.Ray -> {
+            drawSegment(plot.ray(plot.point(drawing.a), plot.point(drawing.b)), pen)
+            val middle = (plot.point(drawing.a) + plot.point(drawing.b)) / 2f
+            label(drawing.b.price, middle.x, middle.y - LabelGap.toPx(), 0.5f)
+        }
+        is Drawing.Rectangle -> {
+            val box = box(plot.point(drawing.a), plot.point(drawing.b))
+            drawBox(box, pen)
+            label(drawing.b.price, box.left, box.top, 0f)
+        }
+        is Drawing.Channel -> {
+            val (line, parallel) = plot.channel(drawing)
+            // Ohne eigenes Aussehen bleibt der Kanal leer, wie in den Kapiteln.
+            if (look != null) {
+                val area = Path().apply {
+                    moveTo(line.from.x, line.from.y)
+                    lineTo(line.to.x, line.to.y)
+                    lineTo(parallel.to.x, parallel.to.y)
+                    lineTo(parallel.from.x, parallel.from.y)
+                    close()
+                }
+                drawPath(area, pen.color.copy(alpha = pen.fill))
+            }
+            drawSegment(line, pen)
+            drawSegment(parallel, pen)
+        }
         is Drawing.Measure -> drawMeasure(drawing, plot, style, measurer)
-        is Drawing.FibRetracement -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
-        is Drawing.FibExtension -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
-        is Drawing.FibExpansion -> drawSwing(listOf(drawing.start, drawing.end), plot, style)
-        is Drawing.FibProjection -> drawSwing(listOf(drawing.a, drawing.b, drawing.c), plot, style)
+        is Drawing.FibRetracement -> drawSwing(listOf(drawing.start, drawing.end), plot, swing)
+        is Drawing.FibExtension -> drawSwing(listOf(drawing.start, drawing.end), plot, swing)
+        is Drawing.FibExpansion -> drawSwing(listOf(drawing.start, drawing.end), plot, swing)
+        is Drawing.FibProjection -> drawSwing(listOf(drawing.a, drawing.b, drawing.c), plot, swing)
         is Drawing.Zone -> {
             val middle = (plot.y(drawing.low) + plot.y(drawing.high)) / 2
             drawLabel(drawing.label, 0f, middle, style.trading.fibonacci, style, measurer, 0f)
@@ -326,13 +397,13 @@ internal fun DrawScope.drawDrawing(drawing: Drawing, plot: Plot, style: ChartSty
     }
 }
 
-private fun DrawScope.drawSegment(segment: Segment, color: Color) =
-    drawLine(color, segment.from, segment.to, 1.5.dp.toPx())
+private fun DrawScope.drawSegment(segment: Segment, pen: Pen) =
+    drawLine(pen.color, segment.from, segment.to, pen.width, pathEffect = pen.effect)
 
-private fun DrawScope.drawBox(a: Offset, b: Offset, color: Color) {
-    val box = box(a, b)
-    drawRect(color.copy(alpha = ZONE_ALPHA), box.topLeft, box.size)
-    drawRect(color, box.topLeft, box.size, style = Stroke(1.dp.toPx()))
+/** Der Rand ist halb so stark wie eine Linie, weil die Fläche mitträgt. */
+private fun DrawScope.drawBox(box: Rect, pen: Pen) {
+    drawRect(pen.color.copy(alpha = pen.fill), box.topLeft, box.size)
+    drawRect(pen.color, box.topLeft, box.size, style = Stroke(pen.width / 2, pathEffect = pen.effect))
 }
 
 private fun DrawScope.drawMeasure(measure: Drawing.Measure, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
@@ -340,7 +411,7 @@ private fun DrawScope.drawMeasure(measure: Drawing.Measure, plot: Plot, style: C
     val to = plot.point(measure.b)
     val change = measure.b.price - measure.a.price
     val color = if (change < 0) style.trading.bearish else style.trading.bullish
-    drawBox(from, to, color)
+    drawBox(box(from, to), pen(null, color, style))
     val share = NumberFormat.signedPercent(if (measure.a.price == 0.0) null else change / measure.a.price)
     val text = "$share  ${NumberFormat.signedPrice(change)}  ${abs(measure.b.index - measure.a.index)} Kerzen"
     drawLabel(text, (from.x + to.x) / 2, to.y, color, style, measurer, 0.5f)
@@ -391,24 +462,38 @@ private fun DrawScope.drawPriceLine(
 }
 
 /** Gestrichelte Verbindung der gemessenen Punkte. */
-private fun DrawScope.drawSwing(points: List<Anchor>, plot: Plot, style: ChartStyle) {
+private fun DrawScope.drawSwing(points: List<Anchor>, plot: Plot, pen: Pen) {
     val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
     points.zipWithNext().forEach { (a, b) ->
-        drawLine(style.trading.fibonacci, plot.point(a), plot.point(b), 1.5.dp.toPx(), pathEffect = dash)
+        drawLine(pen.color, plot.point(a), plot.point(b), pen.width * 3 / 4, pathEffect = dash)
     }
 }
 
 /** Alle Linien, aber nur so viele Beschriftungen, wie ohne Überdecken Platz haben. */
-private fun DrawScope.drawFibLevels(drawings: List<Drawing>, plot: Plot, style: ChartStyle, measurer: TextMeasurer) {
-    val levels = drawings.flatMap { it.fibLevels() }.filter { it.price in plot.range.low..plot.range.high }
+private fun DrawScope.drawFibLevels(
+    drawings: List<Drawing>,
+    data: ChartData,
+    plot: Plot,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+) {
+    val levels = drawings.flatMap { it.shownLevels(data.looks[it.id]) }
+        .filter { it.price in plot.range.low..plot.range.high }
+    val starts = drawings.associate { it.id to if (data.isWorkspace && it.hasLevels) plot.levelStart(it) else 0f }
+    val pens = drawings.associate { it.id to pen(data.looks[it.id], style.trading.fibonacci, style) }
     levels.forEach { level ->
-        val y = plot.y(level.price)
-        drawLine(style.trading.fibonacci, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+        val pen = pens.getValue(level.sourceId)
+        val line = plot.level(level.price, starts.getValue(level.sourceId))
+        drawLine(pen.color, line.from, line.to, pen.width / 2, pathEffect = pen.effect)
     }
     val height = measurer.measure(NumberFormat.fibLevel(0.0), style.label).size.height.toFloat()
     readableLevels(levels, height) { plot.y(it.price) }.forEach { level ->
-        val color = style.trading.fibonacci
-        drawLabel(NumberFormat.fibLevel(level.ratio), 0f, plot.y(level.price), color, style, measurer, 0f)
+        val ratio = NumberFormat.fibLevel(level.ratio)
+        val text = if (data.isWorkspace) "$ratio  ${NumberFormat.price(level.price)}" else ratio
+        val color = pens.getValue(level.sourceId).color
+        // Rechts ist im Arbeits-Chart freier Platz, links lägen die Beschriftungen auf den Kerzen.
+        val (x, align) = if (data.isWorkspace) plot.area.right to 1f else 0f to 0f
+        drawLabel(text, x, plot.y(level.price), color, style, measurer, align)
     }
 }
 

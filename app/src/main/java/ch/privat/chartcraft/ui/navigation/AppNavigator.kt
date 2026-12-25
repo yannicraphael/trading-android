@@ -48,6 +48,12 @@ class AppNavigator(currentTab: MutableState<AppTab>, val stacks: Map<AppTab, Mut
         currentTab = tab
     }
 
+    /** Wechselt zu [tab] und öffnet dort [route]. «Zurück» führt danach zum ersten Screen des Tabs. */
+    fun openIn(tab: AppTab, route: NavKey) {
+        openRoot(tab)
+        stacks.getValue(tab).add(route)
+    }
+
     /** Öffnet einen Screen im aktiven Tab. Ein Doppeltipp öffnet ihn nur einmal. */
     fun open(route: NavKey) {
         val stack = stacks.getValue(currentTab)
@@ -74,10 +80,12 @@ class AppNavigator(currentTab: MutableState<AppTab>, val stacks: Map<AppTab, Mut
     }
 }
 
-/** Tab und Verlauf überstehen Rotation und das Beenden der App durch Android. */
+/** Tab und Verlauf überstehen Rotation und das Beenden der App durch Android. Sonst gilt [start]. */
 @Composable
-fun rememberAppNavigator(): AppNavigator {
-    val currentTab = rememberSaveable { mutableStateOf(AppTab.START) }
-    val stacks = AppTab.entries.associateWith { rememberNavBackStack(it.root) }
+fun rememberAppNavigator(start: StartPlace): AppNavigator {
+    val currentTab = rememberSaveable { mutableStateOf(start.tab) }
+    val stacks = AppTab.entries.associateWith { tab ->
+        rememberNavBackStack(*listOfNotNull(tab.root, start.page.takeIf { tab == start.tab }).toTypedArray())
+    }
     return remember { AppNavigator(currentTab, stacks) }
 }

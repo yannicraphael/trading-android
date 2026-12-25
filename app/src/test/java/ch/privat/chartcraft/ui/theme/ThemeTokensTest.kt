@@ -2,6 +2,7 @@ package ch.privat.chartcraft.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import ch.privat.chartcraft.domain.DrawingColor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -49,6 +50,12 @@ class ThemeTokensTest {
             surfaces.forEach { assertContrast(name, color, it, TEXT_MINIMUM) }
         }
         trading.lines.forEach { assertContrast("Linie", it, scheme.surface, TEXT_MINIMUM) }
+        assertEquals(DrawingColor.entries.size, trading.drawingColors.size)
+        trading.drawingColors.zip(DrawingColor.entries).forEach { (color, name) ->
+            assertContrast("Zeichnung $name", color, scheme.surface, TEXT_MINIMUM)
+        }
+        assertEquals("Vorgabe für Linien", trading.drawing, trading.drawingColors[DrawingColor.BLUE.ordinal])
+        assertEquals("Vorgabe für Niveaus", trading.fibonacci, trading.drawingColors[DrawingColor.AMBER.ordinal])
         surfaces.forEach { assertContrast("outline", scheme.outline, it, GRAPHIC_MINIMUM) }
 
         assertContrast("onPrimary", scheme.onPrimary, scheme.primary, TEXT_MINIMUM)

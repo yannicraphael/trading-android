@@ -3,6 +3,9 @@ package ch.privat.chartcraft.ui.chart
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingLook
+import ch.privat.chartcraft.domain.FibLevel
+import ch.privat.chartcraft.domain.LineExtension
 import ch.privat.chartcraft.domain.fibLevels
 import ch.privat.chartcraft.domain.points
 import kotlin.math.max
@@ -27,7 +30,23 @@ internal fun Plot.ray(a: Offset, b: Offset): Segment {
     return Segment(from, Offset(area.right, from.y + (to.y - from.y) * (area.right - from.x) / (to.x - from.x)))
 }
 
-internal fun Plot.level(price: Double) = Segment(Offset(area.left, y(price)), Offset(area.right, y(price)))
+/** Trendlinie, die je nach Einstellung über ihre Punkte hinausläuft. */
+internal fun Plot.trendLine(line: Drawing.TrendLine, extension: LineExtension): Segment {
+    val (a, b) = listOf(line.a, line.b).sortedBy { it.index }.map(::point)
+    val right = if (extension == LineExtension.NONE) Segment(a, b) else ray(a, b)
+    if (extension != LineExtension.BOTH || a.x <= area.left || a.x == b.x) return right
+    return right.copy(from = Offset(area.left, a.y - (b.y - a.y) * (a.x - area.left) / (b.x - a.x)))
+}
+
+internal fun Plot.level(price: Double, from: Float = area.left) =
+    Segment(Offset(from, y(price)), Offset(area.right, y(price)))
+
+/** Im Arbeits-Chart beginnen Niveaus beim ersten Punkt, damit sie ältere Kerzen nicht durchstreichen. */
+internal fun Plot.levelStart(drawing: Drawing): Float =
+    drawing.points.minOf { x(it.index) }.coerceIn(area.left, area.right)
+
+internal fun Drawing.shownLevels(look: DrawingLook?): List<FibLevel> =
+    fibLevels().filter { it.ratio !in look?.style?.hiddenRatios.orEmpty() }
 
 /** Trendlinie und Parallele. Deren Abstand ist senkrecht an der Stelle des dritten Punkts gemessen. */
 internal fun Plot.channel(channel: Drawing.Channel): List<Segment> {
@@ -39,35 +58,52 @@ internal fun Plot.channel(channel: Drawing.Channel): List<Segment> {
 internal fun box(a: Offset, b: Offset) = Rect(min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y))
 
 /** Alle sichtbaren Linien einer Zeichnung, an denen man sie antippen kann. */
-private fun Plot.segments(drawing: Drawing): List<Segment> {
+internal fun Plot.segments(drawing: Drawing, look: DrawingLook?): List<Segment> {
     val points = drawing.points.map(::point)
     return when (drawing) {
         is Drawing.HorizontalLine -> listOf(level(drawing.price))
         is Drawing.Ray -> listOf(ray(points[0], points[1]))
         is Drawing.Channel -> channel(drawing)
-        is Drawing.TrendLine, is Drawing.Rectangle, is Drawing.Measure -> listOf(Segment(points[0], points[1]))
+        is Drawing.TrendLine -> listOf(trendLine(drawing, look?.style?.extension ?: LineExtension.NONE))
+        is Drawing.Rectangle, is Drawing.Measure -> with(box(points[0], points[1])) {
+            listOf(topLeft, topRight, bottomRight, bottomLeft, topLeft).zipWithNext(::Segment)
+        }
         is Drawing.Zone, is Drawing.Mark -> emptyList()
-        else -> points.zipWithNext(::Segment) + drawing.fibLevels().map { level(it.price) }
+        else -> points.zipWithNext(::Segment) + drawing.shownLevels(look).map { level(it.price, levelStart(drawing)) }
     }
 }
 
 /** 0 im Innern einer Fläche. */
-private fun Plot.distanceTo(drawing: Drawing, at: Offset): Float {
+private fun Plot.distanceTo(drawing: Drawing, at: Offset, look: DrawingLook?): Float {
     if (drawing is Drawing.Rectangle || drawing is Drawing.Measure) {
         val box = box(point(drawing.points[0]), point(drawing.points[1]))
         return (at - Offset(at.x.coerceIn(box.left, box.right), at.y.coerceIn(box.top, box.bottom))).getDistance()
     }
-    return segments(drawing).minOfOrNull { it.distanceTo(at) } ?: Float.MAX_VALUE
+    return segments(drawing, look).minOfOrNull { it.distanceTo(at) } ?: Float.MAX_VALUE
 }
 
-/** Zeichnung unter dem Finger. Linien gehen vor Flächen, sonst wäre eine Linie in einem Rechteck nicht erreichbar. */
-internal fun Plot.drawingAt(at: Offset, drawings: List<Drawing>, reach: Float): Drawing? {
-    val (areas, lines) = drawings.partition { it is Drawing.Rectangle || it is Drawing.Measure }
-    // Bei gleichem Abstand gewinnt die zuletzt gezeichnete, sie liegt oben.
-    return listOf(lines, areas).firstNotNullOfOrNull { group ->
-        group.asReversed().minByOrNull { distanceTo(it, at) }?.takeIf { distanceTo(it, at) <= reach }
-    }
+/**
+ * Alle Zeichnungen unter dem Finger, die nächste zuerst. Linien gehen vor Flächen, sonst wäre eine Linie in einem
+ * Rechteck nicht erreichbar. Bei gleichem Abstand gewinnt die zuletzt gezeichnete, sie liegt oben.
+ */
+internal fun Plot.drawingsAt(
+    at: Offset,
+    drawings: List<Drawing>,
+    reach: Float,
+    looks: Map<String, DrawingLook> = emptyMap(),
+): List<Drawing> {
+    val near = drawings.asReversed()
+        .map { it to distanceTo(it, at, looks[it.id]) }
+        .filter { (_, distance) -> distance <= reach }
+        .sortedBy { (_, distance) -> distance }
+        .map { (drawing, _) -> drawing }
+    val (areas, lines) = near.partition { it is Drawing.Rectangle || it is Drawing.Measure }
+    return lines + areas
 }
+
+/** Nochmals antippen wählt die nächste darunter, nach der untersten wieder die erste. */
+internal fun List<Drawing>.after(selectedId: String?): Drawing? =
+    getOrNull(indexOfFirst { it.id == selectedId } + 1) ?: firstOrNull()
 
 /** Lage der Griffe. Eine waagrechte Linie hat keinen eigenen Ort und bekommt ihren Griff in der Mitte. */
 internal fun Plot.handles(drawing: Drawing): List<Offset> = when (drawing) {

@@ -24,6 +24,9 @@ data class ChartViewport(val firstIndex: Float, val visibleCount: Float) {
     }
 
     /** Rückt zur neuesten Kerze, die Vergrösserung bleibt. */
+    /** Rückt die Kerze [index] in die Mitte. */
+    fun centeredOn(index: Float, total: Int): ChartViewport = copy(firstIndex = index - visibleCount / 2).within(total)
+
     fun toLatest(total: Int): ChartViewport = copy(firstIndex = total.toFloat()).within(total)
 
     private fun within(total: Int): ChartViewport {

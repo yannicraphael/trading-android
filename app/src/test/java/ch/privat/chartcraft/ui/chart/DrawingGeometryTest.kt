@@ -4,7 +4,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingLook
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.LineExtension
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -22,29 +25,29 @@ class DrawingGeometryTest {
     @Test
     fun linieIstNurInDerNaeheAntippbar() {
         val on = middle(plot.point(line.a), plot.point(line.b))
-        assertEquals(line, plot.drawingAt(on + Offset(0f, 20f), listOf(line), reach = 24f))
-        assertNull(plot.drawingAt(on + Offset(0f, 60f), listOf(line), reach = 24f))
+        assertEquals(line, plot.drawingsAt(on + Offset(0f, 20f), listOf(line), reach = 24f).firstOrNull())
+        assertNull(plot.drawingsAt(on + Offset(0f, 60f), listOf(line), reach = 24f).firstOrNull())
     }
 
     @Test
     fun trendlinieEndetUndStrahlLaeuftWeiter() {
         val beyond = plot.point(Anchor(8, 900.0))
-        assertNull(plot.drawingAt(beyond, listOf(line), reach = 24f))
+        assertNull(plot.drawingsAt(beyond, listOf(line), reach = 24f).firstOrNull())
         val ray = Drawing.Ray("ray", line.a, line.b)
-        assertEquals(ray, plot.drawingAt(beyond, listOf(ray), reach = 24f))
+        assertEquals(ray, plot.drawingsAt(beyond, listOf(ray), reach = 24f).firstOrNull())
     }
 
     @Test
     fun linieInEinemRechteckBleibtErreichbar() {
         val on = middle(plot.point(line.a), plot.point(line.b))
-        assertEquals(line, plot.drawingAt(on, listOf(line, area), reach = 24f))
-        assertEquals(area, plot.drawingAt(on + Offset(0f, 100f), listOf(line, area), reach = 24f))
+        assertEquals(line, plot.drawingsAt(on, listOf(line, area), reach = 24f).firstOrNull())
+        assertEquals(area, plot.drawingsAt(on + Offset(0f, 100f), listOf(line, area), reach = 24f).firstOrNull())
     }
 
     @Test
     fun vonZweiGleichenGewinntDieObere() {
         val on = middle(plot.point(line.a), plot.point(line.b))
-        assertEquals("oben", plot.drawingAt(on, listOf(line, line.copy(id = "oben")), reach = 24f)?.id)
+        assertEquals("oben", plot.drawingsAt(on, listOf(line, line.copy(id = "oben")), reach = 24f).firstOrNull()?.id)
     }
 
     @Test
@@ -54,7 +57,7 @@ class DrawingGeometryTest {
             val drawing = checkNotNull(tool.create("x", points.take(tool.points)))
             plot.handles(drawing).forEachIndexed { index, handle ->
                 assertEquals(index, plot.handleAt(handle, drawing, reach = 24f))
-                assertNotNull(tool.name, plot.drawingAt(handle, listOf(drawing), reach = 24f))
+                assertNotNull(tool.name, plot.drawingsAt(handle, listOf(drawing), reach = 24f).firstOrNull())
             }
         }
     }
@@ -69,5 +72,36 @@ class DrawingGeometryTest {
                 assertTrue("$finger", (center - finger).getDistance() > 150f)
             }
         }
+    }
+
+    @Test
+    fun nochmalsAntippenWaehltDieNaechsteDarunter() {
+        val on = middle(plot.point(line.a), plot.point(line.b))
+        val hits = plot.drawingsAt(on, listOf(area, line, line.copy(id = "oben")), reach = 24f)
+        assertEquals(listOf("oben", "line", "area"), hits.map { it.id })
+        assertEquals("oben", hits.after(null)?.id)
+        assertEquals("line", hits.after("oben")?.id)
+        assertEquals("oben", hits.after("area")?.id)
+        assertEquals("line", listOf(line).after("line")?.id)
+        assertNull(emptyList<Drawing>().after("line"))
+    }
+
+    @Test
+    fun verlaengerteTrendlinieIstUeberallAntippbar() {
+        val looks = mapOf(line.id to DrawingLook(DrawingStyle(extension = LineExtension.BOTH)))
+        listOf(Anchor(0, 100.0), Anchor(8, 900.0)).forEach {
+            assertNull(plot.drawingsAt(plot.point(it), listOf(line), reach = 24f).firstOrNull())
+            assertEquals(line, plot.drawingsAt(plot.point(it), listOf(line), reach = 24f, looks).firstOrNull())
+        }
+    }
+
+    @Test
+    fun niveausBeginnenBeimErstenPunktUndLassenSichAusblenden() {
+        val fib = Drawing.FibRetracement("fib", Anchor(4, 200.0), Anchor(6, 800.0))
+        val half = plot.point(Anchor(8, 500.0))
+        assertEquals(fib, plot.drawingsAt(half, listOf(fib), reach = 24f).firstOrNull())
+        assertNull(plot.drawingsAt(plot.point(Anchor(1, 500.0)), listOf(fib), reach = 24f).firstOrNull())
+        val looks = mapOf(fib.id to DrawingLook(DrawingStyle(hiddenRatios = setOf(0.5))))
+        assertNull(plot.drawingsAt(half, listOf(fib), reach = 24f, looks).firstOrNull())
     }
 }

@@ -2,7 +2,11 @@ package ch.privat.chartcraft.data.user
 
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingLook
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.drawingStyle
+import ch.privat.chartcraft.domain.factoryStyle
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -18,6 +22,12 @@ fun SavedDrawing.toDrawing(indexAt: (time: Long) -> Int): Drawing? {
     val tool = DrawingTool.entries.find { it.name == tool } ?: return null
     val points = timePoints() ?: return null
     return tool.create(id, points.map { Anchor(indexAt(it.time), it.price) })
+}
+
+/** Eigenes Aussehen oder die Vorgabe des Werkzeugs. */
+fun SavedDrawing.look(): DrawingLook {
+    val factory = DrawingTool.entries.find { it.name == tool }?.factoryStyle ?: DrawingStyle()
+    return DrawingLook(drawingStyle(styleJson) ?: factory, label.orEmpty())
 }
 
 private fun SavedDrawing.timePoints(): List<TimePoint>? = try {

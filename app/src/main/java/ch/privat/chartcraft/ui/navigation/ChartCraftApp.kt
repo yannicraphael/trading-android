@@ -18,6 +18,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -41,6 +42,7 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEvent
+import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.feature.book.ChapterRoot
 import ch.privat.chartcraft.feature.book.ContentsRoot
 import ch.privat.chartcraft.feature.book.PdfRoot
@@ -50,6 +52,7 @@ import ch.privat.chartcraft.feature.simulator.SimulatorRoot
 import ch.privat.chartcraft.feature.simulator.SimulatorUiState
 import ch.privat.chartcraft.feature.simulator.SimulatorViewModel
 import ch.privat.chartcraft.feature.trade.AccountRoot
+import ch.privat.chartcraft.feature.trade.OverviewRoot
 import ch.privat.chartcraft.feature.trade.TradeRoot
 import ch.privat.chartcraft.feature.trade.TradeViewModel
 import ch.privat.chartcraft.feature.trade.isSheetOpen
@@ -63,10 +66,12 @@ private val PageEdge = 1.dp
 
 @Composable
 fun ChartCraftApp(
+    settings: AppSettings,
     simulatorViewModel: SimulatorViewModel = viewModel(factory = SimulatorViewModel.Factory),
     tradeViewModel: TradeViewModel = viewModel(factory = TradeViewModel.Factory),
 ) {
-    val navigator = rememberAppNavigator()
+    val navigator = rememberAppNavigator(remember { startPlace(settings.startWith.value, settings.place) })
+    LaunchedEffect(navigator.currentTab, navigator.currentRoute) { settings.place = navigator.savedPlace() }
     val simulator by simulatorViewModel.state.collectAsStateWithLifecycle()
     val trade by tradeViewModel.state.collectAsStateWithLifecycle()
     // In der laufenden Übung und beim Auftragsblatt stört die Leiste und kostet Platz.
@@ -88,6 +93,7 @@ fun ChartCraftApp(
         entry<ChapterRoute> { route ->
             ChapterRoot(
                 chapterId = route.cardId,
+                settings = settings,
                 onBack = navigator::goBack,
                 onOpenChapter = { navigator.replace(ChapterRoute(it, route.tab)) },
                 onOpenPage = { book, page -> navigator.open(PdfRoute(book, page, route.tab)) },
@@ -107,15 +113,25 @@ fun ChartCraftApp(
         entry<ChartRoute> {
             TradeRoot(
                 onOpenChapter = { navigator.open(ChapterRoute(it, AppTab.CHART)) },
-                onOpenAccount = { navigator.openRoot(AppTab.ACCOUNT) },
+                onOpenAccount = { navigator.openIn(AppTab.OVERVIEW, AccountRoute) },
                 onOpenSettings = { navigator.open(SettingsRoute(AppTab.CHART)) },
                 viewModel = tradeViewModel,
             )
         }
+        entry<OverviewRoute> {
+            OverviewRoot(
+                settings = settings,
+                onOpenAccount = { navigator.open(AccountRoute) },
+                onOpenChart = { navigator.openRoot(AppTab.CHART) },
+                onOpenChapter = { navigator.openIn(AppTab.KNOWLEDGE, ChapterRoute(it)) },
+                onOpenSettings = { navigator.open(SettingsRoute(AppTab.OVERVIEW)) },
+                tradeViewModel = tradeViewModel,
+            )
+        }
         entry<AccountRoute> {
             AccountRoot(
+                onBack = navigator::goBack,
                 onOpenChart = { navigator.openRoot(AppTab.CHART) },
-                onOpenSettings = { navigator.open(SettingsRoute(AppTab.ACCOUNT)) },
                 viewModel = tradeViewModel,
             )
         }

@@ -17,24 +17,33 @@ import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
+import ch.privat.chartcraft.data.user.AppSettings
+import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
 import ch.privat.chartcraft.data.user.ReplaySession
+import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.TimePoint
 import ch.privat.chartcraft.data.user.closed
 import ch.privat.chartcraft.data.user.follow
 import ch.privat.chartcraft.data.user.marks
 import ch.privat.chartcraft.data.user.movedTo
+import ch.privat.chartcraft.data.user.toDrawing
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderStatus
 import ch.privat.chartcraft.domain.PriceSpan
+import ch.privat.chartcraft.domain.averageTrueRange
+import ch.privat.chartcraft.domain.factoryStyle
+import ch.privat.chartcraft.domain.movedBy
+import ch.privat.chartcraft.domain.points
 import ch.privat.chartcraft.domain.suggestPlan
 import ch.privat.chartcraft.domain.toggled
 import ch.privat.chartcraft.feature.simulator.Sketch
@@ -59,6 +68,12 @@ import kotlinx.coroutines.sync.withLock
 private const val COINGECKO_PAUSE_MS = 60_000L
 private const val BITPANDA_PAUSE_MS = 10_000L
 
+/** So weit liegt eine Kopie neben dem Original. */
+private const val COPY_CANDLES = 3
+
+/** Aus so vielen Kerzen ergibt sich der senkrechte Abstand der Kopie. */
+private const val COPY_RANGE = 80
+
 /** Mit einem älteren Kurs wird nicht gehandelt. */
 private const val MAX_PRICE_AGE_MS = 90_000L
 
@@ -74,14 +89,17 @@ class TradeViewModel(
     private val accounts: AccountRepository,
     private val settings: AccountSettings,
     private val chartSettings: SimulatorSettings,
+    private val appSettings: AppSettings,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
         TradeUiState(
+            mode = appSettings.mode,
             live = LiveState(source = market.source.value, keyLost = market.keyLost.value),
             indicators = chartSettings.indicators,
             magnet = chartSettings.magnet,
+            bar = chartSettings.bar,
         ),
     )
     val state: StateFlow<TradeUiState> = _state.asStateFlow()
@@ -90,6 +108,7 @@ class TradeViewModel(
     private var watchJob: Job? = null
     private var candlesJob: Job? = null
     private var playJob: Job? = null
+    private var replayJob: Job? = null
 
     /** Anzahl sichtbarer Screens, die den Live-Kurs brauchen. */
     private var watchers = 0
@@ -107,6 +126,7 @@ class TradeViewModel(
 
     init {
         loadLedgers()
+        if (_state.value.mode == AccountKind.REPLAY) loadReplay()
         viewModelScope.launch {
             market.source.drop(1).collect { source ->
                 pricedAt = 0
@@ -140,12 +160,19 @@ class TradeViewModel(
     fun selectMode(mode: AccountKind) {
         if (mode == _state.value.mode) return
         pausePlaying()
+        appSettings.mode = mode
         _state.update { it.withClearChart().copy(mode = mode) }
-        if (mode == AccountKind.REPLAY && archive == null) loadReplay() else loadDrawings()
+        if (mode == AccountKind.REPLAY) prepareReplay()
+        loadDrawings()
     }
 
     private fun TradeUiState.withClearChart() =
         copy(ticket = null, edit = null, notice = null).withoutDrawings()
+
+    /** Die Übersicht zeigt das laufende Replay auch dann, wenn im Chart gerade Live gewählt ist. */
+    fun prepareReplay() {
+        if (archive == null && replayJob?.isActive != true) loadReplay()
+    }
 
     // Live
 
@@ -165,6 +192,8 @@ class TradeViewModel(
 
     /** Fragt sofort nochmals ab, zum Beispiel nach einem Fehler. */
     fun retry() = if (_state.value.mode == AccountKind.LIVE) startWatching() else loadReplay()
+
+    fun retryPrice() = startWatching()
 
     private fun startWatching() {
         watchJob?.cancel()
@@ -255,7 +284,8 @@ class TradeViewModel(
             val next = it.copy(replay = ReplayState(zoom = it.replay.zoom, speed = it.replay.speed))
             if (it.mode == AccountKind.REPLAY) next.withoutDrawings() else next
         }
-        viewModelScope.launch {
+        replayJob?.cancel()
+        replayJob = viewModelScope.launch {
             try {
                 val candles = archive ?: content.loadBitcoin().also { archive = it }
                 session = accounts.openReplay(accounts.ledger(AccountKind.REPLAY).first())
@@ -583,7 +613,22 @@ class TradeViewModel(
     }
 
     fun selectTool(tool: DrawingTool?) = _state.update {
-        it.copy(sketch = tool?.let { chosen -> Sketch(chosen) }, selectedDrawing = null, ticket = null, edit = null)
+        it.copy(
+            sketch = tool?.let { chosen -> Sketch(chosen) },
+            sketchStyle = tool?.let(::startStyle) ?: it.sketchStyle,
+            selectedDrawing = null,
+            ticket = null,
+            edit = null,
+            // Wer zeichnet, will auch sehen, was schon da ist.
+            hidesDrawings = it.hidesDrawings && tool == null,
+        )
+    }
+
+    private fun startStyle(tool: DrawingTool): DrawingStyle = chartSettings.styleOf(tool) ?: tool.factoryStyle
+
+    fun changeBar(bar: DrawingBar) {
+        chartSettings.bar = bar
+        _state.update { it.copy(bar = bar) }
     }
 
     fun nextMagnet() {
@@ -605,9 +650,15 @@ class TradeViewModel(
         if (sketch.tool.create("", points) == null) return
         val axis = current.axis(series)
         val times = points.map { TimePoint(axis.timeAt(it.index), it.price) }
-        val drawing = accounts.newDrawing(drawingKey(), sketch.tool, times)
+        val drawing = accounts.newDrawing(drawingKey(), sketch.tool, times, chartSettings.styleOf(sketch.tool))
         change(DrawingStep(before = null, after = drawing))
-        _state.update { it.copy(sketch = null, selectedDrawing = drawing.id) }
+        _state.update {
+            if (it.bar.keepsTool) {
+                it.copy(sketch = Sketch(sketch.tool))
+            } else {
+                it.copy(sketch = null, selectedDrawing = drawing.id)
+            }
+        }
     }
 
     fun removeLastPoint() = _state.update { state ->
@@ -623,8 +674,37 @@ class TradeViewModel(
         change(DrawingStep(before, before.movedTo(points, axis::indexAt, axis::timeAt)))
     }
 
+    /** Ändert Aussehen, Text, Sperre oder Sichtbarkeit. */
+    fun changeDrawing(changed: SavedDrawing) {
+        val before = _state.value.drawings.find { it.id == changed.id } ?: return
+        if (changed == before) return
+        change(DrawingStep(before, changed))
+        if (changed.hidden) _state.update { it.copy(selectedDrawing = null) }
+    }
+
+    /** Die Kopie liegt etwas daneben, sonst sähe man sie nicht. */
+    fun duplicateDrawing(id: String) {
+        val current = _state.value
+        val source = current.drawings.find { it.id == id } ?: return
+        val series = current.series ?: return
+        val axis = current.axis(series)
+        val shift = averageTrueRange(series.candles.takeLast(COPY_RANGE))
+        val moved = source.toDrawing(axis::indexAt)?.movedBy(COPY_CANDLES, shift, series.candles.size) ?: return
+        val copy = accounts.copyOf(source).movedTo(moved.points, axis::indexAt, axis::timeAt)
+        change(DrawingStep(before = null, after = copy))
+        _state.update { it.copy(selectedDrawing = copy.id) }
+    }
+
+    /** null gilt wieder die Vorgabe der App. */
+    fun setStandard(tool: DrawingTool, style: DrawingStyle?) {
+        chartSettings.setStyle(tool, style)
+        show(if (style == null) R.string.style_factory_done else R.string.style_standard_done)
+    }
+
+    fun hideDrawings(hides: Boolean) = _state.update { it.copy(hidesDrawings = hides, selectedDrawing = null) }
+
     fun deleteDrawing(id: String) {
-        val before = _state.value.drawings.find { it.id == id } ?: return
+        val before = _state.value.drawings.find { it.id == id && !it.locked } ?: return
         change(DrawingStep(before, after = null))
         _state.update { it.copy(selectedDrawing = null) }
     }
@@ -717,6 +797,7 @@ class TradeViewModel(
                     container.accounts,
                     container.accountSettings,
                     container.simulatorSettings,
+                    container.appSettings,
                 )
             }
         }

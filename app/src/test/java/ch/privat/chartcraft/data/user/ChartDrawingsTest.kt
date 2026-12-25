@@ -1,7 +1,12 @@
 package ch.privat.chartcraft.data.user
 
 import ch.privat.chartcraft.domain.Anchor
+import ch.privat.chartcraft.domain.DrawingColor
+import ch.privat.chartcraft.domain.DrawingLook
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.factoryStyle
+import ch.privat.chartcraft.domain.toJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -32,5 +37,22 @@ class ChartDrawingsTest {
         val before = saved("TREND_LINE", listOf(TimePoint(4_500, 100.0), TimePoint(8_500, 120.0)).toJson())
         val after = before.movedTo(listOf(Anchor(4, 101.0), Anchor(6, 120.0)), { (it / 1_000).toInt() }, { it * 1_000L })
         assertEquals(listOf(TimePoint(4_500, 101.0), TimePoint(6_000, 120.0)).toJson(), after.anchorsJson)
+    }
+
+    @Test
+    fun zeichnungOhneEigenenStilSiehtAusWieVorgegeben() {
+        val line = SavedDrawing("a", null, DrawingTool.HORIZONTAL_LINE.name, "[]", 1)
+        assertEquals(DrawingLook(DrawingTool.HORIZONTAL_LINE.factoryStyle), line.look())
+        val own = DrawingStyle(DrawingColor.PINK, width = 4)
+        assertEquals(DrawingLook(own, "Hoch"), line.copy(styleJson = own.toJson(), label = "Hoch").look())
+    }
+
+    @Test
+    fun zeichenleisteNimmtHoechstensFuenfWerkzeugeAuf() {
+        val full = DrawingBar()
+        assertEquals(MAX_FAVORITES, full.favorites.size)
+        assertEquals(full, full.toggled(DrawingTool.RAY))
+        val changed = full.toggled(DrawingTool.MEASURE).toggled(DrawingTool.RAY)
+        assertEquals(full.favorites.dropLast(1) + DrawingTool.RAY, changed.favorites)
     }
 }

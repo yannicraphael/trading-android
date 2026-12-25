@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.book
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,12 +31,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.Book as SourceBook
 import ch.privat.chartcraft.data.content.CardChart
 import ch.privat.chartcraft.data.content.TheoryCard
+import ch.privat.chartcraft.data.user.AppSettings
+import ch.privat.chartcraft.data.user.Reading
 import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.candles
 import ch.privat.chartcraft.domain.pointAndFigure
@@ -62,6 +67,7 @@ data class OpenChapter(val chapter: Chapter, val before: Chapter?, val after: Ch
 @Composable
 fun ChapterRoot(
     chapterId: String,
+    settings: AppSettings,
     onBack: () -> Unit,
     onOpenChapter: (String) -> Unit,
     onOpenPage: (SourceBook, page: Int) -> Unit,
@@ -69,7 +75,10 @@ fun ChapterRoot(
 ) {
     val book by viewModel.book.collectAsStateWithLifecycle()
     val connected by viewModel.connectedBooks.collectAsStateWithLifecycle()
+    val startScroll = remember(chapterId) { settings.reading.value?.takeIf { it.chapterId == chapterId }?.scroll ?: 0 }
     ChapterScreen(
+        startScroll = startScroll,
+        onLeave = { settings.setReading(Reading(chapterId, it)) },
         connected = connected,
         onOpenPage = onOpenPage,
         state = book.map { all -> all.chapter(chapterId)?.let { OpenChapter(it, all.before(it), all.after(it)) } },
@@ -88,6 +97,8 @@ fun ChapterScreen(
     onBack: () -> Unit,
     onOpenChapter: (String) -> Unit,
     onRetry: () -> Unit,
+    startScroll: Int = 0,
+    onLeave: (scroll: Int) -> Unit = {},
 ) {
     val chapter = (state as? LoadState.Ready)?.data?.chapter
     Column(Modifier.fillMaxSize()) {
@@ -103,8 +114,14 @@ fun ChapterScreen(
                     onAction = onBack,
                 )
             } else {
-                // Jedes Kapitel beginnt oben.
-                key(open.chapter.id) { ChapterContent(open, connected, onOpenPage, onOpenChapter) }
+                // Jedes Kapitel beginnt oben, ausser das zuletzt gelesene.
+                key(open.chapter.id) {
+                    val scroll = rememberScrollState(startScroll)
+                    val leave by rememberUpdatedState(onLeave)
+                    // Auch beim Verlassen der App, denn Android beendet sie danach ohne weitere Meldung.
+                    LifecycleStartEffect(scroll) { onStopOrDispose { leave(scroll.value) } }
+                    ChapterContent(open, connected, scroll, onOpenPage, onOpenChapter)
+                }
             }
         }
     }
@@ -114,6 +131,7 @@ fun ChapterScreen(
 private fun ChapterContent(
     open: OpenChapter,
     connected: Set<SourceBook>,
+    scroll: ScrollState,
     onOpenPage: (SourceBook, page: Int) -> Unit,
     onOpenChapter: (String) -> Unit,
 ) {
@@ -121,7 +139,7 @@ private fun ChapterContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {

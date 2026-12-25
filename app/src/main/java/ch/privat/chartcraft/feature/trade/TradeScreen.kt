@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,7 +34,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -41,29 +41,30 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.market.ChartRange
 import ch.privat.chartcraft.data.market.MarketSource
+import ch.privat.chartcraft.data.user.DrawingBar
+import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingLook
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
-import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.currency
+import ch.privat.chartcraft.domain.points
 import ch.privat.chartcraft.feature.simulator.IndicatorSheet
-import ch.privat.chartcraft.feature.simulator.Sketch
-import ch.privat.chartcraft.feature.simulator.ToolSheet
-import ch.privat.chartcraft.feature.simulator.hints
 import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.chart.CandleChart
 import ch.privat.chartcraft.ui.chart.ChartViewport
@@ -72,7 +73,6 @@ import ch.privat.chartcraft.ui.chart.PriceLineKind
 import ch.privat.chartcraft.ui.chart.ViewportSaver
 import ch.privat.chartcraft.ui.chart.chartDescription
 import ch.privat.chartcraft.ui.components.DirectionButton
-import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.NumberText
@@ -96,8 +96,8 @@ private val SidePanelWidth = 320.dp
 private val MinHeightForBoth = 440.dp
 private const val SHEET_SHARE = 0.52f
 
-/** Platz für das längste Wort unter dem Magnet. */
-private val MagnetWidth = 64.dp
+/** Unter den Kurswerten und dem Knopf für den Massstab. */
+private val TopBarDistance = 72.dp
 
 /** Alles, was der Chart auslösen kann. */
 class TradeActions(
@@ -112,6 +112,12 @@ class TradeActions(
     val onSelectDrawing: (id: String?) -> Unit,
     val onMoveDrawing: (id: String, points: List<Anchor>) -> Unit,
     val onDeleteDrawing: (id: String) -> Unit,
+    val onDuplicateDrawing: (id: String) -> Unit,
+    val onChangeDrawing: (SavedDrawing) -> Unit,
+    /** Merkt sich das Aussehen für neue Zeichnungen. null gilt wieder die Vorgabe der App. */
+    val onSetStandard: (DrawingTool, DrawingStyle?) -> Unit,
+    val onHideDrawings: (Boolean) -> Unit,
+    val onChangeBar: (DrawingBar) -> Unit,
     val onUndoDrawing: () -> Unit,
     val onRedoDrawing: () -> Unit,
     val onDragLine: (PriceLineKind, Double) -> Unit,
@@ -161,6 +167,11 @@ fun TradeRoot(
             onSelectDrawing = viewModel::selectDrawing,
             onMoveDrawing = viewModel::moveDrawing,
             onDeleteDrawing = viewModel::deleteDrawing,
+            onDuplicateDrawing = viewModel::duplicateDrawing,
+            onChangeDrawing = viewModel::changeDrawing,
+            onSetStandard = viewModel::setStandard,
+            onHideDrawings = viewModel::hideDrawings,
+            onChangeBar = viewModel::changeBar,
             onUndoDrawing = viewModel::undoDrawing,
             onRedoDrawing = viewModel::redoDrawing,
             onDragLine = viewModel::dragLine,
@@ -279,7 +290,6 @@ internal fun ModeTabs(selected: AccountKind, onSelect: (AccountKind) -> Unit) =
 
 @Composable
 private fun Toolbar(state: TradeUiState, actions: TradeActions) {
-    var showTools by rememberSaveable { mutableStateOf(false) }
     var showIndicators by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.padding(horizontal = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
@@ -293,9 +303,11 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
         IconButton(onClick = { showIndicators = true }) {
             Icon(painterResource(R.drawable.ic_indicator), stringResource(R.string.indicators))
         }
-        IconButton(onClick = { showTools = true }, enabled = state.series != null) {
-            Icon(painterResource(R.drawable.ic_draw), stringResource(R.string.draw))
-        }
+        IconToggleButton(
+            checked = state.bar.isShown,
+            onCheckedChange = { actions.onChangeBar(state.bar.copy(isShown = it)) },
+            enabled = state.series != null,
+        ) { Icon(painterResource(R.drawable.ic_draw), stringResource(R.string.draw)) }
     }
     if (showIndicators) {
         IndicatorSheet(
@@ -304,19 +316,6 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
             onDismiss = { showIndicators = false },
             onRead = {
                 showIndicators = false
-                actions.onOpenChapter(it.chapterId)
-            },
-        )
-    }
-    if (showTools) {
-        ToolSheet(
-            onSelect = {
-                showTools = false
-                actions.onSelectTool(it)
-            },
-            onDismiss = { showTools = false },
-            onRead = {
-                showTools = false
                 actions.onOpenChapter(it.chapterId)
             },
         )
@@ -351,7 +350,7 @@ private fun ChartSkeleton() = SkeletonBlock(
 private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeActions, key: String) {
     // Der Live-Kurs ändert sich öfter als der Chart, darum zählen nur die Teile, die man sieht.
     val lines = state.priceLines()
-    val data = remember(series, state.drawings, state.indicators, state.replay.isHidden, lines) {
+    val data = remember(series, state.drawings, state.hidesDrawings, state.indicators, state.replay.isHidden, lines) {
         state.chart(series)
     }
     var viewport by rememberSaveable(key, saver = ViewportSaver) {
@@ -365,13 +364,25 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
     val editor = DrawingEditor(
         tool = state.sketch?.tool,
         points = state.sketch?.points.orEmpty(),
+        look = DrawingLook(state.sketchStyle),
         selectedId = state.selectedDrawing,
+        isLocked = state.selected?.locked == true,
         magnet = state.magnet,
         onPoint = actions.onPlacePoint,
         onSelect = actions.onSelectDrawing,
         onChange = actions.onMoveDrawing,
     ).takeUnless { state.isSheetOpen }
     val current = viewport.panBy(0f, data.total)
+    val bars = @Composable {
+        if (editor != null) {
+            DrawingBars(state, actions) { id ->
+                // Eine waagrechte Linie ist überall, dafür muss sich der Chart nicht bewegen.
+                data.drawings.find { it.id == id && it !is Drawing.HorizontalLine }?.let { drawing ->
+                    viewport = current.centeredOn(drawing.points.map { it.index }.average().toFloat(), data.total)
+                }
+            }
+        }
+    }
     Column {
         Box(Modifier.weight(1f)) {
             CandleChart(
@@ -400,7 +411,15 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                     }
                     if (editor != null) HistoryButtons(state.history, actions)
                 }
-                state.drawings.find { it.id == state.selectedDrawing }?.let { SelectionBar(it, actions) }
+                if (!state.bar.isOnTop) bars()
+            }
+            if (state.bar.isOnTop) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(horizontal = Spacing.s)
+                        .padding(top = TopBarDistance),
+                ) { bars() }
             }
         }
     }
@@ -422,89 +441,6 @@ private fun ChartButton(
     onClick: () -> Unit,
 ) = FilledTonalIconButton(onClick, enabled = enabled, shape = MaterialTheme.shapes.medium) {
     Icon(painterResource(iconRes), stringResource(labelRes))
-}
-
-/** Was sich mit der gewählten Zeichnung tun lässt. */
-@Composable
-private fun SelectionBar(drawing: SavedDrawing, actions: TradeActions) = Surface(
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-) {
-    val name = DrawingTool.entries.find { it.name == drawing.tool }?.let { stringResource(it.labelRes) }.orEmpty()
-    Row(Modifier.padding(start = Spacing.m), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = name,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        IconButton(onClick = { actions.onDeleteDrawing(drawing.id) }) {
-            Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.draw_delete))
-        }
-        IconButton(onClick = { actions.onSelectDrawing(null) }) {
-            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.draw_deselect))
-        }
-    }
-}
-
-@get:StringRes
-private val Magnet.labelRes: Int
-    get() = when (this) {
-        Magnet.OFF -> R.string.magnet_off
-        Magnet.WEAK -> R.string.magnet_weak
-        Magnet.STRONG -> R.string.magnet_strong
-    }
-
-/** Sagt, welcher Punkt als Nächstes anzutippen ist. */
-@Composable
-private fun SketchBar(sketch: Sketch, magnet: Magnet, actions: TradeActions, modifier: Modifier) = Surface(modifier) {
-    Row(Modifier.padding(start = Spacing.l, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(
-                R.string.draw_next_point,
-                stringResource(sketch.tool.labelRes),
-                stringResource(sketch.tool.hints[sketch.points.size]),
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .weight(1f)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        MagnetButton(magnet, actions.onNextMagnet)
-        IconButton(onClick = actions.onRemoveLastPoint, enabled = sketch.points.isNotEmpty()) {
-            Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.draw_undo_point))
-        }
-        IconButton(onClick = { actions.onSelectTool(null) }) {
-            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.draw_cancel))
-        }
-    }
-}
-
-/** Jeder Tipp schaltet eine Stufe weiter. */
-@Composable
-private fun MagnetButton(magnet: Magnet, onNext: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val description = stringResource(R.string.magnet)
-    Column(
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onNext)
-            .heightIn(min = Sizes.touchTarget)
-            .width(MagnetWidth),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_magnet),
-            contentDescription = description,
-            tint = if (magnet == Magnet.OFF) colors.onSurfaceVariant else colors.primary,
-        )
-        LimitedFontScale { Text(stringResource(magnet.labelRes), style = MaterialTheme.typography.labelMedium, maxLines = 1) }
-    }
 }
 
 /** Quelle und Alter des Kurses, Fehler und das, was gerade passiert ist. */
@@ -613,6 +549,13 @@ private fun TradeControls(state: TradeUiState, actions: TradeActions) = Column {
     }
 }
 
+/** Zum Beispiel «2 Positionen, 1 Auftrag», leer ohne offene Trades. */
+@Composable
+internal fun Ledger.openTrades(): String = listOfNotNull(
+    open.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.position_count, it, it) },
+    pending.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.order_count, it, it) },
+).joinToString(", ")
+
 /** Führt zum Konto, wo sich Positionen und Aufträge bearbeiten lassen. */
 @Composable
 private fun PositionsRow(state: TradeUiState, onOpen: () -> Unit) {
@@ -628,10 +571,7 @@ private fun PositionsRow(state: TradeUiState, onOpen: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = listOfNotNull(
-                ledger.open.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.position_count, it, it) },
-                ledger.pending.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.order_count, it, it) },
-            ).joinToString(", "),
+            text = ledger.openTrades(),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )

@@ -52,7 +52,6 @@ import ch.privat.chartcraft.ui.components.RowDivider
 import ch.privat.chartcraft.ui.components.ScreenHeader
 import ch.privat.chartcraft.ui.components.SecondaryButton
 import ch.privat.chartcraft.ui.components.SectionTitle
-import ch.privat.chartcraft.ui.components.SettingsButton
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
 import ch.privat.chartcraft.ui.components.TextTabs
@@ -65,6 +64,7 @@ import kotlinx.coroutines.delay
 
 private val DEPOSITS = listOf(1_000.0, 5_000.0, 10_000.0)
 private val SkeletonHeight = 160.dp
+
 /** So lange wartet «Wirklich schliessen?» auf den zweiten Tipp. */
 private const val ASK_MILLIS = 3_000L
 
@@ -81,11 +81,11 @@ class AccountActions(
     val onDismissNotice: () -> Unit,
     val onRetryPrice: () -> Unit,
     val onRetryLedgers: () -> Unit,
-    val onOpenSettings: () -> Unit,
+    val onBack: () -> Unit,
 )
 
 @Composable
-fun AccountRoot(onOpenChart: () -> Unit, onOpenSettings: () -> Unit, viewModel: TradeViewModel) {
+fun AccountRoot(onBack: () -> Unit, onOpenChart: () -> Unit, viewModel: TradeViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.watch()
@@ -108,7 +108,7 @@ fun AccountRoot(onOpenChart: () -> Unit, onOpenSettings: () -> Unit, viewModel: 
             onDismissNotice = viewModel::dismissNotice,
             onRetryPrice = viewModel::retry,
             onRetryLedgers = viewModel::loadLedgers,
-            onOpenSettings = onOpenSettings,
+            onBack = onBack,
         ),
     )
 }
@@ -117,9 +117,8 @@ fun AccountRoot(onOpenChart: () -> Unit, onOpenSettings: () -> Unit, viewModel: 
 @Composable
 fun AccountScreen(state: TradeUiState, actions: AccountActions) {
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(R.string.tab_account)) {
+        ScreenHeader(stringResource(R.string.account), onBack = actions.onBack) {
             ModeTabs(state.mode, actions.onSelectKind)
-            SettingsButton(actions.onOpenSettings)
         }
         state.notice?.let { NoticeRow(it.text(), actions.onDismissNotice) }
         if (state.mode == AccountKind.LIVE) {

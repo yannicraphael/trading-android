@@ -3,12 +3,15 @@ package ch.privat.chartcraft.data.user
 import android.content.SharedPreferences
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Exit
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.TradePlan
+import ch.privat.chartcraft.domain.drawingStyle
 import ch.privat.chartcraft.domain.resultInR
+import ch.privat.chartcraft.domain.toJson
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -117,8 +120,39 @@ fun SimTrade.with(entry: Double, exit: Exit?): SimTrade =
 
 private const val INDICATORS = "simulatorIndicators"
 private const val MAGNET = "chartMagnet"
+private const val FAVORITES = "chartFavorites"
+private const val SHOWS_BAR = "chartShowsBar"
+private const val BAR_ON_TOP = "chartBarOnTop"
+private const val KEEPS_TOOL = "chartKeepsTool"
+private const val STYLE = "chartStyle"
 
-/** Merkt sich die zuletzt eingeblendeten Indikatoren und den Magnet auf diesem Gerät. */
+/** So viele Werkzeuge haben in der Leiste Platz. */
+const val MAX_FAVORITES = 5
+private val StartFavorites = listOf(
+    DrawingTool.TREND_LINE,
+    DrawingTool.HORIZONTAL_LINE,
+    DrawingTool.RECTANGLE,
+    DrawingTool.FIB_RETRACEMENT,
+    DrawingTool.MEASURE,
+)
+
+/** Was die Zeichenleiste zeigt. */
+data class DrawingBar(
+    val favorites: List<DrawingTool> = StartFavorites,
+    val isShown: Boolean = false,
+    val isOnTop: Boolean = false,
+    /** Nach einer fertigen Zeichnung bleibt das Werkzeug gewählt. */
+    val keepsTool: Boolean = false,
+) {
+    /** Nimmt [tool] auf oder heraus. Ist die Leiste voll, bleibt sie, wie sie ist. */
+    fun toggled(tool: DrawingTool): DrawingBar = when {
+        tool in favorites -> copy(favorites = favorites - tool)
+        favorites.size < MAX_FAVORITES -> copy(favorites = favorites + tool)
+        else -> this
+    }
+}
+
+/** Merkt sich auf diesem Gerät, wie der Chart eingerichtet ist: Indikatoren, Magnet, Zeichenleiste und Vorgaben. */
 class SimulatorSettings(private val preferences: SharedPreferences) {
     var indicators: List<Indicator>
         get() {
@@ -130,4 +164,27 @@ class SimulatorSettings(private val preferences: SharedPreferences) {
     var magnet: Magnet
         get() = Magnet.entries.find { it.name == preferences.getString(MAGNET, null) } ?: Magnet.WEAK
         set(value) = preferences.edit().putString(MAGNET, value.name).apply()
+
+    var bar: DrawingBar
+        get() {
+            val names = preferences.getString(FAVORITES, null)?.split(",")
+            return DrawingBar(
+                favorites = names?.mapNotNull { name -> DrawingTool.entries.find { it.name == name } } ?: StartFavorites,
+                isShown = preferences.getBoolean(SHOWS_BAR, false),
+                isOnTop = preferences.getBoolean(BAR_ON_TOP, false),
+                keepsTool = preferences.getBoolean(KEEPS_TOOL, false),
+            )
+        }
+        set(value) = preferences.edit()
+            .putString(FAVORITES, value.favorites.joinToString(",") { it.name })
+            .putBoolean(SHOWS_BAR, value.isShown)
+            .putBoolean(BAR_ON_TOP, value.isOnTop)
+            .putBoolean(KEEPS_TOOL, value.keepsTool)
+            .apply()
+
+    /** Eigene Vorgabe für neue Zeichnungen oder null, wenn jene der App gilt. */
+    fun styleOf(tool: DrawingTool): DrawingStyle? = drawingStyle(preferences.getString(STYLE + tool.name, null))
+
+    fun setStyle(tool: DrawingTool, style: DrawingStyle?) =
+        preferences.edit().putString(STYLE + tool.name, style?.toJson()).apply()
 }

@@ -12,10 +12,12 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Drawing
+import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.NumberFormat
-import ch.privat.chartcraft.domain.fibLevels
 
 private val HandleRadius = 6.dp
+private val HaloWidth = 10.dp
+private const val HALO_ALPHA = 0.25f
 private val LoupeRadius = 56.dp
 
 /** Mitte der Lupe über dem Finger. */
@@ -25,6 +27,7 @@ private const val LOUPE_ZOOM = 2f
 /** Entstehende Zeichnung und die Griffe der gewählten. */
 internal fun DrawScope.drawTouchLayer(
     drawings: List<Drawing>,
+    looks: Map<String, DrawingLook>,
     newPoint: Anchor?,
     editor: DrawingEditor?,
     plot: Plot,
@@ -35,21 +38,26 @@ internal fun DrawScope.drawTouchLayer(
     val set = editor.points + listOfNotNull(newPoint)
     val preview = editor.tool?.create("preview", set)
     if (preview != null) {
-        drawDrawing(preview, plot, style, measurer)
-        preview.fibLevels().forEach { level ->
-            val line = plot.level(level.price)
+        drawDrawing(preview, editor.look, plot, style, measurer)
+        preview.shownLevels(editor.look).forEach { level ->
+            val line = plot.level(level.price, plot.levelStart(preview))
             drawLine(style.trading.fibonacci, line.from, line.to, 1.dp.toPx())
         }
     } else {
         set.zipWithNext { a, b -> drawLine(style.trading.drawing, plot.point(a), plot.point(b), 1.5.dp.toPx()) }
     }
     set.forEach { drawHandle(plot.point(it), style) }
-    drawings.find { it.id == editor.selectedId }?.let { plot.handles(it) }?.forEach { drawHandle(it, style) }
+    val selected = drawings.find { it.id == editor.selectedId } ?: return@clipRect
+    // Ein heller Saum hebt die Auswahl hervor. Gesperrt sind die Griffe grau, weil sie sich nicht ziehen lassen.
+    val halo = style.colors.primary.copy(alpha = HALO_ALPHA)
+    plot.segments(selected, looks[selected.id]).forEach { drawLine(halo, it.from, it.to, HaloWidth.toPx()) }
+    plot.handles(selected).forEach { drawHandle(it, style, isLocked = editor.isLocked) }
 }
 
-private fun DrawScope.drawHandle(at: Offset, style: ChartStyle) {
+private fun DrawScope.drawHandle(at: Offset, style: ChartStyle, isLocked: Boolean = false) {
     drawCircle(style.colors.surface, HandleRadius.toPx(), at)
-    drawCircle(style.colors.primary, HandleRadius.toPx(), at, style = Stroke(2.dp.toPx()))
+    val color = if (isLocked) style.colors.outline else style.colors.primary
+    drawCircle(color, HandleRadius.toPx(), at, style = Stroke(2.dp.toPx()))
 }
 
 /** Preis unter dem Finger auf der Achse, wie beim Fadenkreuz. */
