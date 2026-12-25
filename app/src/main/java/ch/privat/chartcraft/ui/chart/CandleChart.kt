@@ -58,14 +58,18 @@ private val AxisPadding = 8.dp
 
 private const val LAST_CANDLE = 0.999f
 
-enum class PriceLineKind { ENTRY, STOP_LOSS, TAKE_PROFIT, LIQUIDATION, ORDER, ALERT }
+/** [LAST_ENTRY] ist der letzte Auftrag einer Scaled Order, [ENTRY] ihr erster. */
+enum class PriceLineKind { ENTRY, LAST_ENTRY, STOP_LOSS, TAKE_PROFIT, LIQUIDATION, ORDER, ALERT }
 
-/** Waagrechte Marke eines Trades. Mit [canDrag] folgt sie dem Finger, mit [positionId] lässt sie sich antippen. */
+/** Waagrechte Marke eines Trades. Mit [canDrag] folgt sie dem Finger, mit [positionId] lässt sie sich antippen, auch
+ * bei einem wartenden Auftrag. */
 data class PriceLine(
     val kind: PriceLineKind,
     val price: Double,
     val canDrag: Boolean = false,
     val positionId: String? = null,
+    /** Eigene Beschriftung statt der üblichen. */
+    val label: String? = null,
 )
 
 data class ChartData(

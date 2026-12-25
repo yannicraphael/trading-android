@@ -74,6 +74,9 @@ object NumberFormat {
     /** Anzahl Bitcoin: `0.05432 BTC`. */
     fun bitcoin(value: Double?): String = format(value, decimals = 5, unit = "BTC")
 
+    /** Dieselbe Menge für ein Eingabefeld: `0.01908`. */
+    fun quantity(value: Double): String = format(value, decimals = 5)
+
     /** Liest eine Kurseingabe mit Punkt oder Komma. null, wenn es kein gültiger Kurs ist. */
     fun parsePrice(text: String): Double? {
         val cleaned = text.filterNot { it.isWhitespace() || it == THOUSANDS || it == '’' }

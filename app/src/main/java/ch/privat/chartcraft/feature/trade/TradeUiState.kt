@@ -17,12 +17,15 @@ import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.PriceAlert
 import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.TradeOrder
+import ch.privat.chartcraft.data.user.groupId
 import ch.privat.chartcraft.data.user.look
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.toDrawing
 import ch.privat.chartcraft.data.user.tradeId
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Currency
+import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.EconomicEvents
 import ch.privat.chartcraft.domain.ExitReason
@@ -69,6 +72,9 @@ data class TradeUiState(
     val hidesDrawings: Boolean = false,
     val ticket: Ticket? = null,
     val edit: PositionEdit? = null,
+    val orderEdit: OrderEdit? = null,
+    /** Offene Liste unter dem Chart, null ist geschlossen. */
+    val list: TradeList? = null,
     val notice: TradeNotice? = null,
     /** Folgt auf [notice], sobald diese weg ist. */
     val nextNotice: TradeNotice? = null,
@@ -140,6 +146,21 @@ data class TradeUiState(
     val canUseLeverage: Boolean get() = mode == AccountKind.REPLAY || live.source == MarketSource.BITPANDA
 }
 
+/** Was die Liste unter dem Chart zeigt. */
+enum class TradeList { POSITIONS, ORDERS }
+
+internal fun TradeUiState.withoutSheet() = copy(ticket = null, edit = null, orderEdit = null, list = null)
+
+/** Niveaus der neusten sichtbaren Fibonacci-Zeichnung, die zu [direction] passt. */
+internal fun TradeUiState.scaledLevels(direction: Direction): List<ScaledLevel> {
+    val price = price ?: return emptyList()
+    val axis = axis(series ?: return emptyList())
+    return drawings.asReversed().filter(::isVisible).firstNotNullOfOrNull { saved ->
+        (saved.toDrawing(axis::indexAt) as? Drawing.FibRetracement)?.takeIf { it.direction == direction }
+            ?.scaledLevels(saved.shownRatios, price)
+    }.orEmpty()
+}
+
 /** Zählt in beiden Konten der heutige Tag auf dem Gerät, auch wenn das Replay in der Vergangenheit spielt. */
 internal fun Ledger.isHalted(limit: Int, now: Long): Boolean {
     val zone = ZoneId.systemDefault()
@@ -202,8 +223,8 @@ sealed interface TradeNotice {
     /** Es hat geklappt. Diese Meldung verschwindet von selbst. */
     data class Done(@StringRes val textRes: Int, override val positionId: String? = null) : TradeNotice
 
-    /** Ein wartender Auftrag ist gelöscht. Solange die Meldung steht, lässt er sich zurückholen. */
-    data class Cancelled(val order: TradeOrder) : TradeNotice
+    /** Wartende Aufträge sind gelöscht. Solange die Meldung steht, lassen sie sich zurückholen. */
+    data class Cancelled(val orders: List<TradeOrder>) : TradeNotice
 
     /** Das Replay steht, weil der Kurs diese Linie berührt. */
     data class Halted(val label: String?, val tool: String, val price: Double) : TradeNotice
@@ -235,7 +256,7 @@ internal fun LedgerChange.notice(kind: AccountKind): TradeNotice? {
         closed = exits.mapNotNull { it.result }.takeIf { it.isNotEmpty() }?.sum(),
         currency = kind.currency,
         isAmbiguous = exits.any { it.ambiguous },
-        positionId = exits.singleOrNull()?.tradeId,
+        positionId = exits.distinctBy { it.groupId }.singleOrNull()?.tradeId,
     )
 }
 
@@ -256,7 +277,8 @@ internal val TradeNotice.haptic: HapticFeedbackType?
 internal fun TradeNotice.text(): String = when (this) {
     is TradeNotice.Text -> stringResource(textRes)
     is TradeNotice.Done -> stringResource(textRes)
-    is TradeNotice.Cancelled -> stringResource(R.string.order_cancelled)
+    is TradeNotice.Cancelled ->
+        stringResource(if (orders.size == 1) R.string.order_cancelled else R.string.orders_cancelled)
     is TradeNotice.Halted -> stringResource(R.string.notice_halted, drawingName(label, tool), NumberFormat.price(price))
     is TradeNotice.Alerted ->
         stringResource(if (above) R.string.alert_rose else R.string.alert_fell, NumberFormat.price(price))

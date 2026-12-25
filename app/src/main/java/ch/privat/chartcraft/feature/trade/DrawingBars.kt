@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconToggleButton
@@ -210,6 +212,8 @@ internal val SavedDrawing.name: String @Composable get() = drawingName(label, to
 internal fun SelectionBar(drawing: SavedDrawing, actions: TradeActions, onMore: () -> Unit) {
     val name = drawing.name
     val tool = DrawingTool.entries.find { it.name == drawing.tool }
+    // Der Knopf braucht den Platz von Stärke und Strichart. Beide stehen auch beim Aussehen.
+    val canScale = tool == DrawingTool.FIB_RETRACEMENT
     FloatingBar(
         Modifier
             .fillMaxWidth()
@@ -220,7 +224,7 @@ internal fun SelectionBar(drawing: SavedDrawing, actions: TradeActions, onMore: 
     ) {
         val each = Modifier.weight(1f)
         if (tool?.hasStyle == true) {
-            QuickStyle(tool, drawing.look().style, each) { actions.onChangeDrawing(drawing.copy(styleJson = it.toJson())) }
+            QuickStyle(tool, drawing.look().style, each, hasLine = !canScale) { actions.onChangeDrawing(drawing.copy(styleJson = it.toJson())) }
         }
         if (tool == DrawingTool.PLAN) {
             TextButton(onClick = { actions.onOpenPlan(drawing.id) }) {
@@ -252,12 +256,28 @@ internal fun SelectionBar(drawing: SavedDrawing, actions: TradeActions, onMore: 
         } else {
             BarButton(R.drawable.ic_copy, R.string.duplicate, each) { actions.onDuplicateDrawing(drawing.id) }
         }
+        if (canScale) {
+            Button(
+                onClick = { actions.onOpenPlan(drawing.id) },
+                shape = MaterialTheme.shapes.medium,
+                contentPadding = PaddingValues(horizontal = Spacing.m),
+                modifier = Modifier
+                    .padding(Spacing.xs)
+                    .heightIn(min = Sizes.touchTarget),
+            ) { LimitedFontScale { Text(stringResource(R.string.scaled_open), maxLines = 1) } }
+        }
     }
 }
 
 /** Farbe, Stärke und Strichart, wie sie gerade sind. Ein Tipp öffnet die Auswahl daneben. */
 @Composable
-private fun QuickStyle(tool: DrawingTool, style: DrawingStyle, modifier: Modifier, onChange: (DrawingStyle) -> Unit) {
+private fun QuickStyle(
+    tool: DrawingTool,
+    style: DrawingStyle,
+    modifier: Modifier,
+    hasLine: Boolean,
+    onChange: (DrawingStyle) -> Unit,
+) {
     val color = style.colorFor(tool)
     val shown = ChartCraftTheme.trading.drawingColors[color.ordinal]
     val ink = MaterialTheme.colorScheme.onSurface
@@ -280,6 +300,7 @@ private fun QuickStyle(tool: DrawingTool, style: DrawingStyle, modifier: Modifie
             }
         }
     }
+    if (!hasLine) return
     MenuButton(R.string.style_width, "${style.width} dp", modifier, face = {
         LimitedFontScale { Text("${style.width} dp", style = MaterialTheme.typography.labelLarge, maxLines = 1) }
     }) { close ->

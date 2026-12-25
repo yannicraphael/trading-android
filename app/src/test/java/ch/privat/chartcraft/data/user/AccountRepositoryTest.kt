@@ -49,7 +49,7 @@ class AccountRepositoryTest {
 
     @Test
     fun positionUeberstehtDasEndeDerApp() = runBlocking {
-        assertNotNull(accounts.place(live(), request, price = 100.0))
+        assertNotNull(accounts.place(live(), listOf(request), price = 100.0))
         database.close()
         open()
         val position = live().open.single()
@@ -63,15 +63,15 @@ class AccountRepositoryTest {
 
     @Test
     fun ohneVerfuegbaresGeldOeffnetSichNichts() = runBlocking {
-        assertNotNull(accounts.place(live(), request.copy(quantity = 99.0), 100.0))
-        assertNull(accounts.place(live(), request, 100.0))
+        assertNotNull(accounts.place(live(), listOf(request.copy(quantity = 99.0)), 100.0))
+        assertNull(accounts.place(live(), listOf(request), 100.0))
         assertEquals(1, live().positions.size)
     }
 
     /** Eine Kursprüfung mit altem Stand darf eine inzwischen geschlossene Position nicht wieder öffnen. */
     @Test
     fun gleichzeitigeAenderungenUeberschreibenEinanderNicht() = runBlocking {
-        accounts.place(live(), request, 100.0)
+        accounts.place(live(), listOf(request), 100.0)
         val reading = CompletableDeferred<Unit>()
         val check = launch {
             accounts.edit(AccountKind.LIVE) { ledger ->
@@ -95,7 +95,7 @@ class AccountRepositoryTest {
         val ledger = replay()
         val session = ReplaySession("r1", ledger.account.id, "btcusd-4h", "4h", 100, 100, true, 1, null, 1)
         accounts.save(ledger, LedgerChange(), session)
-        assertNotNull(accounts.place(replay(), request.copy(type = OrderType.LIMIT, trigger = 98.0), 100.0, 104, "r1"))
+        assertNotNull(accounts.place(replay(), listOf(request.copy(type = OrderType.LIMIT, trigger = 98.0)), 100.0, 104, "r1"))
         assertEquals("r1", replay().pending.single().replayId)
         assertEquals(100L, database.accounts().openReplay(ledger.account.id)?.currentTime)
         accounts.save(replay(), LedgerChange(), session.copy(currentTime = 104, finishedAt = 9))
@@ -124,7 +124,7 @@ class AccountRepositoryTest {
     /** K2 */
     @Test
     fun neustartBehaeltDasAlteKontoUndLaesstDasAndereInRuhe() = runBlocking {
-        accounts.place(live(), request, 100.0)
+        accounts.place(live(), listOf(request), 100.0)
         accounts.deposit(replay(), 500.0)
         assertEquals(10_500.0, replay().balance, 0.0)
         val before = live()

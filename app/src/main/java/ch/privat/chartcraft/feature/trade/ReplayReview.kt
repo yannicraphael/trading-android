@@ -5,12 +5,12 @@ import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.ReplaySession
 import ch.privat.chartcraft.data.user.closed
+import ch.privat.chartcraft.data.user.groupId
 import ch.privat.chartcraft.data.user.isOpen
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.data.user.riskMultiple
 import ch.privat.chartcraft.data.user.sum
-import ch.privat.chartcraft.data.user.tradeId
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.FEE_RATE
 import ch.privat.chartcraft.domain.TradeStats
@@ -51,7 +51,7 @@ internal fun Ledger.review(replay: ReplaySession, candles: CandleArchive): Repla
     val ended = mine.map {
         if (it.isOpen) it.closed(candles.candles[to].close, ExitReason.END_OF_DATA, candles.closeTime(to)) else it
     }
-    val trades = ended.groupBy { it.tradeId }.values
+    val trades = ended.groupBy { it.groupId }.values
         .sortedBy { parts -> parts.maxOf { it.closedAt ?: 0 } }
     val start = balance - mine.sumOf { it.result ?: 0.0 }
     val stats = tradeStats(start, trades.map { it.sum }) ?: return null

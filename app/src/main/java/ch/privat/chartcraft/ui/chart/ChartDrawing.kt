@@ -304,7 +304,7 @@ private fun DrawScope.priceTags(
     val tags = plot.visible(data.lines).map { line ->
         val handle = if (line.canDrag) "↕\u00A0" else ""
         val (color, name) = line.kind.look(style)
-        PriceTag(plot.y(line.price), NumberFormat.axisPrice(line.price), handle + name, style.colors.surface, color)
+        PriceTag(plot.y(line.price), NumberFormat.axisPrice(line.price), handle + (line.label ?: name), style.colors.surface, color)
     } + listOfNotNull(
         data.candles.last().takeIf { data.isWorkspace }?.let {
             val color = if (it.isRising) trading.onBullish else trading.onBearish
@@ -577,10 +577,11 @@ private fun Plot.visible(lines: List<PriceLine>) = lines.filter { it.price in ra
 
 private fun PriceLineKind.look(style: ChartStyle): Pair<Color, String> = when (this) {
     PriceLineKind.ENTRY -> style.colors.onSurface to "Einstieg"
+    PriceLineKind.LAST_ENTRY -> style.colors.onSurface to "Einstieg"
     PriceLineKind.STOP_LOSS -> style.trading.bearish to "SL"
     PriceLineKind.TAKE_PROFIT -> style.trading.bullish to "TP"
     PriceLineKind.LIQUIDATION -> style.trading.liquidation to "Liq."
-    PriceLineKind.ORDER -> style.colors.onSurfaceVariant to "Auftrag"
+    PriceLineKind.ORDER -> style.colors.onSurface to "Auftrag"
     PriceLineKind.ALERT -> style.colors.primary to "Alarm"
 }
 

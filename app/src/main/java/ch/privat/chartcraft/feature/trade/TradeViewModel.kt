@@ -200,7 +200,7 @@ class TradeViewModel(
     }
 
     private fun TradeUiState.withClearChart() =
-        copy(ticket = null, edit = null, notice = null).withoutDrawings()
+        withoutSheet().copy(notice = null).withoutDrawings()
 
     /** Die Übersicht zeigt das laufende Replay auch dann, wenn im Chart gerade Live gewählt ist. */
     fun prepareReplay() {
@@ -623,7 +623,7 @@ class TradeViewModel(
         val changes = LedgerChange(ledger.orders - before.orders.toSet(), ledger.positions - before.positions.toSet())
         accounts.save(before, changes, next)
         session = next
-        if (notice != null || changes.isEvent) _state.update { it.copy(ticket = null, edit = null) }
+        if (notice != null || changes.isEvent) _state.update { it.withoutSheet().copy(list = it.list) }
         return notice
     }
 
@@ -650,26 +650,37 @@ class TradeViewModel(
             riskShare = defaults.riskShare,
             marginShare = settings.marginShare,
         )
-        _state.update { it.copy(ticket = ticket, edit = null, sketch = null, selectedDrawing = null, notice = null) }
+        openSheet { it.copy(ticket = ticket, list = null) }
     }
 
-    /** Macht aus einem gezeichneten Trade-Plan ein Auftragsblatt. Gekauft wird erst mit dem Knopf dort. */
+    /** Ein neues Blatt ersetzt ein offenes. Nur die Liste bleibt darunter offen. Zeichnen und Auswählen enden damit. */
+    private fun openSheet(open: (TradeUiState) -> TradeUiState) =
+        _state.update { open(it.withoutSheet().copy(list = it.list)).copy(sketch = null, selectedDrawing = null, notice = null) }
+
+    fun openList(list: TradeList) {
+        pausePlaying()
+        openSheet { it.copy(list = list) }
+    }
+
+    /** Macht aus einem Trade-Plan oder einem Fibonacci Retracement ein Auftragsblatt. Gekauft wird erst mit dem Knopf dort. */
     fun openPlan(drawingId: String) {
         val current = _state.value
         val price = current.price ?: return
         if (!current.canTrade) return show(R.string.order_no_price)
         if (current.isHalted(now())) return show(R.string.loss_halt_short)
         val axis = current.axis(current.series ?: return)
-        val plan = current.drawings.find { it.id == drawingId }?.toDrawing(axis::indexAt) as? Drawing.Plan ?: return
-        pausePlaying()
+        val saved = current.drawings.find { it.id == drawingId } ?: return
+        val drawing = saved.toDrawing(axis::indexAt)
         val defaults = settings.defaults.value
-        val ticket = plan.ticket(
-            price = price,
-            leverage = if (current.canUseLeverage) defaults.leverage else 1,
-            riskShare = defaults.riskShare,
-            marginShare = settings.marginShare,
-        )
-        _state.update { it.copy(ticket = ticket, edit = null, sketch = null, selectedDrawing = null, notice = null) }
+        val leverage = if (current.canUseLeverage) defaults.leverage else 1
+        val ticket = when (drawing) {
+            is Drawing.Plan -> drawing.ticket(price, leverage, defaults.riskShare, settings.marginShare)
+            is Drawing.FibRetracement ->
+                drawing.ticket(saved.shownRatios, price, leverage, defaults.riskShare, settings.marginShare)
+            else -> return
+        }
+        pausePlaying()
+        openSheet { it.copy(ticket = ticket, list = null) }
     }
 
     fun changeTicket(ticket: Ticket) {
@@ -677,7 +688,11 @@ class TradeViewModel(
         _state.update { it.copy(ticket = ticket) }
     }
 
-    fun closeSheet() = _state.update { it.copy(ticket = null, edit = null) }
+    /** Vom Ändern geht es zurück zur Liste, wenn es dort begann. */
+    fun closeSheet() = _state.update { state ->
+        val isEditing = state.edit != null || state.orderEdit != null
+        state.withoutSheet().copy(list = state.list.takeIf { isEditing })
+    }
 
     fun submit() = act {
         val ticket = _state.value.ticket ?: return@act null
@@ -693,37 +708,72 @@ class TradeViewModel(
         if (ledger.isHalted(_state.value.lossLimit, now())) return TradeNotice.Text(R.string.loss_halt_short)
         // Der Kurs kann sich seit der letzten Anzeige bewegt haben.
         val rate = _state.value.rate
-        val request = ticket.check(ledger, price, rate).request ?: return TradeNotice.Text(R.string.order_price_moved)
+        val requests = ticket.check(ledger, price, rate).requests
+        if (requests.isEmpty()) return TradeNotice.Text(R.string.order_price_moved)
         val replay = session.takeIf { mode == AccountKind.REPLAY }
         val at = if (replay == null) now() else _state.value.replay.time ?: return null
-        val id = accounts.place(ledger, request, price, at, replay?.id, rate.takeIf { mode == AccountKind.LIVE })
+        val id = accounts.place(ledger, requests, price, at, replay?.id, rate.takeIf { mode == AccountKind.LIVE })
             ?: return TradeNotice.Text(R.string.order_no_money)
         closeSheet()
-        return if (request.trigger == null) {
-            TradeNotice.Done(R.string.order_done, id)
-        } else {
-            TradeNotice.Done(R.string.order_waiting)
+        return when {
+            requests.size > 1 -> TradeNotice.Done(R.string.scaled_waiting)
+            requests.single().trigger == null -> TradeNotice.Done(R.string.order_done, id)
+            else -> TradeNotice.Done(R.string.order_waiting)
         }
     }
 
-    fun cancelOrder(kind: AccountKind, orderId: String) = act {
+    fun cancelOrders(kind: AccountKind, orderIds: List<String>) = act {
         val at = timeOf(kind) ?: return@act null
         accounts.edit(kind) { ledger ->
-            val order = ledger.pending.find { it.id == orderId } ?: return@edit TradeNotice.Text(R.string.order_gone)
-            accounts.save(ledger, LedgerChange(listOf(order.copy(status = OrderStatus.CANCELLED, doneAt = at))))
-            TradeNotice.Cancelled(order)
+            val orders = ledger.pending.filter { it.id in orderIds }
+            if (orders.isEmpty()) return@edit TradeNotice.Text(R.string.order_gone)
+            accounts.save(ledger, LedgerChange(orders.map { it.copy(status = OrderStatus.CANCELLED, doneAt = at) }))
+            _state.update { it.copy(orderEdit = null) }
+            TradeNotice.Cancelled(orders)
         }
     }
 
-    /** Holt den zuletzt gelöschten Auftrag zurück, sofern sein Geld noch frei ist. */
-    fun restoreOrder() {
-        val order = (_state.value.notice as? TradeNotice.Cancelled)?.order ?: return
+    /** Zeigt den wartenden Auftrag im Chart, damit er sich dort verschieben lässt. */
+    fun editOrder(kind: AccountKind, orderId: String) {
+        selectMode(kind)
+        pausePlaying()
+        val order = _state.value.ledgerOf(kind)?.pending?.find { it.id == orderId } ?: return
+        openSheet { it.copy(orderEdit = order.toEdit()) }
+    }
+
+    fun changeOrderEdit(edit: OrderEdit) = _state.update { it.copy(orderEdit = edit) }
+
+    fun saveOrderEdit() = act {
+        val edit = _state.value.orderEdit ?: return@act null
+        val mode = _state.value.mode
+        val price = if (mode == AccountKind.LIVE) freshPrice() else _state.value.price
+        // Live kann der Kurs den Auftrag inzwischen erreicht haben.
+        if (price == null || (mode == AccountKind.LIVE && !checkLive(price))) {
+            return@act TradeNotice.Text(R.string.order_no_price)
+        }
+        val at = timeOf(mode) ?: return@act null
+        val rate = _state.value.rate
+        accounts.edit(mode) { ledger ->
+            val order = ledger.pending.find { it.id == edit.orderId } ?: return@edit TradeNotice.Text(R.string.order_gone)
+            val request = edit.check(order, ledger, price, rate).request
+                ?: return@edit TradeNotice.Text(R.string.order_price_moved)
+            val change = ledger.changeOrder(order, request, price, at, rate.takeIf { mode == AccountKind.LIVE })
+                ?: return@edit TradeNotice.Text(R.string.order_no_money)
+            accounts.save(ledger, change)
+            closeSheet()
+            TradeNotice.Done(R.string.order_edit_saved)
+        }
+    }
+
+    /** Holt die zuletzt gelöschten Aufträge zurück, sofern ihr Geld noch frei ist. */
+    fun restoreOrders() {
+        val orders = (_state.value.notice as? TradeNotice.Cancelled)?.orders ?: return
         act {
-            val kind = AccountKind.entries.find { accounts.ledger(it).first().account.id == order.accountId }
+            val kind = AccountKind.entries.find { accounts.ledger(it).first().account.id == orders.first().accountId }
                 ?: return@act TradeNotice.Text(R.string.order_not_restored)
             accounts.edit(kind) { ledger ->
-                if (ledger.available < order.reserved) return@edit TradeNotice.Text(R.string.order_not_restored)
-                accounts.save(ledger, LedgerChange(listOf(order)))
+                if (ledger.available < orders.sumOf { it.reserved }) return@edit TradeNotice.Text(R.string.order_not_restored)
+                accounts.save(ledger, LedgerChange(orders))
                 TradeNotice.Done(R.string.order_restored)
             }
         }
@@ -740,13 +790,17 @@ class TradeViewModel(
         }
         val at = timeOf(kind) ?: return@act null
         accounts.edit(kind) { ledger ->
-            val position = ledger.open.find { it.id == positionId }
-                ?: return@edit TradeNotice.Text(R.string.order_already_closed)
-            val change = if (share < 1) {
-                ledger.closePart(position, share, price, at)
-            } else {
-                LedgerChange(positions = listOf(position.closed(price, ExitReason.MANUAL, at)))
-            }
+            val parts = ledger.partsOf(positionId)
+            if (parts.isEmpty()) return@edit TradeNotice.Text(R.string.order_already_closed)
+            val change = LedgerChange(
+                positions = parts.flatMap {
+                    if (share < 1) {
+                        ledger.closePart(it, share, price, at).positions
+                    } else {
+                        listOf(it.closed(price, ExitReason.MANUAL, at))
+                    }
+                },
+            )
             accounts.save(ledger, change)
             _state.update { it.copy(edit = null) }
             change.notice(kind)
@@ -757,13 +811,13 @@ class TradeViewModel(
     fun editPosition(kind: AccountKind, positionId: String) {
         selectMode(kind)
         pausePlaying()
-        val position = _state.value.ledgerOf(kind)?.open?.find { it.id == positionId } ?: return
+        val position = _state.value.ledgerOf(kind)?.running?.find { it.id == positionId } ?: return
         val edit = PositionEdit(
             positionId = positionId,
             stopLoss = position.stopLoss?.let(NumberFormat::price).orEmpty(),
             takeProfit = position.takeProfit?.let(NumberFormat::price).orEmpty(),
         )
-        _state.update { it.copy(edit = edit, ticket = null, sketch = null, selectedDrawing = null, notice = null) }
+        openSheet { it.copy(edit = edit) }
     }
 
     fun changeEdit(edit: PositionEdit) = _state.update { it.copy(edit = edit) }
@@ -775,14 +829,16 @@ class TradeViewModel(
             ?: return@act TradeNotice.Text(R.string.order_no_price)
         if (mode == AccountKind.LIVE && !checkLive(price)) return@act TradeNotice.Text(R.string.order_no_price)
         accounts.edit(mode) { ledger ->
-            val position = ledger.open.find { it.id == edit.positionId }
-                ?: return@edit TradeNotice.Text(R.string.order_already_closed)
-            val changed = position.copy(
-                stopLoss = NumberFormat.parsePrice(edit.stopLoss),
-                takeProfit = NumberFormat.parsePrice(edit.takeProfit),
-            )
-            if (!changed.marks.isValidAt(price)) return@edit TradeNotice.Text(R.string.order_price_moved)
-            accounts.save(ledger, LedgerChange(positions = listOf(changed)))
+            val parts = ledger.partsOf(edit.positionId)
+            if (parts.isEmpty()) return@edit TradeNotice.Text(R.string.order_already_closed)
+            val changed = parts.map {
+                it.copy(
+                    stopLoss = NumberFormat.parsePrice(edit.stopLoss),
+                    takeProfit = NumberFormat.parsePrice(edit.takeProfit),
+                )
+            }
+            if (changed.any { !it.marks.isValidAt(price) }) return@edit TradeNotice.Text(R.string.order_price_moved)
+            accounts.save(ledger, LedgerChange(positions = changed))
             closeSheet()
             TradeNotice.Done(R.string.marks_saved)
         }
@@ -794,7 +850,11 @@ class TradeViewModel(
         _state.update { current ->
             val ticket = current.ticket?.let {
                 when (kind) {
-                    PriceLineKind.ENTRY -> it.copy(trigger = text)
+                    PriceLineKind.ENTRY -> when (val scaled = it.scaled) {
+                        null -> it.copy(trigger = text)
+                        else -> it.copy(scaled = scaled.copy(from = text))
+                    }
+                    PriceLineKind.LAST_ENTRY -> it.copy(scaled = it.scaled?.copy(to = text))
                     PriceLineKind.STOP_LOSS -> it.copy(stopLoss = text)
                     PriceLineKind.TAKE_PROFIT -> it.copy(takeProfit = text)
                     PriceLineKind.LIQUIDATION, PriceLineKind.ORDER, PriceLineKind.ALERT -> it
@@ -804,10 +864,18 @@ class TradeViewModel(
                 when (kind) {
                     PriceLineKind.STOP_LOSS -> it.copy(stopLoss = text)
                     PriceLineKind.TAKE_PROFIT -> it.copy(takeProfit = text)
-                    PriceLineKind.ENTRY, PriceLineKind.LIQUIDATION, PriceLineKind.ORDER, PriceLineKind.ALERT -> it
+                    else -> it
                 }
             }
-            current.copy(ticket = ticket, edit = edit)
+            val orderEdit = current.orderEdit?.let {
+                when (kind) {
+                    PriceLineKind.ENTRY -> it.copy(trigger = text)
+                    PriceLineKind.STOP_LOSS -> it.copy(stopLoss = text)
+                    PriceLineKind.TAKE_PROFIT -> it.copy(takeProfit = text)
+                    else -> it
+                }
+            }
+            current.copy(ticket = ticket, edit = edit, orderEdit = orderEdit)
         }
     }
 

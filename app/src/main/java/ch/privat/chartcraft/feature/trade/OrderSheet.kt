@@ -41,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -112,6 +113,7 @@ internal fun OrderSheet(
     rate: Double,
     canUseLeverage: Boolean,
     usualRange: UsualRange?,
+    levels: List<ScaledLevel>,
     onChange: (Ticket) -> Unit,
     onOpenChapter: (chapterId: String) -> Unit,
     onSubmit: () -> Unit,
@@ -122,7 +124,18 @@ internal fun OrderSheet(
     Sheet(
         modifier = modifier,
         header = {
-            DirectionLabel(ticket.direction, Modifier.weight(1f), MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DirectionLabel(ticket.direction, style = MaterialTheme.typography.titleMedium)
+                NumberText(
+                    text = stringResource(R.string.leverage_value, ticket.leverage),
+                    style = ChartCraftTheme.numbers.medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             ReadButton(R.string.order_types, ORDER_CHAPTER, onOpenChapter)
         },
         onClose = onClose,
@@ -131,23 +144,29 @@ internal fun OrderSheet(
             DirectionButton(
                 direction = ticket.direction,
                 onClick = onSubmit,
-                enabled = check.request != null,
-                label = if (ticket.type == OrderType.MARKET) {
-                    stringResource(R.string.order_submit_market, direction)
-                } else {
-                    stringResource(R.string.order_submit_waiting, direction, stringResource(ticket.type.labelRes))
+                enabled = check.requests.isNotEmpty(),
+                label = when {
+                    ticket.scaled != null -> stringResource(R.string.scaled_submit, direction, check.legs.size)
+                    ticket.type == OrderType.MARKET -> stringResource(R.string.order_submit_market, direction)
+                    else -> stringResource(R.string.order_submit_waiting, direction, stringResource(ticket.type.labelRes))
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
         },
     ) {
+        val scaled = ticket.scaled
+        // null steht für die Scaled Order. Sie ist keine eigene Auftragsart, sondern besteht aus Limits.
         Segments(
-            options = OrderType.entries,
-            selected = ticket.type,
-            onSelect = { onChange(ticket.withType(it, price)) },
-            label = { stringResource(it.labelRes) },
+            options = OrderType.entries + null,
+            selected = if (scaled == null) ticket.type else null,
+            onSelect = {
+                if (it != null) onChange(ticket.withType(it, price)) else if (scaled == null) onChange(ticket.withScaled(price, levels))
+            },
+            label = { stringResource(it?.labelRes ?: R.string.order_scaled) },
         )
-        if (ticket.type != OrderType.MARKET) {
+        if (scaled != null) {
+            ScaledFields(ticket.direction, scaled, check, price) { onChange(ticket.copy(scaled = it)) }
+        } else if (ticket.type != OrderType.MARKET) {
             MarkField(R.string.order_trigger, ticket.trigger, { onChange(ticket.copy(trigger = it)) }, check.entryError)
             check.entryError?.let { FieldError(it) }
         }
@@ -157,7 +176,10 @@ internal fun OrderSheet(
             stopError = check.stopError,
             targetError = check.targetError,
             onChange = { stop, target -> onChange(ticket.copy(stopLoss = stop, takeProfit = target)) },
-            gain = { check.gain?.let { MoneyChange(it, ledger.currency, style = ChartCraftTheme.numbers.small) } },
+            gain = {
+                if (scaled == null) check.gain?.let { MoneyChange(it, ledger.currency, style = ChartCraftTheme.numbers.small) }
+            },
+            isShared = scaled != null,
         )
         check.fittingLeverage?.let { leverage ->
             SecondaryButton(onClick = { onChange(ticket.copy(leverage = leverage)) }) {
@@ -197,7 +219,7 @@ internal fun OrderSheet(
             !canUseLeverage -> Note(stringResource(R.string.leverage_needs_key))
             ticket.leverage >= HIGH_LEVERAGE -> Warning(R.string.leverage_high)
         }
-        Summary(ticket, check, ledger.currency)
+        if (scaled == null) Summary(ticket, check, ledger.currency) else ScaledSummary(check, ledger.currency)
         if (check.isCapped) Note(stringResource(R.string.order_capped))
     }
 }
@@ -239,7 +261,7 @@ internal fun EditSheet(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val position = ledger.open.find { it.id == edit.positionId }
+    val position = ledger.running.find { it.id == edit.positionId }
     fun error(text: String, isStop: Boolean): Int? {
         if (text.isBlank() || position == null) return null
         val value = NumberFormat.parsePrice(text) ?: return R.string.price_error
@@ -307,7 +329,7 @@ internal fun EditSheet(
 }
 
 @Composable
-private fun Sheet(
+internal fun Sheet(
     modifier: Modifier,
     header: @Composable RowScope.() -> Unit,
     onClose: () -> Unit,
@@ -373,19 +395,23 @@ private fun Sheet(
 
 /** Stop-Loss und Take-Profit nebeneinander. Beide dürfen leer bleiben. */
 @Composable
-private fun Marks(
+internal fun Marks(
     stopLoss: String,
     takeProfit: String,
     @StringRes stopError: Int?,
     @StringRes targetError: Int?,
     onChange: (stopLoss: String, takeProfit: String) -> Unit,
     gain: @Composable () -> Unit = {},
+    /** Gilt für mehrere Aufträge zugleich. */
+    isShared: Boolean = false,
 ) {
+    val stopRes = if (isShared) R.string.stop_loss_all else R.string.stop_loss
+    val targetRes = if (isShared) R.string.take_profit_all else R.string.take_profit
     // Unter dem schmalen Feld bräche eine Fehlermeldung in viele Zeilen um, darum steht sie über die ganze Breite.
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.Bottom) {
-        MarkField(R.string.stop_loss, stopLoss, { onChange(it, takeProfit) }, stopError, Modifier.weight(1f))
+        MarkField(stopRes, stopLoss, { onChange(it, takeProfit) }, stopError, Modifier.weight(1f))
         MarkField(
-            labelRes = R.string.take_profit,
+            labelRes = targetRes,
             value = takeProfit,
             onChange = { onChange(stopLoss, it) },
             errorRes = targetError,
@@ -398,7 +424,7 @@ private fun Marks(
 }
 
 @Composable
-private fun FieldError(@StringRes textRes: Int) = Text(
+internal fun FieldError(@StringRes textRes: Int) = Text(
     text = stringResource(textRes),
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.error,
@@ -406,7 +432,7 @@ private fun FieldError(@StringRes textRes: Int) = Text(
 )
 
 @Composable
-private fun MarkField(
+internal fun MarkField(
     @StringRes labelRes: Int,
     value: String,
     onChange: (String) -> Unit,
@@ -483,13 +509,14 @@ private fun Shares(
 
 /** Auf dem helleren Grund des Blattes liegt die Fläche der Reiter tiefer. */
 @Composable
-private fun <T> Segments(
+internal fun <T> Segments(
     options: List<T>,
     selected: T,
     onSelect: (T) -> Unit,
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
     isEnabled: (T) -> Boolean = { true },
+    icon: (@Composable (T, Color) -> Unit)? = null,
 ) = TextTabs(
     options = options,
     selected = selected,
@@ -499,6 +526,7 @@ private fun <T> Segments(
     equalWidth = true,
     trackColor = MaterialTheme.colorScheme.surface,
     isEnabled = isEnabled,
+    icon = icon,
 )
 
 /** Jeder Wert hat seinen festen Platz, auch wenn er noch fehlt. Sonst springen die Zahlen beim Tippen. */
@@ -557,7 +585,7 @@ internal fun Value(@StringRes labelRes: Int, value: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Caption(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = Text(
+internal fun Caption(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = Text(
     text = text,
     textAlign = align,
     style = MaterialTheme.typography.bodySmall,

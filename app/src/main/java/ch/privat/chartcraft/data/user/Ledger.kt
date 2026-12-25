@@ -46,8 +46,20 @@ val Position.isInFrancs: Boolean get() = rate == null && replayId == null && !is
 /** Trennt in der ID eines teilweise geschlossenen Trades seine ID von der Nummer des Teils. */
 private const val PART = "-teil-"
 
-/** Teilweise geschlossene Trades bestehen aus mehreren Positionen, die diese ID teilen. */
+/** Trennt in der ID eines Auftrags aus einer Scaled Order die gemeinsame ID von seiner Nummer. */
+private const val SCALED = "-scaled-"
+
+/** Teilweise geschlossene Positionen bestehen aus mehreren Einträgen, die diese ID teilen. */
 val Position.tradeId: String get() = id.substringBefore(PART)
+
+/** Alle Positionen aus einer Scaled Order sind zusammen ein Trade. Sonst zählte sie mehrfach, auch als Verlust. */
+val Position.groupId: String get() = id.substringBefore(SCALED).substringBefore(PART)
+
+/** ID der Scaled Order, zu der der Auftrag gehört. null bei einem einzelnen Auftrag. */
+val TradeOrder.scaledId: String? get() = id.substringBefore(SCALED).takeIf { SCALED in id }
+
+/** Nummer in der Scaled Order, die erste ist 1. */
+val TradeOrder.scaledNumber: Int? get() = id.substringAfter(SCALED, "").toIntOrNull()
 
 val Position.isPart: Boolean get() = PART in id
 
@@ -79,8 +91,24 @@ val Position.result: Double? get() = exit?.let { resultAt(it, exitReason) }
 fun Position.closed(price: Double, reason: ExitReason, at: Long, ambiguous: Boolean = false): Position =
     seen(price, price).funded(price, at).copy(exit = price, exitReason = reason, ambiguous = ambiguous, closedAt = at, checkedUntil = at)
 
+private val Position.samePosition: List<Any?> get() = listOf(groupId, stopLoss, takeProfit, rate, leverage)
+
+private fun List<Position>.merged(): Position {
+    val quantity = sumOf { it.quantity }
+    return first().copy(
+        quantity = quantity,
+        entry = sumOf { it.quantity * it.entry } / quantity,
+        margin = sumOf { it.margin },
+        funding = sumOf { it.funding },
+        // Die erste Grenze zählt, denn dort endet der erste Teil.
+        liquidationPrice = mapNotNull { it.liquidationPrice }.let { all ->
+            if (first().direction == Direction.LONG) all.maxOrNull() else all.minOrNull()
+        },
+    )
+}
+
 /** Derselbe Trade mit nur einem Anteil von Stückzahl, Margin und bisherigem Funding. */
-private fun Position.scaled(share: Double): Position =
+private fun Position.portion(share: Double): Position =
     copy(quantity = quantity * share, margin = margin * share, funding = funding * share)
 
 /** Verbucht das Funding seit der letzten Prüfung. */
@@ -187,7 +215,7 @@ data class Ledger(
     val available: Double = (balance - usedMargin - reserved - paidFunding).coerceAtLeast(0.0)
 
     /** Abgeschlossene Trades. Teile desselben Trades zählen zusammen als einer. */
-    private val trades: List<List<Position>> = closed.groupBy { it.tradeId }.values.toList()
+    private val trades: List<List<Position>> = closed.groupBy { it.groupId }.values.toList()
 
     /** Einzahlungen zählen nicht mit, sonst sähen sie wie Gewinne aus. */
     val stats: TradeStats? = tradeStats(account.startBalance, trades.map { it.sum })
@@ -201,7 +229,7 @@ data class Ledger(
     )
 
     private val noted: List<Pair<JournalEntry, Double>> =
-        trades.mapNotNull { parts -> journal[parts.first().tradeId]?.let { it to parts.sum } }
+        trades.mapNotNull { parts -> noteOf(parts.first())?.let { it to parts.sum } }
 
     val setups: List<ResultGroup<Setup>> =
         resultsBy(noted.mapNotNull { (entry, result) -> entry.setup?.let { it to result } })
@@ -213,7 +241,7 @@ data class Ledger(
     /** Abgeschlossene Trades dieser Gruppe, der neueste zuerst. */
     fun tradesIn(group: TradeGroup): List<List<Position>> =
         trades.filter { parts ->
-            val entry = journal[parts.first().tradeId]
+            val entry = noteOf(parts.first())
             when (group) {
                 is TradeGroup.ByMistake -> entry != null && group.mistake in entry.mistakes
                 is TradeGroup.BySetup -> entry?.setup == group.setup
@@ -230,10 +258,29 @@ data class Ledger(
     /** Schliesst den Anteil [share] der Position beim Kurs [price]. Er wird ein eigener Eintrag, der Rest läuft weiter. */
     fun closePart(position: Position, share: Double, price: Double, at: Long): LedgerChange {
         require(share > 0 && share < 1) { "Anteil muss zwischen 0 und 1 liegen" }
-        val number = positions.count { it.isPart && it.tradeId == position.id } + 1
+        val number = positions.count { it.isPart && it.tradeId == position.tradeId } + 1
         val current = position.funded(price, at).copy(checkedUntil = at)
-        val part = current.scaled(share).copy(id = "${position.id}$PART$number").closed(price, ExitReason.MANUAL, at)
-        return LedgerChange(positions = listOf(part, current.scaled(1 - share).seen(price, price)))
+        val part = current.portion(share).copy(id = "${position.id}$PART$number").closed(price, ExitReason.MANUAL, at)
+        return LedgerChange(positions = listOf(part, current.portion(1 - share).seen(price, price)))
+    }
+
+    /** Unter dieser ID steht der Eintrag im Journal. Eine Scaled Order hat nur einen, auch wenn sie mehrere Positionen hat. */
+    fun noteId(position: Position): String =
+        positions.asSequence().filter { it.groupId == position.groupId }.map { it.tradeId }.firstOrNull { it in journal }
+            ?: position.tradeId
+
+    fun noteOf(position: Position): JournalEntry? = journal[noteId(position)]
+
+    /**
+     * Offene Positionen, wie sie zu sehen sind. Teile einer Scaled Order mit denselben Marken stehen als eine da, mit dem
+     * durchschnittlichen Einstieg und der ID des ersten Teils.
+     */
+    val running: List<Position> = open.groupBy { it.samePosition }.values.map { it.merged() }
+
+    /** Alle offenen Teile der gezeigten Position [id]. */
+    fun partsOf(id: String): List<Position> {
+        val position = open.find { it.id == id } ?: return emptyList()
+        return open.filter { it.samePosition == position.samePosition }
     }
 
     fun position(id: String): Position? = positions.find { it.id == id }
@@ -294,6 +341,26 @@ data class Ledger(
             LedgerChange(orders = listOf(order))
         }
     }
+
+    /** Gibt alle Aufträge einer Scaled Order zusammen auf. null, wenn auch nur einer davon nicht geht. */
+    fun placeScaled(
+        requests: List<OrderRequest>,
+        price: Double,
+        at: Long,
+        id: String,
+        replayId: String? = null,
+        rate: Double? = null,
+    ): LedgerChange? {
+        val after = requests.foldIndexed(this) { index, ledger, request ->
+            ledger.with(ledger.place(request, price, at, "$id$SCALED${index + 1}", replayId, rate) ?: return null)
+        }
+        return LedgerChange(orders = after.orders - orders.toSet())
+    }
+
+    /** Ändert einen wartenden Auftrag ab [at]. null, wenn die neuen Werte nicht gehen oder das Geld fehlt. */
+    fun changeOrder(order: TradeOrder, request: OrderRequest, price: Double, at: Long, rate: Double?): LedgerChange? =
+        copy(orders = orders - order).place(request, price, at, order.id, order.replayId, rate)
+            ?.let { change -> LedgerChange(orders = change.orders.map { it.copy(placedAt = order.placedAt) }) }
 
     /**
      * Führt Aufträge und Positionen eines Replays oder des Live-Markts um ein Stück Kursverlauf weiter, das bei

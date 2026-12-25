@@ -80,8 +80,8 @@ class AccountActions(
     val onEdit: (positionId: String) -> Unit,
     /** Schliesst den Anteil der Position, 1 ist alles. */
     val onClose: (positionId: String, share: Double) -> Unit,
-    val onCancelOrder: (orderId: String) -> Unit,
-    val onRestoreOrder: () -> Unit,
+    val onEditOrder: (orderId: String) -> Unit,
+    val onRestoreOrders: () -> Unit,
     val onOpenJournal: (positionId: String) -> Unit,
     val onOpenTrades: (TradeGroup) -> Unit,
     val onDeposit: (Double) -> Unit,
@@ -120,8 +120,11 @@ fun AccountRoot(
                 onOpenChart()
             },
             onClose = { id, share -> viewModel.closePosition(state.mode, id, share) },
-            onCancelOrder = { viewModel.cancelOrder(state.mode, it) },
-            onRestoreOrder = viewModel::restoreOrder,
+            onEditOrder = {
+                viewModel.editOrder(state.mode, it)
+                onOpenChart()
+            },
+            onRestoreOrders = viewModel::restoreOrders,
             onOpenJournal = onOpenJournal,
             onOpenTrades = onOpenTrades,
             onDeposit = { viewModel.deposit(state.mode, it) },
@@ -142,7 +145,7 @@ fun AccountScreen(state: TradeUiState, actions: AccountActions) {
         ScreenHeader(stringResource(R.string.account), onBack = actions.onBack) {
             ModeTabs(state.mode, actions.onSelectKind)
         }
-        state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, actions.onRestoreOrder) }
+        state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, actions.onRestoreOrders) }
         if (state.mode == AccountKind.LIVE) {
             state.live.problem?.let { ProblemRow(stringResource(it.textRes), actions.onRetryPrice) }
         }
@@ -167,13 +170,13 @@ private fun LedgerList(ledger: Ledger, state: TradeUiState, actions: AccountActi
     val history = remember(ledger) { ledger.closed.asReversed() }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl)) {
         item(key = "balance") { Balance(ledger, price, actions) }
-        section("positions", R.string.positions_open, isEmpty = ledger.open.isEmpty())
-        items(ledger.open, key = { it.id }) {
+        section("positions", R.string.positions_open, isEmpty = ledger.running.isEmpty())
+        items(ledger.running, key = { it.id }) {
             PositionRow(it, ledger, price, state.canTrade, actions)
         }
         section("orders", R.string.orders_pending, isEmpty = ledger.pending.isEmpty())
         items(ledger.pending, key = { it.id }) {
-            OrderRow(it, ledger.currency, onCancel = { actions.onCancelOrder(it.id) })
+            OrderRow(it, ledger.currency, state.canTrade, onEdit = { actions.onEditOrder(it.id) })
         }
         ledger.stats?.let {
             item(key = "stats") { AccountStats(it, ledger.currency, SidePadding.padding(top = Spacing.xl)) }
@@ -192,7 +195,7 @@ private fun LedgerList(ledger: Ledger, state: TradeUiState, actions: AccountActi
                 currency = ledger.currency,
                 hideDate = state.hidesDate(it),
                 onOpen = { actions.onOpenJournal(it.tradeId) },
-                note = ledger.journal[it.tradeId].summary(),
+                note = ledger.noteOf(it).summary(),
             )
         }
         item(key = "note") { Note(stringResource(R.string.account_note), SidePadding.padding(top = Spacing.xl)) }
@@ -324,7 +327,7 @@ private fun PositionRow(
             { Value(R.string.order_margin) { Compact(NumberFormat.money(position.margin, currency)) } },
             { Value(R.string.order_liquidation) { Compact(NumberFormat.price(liquidation)) } },
         )
-        JournalRow(ledger.journal[position.id], onOpen = { actions.onOpenJournal(position.id) })
+        JournalRow(ledger.noteOf(position), onOpen = { actions.onOpenJournal(position.id) })
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
             RowButton(R.string.position_edit_action, Modifier.weight(1f), canTrade) { actions.onEdit(position.id) }
             CloseButton(actions.asksToClose, canTrade, Modifier.weight(1f)) { actions.onClose(position.id, 1.0) }
@@ -349,16 +352,24 @@ private fun PartButtons(position: Position, canTrade: Boolean, actions: AccountA
     }
 }
 
+/** Ein Tipp öffnet den Auftrag im Chart. Dort lässt er sich ändern und löschen. */
 @Composable
-private fun OrderRow(order: TradeOrder, currency: Currency, onCancel: () -> Unit) {
+private fun OrderRow(order: TradeOrder, currency: Currency, canTrade: Boolean, onEdit: () -> Unit) {
     RowDivider()
-    Row(SidePadding.padding(vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+    Row(
+        modifier = Modifier
+            .clickable(enabled = canTrade, role = Role.Button, onClick = onEdit)
+            .then(SidePadding)
+            .padding(vertical = Spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-                DirectionLabel(order.direction)
+                LeverageLabel(order.direction, order.leverage)
                 Compact("${stringResource(order.type.labelRes)} ${NumberFormat.price(order.triggerPrice)}")
             }
-            Compact(
+            MarkPrices(order.stopLoss, order.takeProfit)
+            Caption(
                 listOf(
                     NumberFormat.bitcoin(order.quantity),
                     stringResource(R.string.leverage_value, order.leverage),
@@ -366,9 +377,7 @@ private fun OrderRow(order: TradeOrder, currency: Currency, onCancel: () -> Unit
                 ).joinToString(" · "),
             )
         }
-        TextButton(onClick = onCancel, Modifier.heightIn(min = Sizes.touchTarget)) {
-            Text(stringResource(R.string.order_cancel))
-        }
+        Chevron()
     }
 }
 

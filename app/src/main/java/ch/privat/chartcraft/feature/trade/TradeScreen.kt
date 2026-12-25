@@ -200,7 +200,12 @@ class TradeActions(
     val onRetry: () -> Unit,
     val onRetryLedgers: () -> Unit,
     val onOpenChapter: (chapterId: String) -> Unit,
-    val onOpenAccount: () -> Unit,
+    val onOpenList: (TradeList) -> Unit,
+    val onEditOrder: (orderId: String) -> Unit,
+    val onCancelOrders: (orderIds: List<String>) -> Unit,
+    val onRestoreOrders: () -> Unit,
+    val onChangeOrderEdit: (OrderEdit) -> Unit,
+    val onSaveOrderEdit: () -> Unit,
     val onOpenJournal: (positionId: String) -> Unit,
     val onOpenSettings: () -> Unit,
     val onFullscreen: (Boolean) -> Unit,
@@ -219,7 +224,6 @@ class TradeActions(
 fun TradeRoot(
     settings: AppSettings,
     onOpenChapter: (chapterId: String) -> Unit,
-    onOpenAccount: () -> Unit,
     onOpenJournal: (positionId: String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenReview: () -> Unit,
@@ -233,7 +237,7 @@ fun TradeRoot(
     }
     // Eine Meldung gehört zu ihrem Bereich und soll im nächsten keinen Platz mehr brauchen.
     DisposableEffect(viewModel) { onDispose(viewModel::dismissNotice) }
-    val keys = arrayOf(onOpenChapter, onOpenAccount, onOpenJournal, onOpenSettings, onOpenReview, options.asksToClose)
+    val keys = arrayOf(onOpenChapter, onOpenJournal, onOpenSettings, onOpenReview, options.asksToClose)
     val actions = remember(viewModel, *keys) {
         TradeActions(
             onSelectMode = viewModel::selectMode,
@@ -274,7 +278,12 @@ fun TradeRoot(
             onRetry = viewModel::retry,
             onRetryLedgers = viewModel::loadLedgers,
             onOpenChapter = onOpenChapter,
-            onOpenAccount = onOpenAccount,
+            onOpenList = viewModel::openList,
+            onEditOrder = { viewModel.editOrder(viewModel.state.value.mode, it) },
+            onCancelOrders = { viewModel.cancelOrders(viewModel.state.value.mode, it) },
+            onRestoreOrders = viewModel::restoreOrders,
+            onChangeOrderEdit = viewModel::changeOrderEdit,
+            onSaveOrderEdit = viewModel::saveOrderEdit,
             onOpenJournal = onOpenJournal,
             onOpenSettings = onOpenSettings,
             onFullscreen = viewModel::setFullscreen,
@@ -378,7 +387,7 @@ private fun FullscreenButton(isFullscreen: Boolean, onChange: (Boolean) -> Unit,
     }
 }
 
-internal val TradeUiState.isSheetOpen: Boolean get() = ticket != null || edit != null
+internal val TradeUiState.isSheetOpen: Boolean get() = ticket != null || edit != null || orderEdit != null || (list != null && hasOpenTrades)
 
 @get:StringRes
 internal val AccountKind.labelRes: Int
@@ -630,7 +639,9 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                     .padding(start = Spacing.s),
                 editor = editor,
                 onDragLine = actions.onDragLine.takeIf { state.isSheetOpen },
-                onTapPosition = actions.onEditPosition,
+                onTapPosition = { id ->
+                    if (state.ledger?.pending?.any { it.id == id } == true) actions.onEditOrder(id) else actions.onEditPosition(id)
+                },
                 onResetTime = { camera.moveTo(ChartViewport.latest(total, START_CANDLES), RESET_MS) },
                 scaleKey = key,
                 // Bei grosser Schrift bliebe neben dem Auftragsblatt sonst kein Platz für die Kerzen.
@@ -695,7 +706,7 @@ private val TradeUiState.floatsNotice: Boolean get() = series != null && !isShee
 
 @Composable
 private fun Notice(state: TradeUiState, actions: TradeActions, shape: Shape = RectangleShape) {
-    state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, shape = shape) }
+    state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, actions.onRestoreOrders, shape) }
 }
 
 /** Quelle und Alter des Kurses, Fehler und das, was gerade passiert ist. */
@@ -843,21 +854,20 @@ private fun TradeControls(state: TradeUiState, actions: TradeActions) = Column {
 /** Zum Beispiel «2 Positionen, 1 Auftrag», leer ohne offene Trades. */
 @Composable
 internal fun Ledger.openTrades(): String = listOfNotNull(
-    open.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.position_count, it, it) },
+    running.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.position_count, it, it) },
     pending.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.order_count, it, it) },
 ).joinToString(", ")
 
-/** Eine einzelne Position öffnet sich gleich hier. Sonst führt die Zeile zum Konto, wo alle stehen. */
+/** Öffnet die Liste der Positionen oder, ohne solche, die der Aufträge. */
 @Composable
 private fun PositionsRow(state: TradeUiState, actions: TradeActions) {
     val ledger = state.ledger ?: return
     if (ledger.open.isEmpty() && ledger.pending.isEmpty()) return
-    val single = ledger.open.singleOrNull()?.takeIf { ledger.pending.isEmpty() && state.canTrade }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button) {
-                if (single == null) actions.onOpenAccount() else actions.onEditPosition(single.id)
+                actions.onOpenList(if (ledger.open.isEmpty()) TradeList.ORDERS else TradeList.POSITIONS)
             }
             .heightIn(min = Sizes.touchTarget)
             .padding(horizontal = Spacing.l),
@@ -889,6 +899,7 @@ private fun SheetArea(state: TradeUiState, actions: TradeActions, modifier: Modi
             rate = state.rate,
             canUseLeverage = state.canUseLeverage,
             usualRange = remember(state.series, state.mode) { state.usualRange() },
+            levels = state.scaledLevels(state.ticket.direction),
             onChange = actions.onChangeTicket,
             onOpenChapter = actions.onOpenChapter,
             onSubmit = actions.onSubmit,
@@ -908,5 +919,19 @@ private fun SheetArea(state: TradeUiState, actions: TradeActions, modifier: Modi
             onClose = actions.onCloseSheet,
             modifier = modifier,
         )
+    } else if (state.orderEdit != null && price != null) {
+        OrderEditSheet(
+            edit = state.orderEdit,
+            ledger = ledger,
+            price = price,
+            rate = state.rate,
+            onChange = actions.onChangeOrderEdit,
+            onSave = actions.onSaveOrderEdit,
+            onDelete = { actions.onCancelOrders(listOf(state.orderEdit.orderId)) },
+            onClose = actions.onCloseSheet,
+            modifier = modifier,
+        )
+    } else if (state.list != null) {
+        TradeListSheet(state.list, ledger, price, state.canTrade, actions, modifier)
     }
 }
