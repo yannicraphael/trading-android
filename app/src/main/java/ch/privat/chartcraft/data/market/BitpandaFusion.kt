@@ -83,7 +83,8 @@ class BitpandaFusion(private val apiKey: String, private val get: HttpGet) : Mar
         val interval = Interval.entries.firstOrNull { minutes < it.minutes * MAX_BARS } ?: Interval.DAY
         val count = (minutes / interval.minutes + 1).coerceAtMost(MAX_BARS.toLong()).toInt()
         // Die Kerze, in der die letzte Prüfung lag, enthält auch ältere Kurse und zählt darum nicht.
-        return bars(interval, count).filter { it.millis >= since }.map { PriceSpan(it.millis, it.low, it.high) }
+        return bars(interval, count).filter { it.millis >= since }
+            .map { PriceSpan(it.millis, it.low, it.high, it.close) }
     }
 
     private suspend fun bars(interval: Interval, count: Int): List<Bar> = parse {

@@ -1,13 +1,18 @@
 package ch.privat.chartcraft.data.user.backup
 
+import ch.privat.chartcraft.data.user.Account
+import ch.privat.chartcraft.data.user.AccountDeposit
 import ch.privat.chartcraft.data.user.CardProgress
-import ch.privat.chartcraft.data.user.DemoAccount
-import ch.privat.chartcraft.data.user.DemoTrade
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
+import ch.privat.chartcraft.data.user.ReplaySession
+import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimDrawing
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeOrder
+import ch.privat.chartcraft.data.user.accountId
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -19,7 +24,7 @@ import kotlinx.serialization.json.jsonPrimitive
 private const val APP_MARKER = "chartcraft"
 
 /** Erhöhen, sobald sich ein Feld in [UserData] ändert. Ältere Versionen müssen lesbar bleiben. */
-private const val FORMAT_VERSION = 2
+private const val FORMAT_VERSION = 3
 
 @Serializable
 private data class BackupFile(val app: String, val formatVersion: Int, val createdAt: Long, val data: UserData)
@@ -33,9 +38,13 @@ data class UserData(
     val simSessions: List<SimSession> = emptyList(),
     val simTrades: List<SimTrade> = emptyList(),
     val simDrawings: List<SimDrawing> = emptyList(),
-    /** Seit Version 2. */
-    val demoAccounts: List<DemoAccount> = emptyList(),
-    val demoTrades: List<DemoTrade> = emptyList(),
+    /** Seit Version 3, vorher siehe [LegacyData]. */
+    val accounts: List<Account> = emptyList(),
+    val deposits: List<AccountDeposit> = emptyList(),
+    val replays: List<ReplaySession> = emptyList(),
+    val orders: List<TradeOrder> = emptyList(),
+    val positions: List<Position> = emptyList(),
+    val drawings: List<SavedDrawing> = emptyList(),
 )
 
 enum class BackupProblem { NOT_A_BACKUP, NEWER_APP_VERSION }
@@ -55,7 +64,11 @@ internal fun decodeBackup(text: String): UserData {
             throw InvalidBackupException(BackupProblem.NOT_A_BACKUP)
         }
         if (version > FORMAT_VERSION) throw InvalidBackupException(BackupProblem.NEWER_APP_VERSION)
-        Json.decodeFromJsonElement<BackupFile>(root).data
+        if (version < 3) {
+            Json.decodeFromJsonElement<LegacyFile>(root).data.converted()
+        } else {
+            Json.decodeFromJsonElement<BackupFile>(root).data
+        }
     } catch (e: SerializationException) {
         throw InvalidBackupException(BackupProblem.NOT_A_BACKUP, e)
     } catch (e: IllegalArgumentException) {
@@ -65,7 +78,7 @@ internal fun decodeBackup(text: String): UserData {
     return data
 }
 
-/** Eindeutige IDs, und jede Antwort, jeder Trade und jede Zeichnung gehört zu einem Eintrag in der Datei. */
+/** Eindeutige IDs, und jeder Verweis auf einen Durchgang, ein Konto oder ein Replay hat einen Eintrag in der Datei. */
 private fun UserData.isConsistent(): Boolean {
     val ids = listOf(
         cards.map { it.cardId },
@@ -75,15 +88,26 @@ private fun UserData.isConsistent(): Boolean {
         simSessions.map { it.id },
         simTrades.map { it.id },
         simDrawings.map { it.id },
-        demoAccounts.map { it.number },
-        demoTrades.map { it.id },
+        accounts.map { it.id },
+        deposits.map { it.id },
+        replays.map { it.id },
+        orders.map { it.id },
+        positions.map { it.id },
+        drawings.map { it.id },
     )
     val quizIds = quizSessions.map { it.id }.toSet()
     val simIds = simSessions.map { it.id }.toSet()
-    val accounts = demoAccounts.map { it.number }.toSet()
+    val accountIds = accounts.map { it.id }.toSet()
+    val replayIds = replays.map { it.id }.toSet()
+    val usedAccounts = deposits.map { it.accountId } + replays.map { it.accountId } + orders.map { it.accountId } +
+        positions.map { it.accountId }
+    val usedReplays = (orders.map { it.replayId } + positions.map { it.replayId } + drawings.map { it.replayId })
+        .filterNotNull()
     return ids.all { it.size == it.toSet().size } &&
         quizAnswers.all { it.sessionId in quizIds } &&
         simTrades.all { it.sessionId in simIds } &&
         simDrawings.all { it.sessionId in simIds } &&
-        demoTrades.all { it.account in accounts }
+        accounts.all { it.id == accountId(it.kind, it.number) } &&
+        accountIds.containsAll(usedAccounts) &&
+        replayIds.containsAll(usedReplays)
 }

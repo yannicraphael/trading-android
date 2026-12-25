@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
@@ -72,6 +73,15 @@ fun SignedValue(
     }
     NumberText(text = text, modifier = modifier, style = style, color = color)
 }
+
+/** Gewinn oder Verlust in der Währung des Kontos. */
+@Composable
+fun MoneyChange(
+    value: Double?,
+    currency: Currency,
+    modifier: Modifier = Modifier,
+    style: TextStyle = ChartCraftTheme.numbers.medium,
+) = SignedValue(value, { NumberFormat.signedMoney(it, currency) }, modifier, style)
 
 /** Beschriftung links, Wert rechts. Fehlt der Platz, rückt der Wert auf eine eigene Zeile. */
 @Composable

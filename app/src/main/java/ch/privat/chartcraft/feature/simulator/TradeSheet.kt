@@ -28,17 +28,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.FEE_RATE
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.RISK_SHARES
 import ch.privat.chartcraft.domain.TradePlan
-import ch.privat.chartcraft.domain.fee
-import ch.privat.chartcraft.domain.positionSize
 import ch.privat.chartcraft.domain.profit
+import ch.privat.chartcraft.domain.sizeForRisk
 import ch.privat.chartcraft.domain.suggestPlan
 import ch.privat.chartcraft.ui.components.ChecklistItem
 import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LabeledValue
+import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.PriceField
@@ -101,7 +103,8 @@ internal fun TradeSheet(
                 SectionTitle(stringResource(R.string.trade_plan))
                 DirectionLabel(direction)
             }
-            LabeledValue(stringResource(if (isLive) R.string.current_price else R.string.last_close), Modifier.fillMaxWidth()) {
+            val priceLabel = stringResource(if (isLive) R.string.current_price else R.string.last_close)
+            LabeledValue(priceLabel, Modifier.fillMaxWidth()) {
                 NumberText(NumberFormat.price(draft.close))
             }
             PriceField(
@@ -154,7 +157,7 @@ internal fun TradeSheet(
     }
 }
 
-/** Risiko wählen und sehen, was der Trade in Franken bedeutet. */
+/** Risiko wählen und sehen, was der Trade in Geld bedeutet. */
 @Composable
 private fun Stake(stake: TradeStake, draft: TradeDraft) {
     SectionTitle(stringResource(R.string.stake_title))
@@ -173,17 +176,18 @@ private fun Stake(stake: TradeStake, draft: TradeDraft) {
         }
     }
     val plan = draft.plan ?: return
-    val quantity = positionSize(plan, draft.close, stake.balance, stake.riskShare, stake.available)
+    val quantity = sizeForRisk(stake.balance * stake.riskShare, draft.close, plan.stopLoss, stake.available)
+    val currency = if (stake.isLive) Currency.CHF else Currency.USD
     fun resultAt(price: Double) =
-        profit(plan.direction, quantity, draft.close, price) - fee(quantity, draft.close) - fee(quantity, price)
+        profit(plan.direction, quantity, draft.close, price) - quantity * (draft.close + price) * FEE_RATE
     LabeledValue(stringResource(R.string.stake_amount), Modifier.fillMaxWidth()) {
-        NumberText(NumberFormat.money(quantity * draft.close))
+        NumberText(NumberFormat.money(quantity * draft.close, currency))
     }
     LabeledValue(stringResource(R.string.stake_loss), Modifier.fillMaxWidth()) {
-        SignedValue(resultAt(plan.stopLoss), NumberFormat::signedMoney)
+        MoneyChange(resultAt(plan.stopLoss), currency)
     }
     LabeledValue(stringResource(R.string.stake_gain), Modifier.fillMaxWidth()) {
-        SignedValue(resultAt(plan.takeProfit), NumberFormat::signedMoney)
+        MoneyChange(resultAt(plan.takeProfit), currency)
     }
     Note(stringResource(R.string.stake_note))
 }

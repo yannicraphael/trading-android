@@ -14,16 +14,21 @@ import ch.privat.chartcraft.data.market.LivePrice
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.market.MarketSource
-import ch.privat.chartcraft.data.user.DemoRepository
-import ch.privat.chartcraft.data.user.DemoSettings
-import ch.privat.chartcraft.data.user.DemoTrade
+import ch.privat.chartcraft.data.user.AccountRepository
+import ch.privat.chartcraft.data.user.AccountSettings
+import ch.privat.chartcraft.data.user.LedgerChange
+import ch.privat.chartcraft.data.user.OrderRequest
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.closed
+import ch.privat.chartcraft.data.user.follow
+import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.PriceSpan
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.isValidAt
+import ch.privat.chartcraft.domain.sizeForRisk
 import ch.privat.chartcraft.domain.toggled
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.UiMessage
@@ -32,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -49,8 +55,8 @@ private const val GAP_MS = 2 * 60_000L
 
 class DemoViewModel(
     private val market: MarketRepository,
-    private val demo: DemoRepository,
-    private val settings: DemoSettings,
+    private val demo: AccountRepository,
+    private val settings: AccountSettings,
     private val chartSettings: SimulatorSettings,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
@@ -64,6 +70,8 @@ class DemoViewModel(
         ),
     )
     val state: StateFlow<DemoUiState> = _state.asStateFlow()
+
+    private val live = demo.ledger(AccountKind.LIVE)
 
     private var ledgerJob: Job? = null
     private var watchJob: Job? = null
@@ -98,7 +106,9 @@ class DemoViewModel(
         _state.update { it.copy(ledger = LoadState.Loading) }
         ledgerJob = viewModelScope.launch {
             try {
-                demo.ledger.collect { ledger -> _state.update { it.copy(ledger = LoadState.Ready(ledger)) } }
+                combine(live, demo.ledger(AccountKind.REPLAY), ::Pair).collect { (ledger, replay) ->
+                    _state.update { it.copy(ledger = LoadState.Ready(ledger), replay = replay) }
+                }
             } catch (e: SQLException) {
                 val error = LoadState.Error(UiMessage(R.string.demo_error), details = e.toString())
                 _state.update { it.copy(ledger = error) }
@@ -145,7 +155,16 @@ class DemoViewModel(
     fun open(plan: TradePlan) = act {
         val price = freshPrice() ?: return@act R.string.order_no_price
         if (!plan.isValidAt(price)) return@act R.string.order_price_moved
-        val opened = demo.openLive(demo.ledger.first(), plan, price, settings.riskShare)
+        val ledger = live.first()
+        val quantity = sizeForRisk(ledger.balance * settings.riskShare, price, plan.stopLoss, ledger.available)
+        val request = OrderRequest(
+            type = OrderType.MARKET,
+            direction = plan.direction,
+            quantity = quantity,
+            stopLoss = plan.stopLoss,
+            takeProfit = plan.takeProfit,
+        )
+        val opened = demo.place(ledger, request, price)
         if (opened) R.string.order_done else R.string.order_no_money
     }
 
@@ -153,8 +172,9 @@ class DemoViewModel(
     fun close(tradeId: String) = act {
         val price = freshPrice() ?: return@act R.string.order_no_price
         if (!checkPositions(price)) return@act R.string.order_no_price
-        val trade = demo.ledger.first().open.find { it.id == tradeId } ?: return@act R.string.order_already_closed
-        demo.update(listOf(trade.closed(price, ExitReason.MANUAL, now())))
+        val ledger = live.first()
+        val trade = ledger.open.find { it.id == tradeId } ?: return@act R.string.order_already_closed
+        demo.save(ledger, LedgerChange(positions = listOf(trade.closed(price, ExitReason.MANUAL, now()))))
         R.string.order_closed
     }
 
@@ -220,7 +240,8 @@ class DemoViewModel(
 
     /** Schliesst Positionen, die SL oder TP erreicht haben. false, wenn der Verlauf dafür fehlt. */
     private suspend fun checkPositions(price: Double): Boolean {
-        val open = demo.ledger.first().open
+        val ledger = live.first()
+        val open = ledger.open
         if (open.isEmpty()) return true
         val at = now()
         val since = open.minOf { it.checkedUntil }
@@ -235,10 +256,9 @@ class DemoViewModel(
                 return false
             }
         }
-        val before = open.associateBy(DemoTrade::id)
-        val after = checked(open, history + PriceSpan(at, price, price), until = at)
-        demo.update(after.filter { it != before[it.id] })
-        if (after.any { it.closedAt != null }) _state.update { it.copy(notice = R.string.order_exit_reached) }
+        val change = ledger.follow(history + PriceSpan(at, price))
+        demo.save(ledger, change)
+        if (change.closed.isNotEmpty()) _state.update { it.copy(notice = R.string.order_exit_reached) }
         return true
     }
 
@@ -248,8 +268,8 @@ class DemoViewModel(
                 val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
                 DemoViewModel(
                     container.market,
-                    container.demo,
-                    container.demoSettings,
+                    container.accounts,
+                    container.accountSettings,
                     container.simulatorSettings,
                 )
             }

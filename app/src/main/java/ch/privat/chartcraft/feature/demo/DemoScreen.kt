@@ -45,13 +45,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.market.ChartRange
 import ch.privat.chartcraft.data.market.MarketSource
-import ch.privat.chartcraft.data.user.DemoLedger
-import ch.privat.chartcraft.data.user.DemoTrade
-import ch.privat.chartcraft.data.user.TradeSource
-import ch.privat.chartcraft.data.user.plan
+import ch.privat.chartcraft.data.user.Ledger
+import ch.privat.chartcraft.data.user.Position
+import ch.privat.chartcraft.data.user.isExercise
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.resultAt
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.Indicator
@@ -61,7 +61,6 @@ import ch.privat.chartcraft.feature.simulator.IndicatorSheet
 import ch.privat.chartcraft.feature.simulator.TradeSheet
 import ch.privat.chartcraft.feature.simulator.TradeStake
 import ch.privat.chartcraft.feature.simulator.labelRes
-import ch.privat.chartcraft.feature.simulator.lines
 import ch.privat.chartcraft.ui.chart.CandleChart
 import ch.privat.chartcraft.ui.chart.ChartData
 import ch.privat.chartcraft.ui.chart.PriceLine
@@ -72,12 +71,12 @@ import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LabeledValue
 import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
+import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.ScreenHeader
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SettingsButton
-import ch.privat.chartcraft.ui.components.SignedValue
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
@@ -147,8 +146,10 @@ fun DemoScreen(state: DemoUiState, actions: DemoActions) {
                 OrderButtons(enabled = state.price != null && state.problem == null, onPlan = { planning = it })
             }
             positions(ledger, state.price?.price, actions.onClose)
-            ledger.stats?.let { item(key = "stats") { AccountStats(it, SidePadding) } }
-            history(ledger.closed.asReversed())
+            ledger.stats?.let { item(key = "stats") { AccountStats(it, ledger.currency, SidePadding) } }
+            state.replay?.stats?.let { item(key = "replay-stats") { AccountStats(it, Currency.USD, SidePadding) } }
+            history(ledger, R.string.demo_history)
+            state.replay?.let { history(it, R.string.replay_history) }
             item(key = "note") { Note(stringResource(R.string.demo_note), SidePadding) }
         }
     }
@@ -171,14 +172,16 @@ fun DemoScreen(state: DemoUiState, actions: DemoActions) {
 }
 
 @Composable
-private fun Balance(ledger: DemoLedger, equity: Double) {
+private fun Balance(ledger: Ledger, equity: Double) {
     Column(SidePadding, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        NumberText(NumberFormat.money(equity), style = ChartCraftTheme.numbers.large)
+        NumberText(NumberFormat.money(equity, ledger.currency), style = ChartCraftTheme.numbers.large)
         LabeledValue(stringResource(R.string.demo_total)) {
-            SignedValue(equity - ledger.account.startBalance, NumberFormat::signedMoney)
+            MoneyChange(equity - ledger.capital, ledger.currency)
         }
         if (ledger.open.isNotEmpty()) {
-            LabeledValue(stringResource(R.string.demo_available)) { NumberText(NumberFormat.money(ledger.available)) }
+            LabeledValue(stringResource(R.string.demo_available)) {
+                NumberText(NumberFormat.money(ledger.available, ledger.currency))
+            }
         }
     }
 }
@@ -202,13 +205,13 @@ private fun NoticeRow(@StringRes textRes: Int, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun Market(state: DemoUiState, ledger: DemoLedger?, actions: DemoActions) {
+private fun Market(state: DemoUiState, ledger: Ledger?, actions: DemoActions) {
     var showIndicators by rememberSaveable { mutableStateOf(false) }
     Column(SidePadding, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 SectionTitle(stringResource(R.string.demo_market))
-                NumberText(NumberFormat.money(state.price?.price), style = ChartCraftTheme.numbers.large)
+                NumberText(NumberFormat.money(state.price?.price, Currency.CHF), style = ChartCraftTheme.numbers.large)
             }
             IconButton(onClick = { showIndicators = true }) {
                 Icon(painterResource(R.drawable.ic_indicator), stringResource(R.string.indicators))
@@ -283,8 +286,12 @@ private fun RangeSwitch(selected: ChartRange, onSelect: (ChartRange) -> Unit) {
 
 /** SL und TP erscheinen nur bei einer einzigen offenen Position, sonst wären die Linien nicht zuzuordnen. */
 @Composable
-private fun LiveChart(candles: List<Candle>, state: DemoUiState, open: List<DemoTrade>) {
-    val lines = open.singleOrNull()?.let { it.plan.lines() + PriceLine(PriceLineKind.ENTRY, it.entry) }.orEmpty()
+private fun LiveChart(candles: List<Candle>, state: DemoUiState, open: List<Position>) {
+    val lines = open.singleOrNull()?.let { listOfNotNull(
+            it.stopLoss?.let { price -> PriceLine(PriceLineKind.STOP_LOSS, price) },
+            it.takeProfit?.let { price -> PriceLine(PriceLineKind.TAKE_PROFIT, price) },
+            PriceLine(PriceLineKind.ENTRY, it.entry),
+        ) }.orEmpty()
     val data = remember(candles, state.indicators, lines) {
         ChartData(candles, indicators = state.indicators, lines = lines)
     }
@@ -315,7 +322,7 @@ private fun OrderButtons(enabled: Boolean, onPlan: (Direction) -> Unit) {
     }
 }
 
-private fun LazyListScope.positions(ledger: DemoLedger, price: Double?, onClose: (String) -> Unit) {
+private fun LazyListScope.positions(ledger: Ledger, price: Double?, onClose: (String) -> Unit) {
     item(key = "positions") {
         Column(SidePadding) {
             SectionTitle(stringResource(R.string.demo_positions))
@@ -326,7 +333,7 @@ private fun LazyListScope.positions(ledger: DemoLedger, price: Double?, onClose:
 }
 
 @Composable
-private fun OpenPosition(trade: DemoTrade, price: Double?, onClose: () -> Unit) {
+private fun OpenPosition(trade: Position, price: Double?, onClose: () -> Unit) {
     Surface(
         modifier = SidePadding.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -336,7 +343,7 @@ private fun OpenPosition(trade: DemoTrade, price: Double?, onClose: () -> Unit) 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 DirectionLabel(trade.direction)
                 NumberText(NumberFormat.bitcoin(trade.quantity))
-                SignedValue(price?.let(trade::resultAt), NumberFormat::signedMoney)
+                MoneyChange(price?.let(trade::resultAt), Currency.CHF)
             }
             PriceRow(R.string.trade_entry, trade.entry)
             PriceRow(R.string.stop_loss, trade.stopLoss)
@@ -353,13 +360,14 @@ private fun OpenPosition(trade: DemoTrade, price: Double?, onClose: () -> Unit) 
 }
 
 @Composable
-private fun PriceRow(@StringRes labelRes: Int, price: Double) {
+private fun PriceRow(@StringRes labelRes: Int, price: Double?) {
     LabeledValue(stringResource(labelRes), Modifier.fillMaxWidth()) { NumberText(NumberFormat.price(price)) }
 }
 
-private fun LazyListScope.history(closed: List<DemoTrade>) {
+private fun LazyListScope.history(ledger: Ledger, @StringRes titleRes: Int) {
+    val closed = ledger.closed.asReversed()
     if (closed.isEmpty()) return
-    item(key = "history") { SectionTitle(stringResource(R.string.demo_history), SidePadding) }
+    item(key = titleRes) { SectionTitle(stringResource(titleRes), SidePadding) }
     items(closed, key = { it.id }) { trade ->
         Row(
             modifier = SidePadding
@@ -373,14 +381,14 @@ private fun LazyListScope.history(closed: List<DemoTrade>) {
                 Note(
                     listOfNotNull(
                         stringResource(
-                            if (trade.source == TradeSource.LIVE) R.string.source_live else R.string.tab_simulator,
+                            if (trade.isExercise) R.string.tab_simulator else R.string.source_live,
                         ),
                         trade.exitReason?.let { stringResource(it.labelRes) },
                         trade.closedAt?.let { DateFormat.minute(it) },
                     ).joinToString(" · "),
                 )
             }
-            SignedValue(trade.result, NumberFormat::signedMoney)
+            MoneyChange(trade.result, ledger.currency)
         }
     }
 }

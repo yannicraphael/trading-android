@@ -20,14 +20,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.MIN_TRADES_FOR_STATS
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.TradeStats
 import ch.privat.chartcraft.ui.components.LabeledValue
+import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.NumberText
 import ch.privat.chartcraft.ui.components.SectionTitle
-import ch.privat.chartcraft.ui.components.SignedValue
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private val CurveHeight = 96.dp
@@ -37,15 +38,15 @@ private const val MIN_CURVE_TRADES = 3
 
 /** Kennzahlen aller abgeschlossenen Trades, aus dem Simulator und vom Live-Markt. */
 @Composable
-internal fun AccountStats(stats: TradeStats, modifier: Modifier = Modifier) {
+internal fun AccountStats(stats: TradeStats, currency: Currency, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         SectionTitle(stringResource(R.string.stats_title))
-        if (stats.count >= MIN_CURVE_TRADES) BalanceCurve(stats)
+        if (stats.count >= MIN_CURVE_TRADES) BalanceCurve(stats, currency)
         ValueRow(stringResource(R.string.stats_count)) { NumberText(stats.count.toString()) }
         ValueRow(stringResource(R.string.stats_hit_rate)) { NumberText(NumberFormat.percent(stats.hitRate)) }
-        ValueRow(stringResource(R.string.stats_average)) { SignedValue(stats.average, NumberFormat::signedMoney) }
+        ValueRow(stringResource(R.string.stats_average)) { MoneyChange(stats.average, currency) }
         ValueRow(stringResource(R.string.stats_profit_factor)) { NumberText(NumberFormat.price(stats.profitFactor)) }
-        ValueRow(stringResource(R.string.stats_drawdown)) { SignedValue(-stats.maxDrawdown, NumberFormat::signedMoney) }
+        ValueRow(stringResource(R.string.stats_drawdown)) { MoneyChange(-stats.maxDrawdown, currency) }
         if (stats.count < MIN_TRADES_FOR_STATS) Note(stringResource(R.string.stats_few, MIN_TRADES_FOR_STATS))
     }
 }
@@ -56,14 +57,14 @@ private fun ValueRow(label: String, value: @Composable () -> Unit) =
 
 /** Kontostand nach jedem Trade. Die waagrechte Linie ist der Startbetrag. */
 @Composable
-private fun BalanceCurve(stats: TradeStats) {
+private fun BalanceCurve(stats: TradeStats, currency: Currency) {
     val line = MaterialTheme.colorScheme.primary
     val startLine = MaterialTheme.colorScheme.outlineVariant
     val description = stringResource(
         R.string.stats_curve,
         pluralStringResource(R.plurals.sim_trade_count, stats.count, stats.count),
-        NumberFormat.money(stats.curve.first()),
-        NumberFormat.money(stats.curve.last()),
+        NumberFormat.money(stats.curve.first(), currency),
+        NumberFormat.money(stats.curve.last(), currency),
     )
     Canvas(
         Modifier

@@ -4,8 +4,12 @@ import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
+import ch.privat.chartcraft.domain.OrderStatus
+import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.Topic
 import kotlinx.serialization.Serializable
 
@@ -105,44 +109,144 @@ data class SimDrawing(
     val updatedAt: Long,
 )
 
-/** Ein Neustart des Demokontos eröffnet eines mit der nächsten [number]. Es gilt jeweils das höchste. */
+/**
+ * Spielgeldkonto. Ein Zurücksetzen eröffnet eines mit der nächsten [number], es gilt jeweils das höchste je [kind].
+ * Die [id] ergibt sich aus Art und Nummer. So ist sie auf jedem Gerät gleich, und eine Sicherung passt dazu.
+ */
 @Serializable
-@Entity(tableName = "demo_account")
-data class DemoAccount(
-    @PrimaryKey val number: Int,
+@Entity(tableName = "account", indices = [Index("kind", "number", unique = true)])
+data class Account(
+    @PrimaryKey val id: String,
+    val kind: AccountKind,
+    val number: Int,
+    val currency: Currency,
     val startBalance: Double,
     val openedAt: Long,
     val updatedAt: Long,
 )
 
-enum class TradeSource { SIMULATOR, LIVE }
+fun accountId(kind: AccountKind, number: Int): String = "$kind-$number"
+
+/** Aufgeladenes Spielgeld. Es zählt zum Kontostand, aber nie als Gewinn. */
+@Serializable
+@Entity(
+    tableName = "account_deposit",
+    foreignKeys = [ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["accountId"])],
+    indices = [Index("accountId")],
+)
+data class AccountDeposit(
+    @PrimaryKey val id: String,
+    val accountId: String,
+    val amount: Double,
+    val at: Long,
+    val updatedAt: Long,
+)
+
+/** Freies Replay auf der Kursgeschichte [dataset]. [currentTime] ist der Beginn der neuesten sichtbaren Kerze. */
+@Serializable
+@Entity(
+    tableName = "replay_session",
+    foreignKeys = [ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["accountId"])],
+    indices = [Index("accountId")],
+)
+data class ReplaySession(
+    @PrimaryKey val id: String,
+    val accountId: String,
+    val dataset: String,
+    val timeframe: String,
+    val startTime: Long,
+    val currentTime: Long,
+    /** Datum und Zeit bleiben verdeckt, damit man den Verlauf nicht wiedererkennt. */
+    val hidden: Boolean,
+    val startedAt: Long,
+    val finishedAt: Long?,
+    val updatedAt: Long,
+)
+
+/** Auftrag, der auf seinen Kurs wartet. [reserved] ist das Geld, das er bis dahin bindet. */
+@Serializable
+@Entity(
+    tableName = "trade_order",
+    foreignKeys = [
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["accountId"]),
+        ForeignKey(entity = ReplaySession::class, parentColumns = ["id"], childColumns = ["replayId"]),
+    ],
+    indices = [Index("accountId", "status"), Index("replayId")],
+)
+data class TradeOrder(
+    @PrimaryKey val id: String,
+    val accountId: String,
+    val replayId: String?,
+    val market: String,
+    val type: OrderType,
+    val direction: Direction,
+    val quantity: Double,
+    val leverage: Int,
+    val reserved: Double,
+    val triggerPrice: Double?,
+    val stopLoss: Double?,
+    val takeProfit: Double?,
+    val status: OrderStatus,
+    val placedAt: Long,
+    /** Bis zu diesem Zeitpunkt ist bekannt, dass der Kurs nicht erreicht wurde. */
+    val checkedUntil: Long,
+    val doneAt: Long?,
+    val updatedAt: Long,
+)
 
 /**
- * Trade im Demokonto, in Franken. [exit] und [closedAt] sind null, solange er offen ist.
- * Ein Trade aus dem Simulator hat dieselbe [id] wie sein [SimTrade].
+ * Offene oder geschlossene Position in der Währung ihres Kontos. [exit] und [closedAt] sind null, solange sie offen ist.
+ * [replayId] ist null am Live-Markt und in Übungen. Eine Position aus einer Übung hat dieselbe [id] wie ihr [SimTrade].
  */
 @Serializable
 @Entity(
-    tableName = "demo_trade",
-    foreignKeys = [ForeignKey(entity = DemoAccount::class, parentColumns = ["number"], childColumns = ["account"])],
-    indices = [Index("account")],
+    tableName = "position",
+    foreignKeys = [
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["accountId"]),
+        ForeignKey(entity = ReplaySession::class, parentColumns = ["id"], childColumns = ["replayId"]),
+    ],
+    indices = [Index("accountId", "closedAt"), Index("replayId")],
 )
-data class DemoTrade(
+data class Position(
     @PrimaryKey val id: String,
-    val account: Int,
-    val source: TradeSource,
-    /** Übung bei [TradeSource.SIMULATOR], sonst `BTC`. */
+    val accountId: String,
+    val replayId: String?,
+    /** `BTC` am Live-Markt und im Replay, sonst die Übung. */
     val market: String,
     val direction: Direction,
-    val stopLoss: Double,
-    val takeProfit: Double,
     val quantity: Double,
     val entry: Double,
+    val leverage: Int,
+    /** Einsatz, mit dem diese Position haftet. */
+    val margin: Double,
+    /** Gebühr pro Kauf und Verkauf zum Zeitpunkt des Handels, damit alte Ergebnisse nie ändern. */
+    val feeRate: Double,
+    /** null bei Positionen, die nie liquidiert werden: alle von vor dem Hebel und jene aus Übungen. */
+    val liquidationPrice: Double?,
+    val stopLoss: Double?,
+    val takeProfit: Double?,
     val openedAt: Long,
-    /** Bis zu diesem Zeitpunkt ist bekannt, dass weder SL noch TP erreicht wurde. */
+    /** Bis zu diesem Zeitpunkt ist bekannt, dass keine Marke erreicht wurde. */
     val checkedUntil: Long,
     val exit: Double?,
     val exitReason: ExitReason?,
+    val ambiguous: Boolean,
     val closedAt: Long?,
+    val updatedAt: Long,
+)
+
+/** Zeichnung im freien Chart. Die Punkte hängen an der Zeit, damit sie in jeder Zeiteinheit am selben Ort liegen. */
+@Serializable
+@Entity(
+    tableName = "chart_drawing",
+    foreignKeys = [ForeignKey(entity = ReplaySession::class, parentColumns = ["id"], childColumns = ["replayId"])],
+    indices = [Index("replayId")],
+)
+data class SavedDrawing(
+    @PrimaryKey val id: String,
+    /** null am Live-Markt. */
+    val replayId: String?,
+    val tool: String,
+    val anchorsJson: String,
     val updatedAt: Long,
 )

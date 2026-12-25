@@ -11,14 +11,15 @@ import ch.privat.chartcraft.ChartCraftApplication
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.content.Scenario
-import ch.privat.chartcraft.data.user.DemoLedger
-import ch.privat.chartcraft.data.user.DemoRepository
-import ch.privat.chartcraft.data.user.DemoSettings
-import ch.privat.chartcraft.data.user.DemoTrade
+import ch.privat.chartcraft.data.user.AccountRepository
+import ch.privat.chartcraft.data.user.AccountSettings
+import ch.privat.chartcraft.data.user.Ledger
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.SimRepository
 import ch.privat.chartcraft.data.user.SimRun
 import ch.privat.chartcraft.data.user.SimulatorSettings
 import ch.privat.chartcraft.data.user.result
+import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
@@ -44,8 +45,8 @@ class SimulatorViewModel(
     private val content: ContentRepository,
     private val repository: SimRepository,
     private val settings: SimulatorSettings,
-    private val demo: DemoRepository,
-    private val demoSettings: DemoSettings,
+    private val accounts: AccountRepository,
+    private val accountSettings: AccountSettings,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<LoadState<SimulatorUiState>>(LoadState.Loading)
@@ -56,14 +57,14 @@ class SimulatorViewModel(
 
     private val _stake = MutableStateFlow<Stake?>(null)
 
-    /** Null, solange das Demokonto noch lädt. */
+    /** Null, solange das Replay-Konto noch lädt. */
     val stake: StateFlow<Stake?> = _stake.asStateFlow()
 
     private var scenarios = emptyList<Scenario>()
     private var cards = emptyList<CardLink>()
     private var runs = emptyList<SimRun>()
-    private var booked = emptyMap<String, DemoTrade>()
-    private var ledger: DemoLedger? = null
+    private var booked = emptyMap<String, Position>()
+    private var ledger: Ledger? = null
     private var active: ActiveExercise? = null
     private var review: SimulatorUiState.Review? = null
 
@@ -82,7 +83,12 @@ class SimulatorViewModel(
             try {
                 cards = content.loadCards().map { CardLink(it.id, it.title) }
                 scenarios = content.loadScenarios()
-                combine(repository.runs, demo.simulatorTrades, demo.ledger, ::Triple).collect { (all, trades, account) ->
+                combine(
+                    repository.runs,
+                    accounts.exercisePositions,
+                    accounts.ledger(AccountKind.REPLAY),
+                    ::Triple,
+                ).collect { (all, trades, account) ->
                     runs = all
                     booked = trades
                     ledger = account
@@ -148,9 +154,9 @@ class SimulatorViewModel(
     /** Speichert jede Kerze einzeln, damit bei einem Fehler nichts verloren geht. true = anhalten. */
     private suspend fun reveal(exercise: ActiveExercise, close: Boolean): Boolean {
         val step = exercise.nextStep(close)
-        // Bei einer Wiederholung ist der Verlauf schon bekannt, darum kommt sie nicht ins Demokonto.
+        // Bei einer Wiederholung ist der Verlauf schon bekannt, darum kommt sie nicht ins Replay-Konto.
         val booking = step.trade?.takeUnless { exercise.run.session.isRepeat }
-            ?.let { demo.bookingFor(it, exercise.scenario.id, demoSettings.riskShare) }
+            ?.let { accounts.bookingFor(it, exercise.scenario.id, accountSettings.riskShare) }
         val session = repository.reveal(exercise.run.session, step.finished, step.trade, booking)
         val run = step.trade?.let(exercise.run::replacing) ?: exercise.run
         active = exercise.copy(run = run.copy(session = session), notice = step.notice?.withMoney(booking?.result))
@@ -160,7 +166,7 @@ class SimulatorViewModel(
     private fun Notice.withMoney(money: Double?): Notice = if (this is Notice.Closed) copy(money = money) else this
 
     fun selectRisk(share: Double) {
-        demoSettings.riskShare = share
+        accountSettings.riskShare = share
         showState()
     }
 
@@ -256,7 +262,7 @@ class SimulatorViewModel(
         if (scenarios.isEmpty()) return
         val running = active?.toUiState(settings.indicators, booked)
         _state.value = LoadState.Ready(running ?: review ?: overviewOf(scenarios, runs, booked))
-        _stake.value = ledger?.let { Stake(it.balance, demoSettings.riskShare) }
+        _stake.value = ledger?.let { Stake(it.balance, accountSettings.riskShare) }
     }
 
     private fun showLoadError(cause: Exception) {
@@ -271,8 +277,8 @@ class SimulatorViewModel(
                     container.content,
                     container.simulator,
                     container.simulatorSettings,
-                    container.demo,
-                    container.demoSettings,
+                    container.accounts,
+                    container.accountSettings,
                 )
             }
         }

@@ -35,11 +35,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Anchor
+import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.ui.components.LoadState
+import ch.privat.chartcraft.ui.components.MoneyChange
 import ch.privat.chartcraft.ui.components.SaveError
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.components.SignedValue
@@ -247,7 +249,7 @@ private fun statusText(status: ExerciseStatus): String = when (status) {
 @Composable
 internal fun TradeResult(inR: Double?, money: Double?, style: TextStyle = ChartCraftTheme.numbers.medium) {
     when {
-        money != null -> SignedValue(money, NumberFormat::signedMoney, style = style)
+        money != null -> MoneyChange(money, Currency.USD, style = style)
         inR != null -> SignedValue(inR, NumberFormat::resultInR, style = style)
     }
 }

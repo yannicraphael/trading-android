@@ -62,6 +62,7 @@ internal val ExitReason.labelRes: Int
         ExitReason.TAKE_PROFIT -> R.string.exit_take_profit
         ExitReason.MANUAL -> R.string.exit_manual
         ExitReason.END_OF_DATA -> R.string.exit_end_of_data
+        ExitReason.LIQUIDATION -> R.string.exit_liquidation
     }
 
 /** Trennt den Entscheid vom Ergebnis: Ein guter Plan kann verlieren, ein schlechter gewinnen. */

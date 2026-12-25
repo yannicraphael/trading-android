@@ -5,14 +5,18 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Update
+import ch.privat.chartcraft.data.user.Account
+import ch.privat.chartcraft.data.user.AccountDeposit
 import ch.privat.chartcraft.data.user.CardProgress
-import ch.privat.chartcraft.data.user.DemoAccount
-import ch.privat.chartcraft.data.user.DemoTrade
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.QuizAnswer
 import ch.privat.chartcraft.data.user.QuizSession
+import ch.privat.chartcraft.data.user.ReplaySession
+import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimDrawing
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeOrder
 
 /** Liest und ergänzt alle Tabellen. Enthält absichtlich keinen Löschbefehl. */
 @Dao
@@ -35,11 +39,23 @@ interface BackupDao {
     @Query("SELECT * FROM sim_drawing")
     suspend fun simDrawings(): List<SimDrawing>
 
-    @Query("SELECT * FROM demo_account")
-    suspend fun demoAccounts(): List<DemoAccount>
+    @Query("SELECT * FROM account")
+    suspend fun accounts(): List<Account>
 
-    @Query("SELECT * FROM demo_trade")
-    suspend fun demoTrades(): List<DemoTrade>
+    @Query("SELECT * FROM account_deposit")
+    suspend fun deposits(): List<AccountDeposit>
+
+    @Query("SELECT * FROM replay_session")
+    suspend fun replays(): List<ReplaySession>
+
+    @Query("SELECT * FROM trade_order")
+    suspend fun orders(): List<TradeOrder>
+
+    @Query("SELECT * FROM position")
+    suspend fun positions(): List<Position>
+
+    @Query("SELECT * FROM chart_drawing")
+    suspend fun drawings(): List<SavedDrawing>
 
     @Insert
     suspend fun addCards(rows: List<CardProgress>)
@@ -60,10 +76,22 @@ interface BackupDao {
     suspend fun addSimDrawings(rows: List<SimDrawing>)
 
     @Insert
-    suspend fun addDemoAccounts(rows: List<DemoAccount>)
+    suspend fun addAccounts(rows: List<Account>)
 
     @Insert
-    suspend fun addDemoTrades(rows: List<DemoTrade>)
+    suspend fun addDeposits(rows: List<AccountDeposit>)
+
+    @Insert
+    suspend fun addReplays(rows: List<ReplaySession>)
+
+    @Insert
+    suspend fun addOrders(rows: List<TradeOrder>)
+
+    @Insert
+    suspend fun addPositions(rows: List<Position>)
+
+    @Insert
+    suspend fun addDrawings(rows: List<SavedDrawing>)
 
     @Update
     suspend fun updateCards(rows: List<CardProgress>)
@@ -81,10 +109,22 @@ interface BackupDao {
     suspend fun updateSimDrawings(rows: List<SimDrawing>)
 
     @Update
-    suspend fun updateDemoAccounts(rows: List<DemoAccount>)
+    suspend fun updateAccounts(rows: List<Account>)
 
     @Update
-    suspend fun updateDemoTrades(rows: List<DemoTrade>)
+    suspend fun updateDeposits(rows: List<AccountDeposit>)
+
+    @Update
+    suspend fun updateReplays(rows: List<ReplaySession>)
+
+    @Update
+    suspend fun updateOrders(rows: List<TradeOrder>)
+
+    @Update
+    suspend fun updatePositions(rows: List<Position>)
+
+    @Update
+    suspend fun updateDrawings(rows: List<SavedDrawing>)
 
     /** Alle Tabellen vom selben Zeitpunkt. */
     @Transaction
@@ -95,8 +135,12 @@ interface BackupDao {
         simSessions = simSessions(),
         simTrades = simTrades(),
         simDrawings = simDrawings(),
-        demoAccounts = demoAccounts(),
-        demoTrades = demoTrades(),
+        accounts = accounts(),
+        deposits = deposits(),
+        replays = replays(),
+        orders = orders(),
+        positions = positions(),
+        drawings = drawings(),
     )
 
     /** Ganz oder gar nicht: Scheitert ein Schritt, bleibt alles wie vorher. */
@@ -115,9 +159,18 @@ interface BackupDao {
         updateSimTrades(changes.simTrades.updated)
         addSimDrawings(changes.simDrawings.added)
         updateSimDrawings(changes.simDrawings.updated)
-        addDemoAccounts(changes.demoAccounts.added)
-        updateDemoAccounts(changes.demoAccounts.updated)
-        addDemoTrades(changes.demoTrades.added)
-        updateDemoTrades(changes.demoTrades.updated)
+        // Konten und Replays vor allem, was auf sie verweist.
+        addAccounts(changes.accounts.added)
+        updateAccounts(changes.accounts.updated)
+        addDeposits(changes.deposits.added)
+        updateDeposits(changes.deposits.updated)
+        addReplays(changes.replays.added)
+        updateReplays(changes.replays.updated)
+        addOrders(changes.orders.added)
+        updateOrders(changes.orders.updated)
+        addPositions(changes.positions.added)
+        updatePositions(changes.positions.updated)
+        addDrawings(changes.drawings.added)
+        updateDrawings(changes.drawings.updated)
     }
 }

@@ -1,0 +1,229 @@
+package ch.privat.chartcraft.data.user
+
+import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.Currency
+import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.ExitReason
+import ch.privat.chartcraft.domain.FEE_RATE
+import ch.privat.chartcraft.domain.Marks
+import ch.privat.chartcraft.domain.OrderStatus
+import ch.privat.chartcraft.domain.OrderType
+import ch.privat.chartcraft.domain.PriceSpan
+import ch.privat.chartcraft.domain.TradeStats
+import ch.privat.chartcraft.domain.costOf
+import ch.privat.chartcraft.domain.exitIn
+import ch.privat.chartcraft.domain.fillPrice
+import ch.privat.chartcraft.domain.isTriggerValid
+import ch.privat.chartcraft.domain.liquidationPrice
+import ch.privat.chartcraft.domain.margin
+import ch.privat.chartcraft.domain.profit
+import ch.privat.chartcraft.domain.tradeStats
+
+const val BITCOIN = "BTC"
+
+/** Rundungsfehler beim Rechnen mit Kommazahlen dürfen keinen Auftrag verhindern. */
+private const val ROUNDING = 1e-6
+
+/** Übungen laufen neben dem Konto her: Offen binden sie kein Geld, geschlossen zählt ihr Ergebnis. */
+val Position.isExercise: Boolean get() = market != BITCOIN
+
+val Position.isOpen: Boolean get() = closedAt == null
+
+val Position.marks: Marks get() = Marks(direction, stopLoss, takeProfit, liquidationPrice)
+
+/** Gewinn oder Verlust nach Gebühren, wenn die Position bei [price] endet. Nie mehr als Margin und Kaufgebühr weg. */
+fun Position.resultAt(price: Double, reason: ExitReason? = null): Double {
+    val entryFee = quantity * entry * feeRate
+    val gain = profit(direction, quantity, entry, price) - quantity * price * feeRate
+    return when {
+        reason == ExitReason.LIQUIDATION -> -margin
+        liquidationPrice != null -> maxOf(gain, -margin)
+        else -> gain
+    } - entryFee
+}
+
+/** null, solange die Position offen ist. */
+val Position.result: Double? get() = exit?.let { resultAt(it, exitReason) }
+
+fun Position.closed(price: Double, reason: ExitReason, at: Long, ambiguous: Boolean = false): Position =
+    copy(exit = price, exitReason = reason, ambiguous = ambiguous, closedAt = at, checkedUntil = at)
+
+/** Auftrag, wie er im Auftragsblatt steht. [trigger] ist null beim Kauf zum Marktpreis. */
+data class OrderRequest(
+    val type: OrderType,
+    val direction: Direction,
+    val quantity: Double,
+    val leverage: Int = 1,
+    val trigger: Double? = null,
+    val stopLoss: Double? = null,
+    val takeProfit: Double? = null,
+) {
+    fun marksAt(entry: Double) = Marks(direction, stopLoss, takeProfit, liquidationPrice(direction, entry, leverage))
+}
+
+/** Neue oder veränderte Zeilen, die zusammen gespeichert werden. */
+data class LedgerChange(val orders: List<TradeOrder> = emptyList(), val positions: List<Position> = emptyList()) {
+    val filled: List<TradeOrder> get() = orders.filter { it.status == OrderStatus.FILLED }
+    val rejected: List<TradeOrder> get() = orders.filter { it.status == OrderStatus.REJECTED }
+    val closed: List<Position> get() = positions.filter { !it.isOpen }
+
+    /** Etwas, das man sehen will, nicht nur ein neuer Zeitpunkt der Prüfung. */
+    val isEvent: Boolean get() = closed.isNotEmpty() || orders.any { it.status != OrderStatus.PENDING }
+}
+
+/** Stand des aktuellen Kontos einer Art. */
+data class Ledger(
+    val account: Account,
+    val deposits: List<AccountDeposit> = emptyList(),
+    val orders: List<TradeOrder> = emptyList(),
+    val positions: List<Position> = emptyList(),
+) {
+    val currency: Currency get() = account.currency
+
+    /** Startbetrag und Einzahlungen. */
+    val capital: Double = account.startBalance + deposits.sumOf { it.amount }
+
+    /**
+     * Abgeschlossene Positionen, die älteste zuerst. Sortiert nach dem Handeln, denn im Replay liegt [Position.closedAt]
+     * in der Kursgeschichte.
+     */
+    val closed: List<Position> =
+        positions.filter { !it.isOpen }.sortedWith(compareBy({ it.updatedAt }, { it.closedAt }))
+
+    val open: List<Position> = positions.filter { it.isOpen && !it.isExercise }
+    val pending: List<TradeOrder> = orders.filter { it.status == OrderStatus.PENDING }
+
+    val balance: Double = capital + closed.sumOf { it.result ?: 0.0 }
+    val usedMargin: Double = open.sumOf { it.margin }
+    val reserved: Double = pending.sumOf { it.reserved }
+
+    /** Geld für neue Aufträge. */
+    val available: Double = (balance - usedMargin - reserved).coerceAtLeast(0.0)
+
+    /** Einzahlungen zählen nicht mit, sonst sähen sie wie Gewinne aus. */
+    val stats: TradeStats? = tradeStats(account.startBalance, closed.mapNotNull { it.result })
+
+    /** Kontostand samt dem jetzigen Wert der offenen Positionen. */
+    fun equity(price: Double?): Double = balance + open.sumOf { it.resultAt(price ?: it.entry) }
+
+    fun with(change: LedgerChange): Ledger {
+        val orderIds = change.orders.map { it.id }.toSet()
+        val positionIds = change.positions.map { it.id }.toSet()
+        return copy(
+            orders = orders.filterNot { it.id in orderIds } + change.orders,
+            positions = positions.filterNot { it.id in positionIds } + change.positions,
+        )
+    }
+
+    /** Position oder wartender Auftrag beim Kurs [price]. null, wenn der Auftrag nicht gültig ist oder das Geld fehlt. */
+    fun place(request: OrderRequest, price: Double, at: Long, id: String, replayId: String? = null): LedgerChange? {
+        val entry = request.trigger ?: price
+        val cost = costOf(request.quantity, entry, request.leverage)
+        val isValid = request.quantity > 0 && cost <= available + ROUNDING &&
+            isTriggerValid(request.type, request.direction, entry, price) && request.marksAt(entry).isValidAt(entry)
+        if (!isValid) return null
+        val order = TradeOrder(
+            id = id,
+            accountId = account.id,
+            replayId = replayId,
+            market = BITCOIN,
+            type = request.type,
+            direction = request.direction,
+            quantity = request.quantity,
+            leverage = request.leverage,
+            reserved = cost,
+            triggerPrice = request.trigger,
+            stopLoss = request.stopLoss,
+            takeProfit = request.takeProfit,
+            status = OrderStatus.PENDING,
+            placedAt = at,
+            checkedUntil = at,
+            doneAt = null,
+            updatedAt = at,
+        )
+        // Zum Marktpreis entsteht die Position sofort, ein Auftrag wäre nur eine Kopie davon.
+        return if (request.type == OrderType.MARKET) {
+            LedgerChange(positions = listOf(order.toPosition(price, at)))
+        } else {
+            LedgerChange(orders = listOf(order))
+        }
+    }
+
+    /**
+     * Führt Aufträge und Positionen eines Replays oder des Live-Markts um ein Stück Kursverlauf weiter, das bei
+     * [from] beginnt und bei [until] endet. Frei werdendes Geld zählt erst danach. Mit [hasGaps] gilt bei einem Sprung
+     * über eine Marke der Eröffnungskurs, sonst die Marke selbst.
+     */
+    fun advance(
+        candle: Candle,
+        from: Long,
+        until: Long,
+        hasGaps: Boolean,
+        replayId: String? = null,
+    ): LedgerChange {
+        var free = available
+        val doneOrders = mutableListOf<TradeOrder>()
+        val changed = open.filter { it.replayId == replayId && it.checkedUntil <= from }
+            .map { it.checked(candle, until, hasGaps, filledBy = null) }
+            .toMutableList()
+        pending.filter { it.replayId == replayId && it.checkedUntil <= from }.forEach { order ->
+            val trigger = order.triggerPrice ?: candle.open
+            val price = fillPrice(order.type, order.direction, trigger, candle, hasGaps)
+            if (price == null) {
+                doneOrders += order.copy(checkedUntil = until)
+                return@forEach
+            }
+            val extra = costOf(order.quantity, price, order.leverage) - order.reserved
+            val position = order.toPosition(price, until)
+            if (extra > free + ROUNDING || !position.marks.isValidAt(price)) {
+                doneOrders += order.copy(status = OrderStatus.REJECTED, checkedUntil = until, doneAt = until)
+                return@forEach
+            }
+            free -= maxOf(extra, 0.0)
+            doneOrders += order.copy(status = OrderStatus.FILLED, checkedUntil = until, doneAt = until)
+            val atOpen = hasGaps && price == candle.open
+            changed += position.checked(candle, until, hasGaps, filledBy = if (atOpen) null else order.type)
+        }
+        return LedgerChange(doneOrders, changed)
+    }
+}
+
+private fun Position.checked(candle: Candle, until: Long, hasGaps: Boolean, filledBy: OrderType?): Position {
+    val exit = marks.exitIn(candle, filledBy, hasGaps) ?: return copy(checkedUntil = until)
+    return closed(exit.price, exit.reason, until, exit.ambiguous)
+}
+
+private fun TradeOrder.toPosition(entry: Double, at: Long) = Position(
+    // Dieselbe ID, damit ein Auftrag auch nach einem Import nie zweimal ausgeführt wird.
+    id = id,
+    accountId = accountId,
+    replayId = replayId,
+    market = market,
+    direction = direction,
+    quantity = quantity,
+    entry = entry,
+    leverage = leverage,
+    margin = margin(quantity, entry, leverage),
+    feeRate = FEE_RATE,
+    liquidationPrice = liquidationPrice(direction, entry, leverage),
+    stopLoss = stopLoss,
+    takeProfit = takeProfit,
+    openedAt = at,
+    checkedUntil = at,
+    exit = null,
+    exitReason = null,
+    ambiguous = false,
+    closedAt = null,
+    updatedAt = at,
+)
+
+/**
+ * Holt am Live-Markt den Verlauf seit der letzten Prüfung nach. Bitcoin handelt rund um die Uhr, darum gelten die
+ * Marken selbst als Ausführungskurs.
+ */
+fun Ledger.follow(spans: List<PriceSpan>): LedgerChange {
+    val after = spans.sortedBy { it.time }.fold(this) { ledger, span ->
+        ledger.with(ledger.advance(span.toCandle(), from = span.time, until = span.time, hasGaps = false))
+    }
+    return LedgerChange(after.orders - orders.toSet(), after.positions - positions.toSet())
+}

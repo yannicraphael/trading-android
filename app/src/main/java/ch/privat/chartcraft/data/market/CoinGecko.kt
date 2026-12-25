@@ -51,7 +51,7 @@ class CoinGecko(private val get: HttpGet) : MarketData {
         return parse {
             json.decodeFromString<ChartAnswer>(
                 get("$BASE/coins/bitcoin/market_chart?vs_currency=chf&days=$days", emptyMap()),
-            ).prices.map { (time, price) -> PriceSpan(time.toLong(), price, price) }
+            ).prices.map { (time, price) -> PriceSpan(time.toLong(), price) }
         }.filter { it.time > since }
     }
 }

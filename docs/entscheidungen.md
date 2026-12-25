@@ -106,3 +106,6 @@
 - **Keine USE-Analyse:** Der Begriff kam versehentlich in den Auftrag und gehört nicht zu dieser App.
 - **4-Stunden-Kerzen ab 2013:** Im Jahr 2012 gab es in jeder achten Kerze gar keinen Handel. Veröffentlichte Kerzen ändern nie, neue kommen nur am Ende dazu, sonst passen gespeicherte Replays nicht mehr. Ein Test wacht darüber.
 - **Bitpanda:** Der Kurs ist ein Mittelkurs ohne Zeitangabe, die App schreibt darum «abgefragt». Ein nicht mehr lesbarer Schlüssel wird gemeldet, statt still zu CoinGecko zu wechseln.
+- **Datenbank Version 3, Sicherung Version 3:** Aus jedem Demokonto wird ein Live-Konto (Franken) und ein Replay-Konto (Dollar), aus jedem Trade eine Position. Beträge werden nicht umgerechnet, darum bleibt jedes Ergebnis gleich. Das Update vergleicht vor dem Löschen der alten Tabellen die Anzahl Zeilen und bricht sonst ab. Sicherungen der Versionen 1 und 2 bleiben lesbar.
+- **Zeichnungen schon in Version 3:** Die Tabelle für Zeichnungen im freien Chart kommt gleich mit, weil alles im selben Pull Request ausgeliefert wird. So gibt es nur einen Umbau der Datenbank statt zwei.
+- **Übungen im Replay-Konto:** Ihr Ergebnis zählt, solange sie laufen binden sie aber kein Geld. Sie bleiben ohne Hebel.

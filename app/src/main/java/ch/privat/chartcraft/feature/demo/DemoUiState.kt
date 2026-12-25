@@ -6,20 +6,16 @@ import ch.privat.chartcraft.data.market.ChartRange
 import ch.privat.chartcraft.data.market.LivePrice
 import ch.privat.chartcraft.data.market.MarketProblem
 import ch.privat.chartcraft.data.market.MarketSource
-import ch.privat.chartcraft.data.user.DemoLedger
-import ch.privat.chartcraft.data.user.DemoTrade
-import ch.privat.chartcraft.data.user.closed
-import ch.privat.chartcraft.data.user.plan
-import ch.privat.chartcraft.data.user.resultAt
+import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.domain.Candle
 import ch.privat.chartcraft.domain.Indicator
-import ch.privat.chartcraft.domain.PriceSpan
-import ch.privat.chartcraft.domain.firstExit
 import ch.privat.chartcraft.ui.components.LoadState
 
 /** Kurs und Konto laden getrennt. Fällt der Kurs aus, bleiben Kontostand und Verlauf sichtbar. */
 data class DemoUiState(
-    val ledger: LoadState<DemoLedger> = LoadState.Loading,
+    val ledger: LoadState<Ledger> = LoadState.Loading,
+    /** Konto der Übungen, null solange es lädt. */
+    val replay: Ledger? = null,
     val source: MarketSource,
     /** Der Bitpanda-Schlüssel ist nicht mehr lesbar, darum kommen die Kurse von CoinGecko. */
     val keyLost: Boolean = false,
@@ -36,22 +32,8 @@ data class DemoUiState(
     val equity: Double?
         get() {
             val data = (ledger as? LoadState.Ready)?.data ?: return null
-            val now = price?.price
-            return data.balance + data.open.sumOf { it.resultAt(now ?: it.entry) }
+            return data.equity(price?.price)
         }
-}
-
-/**
- * Prüft offene Positionen gegen die Kurse seit der letzten Prüfung. Zurück kommen nur veränderte Trades.
- * [until] ist der Zeitpunkt, bis zu dem [spans] vollständig ist.
- */
-internal fun checked(open: List<DemoTrade>, spans: List<PriceSpan>, until: Long): List<DemoTrade> = open.map { trade ->
-    val exit = trade.plan.firstExit(spans.filter { it.time >= trade.checkedUntil })
-    if (exit != null) {
-        trade.closed(exit.price, exit.reason, exit.time)
-    } else {
-        trade.copy(checkedUntil = maxOf(until, trade.checkedUntil))
-    }
 }
 
 @get:StringRes

@@ -20,7 +20,7 @@ interface SimDao {
     suspend fun saveTrade(trade: SimTrade)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveBooking(trade: DemoTrade)
+    suspend fun saveBooking(position: Position)
 
     @Insert
     suspend fun addDrawing(drawing: SimDrawing)
@@ -28,9 +28,9 @@ interface SimDao {
     @Query("DELETE FROM sim_drawing WHERE id = :id")
     suspend fun removeDrawing(id: String)
 
-    /** Der Stand der Kerzen, der Trade und seine Buchung im Demokonto gehören zusammen: ganz oder gar nicht. */
+    /** Der Stand der Kerzen, der Trade und seine Buchung im Replay-Konto gehören zusammen: ganz oder gar nicht. */
     @Transaction
-    suspend fun saveStep(session: SimSession, trade: SimTrade?, booking: DemoTrade?) {
+    suspend fun saveStep(session: SimSession, trade: SimTrade?, booking: Position?) {
         updateSession(session)
         if (trade != null) saveTrade(trade)
         if (booking != null) saveBooking(booking)

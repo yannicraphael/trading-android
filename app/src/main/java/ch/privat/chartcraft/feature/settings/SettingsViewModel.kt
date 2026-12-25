@@ -13,7 +13,8 @@ import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.market.MarketSource
-import ch.privat.chartcraft.data.user.DemoRepository
+import ch.privat.chartcraft.data.user.AccountRepository
+import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.feature.demo.textRes
 import java.security.GeneralSecurityException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +33,7 @@ data class SettingsUiState(
 
 data class SettingsMessage(@StringRes val textRes: Int, val isError: Boolean)
 
-class SettingsViewModel(private val market: MarketRepository, private val demo: DemoRepository) : ViewModel() {
+class SettingsViewModel(private val market: MarketRepository, private val accounts: AccountRepository) : ViewModel() {
 
     val source: StateFlow<MarketSource> = market.source
     val keyLost: StateFlow<Boolean> = market.keyLost
@@ -71,7 +72,7 @@ class SettingsViewModel(private val market: MarketRepository, private val demo: 
     fun restartAccount() {
         viewModelScope.launch {
             val message = try {
-                demo.restart(demo.ledger.first())
+                AccountKind.entries.forEach { accounts.restart(accounts.ledger(it).first()) }
                 SettingsMessage(R.string.restart_done, isError = false)
             } catch (e: SQLException) {
                 Log.e("ChartCraft", "Demokonto nicht neu gestartet", e)
@@ -85,7 +86,7 @@ class SettingsViewModel(private val market: MarketRepository, private val demo: 
         val Factory = viewModelFactory {
             initializer {
                 val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
-                SettingsViewModel(container.market, container.demo)
+                SettingsViewModel(container.market, container.accounts)
             }
         }
     }

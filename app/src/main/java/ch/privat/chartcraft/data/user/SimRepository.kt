@@ -80,7 +80,7 @@ class SimRepository(
         session: SimSession,
         finished: Boolean,
         trade: SimTrade?,
-        booking: DemoTrade? = null,
+        booking: Position? = null,
     ): SimSession {
         val at = now()
         val next = session.copy(

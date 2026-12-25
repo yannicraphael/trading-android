@@ -39,6 +39,7 @@
     <string name="demo_no_positions">Zurzeit keine.</string>
     <string name="demo_close">Zum aktuellen Kurs schliessen</string>
     <string name="demo_history">Abgeschlossene Trades</string>
+    <string name="replay_history">Übungen (in US-Dollar)</string>
     <string name="demo_note">Du handelst mit Spielgeld, es wird nie ein echter Auftrag ausgelöst. Als Gebühren sind 0.1 % pro Kauf und Verkauf angenommen. Ob Stop-Loss oder Take-Profit erreicht wurde, prüft die App, sobald du das Demokonto öffnest, auch für die Zeit dazwischen.</string>
     <string name="range_day">1 Tag</string>
     <string name="range_week">1 Woche</string>
@@ -86,7 +87,7 @@
     <string name="key_not_stored">Dieses Gerät konnte den Schlüssel nicht sicher speichern. Er wurde nicht übernommen.</string>
     <string name="restart_account">Demokonto neu starten</string>
     <string name="restart_title">Demokonto neu starten?</string>
-    <string name="restart_text">Du beginnst wieder mit 10\'000 Franken. Das bisherige Konto bleibt gespeichert, wird aber nicht mehr angezeigt. Offene Positionen laufen nicht weiter.</string>
+    <string name="restart_text">Du beginnst wieder mit 10\'000 Franken im Live-Konto und 10\'000 US-Dollar im Replay-Konto. Die bisherigen Konten bleiben gespeichert, werden aber nicht mehr angezeigt. Offene Positionen laufen nicht weiter.</string>
     <string name="restart_confirm">Neu starten</string>
     <string name="restart_done">Das neue Demokonto ist bereit.</string>
     <string name="about">Über die App</string>
@@ -170,6 +171,7 @@
     <string name="exit_take_profit">Take-Profit erreicht</string>
     <string name="exit_manual">Selbst geschlossen</string>
     <string name="exit_end_of_data">Ende der Übung</string>
+    <string name="exit_liquidation">Liquidiert</string>
 
     <string name="check_trend">Trend: Ich handle in Richtung des Trends</string>
     <string name="check_support_resistance">Unterstützung und Widerstand: Der Stop-Loss liegt hinter einer Marke</string>
@@ -317,12 +319,28 @@
     <string name="retry">Nochmals versuchen</string>
     <string name="show_details">Technische Details anzeigen</string>
     <string name="hide_details">Technische Details ausblenden</string>
-    <plurals name="demo_account_count">
-        <item quantity="one">%1$d Demokonto</item>
-        <item quantity="other">%1$d Demokonten</item>
+    <plurals name="account_count">
+        <item quantity="one">%1$d Konto mit Spielgeld</item>
+        <item quantity="other">%1$d Konten mit Spielgeld</item>
     </plurals>
-    <plurals name="demo_trade_count">
-        <item quantity="one">%1$d Trade im Demokonto</item>
-        <item quantity="other">%1$d Trades im Demokonto</item>
+    <plurals name="deposit_count">
+        <item quantity="one">%1$d Einzahlung</item>
+        <item quantity="other">%1$d Einzahlungen</item>
+    </plurals>
+    <plurals name="replay_count">
+        <item quantity="one">%1$d Replay</item>
+        <item quantity="other">%1$d Replays</item>
+    </plurals>
+    <plurals name="order_count">
+        <item quantity="one">%1$d Auftrag</item>
+        <item quantity="other">%1$d Aufträge</item>
+    </plurals>
+    <plurals name="position_count">
+        <item quantity="one">%1$d Position</item>
+        <item quantity="other">%1$d Positionen</item>
+    </plurals>
+    <plurals name="chart_drawing_count">
+        <item quantity="one">%1$d Zeichnung im freien Chart</item>
+        <item quantity="other">%1$d Zeichnungen im freien Chart</item>
     </plurals>
 </resources>

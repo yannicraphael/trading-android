@@ -111,8 +111,12 @@ fun ImportDialog(changes: BackupChanges, onConfirm: () -> Unit, onDismiss: () ->
                 ChangesLine(R.plurals.sim_session_count, changes.simSessions)
                 ChangesLine(R.plurals.sim_trade_count, changes.simTrades)
                 ChangesLine(R.plurals.sim_drawing_count, changes.simDrawings)
-                ChangesLine(R.plurals.demo_account_count, changes.demoAccounts)
-                ChangesLine(R.plurals.demo_trade_count, changes.demoTrades)
+                ChangesLine(R.plurals.account_count, changes.accounts)
+                ChangesLine(R.plurals.deposit_count, changes.deposits)
+                ChangesLine(R.plurals.replay_count, changes.replays)
+                ChangesLine(R.plurals.order_count, changes.orders)
+                ChangesLine(R.plurals.position_count, changes.positions)
+                ChangesLine(R.plurals.chart_drawing_count, changes.drawings)
                 Text(stringResource(R.string.backup_preview_note), Modifier.padding(top = Spacing.s))
             }
         },

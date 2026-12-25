@@ -1,0 +1,125 @@
+package ch.privat.chartcraft.data.user
+
+import ch.privat.chartcraft.domain.AccountKind
+import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.Currency
+import ch.privat.chartcraft.domain.Direction
+import ch.privat.chartcraft.domain.ExitReason
+import ch.privat.chartcraft.domain.OrderStatus
+import ch.privat.chartcraft.domain.OrderType
+import ch.privat.chartcraft.domain.PriceSpan
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LedgerTest {
+    private val account = Account("REPLAY-1", AccountKind.REPLAY, 1, Currency.USD, 10_000.0, 0, 0)
+    private val empty = Ledger(account)
+    private val market =
+        OrderRequest(OrderType.MARKET, Direction.LONG, quantity = 10.0, stopLoss = 95.0, takeProfit = 110.0)
+
+    private fun Ledger.placed(request: OrderRequest, id: String = "a", price: Double = 100.0, at: Long = 100) =
+        with(checkNotNull(place(request, price, at, id)))
+
+    private fun Ledger.after(open: Double, high: Double, low: Double, close: Double, from: Long = 100) =
+        with(advance(Candle(open, high, low, close, 0), from, from + 1, hasGaps = true))
+
+    @Test
+    fun kontostandEnthaeltGewinneVerlusteUndGebuehren() {
+        val two = empty.placed(market).placed(market.copy(direction = Direction.SHORT, stopLoss = 105.0, takeProfit = 90.0), "b")
+        assertEquals("Long und Short nebeneinander", 8_000.0, two.available, 1e-9)
+        assertEquals(10_000.0, two.balance, 0.0)
+        val done = two.after(100.0, 111.0, 99.0, 104.0)
+        assertEquals(listOf(100 - 2.1, -50 - 2.05), done.closed.sortedBy { it.id }.map { checkNotNull(it.result) })
+        assertEquals(10_045.85, done.balance, 1e-9)
+        assertEquals(done.balance, done.available, 0.0)
+        assertEquals(2, done.stats?.count)
+    }
+
+    /** K1: Aufladen ist kein Gewinn. */
+    @Test
+    fun einzahlungErhoehtDenStandAberNichtDenGewinn() {
+        val closed = empty.placed(market).after(100.0, 111.0, 99.0, 104.0)
+        val richer = closed.copy(deposits = listOf(AccountDeposit("d", account.id, 5_000.0, 1, 1)))
+        assertEquals(closed.balance + 5_000, richer.balance, 1e-9)
+        assertEquals(closed.stats, richer.stats)
+        assertEquals(closed.balance - closed.capital, richer.balance - richer.capital, 1e-9)
+    }
+
+    @Test
+    fun liquidationKostetGenauMarginUndKaufgebuehr() {
+        val request = OrderRequest(OrderType.MARKET, Direction.LONG, quantity = 100.0, leverage = 100)
+        val open = empty.placed(request)
+        assertEquals(100.0, open.usedMargin, 1e-9)
+        assertEquals(99.5, checkNotNull(open.open.single().liquidationPrice), 1e-9)
+        assertEquals("nie mehr als die Margin", -110.0, open.open.single().resultAt(50.0), 1e-9)
+        val gone = open.after(98.0, 98.0, 90.0, 97.0).closed.single()
+        assertEquals(ExitReason.LIQUIDATION, gone.exitReason)
+        assertEquals(-110.0, checkNotNull(gone.result), 1e-9)
+    }
+
+    @Test
+    fun limitReserviertGeldUndWirdZurPosition() {
+        val waiting = empty.placed(market.copy(type = OrderType.LIMIT, trigger = 98.0))
+        assertTrue(waiting.open.isEmpty())
+        assertEquals(10_000 - 980.98, waiting.available, 1e-9)
+        val still = waiting.after(100.0, 101.0, 99.0, 100.0)
+        assertEquals(1, still.pending.size)
+        val filled = still.after(100.0, 101.0, 97.0, 99.0, from = 101)
+        assertTrue(filled.pending.isEmpty())
+        val position = filled.open.single()
+        assertEquals(98.0, position.entry, 0.0)
+        assertEquals("a", position.id)
+        assertEquals(10_000 - 980.0, filled.available, 1e-9)
+    }
+
+    @Test
+    fun auftragVerfaelltJenseitsSeinerMarken() {
+        val waiting = empty.placed(market.copy(type = OrderType.STOP, trigger = 102.0))
+        val gap = waiting.after(112.0, 115.0, 111.0, 113.0)
+        assertEquals(OrderStatus.REJECTED, gap.orders.single().status)
+        assertTrue(gap.positions.isEmpty())
+        assertEquals(10_000.0, gap.available, 0.0)
+    }
+
+    /** Eröffnet ein Stop viel höher, kostet er mehr als reserviert. Ohne Geld dafür verfällt er. */
+    @Test
+    fun auftragOhneGenugGeldVerfaellt() {
+        val all = OrderRequest(OrderType.STOP, Direction.LONG, quantity = 97.0, trigger = 102.0)
+        val gap = empty.placed(all).after(120.0, 121.0, 119.0, 120.0)
+        assertEquals(OrderStatus.REJECTED, gap.orders.single().status)
+    }
+
+    @Test
+    fun ungueltigeAuftraegeWerdenNichtAngenommen() {
+        fun refused(request: OrderRequest) = assertNull(empty.place(request, 100.0, 1, "x"))
+        refused(market.copy(quantity = 0.0))
+        refused(market.copy(quantity = 100.0))
+        refused(market.copy(stopLoss = 101.0))
+        refused(market.copy(leverage = 100))
+        refused(market.copy(type = OrderType.LIMIT, trigger = 101.0))
+        refused(market.copy(type = OrderType.STOP, trigger = 99.0))
+    }
+
+    @Test
+    fun uebungenBindenKeinGeld() {
+        val exercise = empty.placed(market).positions.single().copy(market = "uebung-01", liquidationPrice = null)
+        val ledger = empty.copy(positions = listOf(exercise))
+        assertTrue(ledger.open.isEmpty())
+        assertEquals(10_000.0, ledger.available, 0.0)
+        assertEquals(1, ledger.after(10.0, 10.0, 10.0, 10.0).positions.count { it.isOpen })
+    }
+
+    @Test
+    fun nachDerPauseZaehltDerVerlaufSeitDerLetztenPruefung() {
+        val open = empty.placed(market)
+        val spans = listOf(PriceSpan(200, 94.0, 99.0, 94.0), PriceSpan(50, 90.0, 120.0, 100.0), PriceSpan(150, 100.0))
+        val stopped = open.follow(spans).closed.single()
+        assertEquals(95.0, checkNotNull(stopped.exit), 0.0)
+        assertEquals(200L, stopped.closedAt)
+        val still = open.follow(spans.drop(1))
+        assertEquals(150L, still.positions.single().checkedUntil)
+        assertEquals(false, still.isEvent)
+    }
+}

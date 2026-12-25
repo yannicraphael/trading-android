@@ -1,0 +1,75 @@
+package ch.privat.chartcraft.data.user
+
+import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
+import androidx.room3.Query
+import androidx.room3.Transaction
+import androidx.room3.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface AccountDao {
+    /** Besteht das Konto schon, bleibt es unverändert. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addAccount(account: Account)
+
+    @Insert
+    suspend fun addDeposit(deposit: AccountDeposit)
+
+    @Upsert
+    suspend fun saveReplay(replay: ReplaySession)
+
+    @Upsert
+    suspend fun saveOrders(orders: List<TradeOrder>)
+
+    @Upsert
+    suspend fun savePositions(positions: List<Position>)
+
+    @Insert
+    suspend fun addDrawing(drawing: SavedDrawing)
+
+    @Query("DELETE FROM chart_drawing WHERE id = :id")
+    suspend fun removeDrawing(id: String)
+
+    @Query("SELECT * FROM account ORDER BY number")
+    fun observeAccounts(): Flow<List<Account>>
+
+    @Query("SELECT * FROM account_deposit ORDER BY at")
+    fun observeDeposits(): Flow<List<AccountDeposit>>
+
+    @Query("SELECT * FROM trade_order ORDER BY placedAt")
+    fun observeOrders(): Flow<List<TradeOrder>>
+
+    @Query("SELECT * FROM position ORDER BY openedAt")
+    fun observePositions(): Flow<List<Position>>
+
+    @Query("SELECT * FROM position WHERE id = :id")
+    suspend fun position(id: String): Position?
+
+    /** Das zuletzt benutzte Replay eines Kontos, solange es nicht beendet ist. */
+    @Query(
+        "SELECT * FROM replay_session WHERE accountId = :accountId AND finishedAt IS NULL " +
+            "ORDER BY updatedAt DESC LIMIT 1",
+    )
+    suspend fun openReplay(accountId: String): ReplaySession?
+
+    @Query("SELECT * FROM chart_drawing WHERE replayId IS :replayId ORDER BY updatedAt")
+    suspend fun drawings(replayId: String?): List<SavedDrawing>
+
+    /** Konto, Einzahlung: Das Konto wird erst mit der ersten Buchung angelegt. */
+    @Transaction
+    suspend fun deposit(account: Account, deposit: AccountDeposit) {
+        addAccount(account)
+        addDeposit(deposit)
+    }
+
+    /** Eine Kerze im Replay und alles, was sie auslöst, gehören zusammen: ganz oder gar nicht. */
+    @Transaction
+    suspend fun save(account: Account, replay: ReplaySession?, orders: List<TradeOrder>, positions: List<Position>) {
+        addAccount(account)
+        if (replay != null) saveReplay(replay)
+        saveOrders(orders)
+        savePositions(positions)
+    }
+}
