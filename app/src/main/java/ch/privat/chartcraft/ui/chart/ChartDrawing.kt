@@ -566,11 +566,14 @@ internal fun DrawScope.drawCrosshair(
     val bottom = size.height - timeAxisHeight(data)
     val index = plot.viewport.indexAt(at.x)
     val x = plot.x(index)
-    val y = (at.y * size.height).coerceIn(plot.area.top, plot.area.bottom)
     val color = style.colors.onSurface
     drawLine(color, Offset(x, 0f), Offset(x, bottom), 1.dp.toPx())
-    drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-    drawLabel(NumberFormat.price(plot.price(y)), size.width, y, color, style, measurer, 1f)
+    // Über dem Rand bliebe die Linie am falschen Preis kleben.
+    if (at.y >= 0) {
+        val y = (at.y * size.height).coerceIn(plot.area.top, plot.area.bottom)
+        drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+        drawLabel(NumberFormat.price(plot.price(y)), size.width, y, color, style, measurer, 1f)
+    }
     data.axis?.let {
         val middle = (bottom + size.height) / 2
         drawLabel(it.fullLabel(index), x, middle, color, style, measurer, 0.5f, style.colors.surfaceContainerHighest)
