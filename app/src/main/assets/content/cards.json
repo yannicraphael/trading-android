@@ -3933,6 +3933,271 @@
       }
     },
     {
+      "id": "candle-harami",
+      "topic": "CANDLESTICKS",
+      "title": "Harami",
+      "summary": "Eine kleine Kerze im Körper der grossen",
+      "bias": null,
+      "explanation": "Nach einer langen Kerze folgt eine kleine, deren Körper ganz im ersten Platz hat. Der Trend zögert, dreht aber noch nicht. Erst die nächste Kerze bestätigt eine Wende.",
+      "checklist": [
+        {"id": "c1", "text": "Vorher läuft ein klarer Trend"},
+        {"id": "c2", "text": "Der erste Körper ist lang"},
+        {"id": "c3", "text": "Der zweite Körper liegt vollständig im ersten"},
+        {"id": "c4", "text": "Eine weitere Kerze bestätigt die Wende"}
+      ],
+      "invalidation": "Der Kurs schliesst nach einem Harami am Tief unter dem Tief der langen Kerze.",
+      "commonMistake": "Ein Harami in der Seitwärtsphase handeln.",
+      "reference": "Gross, dann klein: Der Trend zögert",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 128.4}, {"index": 5, "price": 121.4}, {"index": 8, "price": 124.4}, {"index": 20, "price": 108.4}, {"index": 23, "price": 105.2}, {"index": 32, "price": 115}], "seed": 1001, "noise": 1.2, "shapes": [{"index": 21, "open": 108.0, "high": 108.4, "low": 100.6, "close": 101.0}, {"index": 22, "open": 102.6, "high": 104.8, "low": 102.2, "close": 104.4}, {"index": 23, "open": 104.3, "high": 105.6, "low": 104.0, "close": 105.2}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 22, "price": 104.8}, "label": "Harami", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach einer langen Kerze folgt eine kleine, die ganz in deren Körper Platz hat. Das japanische Wort Harami bedeutet «schwanger»: Die grosse Kerze ist die Mutter, die kleine das Kind."
+              },
+              {"type": "TEXT", "text": "Die Aussage ist zurückhaltend. Der Trend stockt plötzlich, aber die Gegenseite hat noch nicht übernommen."}
+            ]
+          },
+          {
+            "title": "Erkennen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Vorher läuft ein klarer Trend.",
+                  "Die erste Kerze hat einen langen Körper in Trendrichtung.",
+                  "Der Körper der zweiten liegt vollständig im Körper der ersten.",
+                  "Die Farbe der zweiten ist meist gegensätzlich, das ist aber weniger wichtig als die Lage."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 128.4}, {"index": 5, "price": 121.4}, {"index": 8, "price": 124.4}, {"index": 20, "price": 108.4}, {"index": 23, "price": 105.2}, {"index": 32, "price": 115}], "seed": 1001, "noise": 1.2, "shapes": [{"index": 21, "open": 108.0, "high": 108.4, "low": 100.6, "close": 101.0}, {"index": 22, "open": 102.6, "high": 104.8, "low": 102.2, "close": 104.4}, {"index": 23, "open": 104.3, "high": 105.6, "low": 104.0, "close": 105.2}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 22, "price": 104.8}, "label": "Harami", "above": true}
+                  ]
+                },
+                "caption": "Nach dem Rückgang liegt der kleine grüne Körper ganz im langen roten. Danach dreht der Kurs."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ist die zweite Kerze ein Doji, spricht man vom Harami Cross. Dieses Zeichen wiegt schwerer, weil sich Käufer und Verkäufer genau die Waage halten."
+              }
+            ]
+          },
+          {
+            "title": "Harami oder Engulfing?",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Merkmal", "Harami", "Engulfing"],
+                "rows": [
+                  ["Reihenfolge", "gross, dann klein", "klein, dann gross"],
+                  ["Bedeutung", "der Trend zögert", "die Gegenseite greift an"],
+                  ["Stärke", "mittel, Bestätigung nötig", "hoch"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Harami ist gleichsam ein umgedrehtes Engulfing. Fasst du beide Kerzen zusammen, entsteht oft eine Kerze mit langem Docht."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die erste Kerze fällt von 108.00 auf 101.00, die zweite steigt von 102.60 auf 104.40. Steige nicht sofort ein. Warte, bis eine Kerze über 104.40 schliesst, zum Beispiel bei 105.20. Der Stop-Loss liegt bei 100.30 unter beiden Tiefs. Das erste Ziel ist der Beginn der langen Kerze oder die nächste Zone darüber."
+              },
+              {
+                "type": "TEXT",
+                "text": "Für offene Positionen ist das Harami nützlicher als für neue: Nach einem langen Anstieg ist es ein guter Anlass, den Stop-Loss nachzuziehen."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 128.4}, {"index": 5, "price": 121.4}, {"index": 8, "price": 124.4}, {"index": 20, "price": 108.4}, {"index": 23, "price": 99.8}, {"index": 32, "price": 92}], "seed": 1002, "noise": 1.2, "shapes": [{"index": 21, "open": 108.0, "high": 108.4, "low": 100.6, "close": 101.0}, {"index": 22, "open": 102.6, "high": 104.8, "low": 102.2, "close": 104.4}, {"index": 23, "open": 104.0, "high": 104.2, "low": 99.4, "close": 99.8}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 22, "price": 104.8}, "label": "Harami", "above": true}
+                  ]
+                },
+                "caption": "Nach dem Harami fällt der Kurs weiter. Ohne Bestätigung wäre der Einstieg ein Verlust gewesen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "In einer Seitwärtsphase entstehen ständig kleine Kerzen in grossen. Dort bedeutet das Muster nichts.",
+                  "Bitcoin hat kaum Kurslücken. Die zweite Kerze eröffnet darum fast immer am Schluss der ersten, und ein lehrbuchmässiges Harami ist selten. Achte dort auf einen sehr kleinen Körper nach einer langen Kerze."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche im Tageschart fünf Haramis nach einem klaren Trend. Schreibe auf, wie oft die nächste Kerze die Wende bestätigt hat."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "304-306"}, {"book": "SALOMON", "pages": "296"}, {"book": "ROLLER", "pages": "203-207"}]
+      }
+    },
+    {
+      "id": "candle-piercing",
+      "topic": "CANDLESTICKS",
+      "title": "Piercing Line und Dark Cloud Cover",
+      "summary": "Mehr als die Hälfte zurückgeholt",
+      "bias": null,
+      "explanation": "Die zweite Kerze eröffnet jenseits der ersten und schliesst über oder unter der Mitte ihres Körpers. Am Tief heisst das Piercing Line, am Hoch Dark Cloud Cover.",
+      "checklist": [
+        {"id": "c1", "text": "Vorher läuft ein klarer Trend"},
+        {"id": "c2", "text": "Der erste Körper ist lang"},
+        {"id": "c3", "text": "Die Mitte des ersten Körpers ist ausgerechnet"},
+        {"id": "c4", "text": "Der zweite Schluss liegt jenseits dieser Mitte"}
+      ],
+      "invalidation": "Der Kurs schliesst jenseits des Extrems der beiden Kerzen.",
+      "commonMistake": "Eine Erholung bis unter die Mitte schon als Piercing Line zählen.",
+      "reference": "Schluss jenseits der Körpermitte",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 130.4}, {"index": 5, "price": 123.4}, {"index": 8, "price": 126.4}, {"index": 20, "price": 110.4}, {"index": 22, "price": 107.8}, {"index": 31, "price": 118}], "seed": 1011, "noise": 1.2, "shapes": [{"index": 21, "open": 110.0, "high": 110.3, "low": 103.6, "close": 104.0}, {"index": 22, "open": 103.2, "high": 108.0, "low": 102.8, "close": 107.8}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 22, "price": 102.8}, "label": "Piercing Line", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zwei Kerzen zeigen, wie die Gegenseite innerhalb eines Tages mehr als die Hälfte des Verlusts zurückholt. Am Tief heisst das Muster Piercing Line, am Hoch Dark Cloud Cover, auf Deutsch etwa «dunkle Wolke»."
+              },
+              {"type": "TEXT", "text": "Es ist die schwächere Schwester des Engulfing. Dort wird der ganze Körper überdeckt, hier nur gut die Hälfte."}
+            ]
+          },
+          {
+            "title": "Die Piercing Line",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Kurs fällt, die erste Kerze ist lang und rot.",
+                  "Die zweite eröffnet tiefer, am besten unter dem Tief der ersten.",
+                  "Sie steigt und schliesst über der Mitte des ersten Körpers."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 130.4}, {"index": 5, "price": 123.4}, {"index": 8, "price": 126.4}, {"index": 20, "price": 110.4}, {"index": 22, "price": 107.8}, {"index": 31, "price": 118}], "seed": 1011, "noise": 1.2, "shapes": [{"index": 21, "open": 110.0, "high": 110.3, "low": 103.6, "close": 104.0}, {"index": 22, "open": 103.2, "high": 108.0, "low": 102.8, "close": 107.8}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 22, "price": 102.8}, "label": "Piercing Line", "above": false}
+                  ]
+                },
+                "caption": "Die grüne Kerze eröffnet unter der roten und schliesst über deren Mitte."
+              }
+            ]
+          },
+          {
+            "title": "Dark Cloud Cover",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Am Hoch ist alles gespiegelt. Auf eine lange grüne Kerze folgt eine Eröffnung darüber. Alles sieht nach Fortsetzung aus, doch der Schluss liegt unter der Mitte der grünen Kerze. Wer am Morgen gekauft hat, sitzt am Abend auf einem Verlust."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 89.6}, {"index": 5, "price": 97.6}, {"index": 8, "price": 94.6}, {"index": 20, "price": 109.6}, {"index": 22, "price": 112}, {"index": 31, "price": 103}], "seed": 1012, "noise": 1.2, "shapes": [{"index": 21, "open": 110.0, "high": 116.4, "low": 109.7, "close": 116.0}, {"index": 22, "open": 117.0, "high": 117.6, "low": 111.4, "close": 112.0}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 22, "price": 117.6}, "label": "Dark Cloud", "above": true}
+                  ]
+                },
+                "caption": "Nach dem Anstieg eröffnet die rote Kerze höher und schliesst tief im Körper der grünen."
+              }
+            ]
+          },
+          {
+            "title": "Die Mitte ausrechnen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Kerze", "Eröffnung", "Schluss", "Mitte des Körpers"],
+                "rows": [["Erste, rot", "110.00", "104.00", "107.00"], ["Zweite, grün", "103.20", "107.80", "105.50"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der zweite Schluss bei 107.80 liegt über 107.00. Die Bedingung ist erfüllt. Bei 106.50 wäre es keine Piercing Line, sondern nur eine kleine Erholung."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Einstieg nach dem Schluss bei 107.80 oder beim Überschreiten von 108.00, Stop-Loss bei 102.50 unter dem Tief. Das Risiko beträgt 5.30 Punkte. Findest du bis zur nächsten Zone keine 10.00 Punkte Platz, lohnt sich der Trade nicht."
+              },
+              {"type": "TEXT", "text": "Bei Dark Cloud Cover reduzierst du Long-Positionen oder ziehst den Stop-Loss unter das Tief der zweiten Kerze."}
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schliesst die zweite Kerze nur knapp im Körper der ersten, etwa bei 105.00, ist das eher ein Zeichen für weitere Verluste. Die Käufer haben es versucht und sind nicht weit gekommen. Oft fällt der Kurs danach unter das alte Tief."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "In Märkten ohne Handelspause fehlt die Lücke bei der Eröffnung. Bei Bitcoin genügt darum der Schluss über der Mitte.",
+                  "Mitten in der Spanne ohne Trend und ohne Zone ist das Muster wertlos.",
+                  "Je tiefer die zweite Kerze in die erste eindringt, desto besser. Ab dem ganzen Körper gilt es als Engulfing."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [{"type": "TEXT", "text": "Rechne bei drei möglichen Mustern die Mitte des ersten Körpers aus, bevor du dich festlegst."}]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "298-306"}, {"book": "SALOMON", "pages": "299-310"}]
+      }
+    },
+    {
       "id": "candle-star",
       "topic": "CANDLESTICKS",
       "title": "Morning Star und Evening Star",
@@ -4065,6 +4330,155 @@
           }
         ],
         "sources": [{"book": "SALOMON", "pages": "287, 298-299"}, {"book": "MURPHY", "pages": "298-299"}]
+      }
+    },
+    {
+      "id": "candle-continuation",
+      "topic": "CANDLESTICKS",
+      "title": "Fortsetzungsmuster mit Kerzen",
+      "summary": "Drei Methoden, drei Soldaten, offene Fenster",
+      "bias": null,
+      "explanation": "Drei kleine Kerzen in der Spanne einer langen sind nur eine Pause. Drei kräftige Kerzen nach einem Boden bestätigen die Wende. Kurslücken wirken später als Zonen.",
+      "checklist": [
+        {"id": "c1", "text": "Es gibt einen Trend, der weiterlaufen kann"},
+        {"id": "c2", "text": "Die Pause bleibt in der Spanne der langen Kerze"},
+        {"id": "c3", "text": "Eine Kerze schliesst ausserhalb der Spanne"},
+        {"id": "c4", "text": "Der Stop-Loss liegt hinter der Pause"}
+      ],
+      "invalidation": "Der Kurs schliesst auf der falschen Seite der langen Kerze.",
+      "commonMistake": "Nach drei grossen Kerzen hinterherkaufen.",
+      "reference": "Kleine Kerzen in der Spanne: nur eine Pause",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 89.8}, {"index": 4, "price": 97.8}, {"index": 8, "price": 94.8}, {"index": 18, "price": 109.8}, {"index": 23, "price": 116.3}, {"index": 32, "price": 127}], "seed": 1021, "noise": 1.2, "shapes": [{"index": 19, "open": 110.2, "high": 116.0, "low": 110.0, "close": 115.7}, {"index": 20, "open": 115.2, "high": 115.5, "low": 113.9, "close": 114.2}, {"index": 21, "open": 114.3, "high": 114.6, "low": 113.0, "close": 113.3}, {"index": 22, "open": 113.2, "high": 113.6, "low": 112.5, "close": 112.9}, {"index": 23, "open": 113.0, "high": 116.6, "low": 112.8, "close": 116.3}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 21, "price": 112.5}, "label": "Pause", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die meisten bekannten Kerzenmuster kündigen eine Wende an. Mindestens so nützlich sind Muster, die eine Fortsetzung anzeigen. Sie sagen dir, dass eine Pause nur eine Pause ist, und helfen dir, in einem guten Trade zu bleiben."
+              }
+            ]
+          },
+          {
+            "title": "Drei Methoden",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Auf eine lange grüne Kerze folgen drei kleine Kerzen, die leicht zurückfallen. Sie bleiben innerhalb der Spanne der langen Kerze. Danach schliesst eine weitere lange grüne Kerze auf einem neuen Hoch."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 89.8}, {"index": 4, "price": 97.8}, {"index": 8, "price": 94.8}, {"index": 18, "price": 109.8}, {"index": 23, "price": 116.3}, {"index": 32, "price": 127}], "seed": 1021, "noise": 1.2, "shapes": [{"index": 19, "open": 110.2, "high": 116.0, "low": 110.0, "close": 115.7}, {"index": 20, "open": 115.2, "high": 115.5, "low": 113.9, "close": 114.2}, {"index": 21, "open": 114.3, "high": 114.6, "low": 113.0, "close": 113.3}, {"index": 22, "open": 113.2, "high": 113.6, "low": 112.5, "close": 112.9}, {"index": 23, "open": 113.0, "high": 116.6, "low": 112.8, "close": 116.3}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 21, "price": 112.5}, "label": "Pause", "above": false}
+                  ]
+                },
+                "caption": "Lange Kerze, drei kleine Pausentage, lange Kerze. Der Trend geht weiter."
+              },
+              {
+                "type": "TEXT",
+                "text": "Im Grunde ist das eine Flagge im Kleinformat. Es müssen nicht genau drei Kerzen sein, zwei bis vier sind auch in Ordnung. Wichtig ist nur, dass sie die Spanne der ersten nicht verlassen."
+              }
+            ]
+          },
+          {
+            "title": "Drei Soldaten und drei Krähen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Drei lange grüne Kerzen in Folge, jede mit einem höheren Schluss nahe am Hoch, heissen drei weisse Soldaten. Das Gegenstück sind drei schwarze Krähen."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 118}, {"index": 9, "price": 102}, {"index": 14, "price": 106}, {"index": 20, "price": 100.6}, {"index": 26, "price": 103}, {"index": 30, "price": 100.4}, {"index": 33, "price": 110}, {"index": 42, "price": 121}], "seed": 1022, "noise": 0.9, "shapes": [{"index": 31, "open": 100.5, "high": 104.2, "low": 100.2, "close": 104.0}, {"index": 32, "open": 103.2, "high": 107.3, "low": 103.0, "close": 107.0}, {"index": 33, "open": 106.3, "high": 110.3, "low": 106.1, "close": 110.0}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 32, "price": 103}, "label": "Soldaten", "above": false}
+                  ]
+                },
+                "caption": "Drei kräftige Kerzen beenden die Bodenbildung."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Nach einem langen Rückgang zeigen die Soldaten eine Wende.",
+                  "Nach einem langen Anstieg sind sie oft das letzte Aufbäumen.",
+                  "Werden die Körper kleiner und die Dochte oben länger, lässt die Kraft nach."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Offene Fenster",
+            "blocks": [
+              {"type": "TEXT", "text": "Eine Kurslücke heisst in der japanischen Lehre Fenster. Drei Regeln gehören dazu:"},
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein Fenster in Trendrichtung spricht für die Fortsetzung.",
+                  "Der Bereich der Lücke wirkt später als Unterstützung oder Widerstand.",
+                  "Schliesst der Kurs das Fenster und läuft darüber hinaus, ist das Signal aufgehoben."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Bei Bitcoin gibt es Fenster fast nur an der Terminbörse, wo am Wochenende nicht gehandelt wird."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die lange Kerze reicht von 110.00 bis 116.00, die Pause hält sich zwischen 112.50 und 115.50. Schliesst eine Kerze über 116.00, kaufst du bei 116.30. Der Stop-Loss liegt bei 112.00 unter der Pause, das Risiko beträgt 4.30. Bist du schon dabei, ziehst du deinen Stop-Loss auf dieselbe Stelle nach."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 89.8}, {"index": 4, "price": 97.8}, {"index": 8, "price": 94.8}, {"index": 18, "price": 109.8}, {"index": 23, "price": 108.4}, {"index": 32, "price": 99}], "seed": 1023, "noise": 1.2, "shapes": [{"index": 19, "open": 110.2, "high": 116.0, "low": 110.0, "close": 115.7}, {"index": 20, "open": 115.2, "high": 115.5, "low": 113.9, "close": 114.2}, {"index": 21, "open": 114.3, "high": 114.6, "low": 113.0, "close": 113.3}, {"index": 22, "open": 113.2, "high": 113.6, "low": 112.5, "close": 112.9}, {"index": 23, "open": 112.8, "high": 113.0, "low": 108.0, "close": 108.4}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 21, "price": 112.5}, "label": "Pause", "above": false}
+                  ]
+                },
+                "caption": "Die Pause fällt unter das Tief der langen Kerze. Das Muster ist ungültig, der Trend gebrochen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Nach drei grossen Kerzen ist der Kurs weit gelaufen. Ein Einstieg dort braucht einen weiten Stop-Loss.",
+                  "Ohne vorherigen Trend gibt es nichts, was fortgesetzt werden könnte.",
+                  "Kleine Kerzen allein sind kein Muster. Erst der Schluss über der Spanne bestätigt es."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm eine Übung mit klarem Trend und markiere jede Pause. Prüfe, ob sie in der Spanne der vorherigen langen Kerze blieb."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "300-311"}, {"book": "SALOMON", "pages": "259-266"}]
       }
     },
     {
@@ -5692,7 +6106,11 @@
               {
                 "type": "TABLE",
                 "header": ["Wert", "Rechnung", "Ergebnis"],
-                "rows": [["Durchschnitt über 20 Kerzen", "", "120.00"], ["Oberes Band", "120.00 mal 1.03", "123.60"], ["Unteres Band", "120.00 mal 0.97", "116.40"]]
+                "rows": [
+                  ["Durchschnitt", "Mittel aus 20 Schlusskursen", "120.00"],
+                  ["Oberes Band", "120.00 mal 1.03", "123.60"],
+                  ["Unteres Band", "120.00 mal 0.97", "116.40"]
+                ]
               },
               {
                 "type": "TEXT",
@@ -8798,7 +9216,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Verwende die Linien für Teilverkäufe und als Prüfung. Im Beispiel mit dem Fächer steht der Kurs an der 50-%-Linie bei 122.00, dort liegt auch eine alte Zone. Einstieg nach einer Umkehrkerze bei 122.50, Stop-Loss bei 119.50 unter Linie und Zone. Bis zum Hoch bei 130.00 beträgt das R:R 1:2.5."
+                "text": "Verwende die Linien für Teilverkäufe und als Prüfung. Im Beispiel mit dem Fächer steht der Kurs an der 50-%-Linie bei rund 127.00. Einstieg nach einer Umkehrkerze bei 127.50, Stop-Loss bei 126.00 unter der Linie. Bis zum Hoch bei 131.00 beträgt das R:R rund 1:2.3."
               }
             ]
           },
@@ -9828,6 +10246,308 @@
       }
     },
     {
+      "id": "elliott-variants",
+      "topic": "ELLIOTT",
+      "title": "Verlängerte und gescheiterte Wellen",
+      "summary": "Wenn der Impuls vom Lehrbuch abweicht",
+      "bias": null,
+      "explanation": "Meist ist eine der drei Antriebswellen viel länger als die anderen. Manchmal erreicht die fünfte das Hoch der dritten nicht mehr. Wer die Varianten kennt, zählt ruhiger.",
+      "checklist": [
+        {"id": "c1", "text": "Die drei festen Regeln sind eingehalten"},
+        {"id": "c2", "text": "Die verlängerte Welle ist bestimmt"},
+        {"id": "c3", "text": "Eine zweite Zählung ist notiert"},
+        {"id": "c4", "text": "Der Kurs, der zwischen beiden entscheidet, steht fest"}
+      ],
+      "invalidation": "Die Zählung braucht zwei Ausnahmen gleichzeitig.",
+      "commonMistake": "Den Chart so lange umzählen, bis die eigene Meinung stimmt.",
+      "reference": "Welle 3 verlängert: Welle 5 etwa so lang wie Welle 1",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 8, "price": 112}, {"index": 14, "price": 106}, {"index": 20, "price": 116}, {"index": 24, "price": 112.5}, {"index": 36, "price": 134}, {"index": 41, "price": 129}, {"index": 50, "price": 146}, {"index": 58, "price": 140}, {"index": 66, "price": 152}, {"index": 76, "price": 143}], "seed": 1031, "noise": 1.05},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 8, "price": 112}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 14, "price": 106}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 50, "price": 146}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 58, "price": 140}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 66, "price": 152}, "label": "5", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der ideale Impuls hat fünf sauber getrennte Wellen. In echten Charts sieht er oft anders aus: Eine Welle ist viel länger als die anderen, die letzte bleibt zu kurz, oder alles läuft in einem Keil zusammen. Diese Abweichungen sind keine Fehler, sondern bekannte Varianten."
+              }
+            ]
+          },
+          {
+            "title": "Die verlängerte Welle",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Meistens ist eine der drei Antriebswellen deutlich länger als die beiden anderen und besteht selbst wieder aus fünf Teilen. In Aktienmärkten ist das häufig die dritte, bei Rohstoffen oft die fünfte."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 8, "price": 112}, {"index": 14, "price": 106}, {"index": 20, "price": 116}, {"index": 24, "price": 112.5}, {"index": 36, "price": 134}, {"index": 41, "price": 129}, {"index": 50, "price": 146}, {"index": 58, "price": 140}, {"index": 66, "price": 152}, {"index": 76, "price": 143}], "seed": 1031, "noise": 1.05},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 8, "price": 112}, "label": "1", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 14, "price": 106}, "label": "2", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 50, "price": 146}, "label": "3", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 58, "price": 140}, "label": "4", "above": false},
+                    {"type": "MARK", "id": "d5", "at": {"index": 66, "price": 152}, "label": "5", "above": true}
+                  ]
+                },
+                "caption": "Welle 3 ist viel länger als Welle 1 und 5 und lässt sich selbst in fünf Teile zerlegen."
+              },
+              {
+                "type": "TEXT",
+                "text": "Daraus folgt eine nützliche Faustregel: Ist die dritte Welle verlängert, werden Welle 1 und Welle 5 ungefähr gleich lang. Lief Welle 1 über 12.00 Punkte und endet Welle 4 bei 140.00, erwartest du das Ende von Welle 5 bei etwa 152.00."
+              }
+            ]
+          },
+          {
+            "title": "Die gescheiterte fünfte Welle",
+            "blocks": [
+              {"type": "TEXT", "text": "Manchmal erreicht die fünfte Welle das Hoch der dritten nicht mehr. Im Chart sieht das aus wie ein Doppeltop."},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 114}, {"index": 18, "price": 107}, {"index": 36, "price": 140}, {"index": 46, "price": 131}, {"index": 56, "price": 138}, {"index": 70, "price": 118}], "seed": 1032, "noise": 1.05},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 10, "price": 114}, "label": "1", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 18, "price": 107}, "label": "2", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 36, "price": 140}, "label": "3", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 46, "price": 131}, "label": "4", "above": false},
+                    {"type": "MARK", "id": "d5", "at": {"index": 56, "price": 138}, "label": "5", "above": true}
+                  ]
+                },
+                "caption": "Welle 5 bleibt unter dem Hoch von Welle 3. Danach fällt der Kurs rasch."
+              },
+              {"type": "TEXT", "text": "Das ist ein Zeichen grosser Schwäche. Wer stur auf ein neues Hoch wartet, reagiert zu spät."}
+            ]
+          },
+          {
+            "title": "Der Keil am Schluss",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die fünfte Welle kann auch als Keil auftreten, bei dem sich die einzelnen Wellen überschneiden. Er heisst Diagonale. Es ist die Ausnahme von der Regel, dass Welle 4 nicht in den Bereich von Welle 1 laufen darf. Nach einem solchen Keil fällt der Kurs oft schnell bis zu dessen Anfang zurück."
+              }
+            ]
+          },
+          {
+            "title": "Varianten der Korrektur",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Form", "Merkmal", "Aussage"],
+                "rows": [
+                  ["Zickzack", "B bleibt klein, C geht klar tiefer", "kräftige Korrektur"],
+                  ["Flach", "B erreicht fast den Start", "der Trend ist stark"],
+                  ["Überschiessend", "B übertrifft den Start", "Käufer werden getäuscht"],
+                  ["Dreieck", "fünf Wellen, meist als Welle 4", "nur noch ein Schub folgt"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zähle immer zwei Möglichkeiten und bestimme den Kurs, der zwischen ihnen entscheidet. Beispiel: Der Kurs steht bei 138.00 nahe dem Hoch der dritten Welle bei 140.00. Steigt er über 140.00, läuft Welle 5 normal. Fällt er unter das Tief von Welle 4 bei 131.00, war sie bereits gescheitert. Dazwischen brauchst du nichts zu tun."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Mit genug Varianten lässt sich jeder Chart nachträglich erklären. Passt deine Zählung nur, wenn du zwei Ausnahmen gleichzeitig brauchst, ist sie wahrscheinlich falsch. Zähle neu oder lass den Chart liegen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Die drei festen Regeln gelten weiterhin. Nur beim Keil darf sich Welle 4 mit Welle 1 überschneiden.",
+                  "Ob eine Welle verlängert ist, weisst du erst, wenn sie weit gelaufen ist.",
+                  "Ohne grosses Volumen und viele Teilnehmer sind die Wellen kaum zu erkennen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [{"type": "TEXT", "text": "Zähle einen Impuls in einer Übung und notiere die Länge jeder Antriebswelle. Welche war verlängert?"}]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "317-328"}]
+      }
+    },
+    {
+      "id": "elliott-channel",
+      "topic": "ELLIOTT",
+      "title": "Wellenkanal und Wechsel",
+      "summary": "Wo Wellen enden und wie Korrekturen sich abwechseln",
+      "bias": null,
+      "explanation": "Eine Linie durch Welle 2 und 4 und die Parallele durch Welle 3 zeigen, wo Welle 5 enden könnte. Welle 2 und 4 sehen selten gleich aus. Die Zone von Welle 4 hält oft die nächste Korrektur.",
+      "checklist": [
+        {"id": "c1", "text": "Der Kanal ist nach Welle 4 neu gezeichnet"},
+        {"id": "c2", "text": "Welle 2 und 4 sind verglichen"},
+        {"id": "c3", "text": "Das Ziel liegt an der oberen Linie"},
+        {"id": "c4", "text": "Die Zone von Welle 4 ist markiert"}
+      ],
+      "invalidation": "Der Kurs schliesst nach Welle 4 unter der unteren Kanallinie.",
+      "commonMistake": "Die Kanallinie für eine feste Grenze halten.",
+      "reference": "Linie durch 2 und 4, Parallele durch 3",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 104}, {"index": 10, "price": 118}, {"index": 16, "price": 111}, {"index": 38, "price": 130}, {"index": 48, "price": 124}, {"index": 56, "price": 137.3}, {"index": 68, "price": 125}], "seed": 1041, "noise": 0.9},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 16, "price": 111}, "b": {"index": 66, "price": 131.3}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 38, "price": 130}, "b": {"index": 66, "price": 141.4}},
+          {"type": "MARK", "id": "d3", "at": {"index": 10, "price": 118}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d4", "at": {"index": 16, "price": 111}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d5", "at": {"index": 38, "price": 130}, "label": "3", "above": true},
+          {"type": "MARK", "id": "d6", "at": {"index": 48, "price": 124}, "label": "4", "above": false},
+          {"type": "MARK", "id": "d7", "at": {"index": 56, "price": 137.3}, "label": "5", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Du kennst die Regeln der Wellen. Dieses Kapitel gibt dir zwei Hilfen für die Frage, wie es weitergeht: Der Kanal zeigt, wo Wellen enden könnten. Die Regel des Wechsels zeigt, wie die nächste Korrektur vermutlich aussieht."
+              }
+            ]
+          },
+          {
+            "title": "Der Kanal in zwei Schritten",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Nach Welle 2 ziehst du eine Linie durch den Start und das Ende von Welle 2. Die Parallele legst du durch das Ende von Welle 1. Sie gibt einen ersten Anhaltspunkt für Welle 3.",
+                  "Nach Welle 4 zeichnest du neu: Die Linie läuft durch die Enden von Welle 2 und 4, die Parallele durch das Ende von Welle 3."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 104}, {"index": 10, "price": 118}, {"index": 16, "price": 111}, {"index": 38, "price": 130}, {"index": 48, "price": 124}, {"index": 56, "price": 137.3}, {"index": 68, "price": 125}], "seed": 1041, "noise": 0.9},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 16, "price": 111}, "b": {"index": 66, "price": 131.3}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 38, "price": 130}, "b": {"index": 66, "price": 141.4}},
+                    {"type": "MARK", "id": "d3", "at": {"index": 10, "price": 118}, "label": "1", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 16, "price": 111}, "label": "2", "above": false},
+                    {"type": "MARK", "id": "d5", "at": {"index": 38, "price": 130}, "label": "3", "above": true},
+                    {"type": "MARK", "id": "d6", "at": {"index": 48, "price": 124}, "label": "4", "above": false},
+                    {"type": "MARK", "id": "d7", "at": {"index": 56, "price": 137.3}, "label": "5", "above": true}
+                  ]
+                },
+                "caption": "Die untere Linie verbindet die Tiefs 2 und 4, die Parallele beginnt beim Hoch 3. Welle 5 endet nahe der oberen Linie."
+              },
+              {"type": "TEXT", "text": "Ist Welle 3 ungewöhnlich steil, wird der Kanal zu breit. Dann legst du die Parallele durch das Ende von Welle 1."}
+            ]
+          },
+          {
+            "title": "Die Regel des Wechsels",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Welle 2 und Welle 4 sehen selten gleich aus. War die erste steil und einfach, wird die zweite oft flach und langwierig, und umgekehrt."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Welle 2", "Erwartung für Welle 4"],
+                "rows": [["steil, 50 bis 62\u00a0%", "flach, 24 bis 38\u00a0%, dauert länger"], ["flach und lang", "steil und kurz"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Das hilft dir vor allem bei der Geduld. Nach einer schnellen Welle 2 darfst du bei Welle 4 nicht zu früh auf den Ausbruch setzen."
+              }
+            ]
+          },
+          {
+            "title": "Welle 4 als Boden",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ist der ganze Impuls beendet, beginnt eine grössere Korrektur. Oft findet sie im Bereich der vorangegangenen vierten Welle Halt. Dort haben viele zuletzt gekauft, und der Bereich fällt häufig mit einem 38.2-%-Retracement zusammen."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 8, "price": 114}, {"index": 14, "price": 107}, {"index": 30, "price": 138}, {"index": 38, "price": 129}, {"index": 48, "price": 150}, {"index": 56, "price": 137}, {"index": 62, "price": 143}, {"index": 72, "price": 130.5}, {"index": 82, "price": 139}], "seed": 1042, "noise": 1.05},
+                  "drawings": [
+                    {"type": "ZONE", "id": "d1", "low": 128.6, "high": 133, "label": "Welle 4"},
+                    {"type": "MARK", "id": "d2", "at": {"index": 48, "price": 150}, "label": "5", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 56, "price": 137}, "label": "A", "above": false},
+                    {"type": "MARK", "id": "d4", "at": {"index": 62, "price": 143}, "label": "B", "above": true},
+                    {"type": "MARK", "id": "d5", "at": {"index": 72, "price": 130.5}, "label": "C", "above": false}
+                  ]
+                },
+                "caption": "Nach fünf Wellen fällt der Kurs bis in die Zone von Welle 4 zurück."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Welle 4 endet bei 124.00 an der Kanallinie. Du kaufst nach einer Umkehrkerze bei 125.00, der Stop-Loss liegt bei 121.50. Die obere Kanallinie verläuft in den nächsten Kerzen bei rund 137.00. Bis dorthin sind es 12.00 Punkte, das R:R beträgt 1:3.4. Dort nimmst du den Gewinn mit, denn nach Welle 5 folgt eine Korrektur."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schiesst der Kurs mit hohem Volumen über die obere Linie, beschleunigt sich die fünfte Welle. Umgekehrt ist ein Nachlassen schon vor der Linie ein Zeichen für eine schwache fünfte Welle. Der Kanal ist ein Anhaltspunkt und keine Grenze."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Bei langen Bewegungen brauchst du eine logarithmische Achse, sonst passt der Kanal nicht.",
+                  "Die Regel des Wechsels ist eine Neigung und kein Gesetz.",
+                  "Bricht der Kurs die untere Linie nach Welle 4, stimmt vermutlich die Zählung nicht."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne in einer Übung nach Welle 2 den ersten Kanal und verbessere ihn nach Welle 4. Vergleiche, wie weit die beiden auseinanderliegen."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "325-328"}, {"book": "ROLLER", "pages": "169-172"}]
+      }
+    },
+    {
       "id": "position-size",
       "topic": "RISK",
       "title": "Positionsgrösse",
@@ -10356,6 +11076,159 @@
       }
     },
     {
+      "id": "traders-trick",
+      "topic": "RISK",
+      "title": "Mit dem Stop-Auftrag in die Wende",
+      "summary": "Der Einstieg, der dem Kurs hinterherwandert",
+      "bias": null,
+      "explanation": "Ein Stop-Kauf liegt knapp über dem Hoch der letzten Kerze und wandert mit jeder tieferen Kerze nach unten. Er wird nur ausgelöst, wenn der Kurs wirklich dreht.",
+      "checklist": [
+        {"id": "c1", "text": "Es gibt einen Grund für eine Wende an dieser Stelle"},
+        {"id": "c2", "text": "Der Stop-Kauf liegt knapp über dem letzten Hoch"},
+        {"id": "c3", "text": "Der Stop-Loss liegt knapp unter dem letzten Tief"},
+        {"id": "c4", "text": "Die tiefste Grenze ist vorher bestimmt"}
+      ],
+      "invalidation": "Der Kurs schliesst unter der vorher bestimmten Grenze. Dann wird der Auftrag gelöscht.",
+      "commonMistake": "Den Auftrag nach oben verschieben, um sicher dabei zu sein.",
+      "reference": "Marken mit jeder tieferen Kerze nachziehen",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 98}, {"index": 5, "price": 106}, {"index": 8, "price": 103}, {"index": 20, "price": 118}, {"index": 30, "price": 106}, {"index": 35, "price": 104.6}, {"index": 45, "price": 113}], "seed": 1111, "noise": 0.9, "shapes": [{"index": 31, "open": 105.8, "high": 106.0, "low": 104.0, "close": 104.3}, {"index": 32, "open": 104.3, "high": 105.0, "low": 103.0, "close": 103.4}, {"index": 33, "open": 103.4, "high": 104.8, "low": 103.2, "close": 104.0}, {"index": 34, "open": 103.5, "high": 103.6, "low": 102.0, "close": 102.4}, {"index": 35, "open": 102.5, "high": 104.9, "low": 102.1, "close": 104.6}]},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 103.7},
+          {"type": "MARK", "id": "d2", "at": {"index": 31, "price": 106}, "label": "1", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 35, "price": 102.1}, "label": "5", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Du erwartest eine Wende, willst aber nicht in fallende Kurse hinein kaufen. Die Lösung ist ein Auftrag, der nur ausgeführt wird, wenn der Kurs wirklich dreht. Er wandert dem Kurs Kerze für Kerze hinterher. Bekannt gemacht hat die Technik Joe Ross unter dem Namen Traders Trick Entry."
+              }
+            ]
+          },
+          {
+            "title": "So funktioniert es",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Kurs erreicht einen Bereich, in dem du eine Wende erwartest.",
+                  "Lege einen Stop-Kauf knapp über das Hoch der letzten Kerze.",
+                  "Lege den Stop-Loss knapp unter ihr Tief.",
+                  "Warte den nächsten Schluss ab. Wird der Auftrag nicht ausgelöst und liegt das neue Hoch tiefer, ziehst du beide Marken nach.",
+                  "Liegt die neue Kerze ganz in der vorigen, bleiben die Marken stehen."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 98}, {"index": 5, "price": 106}, {"index": 8, "price": 103}, {"index": 20, "price": 118}, {"index": 30, "price": 106}, {"index": 35, "price": 104.6}, {"index": 45, "price": 113}], "seed": 1111, "noise": 0.9, "shapes": [{"index": 31, "open": 105.8, "high": 106.0, "low": 104.0, "close": 104.3}, {"index": 32, "open": 104.3, "high": 105.0, "low": 103.0, "close": 103.4}, {"index": 33, "open": 103.4, "high": 104.8, "low": 103.2, "close": 104.0}, {"index": 34, "open": 103.5, "high": 103.6, "low": 102.0, "close": 102.4}, {"index": 35, "open": 102.5, "high": 104.9, "low": 102.1, "close": 104.6}]},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 103.7},
+                    {"type": "MARK", "id": "d2", "at": {"index": 31, "price": 106}, "label": "1", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 35, "price": 102.1}, "label": "5", "above": false}
+                  ]
+                },
+                "caption": "Der Stop-Kauf wandert mit jeder tieferen Kerze nach unten, bis die Wende ihn auslöst."
+              }
+            ]
+          },
+          {
+            "title": "Ein Beispiel",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Kerze", "Hoch", "Tief", "Stop-Kauf", "Stop-Loss"],
+                "rows": [
+                  ["1", "106.00", "104.00", "106.10", "103.90"],
+                  ["2", "105.00", "103.00", "105.10", "102.90"],
+                  ["3", "104.80", "103.20", "105.10", "102.90"],
+                  ["4", "103.60", "102.00", "103.70", "101.90"],
+                  ["5", "104.90", "102.10", "Kauf bei 103.70", "101.90"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Kerze 3 liegt in der Spanne von Kerze 2, darum bleibt alles gleich. Bei Kerze 5 steigt der Kurs über 103.70, und du bist drin, mit einem Risiko von nur 1.80 Punkten."
+              }
+            ]
+          },
+          {
+            "title": "Warum das gut ist",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Fällt der Kurs weiter, kommst du gar nicht hinein.",
+                  "Der Einstieg wird mit jeder Kerze günstiger.",
+                  "Der Stop-Loss steht von Anfang an fest und liegt nah."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Wann du aufhörst",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Lege vorher fest, wie tief du mitgehst. Eine sinnvolle Grenze ist das 78.6-%-Niveau oder der Start der letzten Bewegung. Schliesst der Kurs darunter, löschst du den Auftrag. Die erwartete Wende hat dann nicht stattgefunden."
+              }
+            ]
+          },
+          {
+            "title": "In ChartCraft",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Im Auftragsblatt wählst du die Auftragsart «Stop» und verschiebst die Marken direkt im Chart. Rücke im Replay Kerze für Kerze vor und passe den Auftrag nach jeder Kerze an."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 98}, {"index": 5, "price": 106}, {"index": 8, "price": 103}, {"index": 20, "price": 118}, {"index": 30, "price": 106}, {"index": 36, "price": 100.7}, {"index": 46, "price": 94}], "seed": 1112, "noise": 0.9, "shapes": [{"index": 31, "open": 105.8, "high": 106.0, "low": 104.0, "close": 104.3}, {"index": 32, "open": 104.3, "high": 105.0, "low": 103.0, "close": 103.4}, {"index": 33, "open": 103.4, "high": 104.8, "low": 103.2, "close": 104.0}, {"index": 34, "open": 103.5, "high": 103.6, "low": 102.0, "close": 102.4}, {"index": 35, "open": 102.5, "high": 104.0, "low": 102.1, "close": 102.7}, {"index": 36, "open": 102.6, "high": 102.8, "low": 100.4, "close": 100.7}]},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 103.7},
+                    {"type": "HORIZONTAL_LINE", "id": "d2", "price": 101.9},
+                    {"type": "MARK", "id": "d3", "at": {"index": 20, "price": 103.7}, "label": "Einstieg", "above": true},
+                    {"type": "MARK", "id": "d4", "at": {"index": 20, "price": 101.9}, "label": "Stop-Loss", "above": false}
+                  ]
+                },
+                "caption": "Der Auftrag wird ausgelöst, doch der Kurs dreht sofort wieder. Der Stop-Loss begrenzt den Verlust."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein einziger Ausschlag genügt, um dich hineinzuziehen. Der enge Stop-Loss wird dann ebenso schnell erreicht.",
+                  "Nach einer riesigen Kerze liegen die Marken weit auseinander. Dann ist die Position entsprechend kleiner.",
+                  "Die Technik braucht einen Grund für die Wende. Ohne Zone ist sie nur Hoffnung."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [{"type": "TEXT", "text": "Nimm im Replay einen Rücksetzer in einem Aufwärtstrend und führe den Auftrag mindestens fünf Kerzen lang nach."}]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "209-213"}]
+      }
+    },
+    {
       "id": "leverage",
       "topic": "RISK",
       "title": "Hebel, Margin und Liquidation",
@@ -10792,6 +11665,1419 @@
           }
         ],
         "sources": [{"book": "MURPHY", "pages": "383-384, 397, 438"}, {"book": "SALOMON", "pages": "315-321"}]
+      }
+    },
+    {
+      "id": "trading-systems",
+      "topic": "RISK",
+      "title": "Handelssysteme prüfen",
+      "summary": "Regeln, die sich nachrechnen lassen",
+      "bias": null,
+      "explanation": "Ein Handelssystem besteht aus Regeln ohne offene Fragen. Dann lässt sich prüfen, ob sie früher Geld verdient hätten. Entscheidend ist der Test mit Daten, die du beim Entwickeln nicht gesehen hast.",
+      "checklist": [
+        {"id": "c1", "text": "Einstieg, Ausstieg und Grösse sind eindeutig"},
+        {"id": "c2", "text": "Mindestens 30 Trades sind geprüft"},
+        {"id": "c3", "text": "Neue Daten bestätigen das Ergebnis"},
+        {"id": "c4", "text": "Gebühren sind eingerechnet"}
+      ],
+      "invalidation": "Das Ergebnis bricht bei neuen Daten oder kleinen Änderungen zusammen.",
+      "commonMistake": "Regeln so lange anpassen, bis der alte Chart perfekt passt.",
+      "reference": "Wenige Regeln, viele Trades, neue Daten",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 14, "price": 112}, {"index": 22, "price": 106}, {"index": 36, "price": 124}, {"index": 50, "price": 132}, {"index": 58, "price": 126}, {"index": 66, "price": 131}, {"index": 90, "price": 117}], "seed": 1121, "noise": 1.35},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 22, "price": 106}, "label": "angepasst", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 66, "price": 131}, "label": "neue Daten", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "«Ich habe das Gefühl, das klappt» lässt sich nicht prüfen. «Ich kaufe, wenn der Kurs das Zwanzigkerzenhoch übersteigt» schon. Ein Handelssystem besteht aus Regeln, die keine Frage offenlassen. Dann kannst du nachrechnen, ob sie in der Vergangenheit Geld verdient hätten."
+              }
+            ]
+          },
+          {
+            "title": "Vier Bausteine",
+            "blocks": [
+              {"type": "TEXT", "text": "Ein vollständiges System beantwortet diese Fragen:"},
+              {
+                "type": "LIST",
+                "items": [
+                  "Einstieg: Bei welchem Ereignis steige ich ein?",
+                  "Ausstieg: Wann nehme ich den Verlust, wann den Gewinn?",
+                  "Grösse: Wie viel riskiere ich pro Trade?",
+                  "Markt und Zeitebene: Wo gelten die Regeln?"
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Von der Idee zum Test",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Schritt", "Was du tust"],
+                "rows": [
+                  ["Idee", "eine einfache Beobachtung, zum Beispiel ein Ausbruch"],
+                  ["Regeln", "so aufschreiben, dass jeder gleich handeln würde"],
+                  ["Von Hand prüfen", "30 Fälle im Replay durchspielen"],
+                  ["Auswerten", "Kennzahlen berechnen"],
+                  ["Neue Daten", "mit einem Zeitraum prüfen, den du noch nie angeschaut hast"],
+                  ["Papierhandel", "mit dem Demokonto live testen"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Welche Zahlen zählen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Erwartungswert: Trefferquote mal durchschnittlicher Gewinn minus Verlustquote mal durchschnittlicher Verlust.",
+                  "Grösster Rückgang: Wie viel hat das Konto vom Hoch zum Tief verloren?",
+                  "Gewinnfaktor: Alle Gewinne geteilt durch alle Verluste. Über 1.5 ist gut, über 3 ist verdächtig.",
+                  "Anzahl Trades: Unter 30 sagt das Ergebnis fast nichts."
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein Beispiel: 40\u00a0% Treffer mit durchschnittlich 250.00 Gewinn, 60\u00a0% Verlierer mit 100.00 Verlust. Der Erwartungswert beträgt 100.00 minus 60.00, also 40.00 pro Trade. Das System verdient, obwohl es meistens falschliegt."
+              }
+            ]
+          },
+          {
+            "title": "Die grösste Falle",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Du kannst die Regeln so lange anpassen, bis sie perfekt zur Vergangenheit passen. Das heisst Überanpassung. Das System hat dann den alten Chart auswendig gelernt und nichts verstanden."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 14, "price": 112}, {"index": 22, "price": 106}, {"index": 36, "price": 124}, {"index": 50, "price": 132}, {"index": 58, "price": 126}, {"index": 66, "price": 131}, {"index": 90, "price": 117}], "seed": 1121, "noise": 1.35},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 22, "price": 106}, "label": "angepasst", "above": false},
+                    {"type": "MARK", "id": "d2", "at": {"index": 66, "price": 131}, "label": "neue Daten", "above": true}
+                  ]
+                },
+                "caption": "Links wurden die Regeln angepasst, rechts beginnen neue Daten. Erst dort zeigt sich, ob sie etwas taugen."
+              },
+              {"type": "TEXT", "text": "So schützt du dich:"},
+              {
+                "type": "LIST",
+                "items": [
+                  "Verwende wenige Regeln mit runden Zahlen.",
+                  "Prüfe, ob das Ergebnis mit leicht anderen Werten ähnlich bleibt.",
+                  "Lege einen Teil der Daten beiseite und schaue ihn erst ganz am Schluss an.",
+                  "Rechne Gebühren und schlechtere Ausführung mit ein."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Für und gegen feste Regeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Regeln nehmen dir die Angst und die Gier ab. Sie halten dich in grossen Trends und stoppen Verluste. Dafür verlieren einfache Trendsysteme in Seitwärtsphasen, manchmal monatelang. Wer sie dann abschaltet, hat die Verluste, aber nicht den folgenden Gewinn."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Fang mit einer einzigen Regel an, zum Beispiel dem Kanal-Ausbruch. Spiele sie im Replay an mehreren Übungen durch, ohne Ausnahme. Das Konto zeigt dir Trefferquote und durchschnittliches Ergebnis. Erst danach änderst du höchstens eine Sache aufs Mal."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Kein Test sagt die Zukunft voraus. Er sagt nur, was eine Regel früher getan hätte.",
+                  "Echte Verluste fühlen sich anders an als berechnete. Rechne mit einem grösseren Rückgang als im Test.",
+                  "Wer Ergebnisse verkauft statt sie zu nutzen, hat meist einen Grund dafür."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schreibe dein Vorgehen in höchstens fünf Sätzen auf. Gib sie jemandem ohne Vorwissen. Kann diese Person damit handeln, sind es Regeln."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "369-381, 473-481"}]
+      }
+    },
+    {
+      "id": "pivot-points",
+      "topic": "RISK",
+      "title": "Pivot-Punkte und Market Profile",
+      "summary": "Marken für den Tag, bevor er beginnt",
+      "bias": null,
+      "explanation": "Aus Hoch, Tief und Schluss des Vortags entstehen fünf Marken. An ruhigen Tagen dreht der Kurs dort oft, an Trendtagen läuft er durch. Das Market Profile zeigt, wo sich der Markt am längsten aufhielt.",
+      "checklist": [
+        {"id": "c1", "text": "Hoch, Tief und Schluss stammen vom Vortag"},
+        {"id": "c2", "text": "Die Marken sind vor dem Handel eingezeichnet"},
+        {"id": "c3", "text": "Trendtag oder ruhiger Tag ist eingeschätzt"},
+        {"id": "c4", "text": "Eine Umkehrkerze bestätigt die Marke"}
+      ],
+      "invalidation": "Der Kurs schliesst mit Schwung jenseits der Marke.",
+      "commonMistake": "An einem Trendtag gegen jede Marke handeln.",
+      "reference": "P = (Hoch + Tief + Schluss) / 3",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 109.6}, {"index": 8, "price": 107.8}, {"index": 16, "price": 110}, {"index": 28, "price": 106.1}, {"index": 40, "price": 110}, {"index": 46, "price": 108.8}, {"index": 58, "price": 112}, {"index": 66, "price": 110.4}], "seed": 1131, "noise": 0.45},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 112},
+          {"type": "MARK", "id": "d2", "at": {"index": 2, "price": 112}, "label": "R1", "above": true},
+          {"type": "HORIZONTAL_LINE", "id": "d3", "price": 109},
+          {"type": "MARK", "id": "d4", "at": {"index": 2, "price": 109}, "label": "P", "above": true},
+          {"type": "HORIZONTAL_LINE", "id": "d5", "price": 106},
+          {"type": "MARK", "id": "d6", "at": {"index": 2, "price": 106}, "label": "S1", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Wer innerhalb eines Tages handelt, braucht Marken, bevor der Tag beginnt. Pivot-Punkte berechnen sie aus dem Hoch, Tief und Schluss des Vortags. Weil viele kurzfristige Trader dieselbe Formel verwenden, werden die Marken oft beachtet."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "Der Vortag hatte ein Hoch von 112.00, ein Tief von 106.00 und einen Schluss von 109.00."},
+              {
+                "type": "TABLE",
+                "header": ["Marke", "Formel", "Ergebnis"],
+                "rows": [
+                  ["Pivot P", "(Hoch + Tief + Schluss) / 3", "109.00"],
+                  ["Widerstand R1", "2 mal P minus Tief", "112.00"],
+                  ["Unterstützung S1", "2 mal P minus Hoch", "106.00"],
+                  ["Widerstand R2", "P plus Spanne", "115.00"],
+                  ["Unterstützung S2", "P minus Spanne", "103.00"]
+                ]
+              },
+              {"type": "TEXT", "text": "Die Spanne ist Hoch minus Tief, hier 6.00."},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 109.6}, {"index": 8, "price": 107.8}, {"index": 16, "price": 110}, {"index": 28, "price": 106.1}, {"index": 40, "price": 110}, {"index": 46, "price": 108.8}, {"index": 58, "price": 112}, {"index": 66, "price": 110.4}], "seed": 1131, "noise": 0.45},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 112},
+                    {"type": "MARK", "id": "d2", "at": {"index": 2, "price": 112}, "label": "R1", "above": true},
+                    {"type": "HORIZONTAL_LINE", "id": "d3", "price": 109},
+                    {"type": "MARK", "id": "d4", "at": {"index": 2, "price": 109}, "label": "P", "above": true},
+                    {"type": "HORIZONTAL_LINE", "id": "d5", "price": 106},
+                    {"type": "MARK", "id": "d6", "at": {"index": 2, "price": 106}, "label": "S1", "above": false}
+                  ]
+                },
+                "caption": "Der Kurs pendelt um P, dreht bei S1 und erreicht später R1."
+              }
+            ]
+          },
+          {
+            "title": "Lesen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Eröffnet der Kurs über P, haben die Käufer einen kleinen Vorteil, darunter die Verkäufer.",
+                  "Bei R1 und S1 dreht der Kurs an ruhigen Tagen häufig.",
+                  "Werden sie mit Schwung durchbrochen, ist R2 oder S2 das nächste Ziel."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Hoch und Tief des Vortags",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Noch einfacher sind die beiden Marken des Vortags selbst. Ein Stop-Kauf knapp über dem Hoch von gestern ist ein klassischer Einstieg für kurzfristige Trader. Je später am Tag die Marke fällt, desto eher hält der Ausbruch bis zum Schluss."
+              }
+            ]
+          },
+          {
+            "title": "Wo wurde am meisten gehandelt?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Das Market Profile dreht die Sicht um: Es zeigt nicht, wann ein Kurs erreicht wurde, sondern wie lange sich der Markt dort aufhielt. Meist entsteht eine Glockenform. Rund 70\u00a0% des Handels liegen in einem mittleren Bereich, der Wertzone."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Lage des Kurses", "Deutung"],
+                "rows": [
+                  ["innerhalb der Wertzone", "Gleichgewicht, Hin und Her"],
+                  ["ausserhalb, rasche Rückkehr", "der neue Preis wurde abgelehnt"],
+                  ["ausserhalb, der Kurs bleibt", "der Markt sucht einen neuen Wert"]
+                ]
+              },
+              {"type": "TEXT", "text": "Verwandt ist das Volumenprofil, das statt der Zeit das Volumen pro Preis zählt."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der grössere Trend zeigt aufwärts, der Kurs fällt am Vormittag auf S1 bei 106.00 und bildet einen Hammer. Einstieg bei 106.60, Stop-Loss bei 105.40, Ziel bei P mit 109.00. Das Risiko beträgt 1.20, die Chance 2.40, also 1:2."
+              }
+            ]
+          },
+          {
+            "title": "Bitcoin schläft nie",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bitcoin hat keinen Handelsschluss. Üblich ist die Tageskerze nach Weltzeit. Sie endet in der Schweiz im Winter um 1 Uhr, im Sommer um 2 Uhr morgens. Verwendest du andere Zeiten, erhältst du andere Marken als die meisten."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 109.4}, {"index": 10, "price": 111}, {"index": 16, "price": 110}, {"index": 40, "price": 115.6}, {"index": 46, "price": 114.4}, {"index": 64, "price": 121}], "seed": 1132, "noise": 0.6},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 115},
+                    {"type": "MARK", "id": "d2", "at": {"index": 2, "price": 115}, "label": "R2", "above": true},
+                    {"type": "HORIZONTAL_LINE", "id": "d3", "price": 112},
+                    {"type": "MARK", "id": "d4", "at": {"index": 2, "price": 112}, "label": "R1", "above": true},
+                    {"type": "HORIZONTAL_LINE", "id": "d5", "price": 109},
+                    {"type": "MARK", "id": "d6", "at": {"index": 2, "price": 109}, "label": "P", "above": false}
+                  ]
+                },
+                "caption": "An einem Trendtag durchbricht der Kurs alle Marken. Wer bei R1 short ging, verlor."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Nach wichtigen Nachrichten sind die Marken bedeutungslos.",
+                  "Auf kurzen Zeitebenen fallen Gebühren stark ins Gewicht.",
+                  "Die Marken gelten einen Tag, danach rechnest du neu."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Berechne aus der letzten Tageskerze die fünf Marken und zeichne sie im 1-Stunden-Chart ein. Schau am nächsten Tag, welche beachtet wurden."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "394-397, 457-471"}]
+      }
+    },
+    {
+      "id": "analysis-steps",
+      "topic": "RISK",
+      "title": "Schritt für Schritt analysieren",
+      "summary": "Sieben Schritte vom leeren Chart zum Plan",
+      "bias": null,
+      "explanation": "Beginne mit dem leeren Chart und dem grossen Bild. Danach folgen Trend, Zonen, Form, Bestätigung und Gegenprobe. Gerechnet wird erst am Schluss.",
+      "checklist": [
+        {"id": "c1", "text": "Das grosse Bild ist zuerst betrachtet"},
+        {"id": "c2", "text": "Höchstens drei Zonen sind eingezeichnet"},
+        {"id": "c3", "text": "Die Gegenprobe ist gemacht"},
+        {"id": "c4", "text": "Einstieg, Stop-Loss, Ziel und Grösse stehen fest"}
+      ],
+      "invalidation": "Die Marke aus der Gegenprobe wird gebrochen.",
+      "commonMistake": "Mit der gewünschten Antwort beginnen und passende Linien suchen.",
+      "reference": "Überblick, Trend, Zonen, Form, Bestätigung, Gegenprobe, Plan",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 12, "price": 106}, {"index": 18, "price": 101}, {"index": 30, "price": 112}, {"index": 38, "price": 105}, {"index": 52, "price": 120}, {"index": 63, "price": 113}, {"index": 64, "price": 113.4}, {"index": 80, "price": 122}], "seed": 1141, "noise": 1.05, "volumes": [{"from": 39, "to": 52, "factor": 1.5}, {"from": 53, "to": 63, "factor": 0.6}], "shapes": [{"index": 64, "open": 112.8, "high": 113.7, "low": 110.3, "close": 113.4}]},
+        "drawings": [
+          {"type": "ZONE", "id": "d1", "low": 111.2, "high": 112.6, "label": "Zone"},
+          {"type": "MARK", "id": "d2", "at": {"index": 64, "price": 110.3}, "label": "Hammer", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Jetzt kennst du alle Werkzeuge. In diesem Kapitel setzt du sie in eine feste Reihenfolge. Sie verhindert zwei typische Fehler: nur zu sehen, was dir gefällt, und das Wichtigste über den Einzelheiten zu vergessen."
+              },
+              {"type": "TEXT", "text": "Fang immer mit dem leeren Chart an. Keine Linien, keine Indikatoren, nur der Kurs."}
+            ]
+          },
+          {
+            "title": "In sieben Schritten",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Überblick: Wochenchart über mehrere Jahre. Wo stehen wir im grossen Bild?",
+                  "Trend: Tageschart. Steigen Hochs und Tiefs, fallen sie, oder läuft der Kurs seitwärts?",
+                  "Zonen: Die zwei bis drei wichtigsten Unterstützungen und Widerstände einzeichnen.",
+                  "Form: Läuft gerade eine Formation? Wo wäre sie bestätigt, wo widerlegt?",
+                  "Bestätigung: Volumen und höchstens ein Indikator.",
+                  "Gegenprobe: Was spricht für das Gegenteil?",
+                  "Plan: Einstieg, Stop-Loss, Ziel und Positionsgrösse. Erst jetzt wird gerechnet."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Ein Beispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 96}, {"index": 12, "price": 106}, {"index": 18, "price": 101}, {"index": 30, "price": 112}, {"index": 38, "price": 105}, {"index": 52, "price": 120}, {"index": 63, "price": 113}, {"index": 64, "price": 113.4}, {"index": 80, "price": 122}], "seed": 1141, "noise": 1.05, "volumes": [{"from": 39, "to": 52, "factor": 1.5}, {"from": 53, "to": 63, "factor": 0.6}], "shapes": [{"index": 64, "open": 112.8, "high": 113.7, "low": 110.3, "close": 113.4}]},
+                  "drawings": [
+                    {"type": "ZONE", "id": "d1", "low": 111.2, "high": 112.6, "label": "Zone"},
+                    {"type": "MARK", "id": "d2", "at": {"index": 64, "price": 110.3}, "label": "Hammer", "above": false}
+                  ]
+                },
+                "caption": "Aufwärtstrend, Rücksetzer an die alte Zone, Umkehrkerze."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Schritt", "Befund"],
+                "rows": [
+                  ["Trend", "höhere Hochs und höhere Tiefs, long"],
+                  ["Zone", "alter Widerstand bei 112.00 wird Unterstützung"],
+                  ["Form", "Hammer an der Zone"],
+                  ["Bestätigung", "wenig Volumen im Rücksetzer"],
+                  ["Gegenprobe", "unter 110.00 wäre die Zone gebrochen"],
+                  ["Plan", "Einstieg 113.50, Stop-Loss 109.80, Ziel 121.00, R:R 1:2"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Die häufigsten Fehler",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Mit der gewünschten Antwort beginnen und passende Linien suchen.",
+                  "Zu viel einzeichnen. Nach fünf Linien sieht jeder Chart nach einem Signal aus.",
+                  "Die Zeitebene wechseln, bis sie zur Meinung passt.",
+                  "Formationen sehen, bevor sie bestätigt sind.",
+                  "Eine alte Analyse verteidigen, obwohl der Kurs sie längst widerlegt hat."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Beschreiben statt deuten",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schreibe zuerst Sätze, denen niemand widersprechen kann: «Der Kurs hat dreimal bei 112.00 gedreht.» Erst danach folgt die Deutung: «Dort liegen vermutlich Käufer.» Diese Trennung hilft enorm, weil du später siehst, ob die Beobachtung oder die Deutung falsch war."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ergibt die Prüfung kein klares Bild, ist das auch ein Ergebnis. Die meisten Tage bieten keinen guten Trade. Lege den Chart weg und schau morgen wieder."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 104}, {"index": 7, "price": 107}, {"index": 13, "price": 103}, {"index": 19, "price": 108.2}, {"index": 27, "price": 104.6}, {"index": 34, "price": 106.3}, {"index": 41, "price": 102.2}, {"index": 49, "price": 107.6}, {"index": 56, "price": 105}, {"index": 66, "price": 106}], "seed": 1142, "noise": 1.35},
+                  "drawings": []
+                },
+                "caption": "Kein Trend, keine saubere Zone, kein Signal. Die richtige Entscheidung lautet: nichts tun."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Auch eine sorgfältige Analyse liegt oft falsch. Die Reihenfolge verbessert die Entscheidung, nicht jedes einzelne Ergebnis.",
+                  "Neue Kerzen ändern das Bild. Eine Analyse ist höchstens bis zur nächsten wichtigen Marke gültig."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Öffne eine Übung im Replay und geh die sieben Schritte schriftlich durch, bevor du die erste Kerze aufdeckst. Nach zehn Durchgängen brauchst du die Liste nicht mehr."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "437-440"}, {"book": "SALOMON", "pages": "316-321"}]
+      }
+    },
+    {
+      "id": "cycles",
+      "topic": "MARKET",
+      "title": "Zyklen",
+      "summary": "Neben dem Wohin auch das Wann",
+      "bias": null,
+      "explanation": "Manche Tiefs folgen in ähnlichem Abstand aufeinander. Der Abstand gibt dir ein Zeitfenster, in dem du auf eine Wende achtest. Liegt das Hoch spät im Zyklus, zeigt der grössere Trend nach oben.",
+      "checklist": [
+        {"id": "c1", "text": "Gemessen ist von Tief zu Tief"},
+        {"id": "c2", "text": "Mindestens vier Wiederholungen sind sichtbar"},
+        {"id": "c3", "text": "Der grössere Trend ist bestimmt"},
+        {"id": "c4", "text": "Eine Umkehr im Kurs bestätigt das Zeitfenster"}
+      ],
+      "invalidation": "Zwei erwartete Tiefs in Folge bleiben aus.",
+      "commonMistake": "Nur wegen des Datums einsteigen.",
+      "reference": "Von Tief zu Tief messen, Hoch spät: Aufwärtstrend",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 108}, {"index": 5, "price": 103}, {"index": 14, "price": 111}, {"index": 25, "price": 104}, {"index": 35, "price": 112}, {"index": 45, "price": 103.6}, {"index": 55, "price": 111}, {"index": 65, "price": 104.2}, {"index": 73, "price": 109.5}], "seed": 1051, "noise": 0.9},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 5, "price": 103}, "label": "1", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 25, "price": 104}, "label": "2", "above": false},
+          {"type": "MARK", "id": "d3", "at": {"index": 45, "price": 103.6}, "label": "3", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 65, "price": 104.2}, "label": "4", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Manche Bewegungen wiederholen sich in ähnlichem Abstand. Diese Abstände heissen Zyklen. Wer sie kennt, fragt neben dem «Wohin» auch nach dem «Wann»."
+              },
+              {"type": "TEXT", "text": "Gemessen wird immer von Tief zu Tief, denn Tiefs sind regelmässiger als Hochs."}
+            ]
+          },
+          {
+            "title": "Drei Merkmale",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Merkmal", "Bedeutung"],
+                "rows": [["Länge", "Kerzen von einem Tief zum nächsten"], ["Höhe", "Punkte vom Tief zum Hoch"], ["Lage", "wie weit das letzte Tief zurückliegt"]]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 108}, {"index": 5, "price": 103}, {"index": 14, "price": 111}, {"index": 25, "price": 104}, {"index": 35, "price": 112}, {"index": 45, "price": 103.6}, {"index": 55, "price": 111}, {"index": 65, "price": 104.2}, {"index": 73, "price": 109.5}], "seed": 1051, "noise": 0.9},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 5, "price": 103}, "label": "1", "above": false},
+                    {"type": "MARK", "id": "d2", "at": {"index": 25, "price": 104}, "label": "2", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 45, "price": 103.6}, "label": "3", "above": false},
+                    {"type": "MARK", "id": "d4", "at": {"index": 65, "price": 104.2}, "label": "4", "above": false}
+                  ]
+                },
+                "caption": "Die Tiefs folgen etwa alle 20 Kerzen aufeinander."
+              }
+            ]
+          },
+          {
+            "title": "Wie Zyklen zusammenspielen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In jedem Markt laufen mehrere Zyklen gleichzeitig, und ihre Bewegungen addieren sich. Vier Beobachtungen helfen dir:"
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Die Längen stehen oft im Verhältnis zwei zu eins, etwa 20 und 40 Tage.",
+                  "Tiefs verschiedener Zyklen fallen gern zusammen. Dann ist die Wende besonders kräftig.",
+                  "Längere Zyklen haben grössere Ausschläge.",
+                  "Der längere Zyklus bestimmt den Trend, der kürzere den Einstieg."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Verschobene Hochs",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bei einem 20-Tage-Zyklus läge das Hoch im Gleichgewicht in der Mitte, nach zehn Tagen. In Wirklichkeit verschiebt es sich, und genau das ist nützlich:"
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Kommt das Hoch spät, dauert der Anstieg länger als der Rückgang. Der grössere Trend zeigt nach oben.",
+                  "Kommt es früh, überwiegt der Rückgang. Der grössere Trend zeigt nach unten."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 103}, {"index": 4, "price": 100}, {"index": 18, "price": 114}, {"index": 24, "price": 107}, {"index": 38, "price": 122}, {"index": 44, "price": 115}, {"index": 58, "price": 131}, {"index": 64, "price": 123}, {"index": 71, "price": 129}], "seed": 1052, "noise": 1.05},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 18, "price": 114}, "label": "Hoch", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 38, "price": 122}, "label": "Hoch", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 58, "price": 131}, "label": "Hoch", "above": true}
+                  ]
+                },
+                "caption": "Die Hochs liegen spät im Zyklus. Der grössere Trend zeigt aufwärts."
+              }
+            ]
+          },
+          {
+            "title": "Bitcoin und die vier Jahre",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Etwa alle vier Jahre halbiert sich die Menge neuer Bitcoins, das sogenannte Halving. Bisher lag im Jahr danach jeweils ein wichtiges Hoch: 2013, 2017, 2021 und 2025. Ein Jahr später folgte in den ersten drei Fällen ein tiefer Boden."
+              },
+              {
+                "type": "TEXT",
+                "text": "Das klingt überzeugend, sind aber nur vier Fälle. Damit lässt sich keine Regel beweisen. Vielleicht war auch die weltweite Geldmenge der Grund, die in denselben Jahren schwankte."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nutze einen Zyklus als Fenster. Ist nach etwa 20 Kerzen ein Tief fällig und erreicht der Kurs gerade eine Unterstützung bei 104.00, achtest du auf eine Umkehrkerze. Einstieg bei 105.00, Stop-Loss bei 103.00, Ziel am letzten Hoch bei 111.00. Kommt die Umkehrkerze nicht, passiert auch nichts."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 120}, {"index": 5, "price": 114}, {"index": 15, "price": 121}, {"index": 25, "price": 113.6}, {"index": 35, "price": 120.4}, {"index": 45, "price": 113.8}, {"index": 53, "price": 119}, {"index": 65, "price": 107}, {"index": 82, "price": 98}], "seed": 1053, "noise": 1.05},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 5, "price": 114}, "label": "Tief", "above": false},
+                    {"type": "MARK", "id": "d2", "at": {"index": 25, "price": 113.6}, "label": "Tief", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 45, "price": 113.8}, "label": "Tief", "above": false},
+                    {"type": "MARK", "id": "d4", "at": {"index": 65, "price": 107}, "label": "erwartet", "above": false}
+                  ]
+                },
+                "caption": "Zweimal stimmt der Abstand, beim dritten Mal fällt der Kurs einfach weiter."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zyklen verlängern und verkürzen sich oder verschwinden ganz.",
+                  "Bei zufälligen Kursen findest du ebenfalls scheinbare Zyklen, wenn du lange genug suchst.",
+                  "Verlange mindestens vier oder fünf Wiederholungen, bevor du einen Abstand beachtest."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {"type": "TEXT", "text": "Markiere in einer Übung alle wichtigen Tiefs und zähle die Kerzen dazwischen. Wie stark schwanken die Abstände?"}
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "337-361"}]
+      }
+    },
+    {
+      "id": "seasonality",
+      "topic": "MARKET",
+      "title": "Saisonalität",
+      "summary": "Was der Kalender verrät und was nicht",
+      "bias": null,
+      "explanation": "Manche Monate waren im Durchschnitt besser als andere. Bei Bitcoin schlossen Februar und Oktober in neun von elf Jahren im Plus. Der Kalender ist ein Rückenwind und nie ein Einstieg.",
+      "checklist": [
+        {"id": "c1", "text": "Es gibt einen einleuchtenden Grund"},
+        {"id": "c2", "text": "Genügend Jahre stecken dahinter"},
+        {"id": "c3", "text": "Trend und Zone zeigen in dieselbe Richtung"},
+        {"id": "c4", "text": "Der Einstieg kommt aus dem Kurs"}
+      ],
+      "invalidation": "Der Trend zeigt gegen das Kalendermuster.",
+      "commonMistake": "Einen Durchschnitt für eine Vorhersage halten.",
+      "reference": "Kalender beeinflusst höchstens die Grösse",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 113}, {"index": 10, "price": 104.4}, {"index": 20, "price": 111}, {"index": 32, "price": 104.2}, {"index": 40, "price": 110.8}, {"index": 46, "price": 107}, {"index": 58, "price": 123}, {"index": 66, "price": 120}], "seed": 1061, "noise": 0.9},
+        "drawings": [
+          {"type": "ZONE", "id": "d1", "low": 103.4, "high": 104.8, "label": "Zone"},
+          {"type": "HORIZONTAL_LINE", "id": "d2", "price": 111.4},
+          {"type": "MARK", "id": "d3", "at": {"index": 46, "price": 107}, "label": "Oktober", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Weizen ist zur Erntezeit am billigsten, weil dann am meisten davon da ist. Heizöl wird vor dem Winter gesucht. Solche Muster im Kalender heissen Saisonalität. Auch an der Börse gibt es Monate, die im Durchschnitt besser waren als andere."
+              },
+              {"type": "TEXT", "text": "Durchschnitt ist dabei das wichtigste Wort. Kein einzelnes Jahr muss sich daran halten."}
+            ]
+          },
+          {
+            "title": "Bekannte Muster bei Aktien",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "November bis Januar galt lange als stärkstes Vierteljahr, der September als schwächster Monat.",
+                  "Das Januar-Barometer besagt: Wie der Januar, so das Jahr.",
+                  "Im vierjährigen Zyklus der US-Präsidentschaft waren Wahljahre und Vorwahljahre oft besser als die beiden Jahre danach."
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Diese Muster stammen aus alten Daten. Sobald viele davon wissen, kaufen einige früher, und das Muster verschiebt sich."
+              }
+            ]
+          },
+          {
+            "title": "Eine eigene Zählung für Bitcoin",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Aus den Tageskursen der Börse Bitstamp habe ich für die Jahre 2015 bis 2025 gezählt, wie oft jeder Monat mit Gewinn schloss:"
+              },
+              {
+                "type": "TABLE",
+                "header": ["Monat", "Gewinnmonate von 11", "Mittlerer Wert"],
+                "rows": [
+                  ["Februar", "9", "+12.2\u00a0%"],
+                  ["April", "7", "+8.1\u00a0%"],
+                  ["August", "3", "-8.5\u00a0%"],
+                  ["September", "5", "-3.2\u00a0%"],
+                  ["Oktober", "9", "+14.6\u00a0%"],
+                  ["Dezember", "5", "-3.2\u00a0%"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der mittlere Wert ist der Median: Die Hälfte der Jahre lag darüber, die Hälfte darunter. Ein einzelnes extremes Jahr verfälscht ihn kaum."
+              }
+            ]
+          },
+          {
+            "title": "Wie viel ist Zufall?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Wirfst du für jeden der zwölf Monate elfmal eine Münze, zeigt mit grosser Wahrscheinlichkeit mindestens einer davon acht oder mehr Mal Kopf. Neun von elf Gewinnmonaten sind also auffällig, aber kein Beweis."
+              },
+              {"type": "TEXT", "text": "Stell dir bei jedem Kalendermuster drei Fragen:"},
+              {
+                "type": "LIST",
+                "items": [
+                  "Gibt es einen einleuchtenden Grund, zum Beispiel die Ernte?",
+                  "Wie viele Jahre stecken dahinter?",
+                  "Hat es auch nach der Entdeckung noch funktioniert?"
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die Saison entscheidet nie über einen Einstieg. Sie kann aber die Positionsgrösse beeinflussen: Zeigen Trend, Zone und Saison in dieselbe Richtung, nimmst du deine normale Grösse. Spricht die Saison dagegen, vielleicht nur die Hälfte."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 113}, {"index": 10, "price": 104.4}, {"index": 20, "price": 111}, {"index": 32, "price": 104.2}, {"index": 40, "price": 110.8}, {"index": 46, "price": 107}, {"index": 58, "price": 123}, {"index": 66, "price": 120}], "seed": 1061, "noise": 0.9},
+                  "drawings": [
+                    {"type": "ZONE", "id": "d1", "low": 103.4, "high": 104.8, "label": "Zone"},
+                    {"type": "HORIZONTAL_LINE", "id": "d2", "price": 111.4},
+                    {"type": "MARK", "id": "d3", "at": {"index": 46, "price": 107}, "label": "Oktober", "above": false}
+                  ]
+                },
+                "caption": "Der Kurs löst sich im Oktober von einer Unterstützung. Gehandelt wird der Ausbruch, nicht der Kalender."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Im August 2017 stieg Bitcoin um mehr als die Hälfte, obwohl der August insgesamt der schwächste Monat war. Wer nur nach dem Kalender gehandelt hätte, wäre falsch gelegen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein Durchschnitt sagt nichts über das nächste Jahr.",
+                  "Monatsgrenzen sind willkürlich. Verschiebst du sie um zwei Wochen, sieht die Tabelle anders aus.",
+                  "Gebühren und Steuern fressen kleine Vorteile auf."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Blättere im Chart durch die Herbstmonate mehrerer Jahre. Notiere, in wie vielen davon der Trend schon vor dem Oktober nach oben zeigte."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "362-367"}]
+      }
+    },
+    {
+      "id": "intermarket",
+      "topic": "MARKET",
+      "title": "Märkte im Zusammenhang",
+      "summary": "Dollar, Zinsen, Rohstoffe und Aktien",
+      "bias": null,
+      "explanation": "Dasselbe Geld fliesst zwischen den Märkten hin und her. Ein starker Dollar drückt oft auf Rohstoffe, steigende Zinsen belasten Aktien. Das liefert Rücken- oder Gegenwind und keinen Einstieg.",
+      "checklist": [
+        {"id": "c1", "text": "Vier Märkte sind geprüft"},
+        {"id": "c2", "text": "Die Richtung jedes Marktes ist notiert"},
+        {"id": "c3", "text": "Der Zusammenhang gilt auch in den letzten Monaten"},
+        {"id": "c4", "text": "Der Einstieg kommt aus dem eigenen Chart"}
+      ],
+      "invalidation": "Die Märkte laufen seit Wochen gegen das übliche Muster.",
+      "commonMistake": "Wegen eines anderen Marktes sofort einsteigen.",
+      "reference": "Dollar rauf, Rohstoffe runter; Zinsen rauf, Anleihen runter",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 110}, {"index": 24, "price": 126}, {"index": 34, "price": 118}, {"index": 42, "price": 121.5}, {"index": 60, "price": 104}, {"index": 80, "price": 94}], "seed": 1071, "noise": 1.2},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 24, "price": 126}, "label": "Hoch", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Kein Markt bewegt sich allein. Zinsen, Währungen, Rohstoffe und Aktien beeinflussen sich gegenseitig, weil dasselbe Geld zwischen ihnen hin- und herfliesst. Diese Betrachtung heisst Intermarket-Analyse. Sie liefert keine Einstiege, aber den Rückenwind oder Gegenwind dazu."
+              }
+            ]
+          },
+          {
+            "title": "Die klassische Kette",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein schwacher Dollar verteuert Rohstoffe, die in Dollar gehandelt werden.",
+                  "Teurere Rohstoffe schüren die Angst vor Inflation.",
+                  "Die Zinsen steigen, und die Kurse von Anleihen fallen.",
+                  "Höhere Zinsen belasten Aktien."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TEXT",
+                "text": "In die andere Richtung gilt dasselbe: Starker Dollar, billigere Rohstoffe, tiefere Zinsen, Rückenwind für Aktien."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Wenn dieser Markt steigt", "reagiert oft", "Richtung"],
+                "rows": [
+                  ["Dollar", "Gold und Rohstoffe", "fallen"],
+                  ["Zinsen", "Anleihen", "fallen"],
+                  ["Anleihen", "Aktien", "steigen, mit Verzögerung"],
+                  ["Rohstoffe", "Anleihen", "fallen"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Wer dreht zuerst?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Anleihen drehen häufig vor den Aktien. Steigen Aktien noch, während Anleihen seit Monaten fallen, ist das eine Warnung mit langer Vorlaufzeit."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 10, "price": 110}, {"index": 24, "price": 126}, {"index": 34, "price": 118}, {"index": 42, "price": 121.5}, {"index": 60, "price": 104}, {"index": 80, "price": 94}], "seed": 1071, "noise": 1.2},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 24, "price": 126}, "label": "Hoch", "above": true}
+                  ]
+                },
+                "caption": "Anleihen: Der Kurs hat sein Hoch bereits hinter sich und fällt."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 112}, {"index": 28, "price": 108}, {"index": 44, "price": 124}, {"index": 52, "price": 119}, {"index": 66, "price": 134}, {"index": 80, "price": 118}], "seed": 1072, "noise": 1.2},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 66, "price": 134}, "label": "Hoch", "above": true}
+                  ]
+                },
+                "caption": "Aktien im gleichen Zeitraum: Das Hoch folgt erst viel später."
+              }
+            ]
+          },
+          {
+            "title": "Und Bitcoin?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bitcoin wurde lange als unabhängig bezeichnet. Seit rund 2020 bewegt er sich oft in dieselbe Richtung wie grosse Technologieaktien, vor allem in hektischen Wochen. Ein starker Dollar und steigende Zinsen waren meistens Gegenwind."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Zusammenhang schwankt allerdings stark. Es gibt Monate, in denen Bitcoin völlig eigene Wege geht, zum Beispiel nach Nachrichten über die Regulierung."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schau einmal pro Woche auf vier Charts: Dollarindex, Zinsen zehnjähriger US-Staatsanleihen, ein grosser Aktienindex und Gold. Notiere je einen Pfeil. Zeigt dein Bitcoin-Plan long und drei der vier Märkte sprechen dagegen, wählst du eine kleinere Position oder wartest."
+              },
+              {"type": "TEXT", "text": "Die Kurse dieser Märkte findest du auf vielen kostenlosen Seiten. ChartCraft zeigt nur Bitcoin."}
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach der Finanzkrise und erneut im Jahr 2022 fielen Anleihen und Aktien zeitweise gemeinsam oder stiegen gemeinsam. In einer Zeit mit fallenden Preisen, einer Deflation, dreht sich der Zusammenhang zwischen Anleihen und Aktien sogar um. Die Kette ist also ein Normalfall und kein Gesetz."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Die Verzögerung kann Wochen oder über ein Jahr dauern.",
+                  "Ein Zusammenhang der letzten drei Monate kann im nächsten verschwinden.",
+                  "Zu viele Märkte verwirren. Vier genügen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Notiere vier Wochen lang die Pfeile der vier Märkte und daneben die Richtung von Bitcoin. Prüfe danach, was zusammengepasst hat."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "401-411"}]
+      }
+    },
+    {
+      "id": "relative-strength",
+      "topic": "MARKET",
+      "title": "Relative Stärke",
+      "summary": "Läuft dieser Wert besser als der Rest?",
+      "bias": null,
+      "explanation": "Teilst du einen Kurs durch einen anderen, zeigt das Verhältnis, welcher besser läuft. Steigt die Linie, ist der erste stärker. Mit dem RSI hat das nichts zu tun.",
+      "checklist": [
+        {"id": "c1", "text": "Die beiden Werte sind vergleichbar"},
+        {"id": "c2", "text": "Die Richtung des Verhältnisses ist bestimmt"},
+        {"id": "c3", "text": "Der Gesamtmarkt steigt"},
+        {"id": "c4", "text": "Der Stop-Loss folgt dem Chart des Werts selbst"}
+      ],
+      "invalidation": "Das Verhältnis fällt unter sein letztes Tief.",
+      "commonMistake": "Den schwächsten Wert kaufen, weil er billig aussieht.",
+      "reference": "Verhältnis steigt: Der obere Wert ist stärker",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 119}, {"index": 10, "price": 111}, {"index": 18, "price": 114}, {"index": 30, "price": 105}, {"index": 38, "price": 108}, {"index": 48, "price": 100}, {"index": 56, "price": 104.4}, {"index": 64, "price": 110}, {"index": 76, "price": 118}], "seed": 1081, "noise": 0.6},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 18, "price": 114.4}, "b": {"index": 62, "price": 101.4}}
+        ],
+        "form": "LINE"
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Wert kann steigen und trotzdem schlecht sein, wenn alle anderen stärker steigen. Die relative Stärke vergleicht zwei Kurse miteinander. Sie beantwortet nicht die Frage, ob etwas steigt, sondern ob es besser läuft als der Rest."
+              },
+              {
+                "type": "TEXT",
+                "text": "Achtung, Verwechslung: Der RSI heisst ausgeschrieben «Relative Strength Index», vergleicht aber einen Kurs nur mit sich selbst."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "Teile den einen Kurs durch den anderen."},
+              {
+                "type": "TABLE",
+                "header": ["Zeitpunkt", "Ether", "Bitcoin", "Verhältnis"],
+                "rows": [["Start", "2000", "50'000", "0.0400"], ["Nach einem Monat", "2200", "60'000", "0.0367"], ["Nach zwei Monaten", "2600", "62'000", "0.0419"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Im ersten Monat stieg Ether um 10\u00a0%, Bitcoin aber um 20\u00a0%. Das Verhältnis fiel, Ether war also relativ schwach. Im zweiten Monat drehte sich das Bild. Die Zahlen sind erfunden und zeigen nur den Rechenweg."
+              }
+            ]
+          },
+          {
+            "title": "Lesen",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 119}, {"index": 10, "price": 111}, {"index": 18, "price": 114}, {"index": 30, "price": 105}, {"index": 38, "price": 108}, {"index": 48, "price": 100}, {"index": 56, "price": 104.4}, {"index": 64, "price": 110}, {"index": 76, "price": 118}], "seed": 1081, "noise": 0.6},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 18, "price": 114.4}, "b": {"index": 62, "price": 101.4}}
+                  ],
+                  "form": "LINE"
+                },
+                "caption": "Das Verhältnis zweier Kurse als Linie. Der Bruch der Trendlinie zeigt, dass der erste Wert nun stärker ist."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Steigt die Linie, läuft der obere Wert besser.",
+                  "Fällt sie, läuft der untere besser.",
+                  "Trendlinien, Zonen und Durchschnitte funktionieren auf dieser Linie wie auf jedem Chart."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Von oben nach unten",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Bestimme zuerst die Richtung des ganzen Marktes.",
+                  "Suche darin die stärksten Gruppen, zum Beispiel Technologie oder Energie.",
+                  "Suche in der stärksten Gruppe die stärksten Werte."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TEXT",
+                "text": "So kaufst du im steigenden Markt, was ohnehin gesucht ist. Im fallenden Markt meidest du, was am schwächsten ist. Viele machen das Gegenteil und kaufen den Verlierer, weil er billig aussieht."
+              }
+            ]
+          },
+          {
+            "title": "Bitcoin und die anderen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bei Kryptowährungen gibt es dafür eine bekannte Zahl, die Bitcoin-Dominanz. Sie zeigt den Anteil von Bitcoin am Wert aller Kryptowährungen. Steigt sie, fliesst das Geld eher zu Bitcoin. Fällt sie, werden kleinere Währungen mutiger gekauft, oft gegen Ende eines Anstiegs."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Du willst long gehen und hast zwei Kandidaten mit ähnlichem Chart. Nimm den, dessen Verhältnis zum Gesamtmarkt gerade eine Zone nach oben verlassen hat. Der Stop-Loss richtet sich trotzdem nach dem Chart des Werts selbst und nicht nach dem Verhältnis."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 130}, {"index": 12, "price": 120}, {"index": 20, "price": 124}, {"index": 36, "price": 110}, {"index": 44, "price": 114}, {"index": 64, "price": 98}], "seed": 1082, "noise": 1.2},
+                  "drawings": []
+                },
+                "caption": "Der Kurs fällt, obwohl der Wert relativ stark ist. Der ganze Markt fällt noch schneller."
+              },
+              {
+                "type": "TEXT",
+                "text": "Relative Stärke in einem fallenden Markt heisst nur: weniger Verlust als die anderen. Für einen Kauf reicht das nicht."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Das Verhältnis sagt nichts darüber, ob der Kurs steigt oder fällt.",
+                  "Führende Werte wechseln, meist gerade dann, wenn alle darüber reden.",
+                  "Vergleiche nur Werte mit ähnlichem Umsatz."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm zwei Werte, die du kennst, und berechne ihr Verhältnis für vier Wochen. Welcher war stärker, und hättest du das ohne Rechnen gemerkt?"
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "410-416"}]
+      }
+    },
+    {
+      "id": "market-breadth",
+      "topic": "MARKET",
+      "title": "Marktbreite",
+      "summary": "Wie viele Aktien machen mit?",
+      "bias": null,
+      "explanation": "Ein Index kann steigen, obwohl die meisten Aktien fallen. Die Advance-Decline-Linie zählt darum die gestiegenen minus die gefallenen. Bleibt sie zurück, steht der Anstieg auf wenigen Beinen.",
+      "checklist": [
+        {"id": "c1", "text": "Die Hochs von Index und Linie sind verglichen"},
+        {"id": "c2", "text": "Die Schwäche dauert schon Wochen"},
+        {"id": "c3", "text": "Der Index hat ein wichtiges Tief unterschritten"},
+        {"id": "c4", "text": "Bestehende Stop-Loss sind nachgezogen"}
+      ],
+      "invalidation": "Die Linie macht doch noch ein neues Hoch.",
+      "commonMistake": "Bei der ersten Abweichung alles verkaufen.",
+      "reference": "Index hoch, Linie tiefer: wenige tragen den Anstieg",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 120}, {"index": 30, "price": 112}, {"index": 50, "price": 126}, {"index": 66, "price": 109}], "seed": 1091, "noise": 1.2},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 20, "price": 120}, "label": "Hoch 1", "above": true},
+          {"type": "MARK", "id": "d2", "at": {"index": 50, "price": 126}, "label": "Hoch 2", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Index kann steigen, obwohl die meisten Aktien fallen. Es genügt, wenn einige sehr grosse zulegen. Die Marktbreite zählt darum, wie viele Werte mitmachen. Bildlich gesprochen: Marschieren die Soldaten noch hinter den Generälen her?"
+              }
+            ]
+          },
+          {
+            "title": "Die Advance-Decline-Linie",
+            "blocks": [
+              {"type": "TEXT", "text": "Zähle jeden Tag die gestiegenen Aktien, zieh die gefallenen ab und addiere das Ergebnis zur Summe der Vortage."},
+              {
+                "type": "TABLE",
+                "header": ["Tag", "Plus", "Minus", "Differenz", "Linie"],
+                "rows": [["1", "320", "180", "+140", "140"], ["2", "210", "290", "-80", "60"], ["3", "340", "160", "+180", "240"]]
+              },
+              {"type": "TEXT", "text": "Wie beim OBV zählt nur die Richtung der Linie, nicht ihr Wert."},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 120}, {"index": 30, "price": 112}, {"index": 50, "price": 126}, {"index": 66, "price": 109}], "seed": 1091, "noise": 1.2},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 20, "price": 120}, "label": "Hoch 1", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 50, "price": 126}, "label": "Hoch 2", "above": true}
+                  ]
+                },
+                "caption": "Der Index macht ein höheres Hoch."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 118}, {"index": 30, "price": 107}, {"index": 50, "price": 112.5}, {"index": 66, "price": 94}], "seed": 1092, "noise": 0.75},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 20, "price": 118}, "label": "Hoch 1", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 50, "price": 112.5}, "label": "Hoch 2", "above": true}
+                  ],
+                  "form": "LINE"
+                },
+                "caption": "Die Advance-Decline-Linie im gleichen Zeitraum macht ein tieferes Hoch. Immer weniger Aktien steigen mit."
+              }
+            ]
+          },
+          {
+            "title": "Weitere Messungen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Neue Hochs und neue Tiefs: Wie viele Aktien stehen auf dem höchsten Stand seit einem Jahr, wie viele auf dem tiefsten? Steigt der Index bei immer weniger neuen Hochs, ist Vorsicht angebracht.",
+                  "McClellan-Oszillator: Er bildet aus den täglichen Differenzen zwei Durchschnitte und zeigt ihren Abstand, ähnlich dem MACD.",
+                  "Arms-Index oder TRIN: Er vergleicht die Zahl der gestiegenen und gefallenen Aktien mit ihrem Volumen. Werte klar über 1 zeigen Verkaufsdruck, Werte klar darunter Kaufdruck. Er läuft also umgekehrt zum Markt."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Der Arms-Index zum Nachrechnen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "400 Aktien steigen, 200 fallen. Das Verhältnis ist 2.0. Das Volumen der gestiegenen beträgt 300 Millionen, das der gefallenen 300 Millionen, das Verhältnis ist 1.0. Der Index ergibt 2.0 geteilt durch 1.0, also 2.0. Obwohl mehr Aktien steigen, konzentriert sich das Volumen auf die Verlierer."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Marktbreite ist eine Frühwarnung und kein Auslöser. Fehlt die Breite seit Wochen, eröffnest du keine neuen Long-Positionen in Einzelwerten und ziehst Stop-Loss nach. Verkauft wird erst, wenn auch der Index sein letztes Tief unterschreitet."
+              }
+            ]
+          },
+          {
+            "title": "Und Bitcoin?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Für einen einzelnen Markt gibt es keine Breite. Bei Kryptowährungen kannst du aber zählen, wie viele der grössten 50 über ihrem 50-Tage-Durchschnitt stehen. Steigt nur Bitcoin allein, ist der Anstieg schmal."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eine schwache Breite kann lange anhalten. Vor dem Hoch der Technologieblase im Jahr 2000 lief die Linie dem Index fast zwei Jahre lang davon. Wer sofort verkaufte, verpasste den grössten Teil des Anstiegs."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Die Zahlen brauchen einen Markt mit vielen Werten.",
+                  "Börsen führen auch Fonds und Anleihen, das verfälscht die Zählung.",
+                  "Am Boden sind die Warnungen weniger zuverlässig als am Hoch."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche im Internet die Zahl der gestiegenen und gefallenen Aktien eines Index für fünf Tage und führe die Linie von Hand."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "419-435"}]
+      }
+    },
+    {
+      "id": "sentiment",
+      "topic": "MARKET",
+      "title": "Marktstimmung und Gegenmeinung",
+      "summary": "Wenn alle einer Meinung sind",
+      "bias": null,
+      "explanation": "Sind fast alle überzeugt, haben die meisten schon gekauft. Extreme Einigkeit kündigt darum oft eine Wende an. Der Zeitpunkt bleibt offen, erst der Kurs gibt das Signal.",
+      "checklist": [
+        {"id": "c1", "text": "Die Stimmung ist wirklich extrem"},
+        {"id": "c2", "text": "Mehrere Messungen zeigen dasselbe"},
+        {"id": "c3", "text": "Der Kurs hat gedreht"},
+        {"id": "c4", "text": "Der Stop-Loss liegt hinter dem Extrem"}
+      ],
+      "invalidation": "Der Kurs läuft nach dem Extrem mit neuen Hochs oder Tiefs weiter.",
+      "commonMistake": "Nur wegen der Stimmung gegen den Trend handeln.",
+      "reference": "Stimmung ist Hintergrund, der Kurs das Signal",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 14, "price": 112}, {"index": 22, "price": 108}, {"index": 44, "price": 124}, {"index": 45, "price": 124.4}, {"index": 62, "price": 108}], "seed": 1101, "noise": 1.05, "shapes": [{"index": 45, "open": 124.0, "high": 131.0, "low": 123.6, "close": 124.4}]},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 45, "price": 131}, "label": "Nachricht", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Wenn alle überzeugt sind, dass der Kurs steigt, haben die meisten schon gekauft. Wer soll dann noch kaufen? Aus dieser Überlegung entsteht die Theorie der Gegenmeinung: Extreme Einigkeit ist oft ein Zeichen für eine nahe Wende."
+              },
+              {
+                "type": "TEXT",
+                "text": "Es geht nicht darum, immer das Gegenteil der Mehrheit zu tun. Mitten in einem Trend liegt die Mehrheit richtig. Nur am Rand wird es interessant."
+              }
+            ]
+          },
+          {
+            "title": "Womit sich Stimmung messen lässt",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Messung", "Zu viel Optimismus", "Zu viel Angst"],
+                "rows": [
+                  ["Umfragen unter Beratern", "über 55\u00a0% rechnen mit steigenden Kursen", "unter 35\u00a0%"],
+                  ["Put/Call-Verhältnis", "sehr tief", "sehr hoch"],
+                  ["Finanzierung bei Bitcoin", "deutlich positiv", "negativ"],
+                  ["Angst-und-Gier-Index", "über 80", "unter 20"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Mit einem Put wettet man auf fallende, mit einem Call auf steigende Kurse. Werden viel mehr Puts als sonst gekauft, herrscht Angst."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Finanzierungssatz ist eine Zahlung zwischen Käufern und Verkäufern von Bitcoin-Terminkontrakten ohne Ablaufdatum. Ist er hoch, zahlen die vielen Käufer mit Hebel drauf, um dabei zu bleiben."
+              }
+            ]
+          },
+          {
+            "title": "Wer steht auf welcher Seite?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "An den US-Terminmärkten wird wöchentlich veröffentlicht, wie verschiedene Gruppen positioniert sind. Der Bericht heisst «Commitments of Traders»."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Absicherer sind Firmen, die das Gut wirklich brauchen oder herstellen. Sie gelten als gut informiert.",
+                  "Grosse Spekulanten folgen meist dem Trend.",
+                  "Kleine Spekulanten liegen an Wendepunkten häufig falsch."
+                ]
+              },
+              {"type": "TEXT", "text": "Interessant wird es, wenn Absicherer und kleine Spekulanten extrem gegensätzlich stehen."}
+            ]
+          },
+          {
+            "title": "Nachrichten als Test",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Achte darauf, wie der Kurs auf Nachrichten reagiert. Fällt er trotz guter Meldungen, sind die Käufer erschöpft. Steigt er trotz schlechter, sind alle Verkäufer draussen. Diese Reaktion ist oft aussagekräftiger als jede Umfrage."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 14, "price": 112}, {"index": 22, "price": 108}, {"index": 44, "price": 124}, {"index": 45, "price": 124.4}, {"index": 62, "price": 108}], "seed": 1101, "noise": 1.05, "shapes": [{"index": 45, "open": 124.0, "high": 131.0, "low": 123.6, "close": 124.4}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 45, "price": 131}, "label": "Nachricht", "above": true}
+                  ]
+                },
+                "caption": "Der Kurs macht nach einer guten Nachricht ein neues Hoch und schliesst schwach. Die Käufer sind erschöpft."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Stelle fest, ob die Stimmung extrem ist.",
+                  "Warte, bis der Kurs dreht, zum Beispiel unter dem letzten Tief schliesst.",
+                  "Handle dann in die neue Richtung, mit Stop-Loss hinter dem Extrem."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Die Reihenfolge ist wichtig. Die Stimmung liefert den Hintergrund, der Kurs das Signal."}
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 118}, {"index": 28, "price": 112}, {"index": 44, "price": 130}, {"index": 52, "price": 124}, {"index": 80, "price": 160}], "seed": 1102, "noise": 1.35},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 44, "price": 130}, "label": "Euphorie", "above": true}
+                  ]
+                },
+                "caption": "Die Stimmung ist schon hier euphorisch, der Kurs steigt noch lange weiter."
+              },
+              {"type": "TEXT", "text": "Euphorie kann Monate dauern. Wer allein deswegen short geht, wird mehrmals ausgestoppt."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Umfragen zeigen, was Leute sagen, und nicht, was sie tun.",
+                  "Ein extremer Wert von gestern kann morgen noch extremer sein.",
+                  "Auch deine eigene Stimmung ist ein Teil davon. Bist du dir völlig sicher, ist das ein Grund zur Vorsicht."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schreibe einen Monat lang jeden Tag eine Zahl von 1 bis 10 auf, wie zuversichtlich du bist. Vergleiche sie danach mit dem Kurs."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "182-186, 257-262"}]
       }
     }
   ]
