@@ -225,6 +225,8 @@ class TradeViewModel(
         _state.update { it.copy(isBackupDue = false) }
     }
 
+    fun setFullscreen(value: Boolean) = _state.update { it.copy(isFullscreen = value) }
+
     fun selectRange(range: ChartRange) {
         if (range == _state.value.live.range) return
         updateLive { it.copy(range = range, series = LoadState.Loading) }

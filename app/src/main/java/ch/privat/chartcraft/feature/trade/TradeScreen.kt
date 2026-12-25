@@ -174,6 +174,7 @@ class TradeActions(
     val onOpenAccount: () -> Unit,
     val onOpenJournal: (positionId: String) -> Unit,
     val onOpenSettings: () -> Unit,
+    val onFullscreen: (Boolean) -> Unit,
 )
 
 @Composable
@@ -232,6 +233,7 @@ fun TradeRoot(
             onOpenAccount = onOpenAccount,
             onOpenJournal = onOpenJournal,
             onOpenSettings = onOpenSettings,
+            onFullscreen = viewModel::setFullscreen,
         )
     }
     BackHandler(enabled = state.isSheetOpen) { viewModel.closeSheet() }
@@ -247,22 +249,36 @@ fun TradeScreen(state: TradeUiState, actions: TradeActions) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight && maxWidth >= SideBySideWidth) {
             Row {
-                ChartArea(
-                    state,
-                    actions,
+                Box(
                     Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                )
-                Column(Modifier.width(SidePanelWidth)) {
-                    if (state.isSheetOpen) {
-                        SheetArea(state, actions, Modifier.fillMaxHeight())
-                    } else {
-                        Column(Modifier.verticalScroll(rememberScrollState())) {
-                            Header(state, actions)
-                            Toolbar(state, actions)
-                            Messages(state, actions)
-                            Controls(state, actions)
+                ) {
+                    ChartArea(state, actions, Modifier.fillMaxSize())
+                    if (state.series != null && !state.isSheetOpen) {
+                        // Liegt die Zeichenleiste unten, rückt der Knopf darüber.
+                        val bar = if (state.bar.isShown && !state.bar.isOnTop) Sizes.touchTarget + Spacing.l else 0.dp
+                        FullscreenButton(
+                            isFullscreen = state.isFullscreen,
+                            onChange = actions.onFullscreen,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(bottom = bar),
+                        )
+                    }
+                }
+                // Ein Auftragsblatt braucht immer seinen Platz.
+                if (!state.isFullscreen || state.isSheetOpen) {
+                    Column(Modifier.width(SidePanelWidth)) {
+                        if (state.isSheetOpen) {
+                            SheetArea(state, actions, Modifier.fillMaxHeight())
+                        } else {
+                            Column(Modifier.verticalScroll(rememberScrollState())) {
+                                Header(state, actions)
+                                Toolbar(state, actions)
+                                Messages(state, actions)
+                                Controls(state, actions)
+                            }
                         }
                     }
                 }
@@ -291,6 +307,20 @@ fun TradeScreen(state: TradeUiState, actions: TradeActions) {
                 }
             }
         }
+    }
+}
+
+/** Liegt in der Ecke zwischen Zeitachse und Preisspalte, wo nichts gezeichnet wird. */
+@Composable
+private fun FullscreenButton(isFullscreen: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier) {
+    // Die Zurück-Taste beendet zuerst das Vollbild.
+    BackHandler(enabled = isFullscreen) { onChange(false) }
+    IconButton(onClick = { onChange(!isFullscreen) }, modifier) {
+        Icon(
+            painter = painterResource(if (isFullscreen) R.drawable.ic_shrink else R.drawable.ic_expand),
+            contentDescription = stringResource(if (isFullscreen) R.string.fullscreen_off else R.string.fullscreen),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

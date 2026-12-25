@@ -1,10 +1,13 @@
 package ch.privat.chartcraft.ui.navigation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
@@ -15,6 +18,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +35,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,6 +57,7 @@ import ch.privat.chartcraft.feature.book.ChapterRoot
 import ch.privat.chartcraft.feature.book.ContentsRoot
 import ch.privat.chartcraft.feature.book.PdfRoot
 import ch.privat.chartcraft.feature.book.ReferenceRoot
+import ch.privat.chartcraft.feature.settings.SettingsPage
 import ch.privat.chartcraft.feature.settings.SettingsRoot
 import ch.privat.chartcraft.feature.simulator.SimulatorRoot
 import ch.privat.chartcraft.feature.simulator.SimulatorUiState
@@ -78,10 +86,13 @@ fun ChartCraftApp(
     LaunchedEffect(navigator.currentTab, navigator.currentRoute) { settings.place = navigator.savedPlace() }
     val simulator by simulatorViewModel.state.collectAsStateWithLifecycle()
     val trade by tradeViewModel.state.collectAsStateWithLifecycle()
+    // Im Querformat fehlt es an Höhe, darum steht die Navigation dort links.
+    val window = LocalWindowInfo.current.containerSize
+    val isWide = window.width > window.height
     // In der laufenden Übung und beim Auftragsblatt stört die Leiste und kostet Platz.
     val hidesBar = when (navigator.currentRoute) {
         SimulatorRoute -> (simulator as? LoadState.Ready)?.data is SimulatorUiState.Running
-        ChartRoute -> trade.isSheetOpen
+        ChartRoute -> trade.isSheetOpen || isWide && trade.isFullscreen
         else -> false
     }
 
@@ -161,21 +172,27 @@ fun ChartCraftApp(
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            if (!hidesBar) AppNavigationBar(navigator.currentTab, navigator::selectTab)
+            if (!hidesBar && !isWide) AppNavigationBar(navigator.currentTab, navigator::selectTab)
         },
     ) { innerPadding ->
-        NavDisplay(
-            entries = navigator.visibleEntries(entryProvider),
-            onBack = navigator::goBack,
-            modifier = Modifier
+        Row(
+            Modifier
                 .padding(innerPadding)
-                // Die Kanten der Seite liegen ausserhalb und sollen im Querformat nicht neben dem Chart stehen.
-                .clipToBounds()
                 .consumeWindowInsets(innerPadding),
-            transitionSpec = { if (navigator.hasSwitchedTab) switchTab() else openPage() },
-            popTransitionSpec = { if (navigator.hasSwitchedTab) switchTab() else closePage() },
-            predictivePopTransitionSpec = { edge -> dragPageAway(toRight = edge != NavigationEvent.EDGE_RIGHT) },
-        )
+        ) {
+            if (!hidesBar && isWide) AppNavigationRail(navigator.currentTab, navigator::selectTab)
+            NavDisplay(
+                entries = navigator.visibleEntries(entryProvider),
+                onBack = navigator::goBack,
+                // Die Kanten der Seite liegen ausserhalb und sollen im Querformat nicht neben dem Chart stehen.
+                modifier = Modifier
+                    .weight(1f)
+                    .clipToBounds(),
+                transitionSpec = { if (navigator.hasSwitchedTab) switchTab() else openPage() },
+                popTransitionSpec = { if (navigator.hasSwitchedTab) switchTab() else closePage() },
+                predictivePopTransitionSpec = { edge -> dragPageAway(toRight = edge != NavigationEvent.EDGE_RIGHT) },
+            )
+        }
     }
 }
 
@@ -220,6 +237,37 @@ private fun pageBackground() = NavEntryDecorator<NavKey> { entry ->
     ) { entry.Content() }
 }
 
+@Composable
+private fun AppNavigationRail(currentTab: AppTab, onSelect: (AppTab) -> Unit) {
+    val colors = NavigationRailItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = Color.Transparent,
+    )
+    NavigationRail(
+        containerColor = MaterialTheme.colorScheme.surface,
+        // Die Ränder des Systems sind aussen schon abgezogen.
+        windowInsets = WindowInsets(0),
+    ) {
+        Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly) {
+            AppTab.entries.forEach { tab ->
+                NavigationRailItem(
+                    selected = tab == currentTab,
+                    onClick = { onSelect(tab) },
+                    colors = colors,
+                    icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
+                    label = { TabLabel(tab) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabLabel(tab: AppTab) = LimitedFontScale {
+    Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
 /** Die Leiste reicht bis zum Bildschirmrand, darum kommt der Platz für die Systemgesten dazu. */
 @Composable
 private fun navigationBarHeight(): Dp =
@@ -246,11 +294,7 @@ private fun AppNavigationBar(currentTab: AppTab, onSelect: (AppTab) -> Unit) {
                     onClick = { onSelect(tab) },
                     colors = colors,
                     icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
-                    label = {
-                        LimitedFontScale {
-                            Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    },
+                    label = { TabLabel(tab) },
                 )
             }
         }

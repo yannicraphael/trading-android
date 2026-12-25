@@ -38,6 +38,8 @@
     <string name="range_week_long">7 Tage</string>
     <string name="range_month_long">30 Tage</string>
     <string name="range_year_long">1 Jahr</string>
+    <string name="fullscreen">Vollbild</string>
+    <string name="fullscreen_off">Vollbild beenden</string>
     <string name="grid">Gitter</string>
     <string name="loupe">Lupe beim Finger</string>
     <string name="magnet_note">Der Magnet zieht einen Punkt auf Hoch, Tief, Eröffnung oder Schluss einer Kerze. Schwach wirkt er nur in der Nähe, stark immer.</string>
@@ -57,7 +59,7 @@
     <string name="source_name_bitpanda">Bitpanda</string>
     <string name="source_name_coingecko">CoinGecko</string>
     <string name="books_connected">%1$d von %2$d</string>
-    <string name="backup_due">Deine Trades liegen nur auf diesem Handy, und die letzte Sicherung ist mehr als 30 Tage her.</string>
+    <string name="backup_due">Deine Trades liegen nur auf diesem Handy und sind seit mehr als 30 Tagen nicht gesichert.</string>
     <string name="backup_none">Noch keine</string>
     <string name="key_remove_title">Schlüssel entfernen?</string>
     <string name="key_remove_text">Die Kurse kommen dann wieder von CoinGecko, und live gibt es keinen Hebel mehr. Für Bitpanda musst du den Schlüssel neu eingeben.</string>

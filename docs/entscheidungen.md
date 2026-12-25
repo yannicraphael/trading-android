@@ -246,3 +246,10 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Kerzenfarben Blau und Orange als zweite Wahl:** Sie lassen sich auch bei einer Rot-Grün-Schwäche unterscheiden und gelten in der ganzen App. Die Kapiteltexte schreiben weiterhin von Grün und Rot, das steht bei der Auswahl.
 - **Der Bildschirm bleibt nur im Replay-Chart an:** Beim Lesen und im Live-Chart gilt die Einstellung des Handys.
 - **«Schlüssel entfernen» fragt nach,** weil der Schlüssel danach neu eingegeben werden muss.
+
+## 2026-12-25: PDF, Sicherung und Querformat
+
+- **Im eigenen PDF blättert Wischen, ein Doppeltipp vergrössert:** So wie in anderen Lese-Apps. Die Korrektur der Seitenzahl steht im Menü, weil man sie pro Buch nur einmal braucht.
+- **Ohne verbundenes Buch führt ein Link vom Kapitel zur Auswahl der PDF-Dateien.**
+- **Die App erinnert in der Übersicht nach 30 Tagen an die Sicherung:** Nur wenn es Trades gibt. Mit dem Kreuz ist wieder 30 Tage Ruhe. Automatisch sichert die App nie, der Speicherort bleibt deine Wahl.
+- **Im Querformat steht die Navigation links, dazu gibt es ein Vollbild für den Chart:** Die Leiste unten nahm rund ein Viertel der Höhe.
