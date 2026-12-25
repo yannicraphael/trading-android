@@ -26,8 +26,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.content.QuizQuestion
+import ch.privat.chartcraft.domain.pointAndFigure
 import ch.privat.chartcraft.ui.chart.CandleChart
 import ch.privat.chartcraft.ui.chart.ChartData
+import ch.privat.chartcraft.ui.chart.FigureChart
 import ch.privat.chartcraft.ui.chart.chartDescription
 import ch.privat.chartcraft.ui.chart.rememberChartViewport
 import ch.privat.chartcraft.ui.components.NumberText
@@ -36,6 +38,7 @@ import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
+import kotlin.random.Random
 
 private val QuizChartHeight = 260.dp
 
@@ -82,6 +85,9 @@ internal fun ChapterQuiz(questions: List<QuizQuestion>) {
     }
 }
 
+/** Nötige Gegenbewegung in Kästchen für eine neue Säule. */
+private const val FIGURE_REVERSAL = 3
+
 /** Vor der Antwort fehlen die Kerzen und Zeichnungen, welche die Lösung verraten. */
 internal fun QuizQuestion.chartData(answered: Boolean): ChartData {
     val candles = chart.candles()
@@ -93,20 +99,26 @@ internal fun QuizQuestion.chartData(answered: Boolean): ChartData {
 }
 
 /** Die richtige Antwort steht in den Daten oft zuerst. Die Reihenfolge bleibt pro Frage immer gleich. */
-internal fun QuizQuestion.shuffledChoices() = choices.sortedBy { "$id${it.id}".hashCode() }
+internal fun QuizQuestion.shuffledChoices() = choices.shuffled(Random(id.hashCode()))
 
 @Composable
 private fun QuestionChart(question: QuizQuestion, answered: Boolean) {
     val data = remember(question, answered) { question.chartData(answered) }
+    val modifier = Modifier
+        .fillMaxWidth()
+        .height(QuizChartHeight)
+    question.chart.box?.let { box ->
+        val columns = remember(data) { pointAndFigure(data.candles.map { it.close }, box, FIGURE_REVERSAL) }
+        FigureChart(columns, box, data.drawings, modifier)
+        return
+    }
     var viewport by rememberChartViewport(data.candles.size, key = question.id)
     CandleChart(
         data = data,
         viewport = viewport,
         onViewportChange = { viewport = it },
         description = listOfNotNull(chartDescription(data), question.spoken).joinToString(" "),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(QuizChartHeight),
+        modifier = modifier,
     )
 }
 

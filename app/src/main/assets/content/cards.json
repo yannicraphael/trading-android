@@ -490,6 +490,171 @@
       }
     },
     {
+      "id": "point-and-figure",
+      "topic": "BASICS",
+      "title": "Point-&-Figure-Chart",
+      "summary": "Nur Bewegung zählt, die Zeit fällt weg",
+      "bias": null,
+      "explanation": "X steht für steigende, O für fallende Kurse. Eine neue Säule beginnt erst, wenn der Kurs um drei Kästchen dreht. Übersteigt eine X-Säule die vorige, ist das ein Kaufsignal.",
+      "checklist": [
+        {"id": "c1", "text": "Die Kästchengrösse passt zum Kurs"},
+        {"id": "c2", "text": "Die Umkehr beträgt drei Kästchen"},
+        {"id": "c3", "text": "Die letzte Säule übersteigt die vorige gleiche Säule"},
+        {"id": "c4", "text": "Das Gegensignal bestimmt den Stop-Loss"}
+      ],
+      "invalidation": "Es entsteht das Gegensignal: Eine O-Säule fällt unter die vorige.",
+      "commonMistake": "Säulen für Tage halten. Eine Säule kann Wochen dauern.",
+      "reference": "Ziel: Säulen mal Kästchen mal drei",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 7, "price": 108}, {"index": 14, "price": 102}, {"index": 22, "price": 109}, {"index": 29, "price": 103}, {"index": 37, "price": 109}, {"index": 43, "price": 105}, {"index": 58, "price": 121}, {"index": 64, "price": 117}], "seed": 951, "noise": 1.2},
+        "drawings": [],
+        "form": "POINT_FIGURE",
+        "box": 1.0,
+        "reversal": 3
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Point-&-Figure-Chart kennt keine Zeit. Er zeichnet nur, wenn sich der Kurs um einen festen Betrag bewegt. Passiert tagelang nichts, kommt auch nichts dazu. Dadurch verschwindet das Rauschen, und Unterstützungen, Widerstände und Ausbrüche treten klar hervor."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Methode ist älter als der Kerzenchart im Westen. Händler auf dem Börsenparkett führten sie mit Bleistift und kariertem Papier."
+              }
+            ]
+          },
+          {
+            "title": "So entsteht er",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Lege fest, wie viele Punkte ein Kästchen wert ist, zum Beispiel 1.00.",
+                  "Steigt der Kurs, kommt pro Kästchen ein X dazu. Die X stehen übereinander in derselben Säule.",
+                  "Fällt er, kommen O nach unten dazu, in einer eigenen Säule.",
+                  "Eine neue Säule beginnt erst, wenn der Kurs um drei Kästchen dreht. Kleinere Gegenbewegungen werden ignoriert."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "X- und O-Säulen wechseln sich also immer ab."},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 103}, {"index": 7, "price": 108}, {"index": 14, "price": 102}, {"index": 22, "price": 109}, {"index": 29, "price": 103}, {"index": 37, "price": 109}, {"index": 43, "price": 105}, {"index": 58, "price": 121}, {"index": 64, "price": 117}], "seed": 951, "noise": 1.2},
+                  "drawings": []
+                },
+                "caption": "Dieselben Kurse als Kerzenchart. Kleine Schwankungen lenken ab."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 103}, {"index": 7, "price": 108}, {"index": 14, "price": 102}, {"index": 22, "price": 109}, {"index": 29, "price": 103}, {"index": 37, "price": 109}, {"index": 43, "price": 105}, {"index": 58, "price": 121}, {"index": 64, "price": 117}], "seed": 951, "noise": 1.2},
+                  "drawings": [],
+                  "form": "POINT_FIGURE",
+                  "box": 1.0,
+                  "reversal": 3
+                },
+                "caption": "Dieselben Kurse als Point & Figure mit Kästchen zu 1.00 und Umkehr nach drei Kästchen."
+              }
+            ]
+          },
+          {
+            "title": "Kaufen und verkaufen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Das Grundsignal ist denkbar einfach. Übersteigt eine X-Säule das Hoch der vorigen X-Säule, entsteht ein Kaufsignal. Fällt eine O-Säule unter das Tief der vorigen O-Säule, ist es ein Verkaufssignal."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Muster", "Merkmal", "Aussage"],
+                "rows": [
+                  ["Einfaches Kaufsignal", "X übersteigt die letzte X-Säule", "erster Hinweis"],
+                  ["Dreifachtop", "X übersteigt zwei gleich hohe X-Säulen", "stärkeres Signal"],
+                  ["Steigende Böden", "auch die O-Säulen enden höher", "Käufer rücken nach"],
+                  ["Dreieck", "Säulen werden immer kürzer", "Ausbruch steht bevor"]
+                ]
+              },
+              {"type": "TEXT", "text": "Je mehr Säulen vor dem Ausbruch auf gleicher Höhe enden, desto wichtiger ist er."}
+            ]
+          },
+          {
+            "title": "Ziele zählen",
+            "blocks": [
+              {"type": "TEXT", "text": "Auch ohne Zeitachse lassen sich Ziele messen. Bei der waagrechten Zählung nimmst du die Breite der Bodenbildung:"},
+              {
+                "type": "LIST",
+                "items": [
+                  "Zähle die Säulen der Seitwärtsphase, zum Beispiel 6.",
+                  "Multipliziere sie mit dem Wert eines Kästchens und mit der Umkehr: 6 mal 1.00 mal 3 ergibt 18.00.",
+                  "Addiere das Ergebnis zum tiefsten Punkt der Phase. Bei einem Tief von 100.00 liegt das Ziel bei 118.00."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TEXT",
+                "text": "Dahinter steht dieselbe Erfahrung wie bei anderen Formationen: Je breiter der Boden, desto grösser die mögliche Bewegung."
+              }
+            ]
+          },
+          {
+            "title": "Die richtige Kästchengrösse",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Kleine Kästchen zeigen viele Einzelheiten, grosse nur die wichtigen Bewegungen. Ein guter Anfang ist etwa 1\u00a0% des Kurses. Bei Bitcoin zu 60'000 Dollar wären das 600 Dollar pro Kästchen. Für den langfristigen Blick verdoppelst du den Wert."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zwei X-Säulen enden bei 110.00, die letzte O-Säule bei 105.00. Der Kurs erreicht 111.00, das Kaufsignal ist da. Der Stop-Loss liegt dort, wo das Gegensignal entstünde, also ein Kästchen unter der letzten O-Säule bei 104.00. Einstieg und Ausstieg stehen damit im Voraus fest."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Auch hier gibt es Fehlausbrüche. Übersteigt der Kurs die alten Säulen nur um ein Kästchen und dreht dann um drei, sitzen die Käufer in der Falle. Viele warten darum auf ein zweites Kästchen oder handeln nur Signale in Richtung des grossen Trends."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Kurslücken, Volumen und Dauer sind nicht sichtbar.",
+                  "Das Ergebnis hängt von der Kästchengrösse ab. Zwei Leute können beim selben Markt verschiedene Signale sehen.",
+                  "Kerzenformationen lassen sich damit nicht erkennen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne aus 30 Schlusskursen selbst einen Point-&-Figure-Chart auf kariertes Papier. Danach liest du jeden fertigen Chart dieser Art mit anderen Augen."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "263-292"}, {"book": "SALOMON", "pages": "49"}]
+      }
+    },
+    {
       "id": "dow-theory",
       "topic": "BASICS",
       "title": "Dow-Theorie",
@@ -5056,6 +5221,153 @@
       }
     },
     {
+      "id": "on-balance-volume",
+      "topic": "TREND_VOLUME",
+      "title": "On-Balance-Volume und Open Interest",
+      "summary": "Aus vielen Volumenbalken wird eine Linie",
+      "bias": null,
+      "explanation": "Das OBV zählt das Volumen steigender Kerzen dazu und das fallender Kerzen ab. Steigt die Linie mit dem Kurs, ist der Trend gesund. Läuft sie dem Kurs voraus oder bleibt sie zurück, ist das ein Hinweis.",
+      "checklist": [
+        {"id": "c1", "text": "Nur die Richtung der Linie zählt"},
+        {"id": "c2", "text": "Hochs und Tiefs sind mit dem Kurs verglichen"},
+        {"id": "c3", "text": "Einzelne Tage mit Rekordvolumen sind berücksichtigt"},
+        {"id": "c4", "text": "Der Kurs hat das Signal bestätigt"}
+      ],
+      "invalidation": "Der Kurs läuft weiter gegen die Richtung des OBV.",
+      "commonMistake": "Den genauen Wert des OBV deuten.",
+      "reference": "Volumen geht dem Kurs oft voraus",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 106}, {"index": 6, "price": 109}, {"index": 13, "price": 102}, {"index": 21, "price": 108.6}, {"index": 28, "price": 102.4}, {"index": 36, "price": 109}, {"index": 43, "price": 104}, {"index": 50, "price": 109}, {"index": 62, "price": 123}], "seed": 913, "noise": 0.9, "volumes": [{"from": 14, "to": 21, "factor": 2.6}, {"from": 29, "to": 36, "factor": 2.6}, {"from": 44, "to": 60, "factor": 2.4}]},
+        "drawings": [
+          {"type": "HORIZONTAL_LINE", "id": "d1", "price": 109.6}
+        ],
+        "indicators": ["ON_BALANCE_VOLUME"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Volumenbalken springen stark, ein Muster ist darin schwer zu erkennen. Joseph Granville hatte 1963 eine einfache Idee: Zähle das Volumen steigender Kerzen dazu und das Volumen fallender Kerzen ab. Aus vielen Balken wird eine einzige Linie, das On-Balance-Volume, kurz OBV."
+              },
+              {"type": "TEXT", "text": "Die Linie zeigt, ob mehr Volumen auf der Käufer- oder auf der Verkäuferseite liegt."}
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Kerze", "Schluss", "Volumen", "OBV"],
+                "rows": [["1", "100.00", "500", "0"], ["2", "101.00", "700", "+700"], ["3", "100.50", "300", "+400"], ["4", "102.00", "900", "+1300"]]
+              },
+              {"type": "TEXT", "text": "Der genaue Wert ist unwichtig, denn er hängt davon ab, wo du zu zählen beginnst. Nur die Richtung zählt."}
+            ]
+          },
+          {
+            "title": "Lesen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Kurs und OBV steigen zusammen: Der Trend ist gesund.",
+                  "Der Kurs steigt, das OBV nicht: Der Anstieg wird von wenig Volumen getragen und ist gefährdet.",
+                  "Der Kurs läuft seitwärts, das OBV steigt bereits: Grosse Käufer sammeln vielleicht unauffällig. Ein Ausbruch nach oben wird wahrscheinlicher.",
+                  "Zeichne auch im OBV Trendlinien. Brechen sie vor dem Kurs, ist das ein früher Hinweis."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 106}, {"index": 6, "price": 109}, {"index": 13, "price": 102}, {"index": 21, "price": 108.6}, {"index": 28, "price": 102.4}, {"index": 36, "price": 109}, {"index": 43, "price": 104}, {"index": 50, "price": 109}, {"index": 62, "price": 123}], "seed": 913, "noise": 0.9, "volumes": [{"from": 14, "to": 21, "factor": 2.6}, {"from": 29, "to": 36, "factor": 2.6}, {"from": 44, "to": 60, "factor": 2.4}]},
+                  "drawings": [
+                    {"type": "HORIZONTAL_LINE", "id": "d1", "price": 109.6}
+                  ],
+                  "indicators": ["ON_BALANCE_VOLUME"]
+                },
+                "caption": "Der Kurs pendelt, die Linie darunter steigt schon. Später folgt der Ausbruch nach oben."
+              }
+            ]
+          },
+          {
+            "title": "Volumen und offene Positionen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "An den Terminmärkten gibt es eine zweite Zahl, das Open Interest. Es zählt alle Verträge, die noch nicht geschlossen sind. Steigt es, fliesst neues Geld in den Markt. Fällt es, werden Positionen aufgelöst."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Kurs", "Volumen und Open Interest", "Deutung"],
+                "rows": [
+                  ["steigt", "steigen", "neue Käufer, starker Trend"],
+                  ["steigt", "fallen", "Leerverkäufer steigen aus, schwächer"],
+                  ["fällt", "steigen", "neue Verkäufer, starker Rückgang"],
+                  ["fällt", "fallen", "Käufer geben auf, der Druck lässt nach"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Für Bitcoin findest du das Open Interest der Terminbörsen auf vielen Datenseiten. In ChartCraft ist es nicht enthalten."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nutze das OBV als Bestätigung. Der Kurs steht unter einem Widerstand bei 110.00, das OBV hat sein altes Hoch bereits überschritten. Schliesst der Kurs über 110.00, kaufst du mit Stop-Loss unter dem letzten Tief. Ohne die Bestätigung nimmst du eine kleinere Position oder lässt den Trade aus."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 118}, {"index": 26, "price": 108}, {"index": 40, "price": 119.6}, {"index": 56, "price": 101}], "seed": 914, "noise": 0.9, "volumes": [{"from": 0, "to": 16, "factor": 2.4}, {"from": 17, "to": 26, "factor": 2.0}, {"from": 27, "to": 40, "factor": 0.7}, {"from": 41, "to": 56, "factor": 2}]},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 16, "price": 118}, "label": "118.00", "above": true},
+                    {"type": "MARK", "id": "d2", "at": {"index": 40, "price": 119.6}, "label": "neues Hoch", "above": true}
+                  ],
+                  "indicators": ["ON_BALANCE_VOLUME"]
+                },
+                "caption": "Der Kurs macht ein neues Hoch, das OBV nicht. Der Ausbruch scheitert."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Die ganze Kerze zählt entweder als Kauf oder als Verkauf. Ein Schluss knapp über dem Vortag genügt für das volle Volumen. Andere Formeln gewichten deshalb, wo der Schluss in der Spanne liegt.",
+                  "Ein einziger Tag mit Rekordvolumen kann die Linie auf Monate verschieben.",
+                  "Bitcoin wird auf vielen Börsen gehandelt. Das Volumen einer einzelnen zeigt nur einen Ausschnitt."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Blende OBV ein und suche eine Seitwärtsphase. Lege dich anhand der Linie auf eine Richtung fest, bevor du weitere Kerzen aufdeckst."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "165-186"}, {"book": "SALOMON", "pages": "48-49"}]
+      }
+    },
+    {
       "id": "reversal-day",
       "topic": "TREND_VOLUME",
       "title": "Umkehrtag und Ausverkauf",
@@ -5338,6 +5650,173 @@
       }
     },
     {
+      "id": "ma-variants",
+      "topic": "INDICATORS",
+      "title": "Durchschnitte: Bänder und Varianten",
+      "summary": "Prozentbänder, drei Linien und adaptive Durchschnitte",
+      "bias": null,
+      "explanation": "Bänder um einen Durchschnitt zeigen, ob eine Bewegung übertrieben ist. Drei Linien statt zwei schaffen einen neutralen Zustand. Ein adaptiver Durchschnitt passt sein Tempo selbst an. Alle Varianten rechnen mit denselben Kursen.",
+      "checklist": [
+        {"id": "c1", "text": "Der Abstand der Bänder passt zum Markt"},
+        {"id": "c2", "text": "Die Linien sind geordnet und nicht verknotet"},
+        {"id": "c3", "text": "Eine Berührung des Bands ist mit dem Trend verglichen"},
+        {"id": "c4", "text": "Die Länge bleibt auch nach einem Verlust gleich"}
+      ],
+      "invalidation": "Der Kurs schliesst mehrmals auf der anderen Seite des Durchschnitts.",
+      "commonMistake": "Die Länge so lange ändern, bis sie perfekt zur Vergangenheit passt.",
+      "reference": "Geordnete Linien heissen Trend, verknotete heissen Warten",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 96}, {"index": 44, "price": 132}, {"index": 56, "price": 128}, {"index": 64, "price": 133}, {"index": 72, "price": 128}, {"index": 80, "price": 132.5}, {"index": 90, "price": 129}], "seed": 902, "noise": 1.2},
+        "drawings": [],
+        "indicators": ["SMA_10", "SMA_20", "SMA_50"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein einzelner Durchschnitt reagiert immer gleich schnell. Der Markt tut das nicht: Mal läuft er ruhig, mal springt er. Darum gibt es Varianten. Sie legen Bänder um den Durchschnitt, passen seine Länge an oder schicken mehrere Linien gleichzeitig ins Rennen."
+              },
+              {"type": "TEXT", "text": "Keine davon ist grundsätzlich besser. Es lohnt sich aber zu wissen, welches Problem jede Variante löst."}
+            ]
+          },
+          {
+            "title": "Bänder in Prozent",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne über und unter dem Durchschnitt je eine Linie in festem Abstand, zum Beispiel 3\u00a0%. Entfernt sich der Kurs bis zum Band, ist er kurzfristig überdehnt. Oft läuft er danach zum Durchschnitt zurück."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Wert", "Rechnung", "Ergebnis"],
+                "rows": [["Durchschnitt über 20 Kerzen", "", "120.00"], ["Oberes Band", "120.00 mal 1.03", "123.60"], ["Unteres Band", "120.00 mal 0.97", "116.40"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der passende Abstand hängt vom Markt ab. Bitcoin schwankt viel stärker als ein breiter Aktienindex und braucht darum weitere Bänder. Wähle den Abstand so, dass in der Vergangenheit die meisten Kerzen innerhalb der Bänder lagen."
+              }
+            ]
+          },
+          {
+            "title": "Bänder, die mitatmen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein fester Abstand ist in ruhigen Zeiten zu weit und in hektischen zu eng. Darum richten viele Bänder ihre Breite nach der Schwankung:"
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Bollinger-Bänder nehmen die Standardabweichung der Schlusskurse.",
+                  "Keltner-Kanäle nehmen die mittlere Spanne einer Kerze, die sogenannte ATR, rund um einen exponentiellen Durchschnitt.",
+                  "Starc-Bänder rechnen ähnlich, verwenden aber einen sehr kurzen Durchschnitt."
+                ]
+              },
+              {"type": "TEXT", "text": "Alle drei beantworten dieselbe Frage: Ist diese Bewegung für den aktuellen Markt noch normal?"},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 104}, {"index": 6, "price": 108}, {"index": 12, "price": 101}, {"index": 18, "price": 106}, {"index": 24, "price": 103}, {"index": 32, "price": 105}, {"index": 40, "price": 104}, {"index": 56, "price": 122}, {"index": 62, "price": 119}], "seed": 901, "noise": 0.9},
+                  "drawings": [],
+                  "indicators": ["BOLLINGER"]
+                },
+                "caption": "Die Bollinger-Bänder werden in der ruhigen Phase eng und öffnen sich mit dem Schub."
+              }
+            ]
+          },
+          {
+            "title": "Drei Linien statt zwei",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Eine bekannte Kombination verwendet drei Längen, zum Beispiel 4, 9 und 18 Kerzen. Im Aufwärtstrend liegt die schnellste Linie oben, die langsamste unten."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Kreuzt die schnellste Linie die beiden anderen nach oben, ist das eine erste Warnung.",
+                  "Kreuzt auch die mittlere über die langsame, ist das Kaufsignal bestätigt.",
+                  "Geraten die Linien durcheinander, bleibst du draussen."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Der Vorteil gegenüber zwei Linien: Es gibt einen neutralen Zustand. Du musst nicht dauernd im Markt sein."},
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 96}, {"index": 44, "price": 132}, {"index": 56, "price": 128}, {"index": 64, "price": 133}, {"index": 72, "price": 128}, {"index": 80, "price": 132.5}, {"index": 90, "price": 129}], "seed": 902, "noise": 1.2},
+                  "drawings": [],
+                  "indicators": ["SMA_10", "SMA_20", "SMA_50"]
+                },
+                "caption": "SMA 10, 20 und 50. Im Trend liegen sie sauber gestaffelt, in der Seitwärtsphase verknoten sie sich."
+              }
+            ]
+          },
+          {
+            "title": "Welche Zahlen?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Häufig wird jede Länge ungefähr verdoppelt: 5, 10, 20, 40. Dahinter steckt die Beobachtung, dass Marktzyklen oft im Verhältnis zwei zu eins zueinander stehen. Andere nehmen Fibonacci-Zahlen wie 13, 21, 34 und 55."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Unterschied zwischen 20 und 21 Kerzen ist im Chart kaum zu sehen. Wichtig ist, dass du bei deiner Wahl bleibst und nicht nach jedem Verlust wechselst."
+              }
+            ]
+          },
+          {
+            "title": "Der adaptive Durchschnitt",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Analyst Perry Kaufman schlug einen Durchschnitt vor, der seine Geschwindigkeit selbst wählt. In einem klaren Trend folgt er dem Kurs dicht. Pendelt der Kurs hin und her, wird er träge und lässt sich von kleinen Ausschlägen nicht täuschen."
+              },
+              {
+                "type": "TEXT",
+                "text": "Das klingt ideal, hat aber einen Preis: Du siehst der Linie nicht mehr an, wie viele Kerzen sie gerade berücksichtigt."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Im Aufwärtstrend kaufst du Rücksetzer zum Durchschnitt und nimmst am oberen Band einen Teil des Gewinns. Ein Beispiel: Durchschnitt 120.00, oberes Band 123.60. Einstieg bei 120.40 nach einer Umkehrkerze, Stop-Loss bei 118.80 unter dem letzten Tief. Bis zum Band sind es 3.20 Punkte, das Risiko beträgt 1.60, das R:R 1:2."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "In einem starken Trend läuft der Kurs lange am Band entlang. Die Berührung allein ist kein Verkaufssignal.",
+                  "Werden Längen so lange angepasst, bis sie perfekt zur Vergangenheit passen, versagen sie oft in der Zukunft.",
+                  "Mehr Linien bedeuten nicht mehr Wissen. Alle rechnen mit denselben Kursen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Blende im Chart SMA 10, SMA 20 und SMA 50 ein. Notiere bei zehn Kerzen, ob die Linien geordnet oder verknotet sind, und schau, wie weit der Kurs danach gelaufen ist."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "206-226"}, {"book": "ROLLER", "pages": "27-30"}]
+      }
+    },
+    {
       "id": "rsi-divergence",
       "topic": "INDICATORS",
       "title": "RSI und Divergenz",
@@ -5470,6 +5949,144 @@
           }
         ],
         "sources": [{"book": "MURPHY", "pages": "227-247"}]
+      }
+    },
+    {
+      "id": "momentum",
+      "topic": "INDICATORS",
+      "title": "Momentum",
+      "summary": "Wie schnell sich der Kurs bewegt",
+      "bias": null,
+      "explanation": "Das Momentum vergleicht den Schluss mit dem Schluss vor zehn Kerzen. Es misst das Tempo und dreht darum oft vor dem Kurs. Über null ist der Kurs höher als damals, darunter tiefer.",
+      "checklist": [
+        {"id": "c1", "text": "Die Lage zur Nulllinie ist bekannt"},
+        {"id": "c2", "text": "Hochs im Kurs und im Momentum sind verglichen"},
+        {"id": "c3", "text": "Der grosse Trend ist geprüft"},
+        {"id": "c4", "text": "Ein Signal im Kurs bestätigt die Warnung"}
+      ],
+      "invalidation": "Der Kurs läuft trotz sinkendem Momentum mit neuen Hochs weiter.",
+      "commonMistake": "Verkaufen, sobald das Momentum sinkt.",
+      "reference": "Tempo sinkt oft, bevor der Kurs dreht",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 6, "price": 101}, {"index": 20, "price": 122}, {"index": 26, "price": 118}, {"index": 36, "price": 126}, {"index": 42, "price": 122}, {"index": 50, "price": 127.6}, {"index": 62, "price": 110}], "seed": 909, "noise": 0.9},
+        "drawings": [],
+        "indicators": ["MOMENTUM"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Wirf einen Ball in die Luft: Er wird langsamer, lange bevor er fällt. Mit Kursen ist es ähnlich. Das Momentum misst nicht, wie hoch der Kurs steht, sondern wie schnell er sich bewegt. Darum kann es vor dem Kurs drehen."
+              },
+              {
+                "type": "TEXT",
+                "text": "Viele andere Oszillatoren bauen auf diesem Gedanken auf. Wer das Momentum versteht, versteht auch RSI und MACD besser."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {"type": "TEXT", "text": "Vergleiche den heutigen Schluss mit dem Schluss vor zehn Kerzen."},
+              {
+                "type": "TABLE",
+                "header": ["Schluss heute", "Schluss vor 10 Kerzen", "Differenz", "In Prozent"],
+                "rows": [["112.00", "104.00", "8.00", "7.7\u00a0%"], ["113.00", "108.00", "5.00", "4.6\u00a0%"], ["113.50", "112.00", "1.50", "1.3\u00a0%"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Kurs steigt in jeder Zeile, das Momentum sinkt trotzdem. Der Anstieg geht weiter, aber er verliert Tempo. Die App zeigt die Veränderung in Prozent, auch Rate of Change genannt. So lassen sich verschiedene Märkte vergleichen."
+              }
+            ]
+          },
+          {
+            "title": "Lesen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Schau zuerst auf die Nulllinie. Darüber liegt der Kurs höher als vor zehn Kerzen, darunter tiefer.",
+                  "Steigt die Linie oberhalb von null, wird der Aufwärtstrend schneller.",
+                  "Fällt sie oberhalb von null, steigt der Kurs noch, aber langsamer.",
+                  "Fällt sie unter null, ist der kurzfristige Trend gekippt."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 6, "price": 101}, {"index": 20, "price": 122}, {"index": 26, "price": 118}, {"index": 36, "price": 126}, {"index": 42, "price": 122}, {"index": 50, "price": 127.6}, {"index": 62, "price": 110}], "seed": 909, "noise": 0.9},
+                  "drawings": [],
+                  "indicators": ["MOMENTUM"]
+                },
+                "caption": "Der Kurs macht neue Hochs, das Momentum bereits tiefere. Kurz danach fällt der Kurs."
+              }
+            ]
+          },
+          {
+            "title": "Wo ist es extrem?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Das Momentum hat keine festen Grenzen wie 0 und 100. Schau darum auf den Chart der letzten Monate: Wo hat die Linie jeweils gedreht? Zieh dort waagrechte Linien. Sie markieren, was in diesem Markt als übertrieben gilt."
+              },
+              {"type": "TEXT", "text": "Bei Bitcoin sind 20\u00a0% in zehn Tagen schon oft vorgekommen, bei einem Aktienindex wäre das eine Ausnahme."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die Kreuzung der Nulllinie handelst du nur in Richtung des grossen Trends. Beispiel: Der Kurs steht klar über dem SMA 50, das Momentum taucht im Rücksetzer kurz unter null und kehrt zurück. Einstieg bei 109.00, Stop-Loss unter dem Tief des Rücksetzers bei 106.00, Ziel am alten Hoch bei 115.00. Das ergibt ein R:R von 1:2."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 6, "price": 101}, {"index": 16, "price": 117}, {"index": 24, "price": 119}, {"index": 34, "price": 124}, {"index": 44, "price": 128}, {"index": 54, "price": 133}, {"index": 64, "price": 137}], "seed": 910, "noise": 0.9},
+                  "drawings": [],
+                  "indicators": ["MOMENTUM"]
+                },
+                "caption": "Das Momentum fällt schon früh, der Kurs steigt trotzdem noch lange weiter."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein sinkendes Momentum heisst nur, dass der Trend langsamer wird. Ein ruhiger, gleichmässiger Anstieg kann lange dauern. Verkaufe erst, wenn auch der Kurs dreht, zum Beispiel unter dem letzten Tief."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Die Linie reagiert auch auf alte Kurse: Fällt vor zehn Kerzen ein Ausreisser aus der Rechnung, springt sie ohne neuen Anlass.",
+                  "In einer engen Seitwärtsphase kreuzt sie die Nulllinie ständig.",
+                  "Kürzere Zeiträume machen die Linie nervös, längere machen sie träge."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche im Chart ein höheres Hoch im Kurs, das von einem tieferen Hoch im Momentum begleitet wird. Notiere, wie viele Kerzen es bis zur Wende gedauert hat und ob sie überhaupt kam."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "229-238"}]
       }
     },
     {
@@ -5758,6 +6375,151 @@
       }
     },
     {
+      "id": "cci",
+      "topic": "INDICATORS",
+      "title": "CCI und Williams %R",
+      "summary": "Wie ungewöhnlich ist dieser Kurs?",
+      "bias": null,
+      "explanation": "Der CCI misst den Abstand des Kurses vom Durchschnitt im Verhältnis zur üblichen Abweichung. Werte über +100 und unter -100 sind ungewöhnlich. In Trends ist das ein Einstieg, in Seitwärtsphasen eine Übertreibung.",
+      "checklist": [
+        {"id": "c1", "text": "Trend oder Seitwärtsphase ist bestimmt"},
+        {"id": "c2", "text": "Die passende Lesart ist gewählt"},
+        {"id": "c3", "text": "Der Kurs hat eine Zone verlassen oder erreicht"},
+        {"id": "c4", "text": "Der Stop-Loss liegt an einer Marke im Kurs"}
+      ],
+      "invalidation": "Der CCI fällt sofort wieder zwischen -100 und +100 zurück.",
+      "commonMistake": "Bei +100 immer verkaufen, auch im starken Trend.",
+      "reference": "Über +100: im Trend Einstieg, seitwärts überkauft",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 8, "price": 106}, {"index": 16, "price": 100.8}, {"index": 24, "price": 105.6}, {"index": 32, "price": 101}, {"index": 38, "price": 104}, {"index": 54, "price": 121}, {"index": 60, "price": 119}], "seed": 911, "noise": 0.9},
+        "drawings": [],
+        "indicators": ["CCI"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der CCI fragt: Wie ungewöhnlich ist der heutige Kurs? Er vergleicht ihn mit dem Durchschnitt der letzten 20 Kerzen und teilt den Abstand durch die übliche Abweichung. So wird aus einem Abstand in Punkten ein Mass, das in jedem Markt gleich gelesen werden kann."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Name «Commodity Channel Index» erinnert an die Herkunft aus dem Rohstoffhandel. Donald Lambert hat ihn entwickelt. Er funktioniert auf jedem Chart."
+              }
+            ]
+          },
+          {
+            "title": "Berechnen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Nimm den typischen Kurs jeder Kerze: Hoch, Tief und Schluss zusammen, geteilt durch drei.",
+                  "Bilde daraus den Durchschnitt über 20 Kerzen.",
+                  "Berechne, wie weit die 20 Werte im Mittel von diesem Durchschnitt entfernt sind.",
+                  "Teile den heutigen Abstand durch diese mittlere Abweichung und durch 0.015."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TABLE",
+                "header": ["Baustein", "Wert"],
+                "rows": [["Typischer Kurs heute", "112.00"], ["Durchschnitt", "109.00"], ["Mittlere Abweichung", "1.60"], ["CCI", "3.00 / (0.015 mal 1.60) = 125"]]
+              },
+              {"type": "TEXT", "text": "Die Zahl 0.015 sorgt nur dafür, dass die meisten Werte zwischen -100 und +100 liegen."}
+            ]
+          },
+          {
+            "title": "Zwei Arten, ihn zu lesen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Lesart", "Signal", "Passt zu"],
+                "rows": [
+                  ["Als Trendfolger", "Kauf über +100, Ausstieg beim Rückfall darunter", "Ausbrüche und starke Trends"],
+                  ["Als Oszillator", "Über +100 überkauft, unter -100 überverkauft", "Seitwärtsphasen"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Beide Lesarten widersprechen sich. Entscheide darum zuerst, ob du einen Trend oder eine Seitwärtsphase vor dir hast."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 103}, {"index": 8, "price": 106}, {"index": 16, "price": 100.8}, {"index": 24, "price": 105.6}, {"index": 32, "price": 101}, {"index": 38, "price": 104}, {"index": 54, "price": 121}, {"index": 60, "price": 119}], "seed": 911, "noise": 0.9},
+                  "drawings": [],
+                  "indicators": ["CCI"]
+                },
+                "caption": "Der Kurs verlässt die Ruhe, und der CCI steigt über +100. Hier zählt die Lesart als Trendfolger."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nach einer Seitwärtsphase zwischen 100.00 und 106.00 schliesst der Kurs bei 107.00, der CCI springt auf 140. Du kaufst bei 107.00 mit Stop-Loss bei 104.50. Fällt der CCI wieder unter +100, während der Kurs noch steigt, ziehst du den Stop-Loss unter das letzte Tief nach."
+              },
+              {
+                "type": "TEXT",
+                "text": "In einer Seitwärtsphase machst du das Gegenteil: Du wartest an der oberen Grenze, bis der CCI von oben unter +100 fällt, und nimmst dort Gewinne mit."
+              }
+            ]
+          },
+          {
+            "title": "Verwandt: Williams %R",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der %R von Larry Williams misst, wie weit der Schluss vom höchsten Hoch der letzten Kerzen entfernt ist. Er ist im Grunde ein umgedrehter Stochastik ohne Glättung. Werte zwischen 0 und -20 gelten als überkauft, Werte zwischen -80 und -100 als überverkauft. Wer schon den Stochastik verwendet, braucht den %R nicht zusätzlich."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 102}, {"index": 8, "price": 104}, {"index": 16, "price": 101}, {"index": 22, "price": 103}, {"index": 60, "price": 138}], "seed": 912, "noise": 0.9},
+                  "drawings": [],
+                  "indicators": ["CCI"]
+                },
+                "caption": "Im starken Anstieg bleibt der CCI lange hoch. Wer bei +100 short geht, verliert mehrmals."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Nach unten und oben gibt es keine Grenze. Ein Wert von 250 kann noch auf 300 steigen.",
+                  "Nach einer sehr ruhigen Phase reicht schon eine kleine Bewegung für einen hohen Wert.",
+                  "Zusammen mit dem RSI sagt der CCI fast dasselbe. Zwei Oszillatoren sind keine doppelte Bestätigung."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Blende den CCI ein und entscheide bei jeder Kreuzung von +100, welche Lesart gilt. Begründe es mit dem Kurs, nicht mit dem Indikator."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "238-240, 250"}]
+      }
+    },
+    {
       "id": "bollinger-bands",
       "topic": "INDICATORS",
       "title": "Bollinger-Bänder",
@@ -5886,6 +6648,447 @@
           }
         ],
         "sources": [{"book": "MURPHY", "pages": "214-216"}]
+      }
+    },
+    {
+      "id": "channel-breakout",
+      "topic": "INDICATORS",
+      "title": "Kanal-Ausbruch nach Donchian",
+      "summary": "Vier Wochen Hoch und Tief als einfache Handelsregel",
+      "bias": null,
+      "explanation": "Der Kanal zeigt das höchste Hoch und das tiefste Tief der letzten 20 Kerzen. Ein Schluss darüber ist ein Kaufsignal, ein Schluss darunter ein Verkaufssignal. Wenige grosse Gewinne bezahlen viele kleine Verluste.",
+      "checklist": [
+        {"id": "c1", "text": "Der Kurs schliesst ausserhalb des Kanals"},
+        {"id": "c2", "text": "Der Ausstieg liegt am Zehnkerzentief"},
+        {"id": "c3", "text": "Die Position ist klein genug für eine Verlustserie"},
+        {"id": "c4", "text": "Der grössere Trend zeigt in dieselbe Richtung"}
+      ],
+      "invalidation": "Der Kurs fällt nach dem Kauf unter das Tief der letzten zehn Kerzen.",
+      "commonMistake": "Nach drei Fehlsignalen aufhören und den grossen Trend verpassen.",
+      "reference": "Einstieg mit 20 Kerzen, Ausstieg mit 10 Kerzen",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 8, "price": 108}, {"index": 16, "price": 101}, {"index": 25, "price": 107.6}, {"index": 33, "price": 102}, {"index": 40, "price": 107}, {"index": 58, "price": 124}, {"index": 66, "price": 121}], "seed": 903, "noise": 1.05},
+        "drawings": [],
+        "indicators": ["DONCHIAN"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die Regel ist so einfach, dass sie auf eine Postkarte passt: Kaufe, wenn der Kurs das höchste Hoch der letzten vier Wochen übersteigt. Verkaufe, wenn er das tiefste Tief der letzten vier Wochen unterschreitet."
+              },
+              {
+                "type": "TEXT",
+                "text": "Entwickelt hat sie Richard Donchian, einer der ersten, die Regeln am Computer geprüft haben. In grossen Vergleichen mit viel komplizierteren Systemen landete sie immer wieder vorne."
+              }
+            ]
+          },
+          {
+            "title": "Der Kanal im Chart",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In der App heisst der Indikator Donchian 20. Vier Wochen haben an der Börse 20 Handelstage. Die obere Linie zeigt das höchste Hoch der letzten 20 Kerzen, die untere das tiefste Tief. Die aktuelle Kerze zählt nicht mit, damit du einen Ausbruch siehst."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 103}, {"index": 8, "price": 108}, {"index": 16, "price": 101}, {"index": 25, "price": 107.6}, {"index": 33, "price": 102}, {"index": 40, "price": 107}, {"index": 58, "price": 124}, {"index": 66, "price": 121}], "seed": 903, "noise": 1.05},
+                  "drawings": [],
+                  "indicators": ["DONCHIAN"]
+                },
+                "caption": "Der Kurs pendelt innerhalb des Kanals. Mit dem Schluss über der oberen Linie beginnt der Trend."
+              },
+              {
+                "type": "TEXT",
+                "text": "Bitcoin wird auch am Wochenende gehandelt. Vier Wochen sind dort 28 Tageskerzen. Mit 20 Kerzen ist das Signal etwas empfindlicher."
+              }
+            ]
+          },
+          {
+            "title": "Warum es funktioniert",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Jeder grosse Trend beginnt damit, dass der Kurs ein altes Hoch oder Tief überschreitet. Wer bei jedem solchen Ausbruch dabei ist, verpasst keinen grossen Trend. Der Preis dafür sind viele kleine Fehlversuche in ruhigen Phasen."
+              },
+              {"type": "TEXT", "text": "Damit setzt die Regel zwei alte Grundsätze um: Verluste klein halten und Gewinne laufen lassen."}
+            ]
+          },
+          {
+            "title": "Schneller aussteigen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "In der ursprünglichen Form bist du immer im Markt, entweder long oder short. Das kostet in Seitwärtsphasen Geld. Eine einfache Anpassung hilft:"
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "Steige nur bei einem Ausbruch aus dem Vierwochenkanal ein.",
+                  "Steige bereits aus, wenn der Kurs das Tief der letzten zwei Wochen unterschreitet.",
+                  "Warte danach ohne Position auf den nächsten Ausbruch."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "TABLE",
+                "header": ["Zeitraum", "Wirkung"],
+                "rows": [
+                  ["1 Woche", "enger Stop-Loss nach einem steilen Anstieg"],
+                  ["2 Wochen", "üblicher Ausstieg"],
+                  ["4 Wochen", "üblicher Einstieg"],
+                  ["8 Wochen", "nur grosse Trends, wenige Signale"]
+                ]
+              },
+              {"type": "TEXT", "text": "Halbieren und Verdoppeln ist hier kein Zufall. Viele Marktzyklen stehen in diesem Verhältnis."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Das Hoch der letzten 20 Kerzen liegt bei 110.00, das Tief der letzten 10 Kerzen bei 104.00. Du kaufst beim Schluss über 110.00, zum Beispiel bei 110.50. Der Stop-Loss liegt bei 103.80. Das Risiko beträgt 6.70 Punkte pro Stück. Danach ziehst du ihn mit jedem neuen Zehnkerzentief nach oben."
+              },
+              {"type": "TEXT", "text": "Ein festes Ziel gibt es nicht. Der nachgezogene Stop-Loss beendet den Trade."}
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 104}, {"index": 10, "price": 108}, {"index": 20, "price": 100.6}, {"index": 30, "price": 109.4}, {"index": 40, "price": 99.4}, {"index": 51, "price": 110.6}, {"index": 62, "price": 98.4}, {"index": 68, "price": 103}], "seed": 904, "noise": 1.05},
+                  "drawings": [],
+                  "indicators": ["DONCHIAN"]
+                },
+                "caption": "In der Seitwärtsphase bricht der Kurs dreimal knapp aus und kehrt jedes Mal zurück."
+              },
+              {
+                "type": "TEXT",
+                "text": "Solche Serien gehören dazu. Oft sind mehr als die Hälfte aller Ausbrüche Fehlsignale. Die Regel lebt davon, dass wenige grosse Gewinne viele kleine Verluste bezahlen. Wer nach dem dritten Verlust aufhört, verpasst meist genau den Trend, auf den es ankommt."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Du kaufst nie am Tief und verkaufst nie am Hoch.",
+                  "Ohne kleine Positionen hältst du die Verlustserien nicht durch.",
+                  "Die Regel eignet sich auch als Filter: Ein anderes Signal gilt nur, wenn der Kurs zuletzt in dieselbe Richtung ausgebrochen ist."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schalte Donchian 20 ein und spiele eine Übung nur nach dieser Regel durch. Schreibe auf, wie oft du falsch lagst und wie gross die Gewinne im Vergleich zu den Verlusten waren."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "220-223, 372-373"}]
+      }
+    },
+    {
+      "id": "parabolic-sar",
+      "topic": "INDICATORS",
+      "title": "Parabolic SAR und SuperTrend",
+      "summary": "Punkte, die dem Trend als Stop-Loss folgen",
+      "bias": null,
+      "explanation": "Der Parabolic SAR liefert für jede Kerze einen Punkt für den Stop-Loss. Die Punkte rücken mit jedem neuen Hoch schneller nach. In Trends sichern sie Gewinne, in Seitwärtsphasen geben sie viele Fehlsignale.",
+      "checklist": [
+        {"id": "c1", "text": "Es gibt einen erkennbaren Trend"},
+        {"id": "c2", "text": "Die Punkte liegen auf der richtigen Seite"},
+        {"id": "c3", "text": "Der Stop-Loss wird nur nachgezogen, nie zurückgesetzt"},
+        {"id": "c4", "text": "Wichtige Zonen in der Nähe sind geprüft"}
+      ],
+      "invalidation": "Der Kurs berührt den Punkt. Dann ist die Position beendet.",
+      "commonMistake": "Jeden Seitenwechsel der Punkte als Einstieg handeln.",
+      "reference": "Punkte unter dem Kurs: Aufwärtstrend, darüber: Abwärtstrend",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 5, "price": 101}, {"index": 28, "price": 122}, {"index": 34, "price": 119.5}, {"index": 44, "price": 128}, {"index": 60, "price": 110}], "seed": 905, "noise": 0.9},
+        "drawings": [],
+        "indicators": ["PARABOLIC_SAR"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Die meisten Trader wissen, wann sie einsteigen wollen. Schwieriger ist die Frage, wann sie aussteigen. Der Parabolic SAR von Welles Wilder beantwortet nur diese zweite Frage. Er liefert für jede Kerze einen Punkt, an dem der Stop-Loss liegen soll."
+              },
+              {
+                "type": "TEXT",
+                "text": "SAR steht für «stop and reverse», also anhalten und umdrehen. Wird der Punkt berührt, endet die alte Position, und die Gegenrichtung beginnt."
+              }
+            ]
+          },
+          {
+            "title": "Lesen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Liegen die Punkte unter dem Kurs, läuft der Aufwärtstrend.",
+                  "Liegen sie über dem Kurs, läuft der Abwärtstrend.",
+                  "Springen sie auf die andere Seite, hat der Kurs den Stop-Loss erreicht."
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 5, "price": 101}, {"index": 28, "price": 122}, {"index": 34, "price": 119.5}, {"index": 44, "price": 128}, {"index": 60, "price": 110}], "seed": 905, "noise": 0.9},
+                  "drawings": [],
+                  "indicators": ["PARABOLIC_SAR"]
+                },
+                "caption": "Die Punkte folgen dem Anstieg zuerst mit Abstand, dann immer dichter. Beim Rückgang springen sie über den Kurs."
+              }
+            ]
+          },
+          {
+            "title": "Warum die Kurve biegt",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Am Anfang lässt der Indikator dem Trend Luft. Mit jedem neuen Hoch rücken die Punkte schneller nach. Daher kommt der Name: Die Punkte bilden eine Kurve, die an eine Parabel erinnert."
+              },
+              {
+                "type": "TEXT",
+                "text": "Gesteuert wird das durch einen Faktor. Er beginnt bei 0.02, steigt mit jedem neuen Hoch um 0.02 und endet bei 0.20."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Schritt", "Punkt bisher", "Höchstes Hoch", "Faktor", "Neuer Punkt"],
+                "rows": [["1", "100.00", "110.00", "0.02", "100.20"], ["2", "100.20", "112.00", "0.04", "100.67"], ["3", "100.67", "115.00", "0.06", "101.53"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Der neue Punkt entsteht, indem ein Teil der Strecke zum höchsten Hoch aufgeholt wird. Die Zeit arbeitet also gegen dich: Bleiben neue Hochs aus, rückt der Stop-Loss trotzdem näher."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Verwende den Punkt als Vorschlag für deinen Stop-Loss, nicht als Einstieg. Du bist nach einem Ausbruch bei 104.00 long, der Punkt liegt bei 101.50. Jeden Tag ziehst du den Stop-Loss auf den neuen Punkt nach, aber nie zurück. Steht der Kurs bei 118.00 und der Punkt bei 114.20, sind mindestens 10.20 Punkte Gewinn gesichert, Kurslücken ausgenommen."
+              }
+            ]
+          },
+          {
+            "title": "Verwandt: SuperTrend",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der SuperTrend arbeitet nach dem gleichen Gedanken. Er misst, wie stark der Kurs gewöhnlich schwankt, und hält seine Linie in einem Mehrfachen davon auf Abstand. Schwankt der Markt stark, liegt die Linie weiter weg. Bekannt sind zehn Kerzen und der Faktor drei."
+              },
+              {
+                "type": "TEXT",
+                "text": "Der Unterschied: Beim SuperTrend zählt die Schwankung, beim Parabolic SAR das Tempo des Trends und die verstrichene Zeit."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 104}, {"index": 5, "price": 107}, {"index": 10, "price": 102}, {"index": 15, "price": 107.5}, {"index": 20, "price": 102.2}, {"index": 26, "price": 107}, {"index": 31, "price": 101.7}, {"index": 37, "price": 107.2}, {"index": 43, "price": 102}, {"index": 50, "price": 106.5}], "seed": 906, "noise": 0.9},
+                  "drawings": [],
+                  "indicators": ["PARABOLIC_SAR"]
+                },
+                "caption": "Ohne Trend springen die Punkte ständig hin und her. Jeder Sprung wäre ein Verlust."
+              },
+              {
+                "type": "TEXT",
+                "text": "Wilder kannte das Problem. Darum entwickelte er auch den ADX, der misst, ob überhaupt ein Trend vorhanden ist. Erst zusammen ergeben beide ein brauchbares System."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "In Seitwärtsphasen produziert der Indikator viele Fehlsignale.",
+                  "Kennt jeder den Punkt, liegen dort viele Stops. Kurze Ausschläge dorthin sind häufig.",
+                  "Ein Punkt ersetzt nicht den Blick auf Tiefs und Zonen. Liegt eine starke Unterstützung knapp darunter, gehört der Stop-Loss unter die Zone."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Blende SAR in einer Übung mit klarem Trend ein. Vergleiche am Ende, ob der Ausstieg am Punkt oder unter dem letzten Tief besser gewesen wäre."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "372-377"}, {"book": "SALOMON", "pages": "433-439"}]
+      }
+    },
+    {
+      "id": "adx",
+      "topic": "INDICATORS",
+      "title": "ADX: Wie stark ist der Trend?",
+      "summary": "Die Zahl, die dir das passende Werkzeug zeigt",
+      "bias": null,
+      "explanation": "Der ADX misst die Stärke eines Trends ohne seine Richtung. +DI und -DI zeigen, ob Käufer oder Verkäufer vorne liegen. Steigt der ADX, passen Trendfolger. Ist er tief, passen Zonen und Oszillatoren.",
+      "checklist": [
+        {"id": "c1", "text": "Die Richtung des ADX ist bestimmt"},
+        {"id": "c2", "text": "+DI und -DI liegen klar auseinander"},
+        {"id": "c3", "text": "Der ADX liegt nicht unter beiden DI-Linien"},
+        {"id": "c4", "text": "Das Werkzeug passt zur Marktlage"}
+      ],
+      "invalidation": "Der ADX fällt wieder unter 20, ohne dass ein Trend entstanden ist.",
+      "commonMistake": "Einen steigenden ADX für ein Kaufsignal halten.",
+      "reference": "Unter 20 kaum Trend, steigend Trend, über 40 und fallend Ermüdung",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 103}, {"index": 8, "price": 106}, {"index": 16, "price": 102}, {"index": 24, "price": 105.5}, {"index": 30, "price": 103}, {"index": 62, "price": 136}], "seed": 907, "noise": 1.05},
+        "drawings": [],
+        "indicators": ["ADX"]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Trendfolger brauchen einen Trend, Oszillatoren eine Seitwärtsphase. Die wichtigste Frage lautet also: Was von beidem haben wir gerade? Der ADX von Welles Wilder gibt darauf eine Zahl."
+              },
+              {
+                "type": "TEXT",
+                "text": "ADX steht für «Average Directional Index». Er misst die Stärke eines Trends, aber nicht seine Richtung. Auch in einem kräftigen Abwärtstrend steigt er."
+              }
+            ]
+          },
+          {
+            "title": "Drei Linien",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "+DI zeigt, wie viel Raum die Käufer mit höheren Hochs gewinnen.",
+                  "-DI zeigt, wie viel Raum die Verkäufer mit tieferen Tiefs gewinnen.",
+                  "ADX zeigt, wie weit die beiden auseinanderliegen."
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 103}, {"index": 8, "price": 106}, {"index": 16, "price": 102}, {"index": 24, "price": 105.5}, {"index": 30, "price": 103}, {"index": 62, "price": 136}], "seed": 907, "noise": 1.05},
+                  "drawings": [],
+                  "indicators": ["ADX"]
+                },
+                "caption": "Mit dem Anstieg trennen sich +DI und -DI deutlich. Der ADX steigt mit Verspätung."
+              }
+            ]
+          },
+          {
+            "title": "Lesen",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["ADX", "Marktlage", "Passendes Werkzeug"],
+                "rows": [
+                  ["unter 20", "kaum Trend", "Zonen, Stochastik, RSI"],
+                  ["steigt über 20", "ein Trend entsteht", "Ausbrüche, Durchschnitte"],
+                  ["über 40 und dreht nach unten", "der Trend ermüdet", "Gewinne sichern"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Wichtiger als der genaue Wert ist die Richtung der Linie. Ein steigender ADX gibt Trendfolgern Rückenwind. Fällt er, werden Ausbrüche häufiger scheitern."
+              }
+            ]
+          },
+          {
+            "title": "Das Signal der DI-Linien",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Kreuzt +DI über -DI, haben die Käufer die Oberhand gewonnen.",
+                  "Kreuzt -DI über +DI, sind es die Verkäufer.",
+                  "Warte nach der Kreuzung auf eine Bestätigung. Wilder merkte sich dafür das Hoch oder Tief der Kreuzungskerze und stieg erst ein, wenn der Kurs es übertraf.",
+                  "Liegt der ADX unter beiden DI-Linien, lässt du das Signal aus."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Kurs steht bei 108.00, +DI hat -DI eben gekreuzt, das Hoch dieser Kerze liegt bei 108.60. Du legst einen Stop-Kauf auf 108.70 und den Stop-Loss auf 105.20 unter das letzte Tief. Steigt der ADX in den nächsten Kerzen, bleibst du dabei. Dreht er nach einem Wert über 40 nach unten, ziehst du den Stop-Loss eng nach."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 104}, {"index": 7, "price": 107.5}, {"index": 13, "price": 101.5}, {"index": 20, "price": 107}, {"index": 27, "price": 101.8}, {"index": 34, "price": 107.4}, {"index": 41, "price": 101.4}, {"index": 48, "price": 107}, {"index": 55, "price": 102}, {"index": 62, "price": 106.5}], "seed": 908, "noise": 0.9},
+                  "drawings": [],
+                  "indicators": ["ADX"]
+                },
+                "caption": "Der Kurs pendelt, die DI-Linien kreuzen sich ständig, und der ADX bleibt tief."
+              },
+              {
+                "type": "TEXT",
+                "text": "Wer hier jede Kreuzung handelt, zahlt vor allem Gebühren. Der tiefe ADX ist die Botschaft: Es gibt gerade nichts zu folgen. Lange ruhige Phasen sind trotzdem interessant, denn oft entsteht daraus der nächste grosse Trend."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Der ADX ist zweimal geglättet und reagiert spät. Ein guter Teil des Trends ist oft schon vorbei, wenn er 25 erreicht.",
+                  "Er sagt nichts darüber, wie lange der Trend noch hält.",
+                  "Nach einer scharfen Wende fällt der ADX zunächst, obwohl bereits ein neuer Trend in die Gegenrichtung läuft."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Nimm drei Übungen und schreibe vor dem Start nur anhand des ADX auf, ob du einem Trend folgen oder auf Umkehr an den Zonen setzen willst. Prüfe am Ende, ob die Wahl gepasst hat."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "MURPHY", "pages": "375-380"}]
       }
     },
     {
@@ -6019,6 +7222,145 @@
           }
         ],
         "sources": [{"book": "MURPHY", "pages": "251-252, 256"}, {"book": "SALOMON", "pages": "304-305"}]
+      }
+    },
+    {
+      "id": "golden-ratio",
+      "topic": "FIBONACCI",
+      "title": "Zahlenreihe und Goldener Schnitt",
+      "summary": "Woher 38.2, 61.8 und 161.8 % kommen",
+      "bias": null,
+      "explanation": "Jede Fibonacci-Zahl ist die Summe der beiden davor. Teilst du Nachbarn durcheinander, erhältst du 0.618 und 1.618. Alle Werkzeuge der folgenden Kapitel verwenden diese Verhältnisse.",
+      "checklist": [
+        {"id": "c1", "text": "Die Strecke ist richtig gemessen"},
+        {"id": "c2", "text": "Rücksetzer werden vom Hoch abgezogen"},
+        {"id": "c3", "text": "Es sind höchstens fünf Niveaus eingezeichnet"},
+        {"id": "c4", "text": "Eine Zone oder Kerze bestätigt das Niveau"}
+      ],
+      "invalidation": "Der Startpunkt der gemessenen Bewegung wird unterschritten.",
+      "commonMistake": "So viele Linien zeichnen, dass immer eine passt.",
+      "reference": "0.382, 0.618, 1.618 und dazu die Hälfte",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 22, "price": 150}, {"index": 34, "price": 119.6}, {"index": 56, "price": 156}], "seed": 961, "noise": 1.5},
+        "drawings": [
+          {"type": "FIB_RETRACEMENT", "id": "d1", "start": {"index": 0, "price": 100}, "end": {"index": 22, "price": 150}}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Alle Fibonacci-Werkzeuge beruhen auf einer einzigen Zahlenreihe: 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89 und so weiter. Jede Zahl ist die Summe der beiden davor. Leonardo von Pisa, genannt Fibonacci, beschrieb sie im Jahr 1202 mit einer Aufgabe über Kaninchen."
+              },
+              {"type": "TEXT", "text": "Für Charts ist nicht die Reihe selbst wichtig, sondern das Verhältnis ihrer Zahlen."}
+            ]
+          },
+          {
+            "title": "Woher kommt 61.8\u00a0%?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Teile eine Zahl der Reihe durch ihre Nachbarn. Je weiter hinten du beginnst, desto genauer landest du immer beim gleichen Wert."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Rechnung", "Ergebnis", "Bedeutung"],
+                "rows": [
+                  ["55 / 89", "0.618", "durch die nächste Zahl"],
+                  ["34 / 89", "0.382", "durch die übernächste Zahl"],
+                  ["21 / 89", "0.236", "durch die dritte Zahl"],
+                  ["89 / 55", "1.618", "durch die vorige Zahl"],
+                  ["89 / 34", "2.618", "durch die vorletzte Zahl"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Zahl 1.618 heisst Goldener Schnitt und trägt den griechischen Buchstaben Phi. Teilst du eine Strecke im Goldenen Schnitt, verhält sich das Ganze zum grossen Teil wie der grosse zum kleinen."
+              }
+            ]
+          },
+          {
+            "title": "Die weiteren Zahlen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "78.6\u00a0% ist die Quadratwurzel aus 0.618.",
+                  "127.2\u00a0% ist die Quadratwurzel aus 1.618.",
+                  "88.6\u00a0% ist die Quadratwurzel aus 0.786.",
+                  "50\u00a0% ist keine Fibonacci-Zahl. Die Hälfte wird trotzdem beachtet, weil schon die Dow-Theorie Korrekturen um etwa die Hälfte beschreibt."
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 22, "price": 150}, {"index": 34, "price": 119.6}, {"index": 56, "price": 156}], "seed": 961, "noise": 1.5},
+                  "drawings": [
+                    {"type": "FIB_RETRACEMENT", "id": "d1", "start": {"index": 0, "price": 100}, "end": {"index": 22, "price": 150}}
+                  ]
+                },
+                "caption": "Dieselben Verhältnisse als Retracement im Chart. Der Rücksetzer endet nahe bei 61.8\u00a0%."
+              }
+            ]
+          },
+          {
+            "title": "Mehr als Mathematik?",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Der Goldene Schnitt taucht bei Sonnenblumen, Tannenzapfen und Schneckenhäusern auf, ebenso in Bauwerken und Bildern. Daraus wird oft geschlossen, dass auch Börsen ihm folgen müssen. Bewiesen ist das nicht."
+              },
+              {
+                "type": "TEXT",
+                "text": "Eine nüchterne Erklärung genügt: Sehr viele Leute zeichnen dieselben Linien in denselben Chart. Wer dort kaufen oder verkaufen will, sorgt selbst dafür, dass an diesen Stellen etwas passiert."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Rechne ein Niveau einmal von Hand nach, dann verstehst du jedes Werkzeug. Der Kurs stieg von 100.00 auf 150.00, die Strecke beträgt 50.00."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "61.8\u00a0% davon sind 30.90.",
+                  "Bei einem Rücksetzer ziehst du sie vom Hoch ab: 150.00 minus 30.90 ergibt 119.10.",
+                  "Für ein Ziel über dem Hoch rechnest du 50.00 mal 1.618 und erhältst 80.90. Vom Tief aus liegt das Ziel bei 180.90."
+                ],
+                "ordered": true
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Mit genug Linien trifft der Kurs immer irgendeine. Beschränke dich auf wenige.",
+                  "Ein Verhältnis ist kein Signal. Es sagt dir, wo du genauer hinschauen sollst.",
+                  "Zwischen 38.2\u00a0% und 61.8\u00a0% liegt oft ein breiter Bereich. Ohne Umkehrkerze oder Zone fehlt dir der Grund für einen Einstieg."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Rechne in einer Übung die Niveaus 38.2\u00a0% und 61.8\u00a0% zuerst auf Papier aus. Zeichne danach das Retracement und vergleiche."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "19-39"}]
       }
     },
     {
@@ -6841,6 +8183,965 @@
           }
         ],
         "sources": [{"book": "ROLLER", "pages": "68-72, 97-98, 114-115"}]
+      }
+    },
+    {
+      "id": "fib-abcd",
+      "topic": "FIBONACCI",
+      "title": "ABC- und ABCD-Muster",
+      "summary": "Zwei Schübe mit einer Korrektur dazwischen",
+      "bias": null,
+      "explanation": "Beim ABC-Muster kaufst du am Ende der Korrektur und misst das Ziel D. Beim ABCD-Muster wartest du auf das Ende des zweiten Schubs und handelst die Wende. Im Idealfall sind beide Schübe gleich lang.",
+      "checklist": [
+        {"id": "c1", "text": "A bis B ist ein klarer Schub"},
+        {"id": "c2", "text": "C bleibt zwischen A und B"},
+        {"id": "c3", "text": "CD ist etwa so lang wie AB"},
+        {"id": "c4", "text": "Bei D erscheint eine Umkehrkerze"}
+      ],
+      "invalidation": "C überschreitet A, oder der Kurs läuft klar über D hinaus.",
+      "commonMistake": "Bei D ohne Umkehrkerze einsteigen, obwohl lange Kerzen darauf zulaufen.",
+      "reference": "D gleich C minus Länge von AB",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 140}, {"index": 14, "price": 116}, {"index": 23, "price": 130.8}, {"index": 37, "price": 106.8}, {"index": 54, "price": 127.3}, {"index": 60, "price": 123}], "seed": 963, "noise": 1.05},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 140}, "b": {"index": 14, "price": 116}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 14, "price": 116}, "b": {"index": 23, "price": 130.8}},
+          {"type": "TREND_LINE", "id": "d3", "a": {"index": 23, "price": 130.8}, "b": {"index": 37, "price": 106.8}},
+          {"type": "MARK", "id": "d4", "at": {"index": 0, "price": 140}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 14, "price": 116}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 23, "price": 130.8}, "label": "C", "above": true},
+          {"type": "MARK", "id": "d7", "at": {"index": 37, "price": 106.8}, "label": "D", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Viele Bewegungen bestehen aus drei Teilen: ein Schub, eine Korrektur und ein zweiter Schub. Trägst du die Wendepunkte mit Buchstaben ein, erhältst du ein Muster, das Einstieg, Stop-Loss und Ziel gleich mitliefert."
+              },
+              {"type": "TEXT", "text": "Es gibt zwei Lesarten. Beim ABC-Muster handelst du den zweiten Schub, beim ABCD-Muster die Wende danach."}
+            ]
+          },
+          {
+            "title": "Das ABC-Muster",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 130}, {"index": 27, "price": 111.6}, {"index": 43, "price": 141.6}, {"index": 52, "price": 134}], "seed": 962, "noise": 1.05},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 130}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 16, "price": 130}, "b": {"index": 27, "price": 111.6}},
+                    {"type": "TREND_LINE", "id": "d3", "a": {"index": 27, "price": 111.6}, "b": {"index": 43, "price": 141.6}},
+                    {"type": "MARK", "id": "d4", "at": {"index": 0, "price": 100}, "label": "A", "above": false},
+                    {"type": "MARK", "id": "d5", "at": {"index": 16, "price": 130}, "label": "B", "above": true},
+                    {"type": "MARK", "id": "d6", "at": {"index": 27, "price": 111.6}, "label": "C", "above": false},
+                    {"type": "MARK", "id": "d7", "at": {"index": 43, "price": 141.6}, "label": "D", "above": true}
+                  ]
+                },
+                "caption": "A bis B ist der Schub, bei C endet die Korrektur nahe 61.8\u00a0%. Gehandelt wird die Strecke von C nach D."
+              },
+              {
+                "type": "LIST",
+                "items": [
+                  "A bis B gibt die Richtung vor.",
+                  "C liegt meist beim 38.2-, 50- oder 61.8-%-Retracement. Unterschreitet C den Punkt A, ist das Muster gescheitert.",
+                  "D ist das Ziel. Du misst es mit der Projektion ab C oder mit der Expansion ab B."
+                ]
+              },
+              {"type": "TEXT", "text": "Für den Einstieg gibt es drei Stellen. Je sicherer du sein willst, desto teurer kaufst du:"},
+              {
+                "type": "TABLE",
+                "header": ["Einstieg", "Auslöser", "Vor- und Nachteil"],
+                "rows": [
+                  ["früh", "Umkehrkerze bei C", "enger Stop-Loss, viele Fehlversuche"],
+                  ["mittel", "61.8\u00a0% der Korrektur sind zurückgewonnen", "guter Kompromiss"],
+                  ["spät", "Schluss über B", "bestätigt, aber weiter Stop-Loss"]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Das ABCD-Muster",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 140}, {"index": 14, "price": 116}, {"index": 23, "price": 130.8}, {"index": 37, "price": 106.8}, {"index": 54, "price": 127.3}, {"index": 60, "price": 123}], "seed": 963, "noise": 1.05},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 140}, "b": {"index": 14, "price": 116}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 14, "price": 116}, "b": {"index": 23, "price": 130.8}},
+                    {"type": "TREND_LINE", "id": "d3", "a": {"index": 23, "price": 130.8}, "b": {"index": 37, "price": 106.8}},
+                    {"type": "MARK", "id": "d4", "at": {"index": 0, "price": 140}, "label": "A", "above": true},
+                    {"type": "MARK", "id": "d5", "at": {"index": 14, "price": 116}, "label": "B", "above": false},
+                    {"type": "MARK", "id": "d6", "at": {"index": 23, "price": 130.8}, "label": "C", "above": true},
+                    {"type": "MARK", "id": "d7", "at": {"index": 37, "price": 106.8}, "label": "D", "above": false}
+                  ]
+                },
+                "caption": "Zwei gleich lange Schübe nach unten. Bei D wird auf die Erholung gesetzt."
+              },
+              {
+                "type": "TEXT",
+                "text": "Hier ist die ganze Bewegung von A bis D eine Korrektur. Im Idealfall ist C bis D genauso lang wie A bis B, in Punkten und möglichst auch in Kerzen. Dann sprechen Trader von AB gleich CD."
+              },
+              {
+                "type": "TEXT",
+                "text": "Rechne mit: Von A bei 140.00 fällt der Kurs auf 116.00, das sind 24.00. Bis C erholt er sich auf 130.80. Zieh davon 24.00 ab, und du erhältst D bei 106.80."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Du kaufst bei D, also bei 106.80, sobald eine Umkehrkerze erscheint. Der Stop-Loss liegt bei 104.80. Das Ziel misst du als Retracement der ganzen Strecke von A bis D, das sind 33.20 Punkte. 61.8\u00a0% davon ergeben 20.50, das erste Ziel liegt bei 127.30. Bis dorthin beträgt das R:R mehr als 1:10. Rechne trotzdem vorsichtig, denn viele Versuche an D scheitern."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 140}, {"index": 14, "price": 116}, {"index": 23, "price": 130.8}, {"index": 30, "price": 106.8}, {"index": 37, "price": 92}, {"index": 48, "price": 97}, {"index": 58, "price": 90}], "seed": 964, "noise": 1.5},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 140}, "b": {"index": 14, "price": 116}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 14, "price": 116}, "b": {"index": 23, "price": 130.8}},
+                    {"type": "TREND_LINE", "id": "d3", "a": {"index": 23, "price": 130.8}, "b": {"index": 30, "price": 106.8}},
+                    {"type": "MARK", "id": "d4", "at": {"index": 0, "price": 140}, "label": "A", "above": true},
+                    {"type": "MARK", "id": "d5", "at": {"index": 14, "price": 116}, "label": "B", "above": false},
+                    {"type": "MARK", "id": "d6", "at": {"index": 23, "price": 130.8}, "label": "C", "above": true},
+                    {"type": "MARK", "id": "d7", "at": {"index": 30, "price": 106.8}, "label": "D", "above": false}
+                  ]
+                },
+                "caption": "Zwischen C und D entstehen lange Kerzen. Der Kurs läuft durch die erwartete Stelle hindurch."
+              },
+              {
+                "type": "TEXT",
+                "text": "Lange Kerzen und Kurslücken auf dem Weg zu D sind eine Warnung. Dann ist der zweite Schub oft viel länger, etwa 161.8\u00a0% des ersten. Warte in diesem Fall die nächste Marke ab."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Die Punkte stehen erst im Nachhinein fest. Ein vermeintliches C kann noch tiefer werden.",
+                  "Beim ABCD-Muster handelst du gegen die letzte Bewegung. Ohne Stop-Loss ist das gefährlich.",
+                  "Perfekte Längen sind selten. Einige Prozent Abweichung sind normal."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche in einer Übung zwei Schübe in die gleiche Richtung. Miss beide mit dem Messwerkzeug und notiere das Verhältnis."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "135-145"}]
+      }
+    },
+    {
+      "id": "fib-gartley",
+      "topic": "FIBONACCI",
+      "title": "Gartley-Muster",
+      "summary": "Eine Korrektur im Trend mit festen Verhältnissen",
+      "bias": null,
+      "explanation": "Fünf Punkte von X bis D beschreiben eine tiefe Korrektur. B liegt genau bei 61.8\u00a0% von XA, D bei 78.6 bis 88.6\u00a0%. Bei D steigst du in Richtung des Trends ein, der Stop-Loss liegt hinter X.",
+      "checklist": [
+        {"id": "c1", "text": "B liegt nahe bei 61.8\u00a0% von XA"},
+        {"id": "c2", "text": "C bleibt zwischen A und B"},
+        {"id": "c3", "text": "D liegt zwischen 78.6 und 88.6\u00a0% von XA"},
+        {"id": "c4", "text": "CD misst 127.2 bis 161.8\u00a0% von BC"},
+        {"id": "c5", "text": "Bei D erscheint eine Umkehrkerze"}
+      ],
+      "invalidation": "Der Kurs fällt unter X (bearish: steigt über X).",
+      "commonMistake": "Ein Muster annehmen, obwohl B weit neben 61.8\u00a0% liegt.",
+      "reference": "B 61.8\u00a0%, D 78.6 bis 88.6\u00a0%, Ziel 61.8\u00a0% von AD",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 140}, {"index": 27, "price": 115.28}, {"index": 36, "price": 130.56}, {"index": 47, "price": 108.56}, {"index": 64, "price": 128}], "seed": 965, "noise": 1.05},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 140}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 16, "price": 140}, "b": {"index": 27, "price": 115.28}},
+          {"type": "TREND_LINE", "id": "d3", "a": {"index": 27, "price": 115.28}, "b": {"index": 36, "price": 130.56}},
+          {"type": "TREND_LINE", "id": "d4", "a": {"index": 36, "price": 130.56}, "b": {"index": 47, "price": 108.56}},
+          {"type": "MARK", "id": "d5", "at": {"index": 0, "price": 100}, "label": "X", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 16, "price": 140}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d7", "at": {"index": 27, "price": 115.28}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d8", "at": {"index": 36, "price": 130.56}, "label": "C", "above": true},
+          {"type": "MARK", "id": "d9", "at": {"index": 47, "price": 108.56}, "label": "D", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Das Gartley-Muster ist eine Korrektur in einem Trend, die bestimmte Verhältnisse einhält. Harold Gartley beschrieb die Form 1935 in einem Buch auf Seite 222, darum heisst sie manchmal auch «Gartley 222». Die Fibonacci-Zahlen kamen erst Jahrzehnte später dazu, vor allem durch Larry Pesavento."
+              },
+              {
+                "type": "TEXT",
+                "text": "Es gehört zu den harmonischen Mustern. Harmonisch heisst hier nur: Die Strecken stehen in festen Verhältnissen zueinander."
+              }
+            ]
+          },
+          {
+            "title": "Aufbau",
+            "blocks": [
+              {"type": "TEXT", "text": "Fünf Punkte und vier Strecken bilden ein schiefes M oder W:"},
+              {
+                "type": "TABLE",
+                "header": ["Punkt", "Wo er liegt", "Im Beispiel"],
+                "rows": [
+                  ["X", "Start des Trends", "100.00"],
+                  ["A", "Ende des ersten Schubs", "140.00"],
+                  ["B", "61.8\u00a0% von XA, möglichst genau", "115.30"],
+                  ["C", "38.2 bis 88.6\u00a0% von AB", "130.60"],
+                  ["D", "78.6 bis 88.6\u00a0% von XA", "108.60"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 140}, {"index": 27, "price": 115.28}, {"index": 36, "price": 130.56}, {"index": 47, "price": 108.56}, {"index": 64, "price": 128}], "seed": 965, "noise": 1.05},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 140}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 16, "price": 140}, "b": {"index": 27, "price": 115.28}},
+                    {"type": "TREND_LINE", "id": "d3", "a": {"index": 27, "price": 115.28}, "b": {"index": 36, "price": 130.56}},
+                    {"type": "TREND_LINE", "id": "d4", "a": {"index": 36, "price": 130.56}, "b": {"index": 47, "price": 108.56}},
+                    {"type": "MARK", "id": "d5", "at": {"index": 0, "price": 100}, "label": "X", "above": false},
+                    {"type": "MARK", "id": "d6", "at": {"index": 16, "price": 140}, "label": "A", "above": true},
+                    {"type": "MARK", "id": "d7", "at": {"index": 27, "price": 115.28}, "label": "B", "above": false},
+                    {"type": "MARK", "id": "d8", "at": {"index": 36, "price": 130.56}, "label": "C", "above": true},
+                    {"type": "MARK", "id": "d9", "at": {"index": 47, "price": 108.56}, "label": "D", "above": false}
+                  ]
+                },
+                "caption": "Bullishes Gartley-Muster. D liegt über X, der Aufwärtstrend ist also noch intakt."
+              },
+              {
+                "type": "TEXT",
+                "text": "Das Erkennungszeichen ist der Punkt B bei 61.8\u00a0%. Je genauer er getroffen wird, desto besser passt das Muster."
+              }
+            ]
+          },
+          {
+            "title": "Der Bereich um D",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "D wird doppelt gemessen. Als Teil von XA liegt er zwischen 78.6 und 88.6\u00a0%. Als Fortsetzung von BC liegt er zwischen 127.2 und 161.8\u00a0%. Wo sich beide Messungen überschneiden, entsteht ein Cluster, die mögliche Umkehrzone."
+              },
+              {"type": "TEXT", "text": "Im Beispiel misst BC 15.30 Punkte, CD 22.00. Das sind 144\u00a0%, beide Bedingungen sind erfüllt."}
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {"type": "TEXT", "text": "Du kaufst nahe 108.60, wenn dort eine Umkehrkerze erscheint."},
+              {
+                "type": "LIST",
+                "items": [
+                  "Der sichere Stop-Loss liegt knapp unter X, zum Beispiel bei 99.50. Ein engerer liegt knapp unter D.",
+                  "Die Ziele misst du auf der Strecke AD, das sind 31.40 Punkte.",
+                  "38.2\u00a0% davon liegen bei 120.60, 61.8\u00a0% bei 128.00.",
+                  "Viele verkaufen am ersten Ziel die Hälfte und lassen den Rest laufen."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Mit Stop-Loss bei 99.50 riskierst du 9.10 Punkte. Bis 128.00 gewinnst du 19.40, das R:R ist gut 1:2."}
+            ]
+          },
+          {
+            "title": "Bearish",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Gespiegelt funktioniert es im Abwärtstrend: X ist ein Hoch, A ein Tief, und bei D gehst du short. Der Stop-Loss liegt über X."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 140}, {"index": 27, "price": 115.28}, {"index": 36, "price": 130.56}, {"index": 47, "price": 108.56}, {"index": 52, "price": 111}, {"index": 62, "price": 94}, {"index": 68, "price": 97}], "seed": 966, "noise": 1.05},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 140}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 16, "price": 140}, "b": {"index": 27, "price": 115.28}},
+                    {"type": "TREND_LINE", "id": "d3", "a": {"index": 27, "price": 115.28}, "b": {"index": 36, "price": 130.56}},
+                    {"type": "TREND_LINE", "id": "d4", "a": {"index": 36, "price": 130.56}, "b": {"index": 47, "price": 108.56}},
+                    {"type": "MARK", "id": "d5", "at": {"index": 0, "price": 100}, "label": "X", "above": false},
+                    {"type": "MARK", "id": "d6", "at": {"index": 16, "price": 140}, "label": "A", "above": true},
+                    {"type": "MARK", "id": "d7", "at": {"index": 27, "price": 115.28}, "label": "B", "above": false},
+                    {"type": "MARK", "id": "d8", "at": {"index": 36, "price": 130.56}, "label": "C", "above": true},
+                    {"type": "MARK", "id": "d9", "at": {"index": 47, "price": 108.56}, "label": "D", "above": false}
+                  ]
+                },
+                "caption": "D hält nicht, der Kurs fällt unter X. Das Gartley-Muster ist gescheitert."
+              },
+              {
+                "type": "TEXT",
+                "text": "Unter X ist die Idee falsch, denn dann ist der Trend gebrochen. Vielleicht entsteht daraus ein Butterfly-Muster. Das ist aber ein neuer Trade mit neuem Plan und kein Grund, den alten Verlust laufen zu lassen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Oft wird eine Trefferquote von 70\u00a0% genannt. Prüfe solche Zahlen kritisch, sie hängen stark davon ab, was als Treffer zählt.",
+                  "Wer lange genug sucht, findet überall Muster. Miss zuerst B. Passt er nicht, legst du das Muster weg.",
+                  "Gegen einen starken Abwärtstrend im höheren Zeitrahmen hilft auch das schönste Muster wenig."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [{"type": "TEXT", "text": "Zeichne in einer Übung ein Retracement von X bis A. Prüfe bei jedem Tief, ob es bei 61.8\u00a0% liegt."}]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "145-152"}]
+      }
+    },
+    {
+      "id": "fib-butterfly",
+      "topic": "FIBONACCI",
+      "title": "Butterfly-Muster",
+      "summary": "Eine Wende jenseits des Startpunkts",
+      "bias": null,
+      "explanation": "B liegt bei 78.6\u00a0% von XA, D erst bei 127.2\u00a0% und damit jenseits von X. Du handelst gegen die letzte Bewegung, darum sind Umkehrkerze, Stop-Loss und frühe Ziele besonders wichtig.",
+      "checklist": [
+        {"id": "c1", "text": "B liegt nahe bei 78.6\u00a0% von XA"},
+        {"id": "c2", "text": "D liegt jenseits von X bei rund 127.2\u00a0%"},
+        {"id": "c3", "text": "CD misst 161.8 bis 261.8\u00a0% von BC"},
+        {"id": "c4", "text": "Eine Umkehrkerze zeigt sich bei D"}
+      ],
+      "invalidation": "Der Kurs schliesst jenseits von 141.4\u00a0%, spätestens von 161.8\u00a0% von XA.",
+      "commonMistake": "Den Stop-Loss weglassen, weil der Kurs schon so weit gefallen ist.",
+      "reference": "B 78.6\u00a0%, D 127.2\u00a0%, Ziele 38.2 und 50\u00a0% von AD",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 140}, {"index": 28, "price": 108.56}, {"index": 37, "price": 127.99}, {"index": 51, "price": 89.12}, {"index": 68, "price": 114.6}, {"index": 74, "price": 111}], "seed": 967, "noise": 1.05},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 140}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 16, "price": 140}, "b": {"index": 28, "price": 108.56}},
+          {"type": "TREND_LINE", "id": "d3", "a": {"index": 28, "price": 108.56}, "b": {"index": 37, "price": 127.99}},
+          {"type": "TREND_LINE", "id": "d4", "a": {"index": 37, "price": 127.99}, "b": {"index": 51, "price": 89.12}},
+          {"type": "MARK", "id": "d5", "at": {"index": 0, "price": 100}, "label": "X", "above": false},
+          {"type": "MARK", "id": "d6", "at": {"index": 16, "price": 140}, "label": "A", "above": true},
+          {"type": "MARK", "id": "d7", "at": {"index": 28, "price": 108.56}, "label": "B", "above": false},
+          {"type": "MARK", "id": "d8", "at": {"index": 37, "price": 127.99}, "label": "C", "above": true},
+          {"type": "MARK", "id": "d9", "at": {"index": 51, "price": 89.12}, "label": "D", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Beim Butterfly-Muster geht die Korrektur zu weit: Der Kurs fällt unter den Startpunkt X und dreht erst dort. Es sieht aus wie ein gescheitertes Gartley-Muster und steht oft am Ende einer Bewegung."
+              },
+              {
+                "type": "TEXT",
+                "text": "Du kaufst also in fallende Kurse hinein. Das kann einen sehr guten Preis ergeben, ist aber deutlich riskanter als der Handel mit dem Trend."
+              }
+            ]
+          },
+          {
+            "title": "Aufbau",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Punkt", "Butterfly", "Gartley zum Vergleich"],
+                "rows": [
+                  ["B", "78.6\u00a0% von XA", "61.8\u00a0% von XA"],
+                  ["C", "38.2 bis 88.6\u00a0% von AB", "gleich"],
+                  ["D aus XA", "127.2\u00a0%, unter X", "78.6 bis 88.6\u00a0%, über X"],
+                  ["D aus BC", "161.8 bis 261.8\u00a0%", "127.2 bis 161.8\u00a0%"]
+                ]
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 140}, {"index": 28, "price": 108.56}, {"index": 37, "price": 127.99}, {"index": 51, "price": 89.12}, {"index": 68, "price": 114.6}, {"index": 74, "price": 111}], "seed": 967, "noise": 1.05},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 140}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 16, "price": 140}, "b": {"index": 28, "price": 108.56}},
+                    {"type": "TREND_LINE", "id": "d3", "a": {"index": 28, "price": 108.56}, "b": {"index": 37, "price": 127.99}},
+                    {"type": "TREND_LINE", "id": "d4", "a": {"index": 37, "price": 127.99}, "b": {"index": 51, "price": 89.12}},
+                    {"type": "MARK", "id": "d5", "at": {"index": 0, "price": 100}, "label": "X", "above": false},
+                    {"type": "MARK", "id": "d6", "at": {"index": 16, "price": 140}, "label": "A", "above": true},
+                    {"type": "MARK", "id": "d7", "at": {"index": 28, "price": 108.56}, "label": "B", "above": false},
+                    {"type": "MARK", "id": "d8", "at": {"index": 37, "price": 127.99}, "label": "C", "above": true},
+                    {"type": "MARK", "id": "d9", "at": {"index": 51, "price": 89.12}, "label": "D", "above": false}
+                  ]
+                },
+                "caption": "Bullishes Butterfly-Muster: B bei 78.6\u00a0%, D deutlich unter X."
+              },
+              {
+                "type": "TEXT",
+                "text": "Rechne das Beispiel nach: XA steigt von 100.00 auf 140.00. B liegt bei 108.60. C erreicht 128.00. 127.2\u00a0% von 40.00 sind 50.90, D liegt also bei 89.10."
+              }
+            ]
+          },
+          {
+            "title": "Worauf es ankommt",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Entscheidend ist der Weg von C nach D. Ist er steil, mit langen Kerzen und Kurslücken, hat sich die Stimmung gedreht. Nur so wird die Strecke lang genug. Genau deshalb fühlt sich der Kauf bei D falsch an: Alle anderen verkaufen gerade."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Warte, bis der Kurs die Zone um 127.2\u00a0% erreicht und eine Umkehrkerze zeigt.",
+                  "Der enge Stop-Loss liegt knapp unter dem Tief dieser Kerze.",
+                  "Der weite Stop-Loss liegt unter 141.4\u00a0% von XA, im Beispiel bei 83.40.",
+                  "Als Ziele nimmst du 38.2 und 50\u00a0% der Strecke AD, hier 108.60 und 114.60."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Nimm Gewinne eher früh mit. Du handelst zuerst nur eine Erholung, ob daraus ein neuer Trend wird, ist offen."}
+            ]
+          },
+          {
+            "title": "Bearish",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Im gespiegelten Fall liegt D über X. Der Kurs macht ein neues Hoch und lockt Käufer an, dort gehst du short. Der Stop-Loss liegt über 141.4\u00a0%."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 16, "price": 140}, {"index": 28, "price": 108.56}, {"index": 37, "price": 127.99}, {"index": 51, "price": 89.12}, {"index": 56, "price": 93}, {"index": 68, "price": 76}, {"index": 74, "price": 79}], "seed": 968, "noise": 1.05},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 16, "price": 140}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 16, "price": 140}, "b": {"index": 28, "price": 108.56}},
+                    {"type": "TREND_LINE", "id": "d3", "a": {"index": 28, "price": 108.56}, "b": {"index": 37, "price": 127.99}},
+                    {"type": "TREND_LINE", "id": "d4", "a": {"index": 37, "price": 127.99}, "b": {"index": 51, "price": 89.12}},
+                    {"type": "MARK", "id": "d5", "at": {"index": 0, "price": 100}, "label": "X", "above": false},
+                    {"type": "MARK", "id": "d6", "at": {"index": 16, "price": 140}, "label": "A", "above": true},
+                    {"type": "MARK", "id": "d7", "at": {"index": 28, "price": 108.56}, "label": "B", "above": false},
+                    {"type": "MARK", "id": "d8", "at": {"index": 37, "price": 127.99}, "label": "C", "above": true},
+                    {"type": "MARK", "id": "d9", "at": {"index": 51, "price": 89.12}, "label": "D", "above": false}
+                  ]
+                },
+                "caption": "Der Kurs hält auch bei 127.2\u00a0% nicht an. Der Stop-Loss begrenzt den Verlust."
+              },
+              {
+                "type": "TEXT",
+                "text": "Ein fallender Kurs muss nicht drehen, nur weil eine Zahl erreicht ist. Bei Bitcoin gab es mehrmals Rückgänge, die alle Marken einfach durchschlugen."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Ein Schluss unter 161.8\u00a0% von XA macht das Muster ungültig.",
+                  "Ohne Stop-Loss wird aus dem Versuch, das Tief zu treffen, schnell ein grosser Verlust.",
+                  "Für den Anfang ist das Gartley-Muster besser geeignet, weil du dort mit dem Trend handelst."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Suche ein Tief, das knapp unter einem früheren Tief liegt. Miss, ob die Strecken zum Butterfly passen, und schau, wie weit die Erholung lief."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "152-158"}]
+      }
+    },
+    {
+      "id": "fib-channels-fans",
+      "topic": "FIBONACCI",
+      "title": "Fibonacci-Kanal und Fibonacci-Fächer",
+      "summary": "Verhältnisse auf schrägen Linien",
+      "bias": null,
+      "explanation": "Der Kanal trägt seine Breite mit Fibonacci-Faktoren über die Rückkehrlinie hinaus ab. Der Fächer verbindet das Tief mit den Niveaus unter dem Hoch. Beide zeigen bewegliche Unterstützungen und Ziele.",
+      "checklist": [
+        {"id": "c1", "text": "Start- und Endpunkt sind klare Wendepunkte"},
+        {"id": "c2", "text": "Nur eine Methode liegt im Chart"},
+        {"id": "c3", "text": "Eine waagrechte Zone bestätigt die Linie"},
+        {"id": "c4", "text": "Nach dem Ende der Bewegung wird neu gezeichnet"}
+      ],
+      "invalidation": "Der Kurs schliesst unter der dritten Fächerlinie bei 61.8\u00a0%.",
+      "commonMistake": "Kanal, Fächer und Retracement gleichzeitig verwenden.",
+      "reference": "Breite mal 0.618, 1.00 und 1.618",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 130}, {"index": 24, "price": 122.8}, {"index": 29, "price": 131}, {"index": 36, "price": 127.2}, {"index": 41, "price": 133}, {"index": 47, "price": 127.5}, {"index": 53, "price": 132}, {"index": 74, "price": 118}], "seed": 970, "noise": 0.9},
+        "drawings": [
+          {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 34, "price": 131.52}},
+          {"type": "TREND_LINE", "id": "d2", "a": {"index": 0, "price": 100}, "b": {"index": 42, "price": 131.5}},
+          {"type": "TREND_LINE", "id": "d3", "a": {"index": 0, "price": 100}, "b": {"index": 56, "price": 132.09}},
+          {"type": "MARK", "id": "d4", "at": {"index": 20, "price": 130}, "label": "130.00", "above": true}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Fibonacci-Verhältnisse lassen sich nicht nur waagrecht einzeichnen. Du kannst sie auch auf schräge Linien übertragen: als Kanal mit mehreren Parallelen oder als Fächer mit einem gemeinsamen Startpunkt. So berücksichtigst du neben dem Preis auch die Zeit."
+              },
+              {"type": "TEXT", "text": "Beide Methoden werden selten verwendet. Kennen solltest du sie trotzdem, weil sie bekannte Werkzeuge verbinden."}
+            ]
+          },
+          {
+            "title": "Der Fibonacci-Kanal",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zeichne einen gewöhnlichen Trendkanal mit Trendlinie und Rückkehrlinie.",
+                  "Miss seine Breite, zum Beispiel 10.00 Punkte.",
+                  "Verlässt der Kurs den Kanal nach oben, trägst du die Breite ab der Rückkehrlinie nochmals ab, multipliziert mit 0.618, 1.00 und 1.618."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 11, "price": 114.4}, {"index": 22, "price": 108.8}, {"index": 33, "price": 123.2}, {"index": 42, "price": 117}, {"index": 54, "price": 137.5}, {"index": 66, "price": 136.6}], "seed": 969, "noise": 1.05},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 66, "price": 126.4}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 0, "price": 110}, "b": {"index": 66, "price": 136.4}},
+                    {"type": "TREND_LINE", "id": "d3", "a": {"index": 33, "price": 129.4}, "b": {"index": 66, "price": 142.6}},
+                    {"type": "MARK", "id": "d4", "at": {"index": 60, "price": 140.2}, "label": "+61.8 %", "above": true}
+                  ]
+                },
+                "caption": "Nach dem Ausbruch aus dem Kanal läuft der Kurs bis zur Parallelen bei +61.8\u00a0% und fällt zur Rückkehrlinie zurück."
+              },
+              {"type": "TABLE", "header": ["Faktor", "Abstand zur Rückkehrlinie"], "rows": [["0.618", "6.18"], ["1.00", "10.00"], ["1.618", "16.18"]]},
+              {
+                "type": "TEXT",
+                "text": "Der gewöhnliche Kanal kennt nur ein Ziel in der Höhe seiner Breite. Der Fibonacci-Kanal ergänzt Zwischenstationen und weitere Ziele."
+              }
+            ]
+          },
+          {
+            "title": "Der Fibonacci-Fächer",
+            "blocks": [
+              {"type": "TEXT", "text": "Der Fächer besteht aus drei Linien, die alle am Tief beginnen. So zeichnest du ihn von Hand:"},
+              {
+                "type": "LIST",
+                "items": [
+                  "Lege ein Retracement vom Tief zum Hoch.",
+                  "Denke dir eine senkrechte Linie durch das Hoch.",
+                  "Verbinde das Tief mit den Punkten, wo diese Senkrechte die Niveaus 38.2, 50 und 61.8\u00a0% schneidet.",
+                  "Verlängere die drei Linien nach rechts."
+                ],
+                "ordered": true
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 130}, {"index": 24, "price": 122.8}, {"index": 29, "price": 131}, {"index": 36, "price": 127.2}, {"index": 41, "price": 133}, {"index": 47, "price": 127.5}, {"index": 53, "price": 132}, {"index": 74, "price": 118}], "seed": 970, "noise": 0.9},
+                  "drawings": [
+                    {"type": "TREND_LINE", "id": "d1", "a": {"index": 0, "price": 100}, "b": {"index": 34, "price": 131.52}},
+                    {"type": "TREND_LINE", "id": "d2", "a": {"index": 0, "price": 100}, "b": {"index": 42, "price": 131.5}},
+                    {"type": "TREND_LINE", "id": "d3", "a": {"index": 0, "price": 100}, "b": {"index": 56, "price": 132.09}},
+                    {"type": "MARK", "id": "d4", "at": {"index": 20, "price": 130}, "label": "130.00", "above": true}
+                  ]
+                },
+                "caption": "Der Kurs findet zuerst an der oberen, dann an der mittleren Linie Halt. Nach dem Bruch der dritten fällt er weiter."
+              },
+              {
+                "type": "TEXT",
+                "text": "Die drei Linien wirken wie beim klassischen Trendfächer: Bricht die dritte, die 61.8-%-Linie, gilt der alte Trend als beendet."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Verwende die Linien für Teilverkäufe und als Prüfung. Im Beispiel mit dem Fächer steht der Kurs an der 50-%-Linie bei 122.00, dort liegt auch eine alte Zone. Einstieg nach einer Umkehrkerze bei 122.50, Stop-Loss bei 119.50 unter Linie und Zone. Bis zum Hoch bei 130.00 beträgt das R:R 1:2.5."
+              }
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Schräge Linien sinken oder steigen mit der Zeit. Läuft der Kurs lange seitwärts, berührt er sie irgendwann von selbst. Eine solche Berührung zeigt keine Stärke, sondern nur, dass Zeit vergangen ist."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Kleine Fehler beim ersten Punkt werden mit jeder Kerze grösser.",
+                  "Auf einer logarithmischen Achse liegen die Linien an anderen Stellen.",
+                  "Mit Kanal, Fächer und Retracement zusammen ist der Chart unlesbar. Wähle eines davon.",
+                  "Nach dem Ende einer Bewegung löschst du den Fächer und beginnst neu."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zeichne in einer Übung einen Kanal und daneben eine Parallele im Abstand von 61.8\u00a0% der Breite. Prüfe, ob der Kurs dort reagiert."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "159-168"}, {"book": "MURPHY", "pages": "102-103"}]
+      }
+    },
+    {
+      "id": "fib-time",
+      "topic": "FIBONACCI",
+      "title": "Zeitziele",
+      "summary": "Wann könnte der Kurs drehen?",
+      "bias": null,
+      "explanation": "Vom letzten wichtigen Hoch oder Tief aus zählst du 13, 21, 34 und 55 Kerzen, oder du überträgst den Abstand zweier Wenden. Die Treffer sind ungenau. Zeitziele sind höchstens ein Zusatz.",
+      "checklist": [
+        {"id": "c1", "text": "Der Startpunkt ist ein wichtiges Hoch oder Tief"},
+        {"id": "c2", "text": "Zwei Kerzen Abweichung sind eingeplant"},
+        {"id": "c3", "text": "Eine Zone oder ein Niveau liegt in der Nähe"},
+        {"id": "c4", "text": "Gehandelt wird erst nach einer Umkehrkerze"}
+      ],
+      "invalidation": "Der Termin verstreicht, ohne dass der Kurs reagiert.",
+      "commonMistake": "Nur wegen eines Datums verkaufen.",
+      "reference": "8, 13, 21, 34, 55, 89 Kerzen, plus oder minus zwei",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 13, "price": 117}, {"index": 21, "price": 108}, {"index": 34, "price": 126}, {"index": 55, "price": 109}, {"index": 66, "price": 117}], "seed": 971, "noise": 1.2},
+        "drawings": [
+          {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "Start", "above": false},
+          {"type": "MARK", "id": "d2", "at": {"index": 13, "price": 117}, "label": "13", "above": true},
+          {"type": "MARK", "id": "d3", "at": {"index": 21, "price": 108}, "label": "21", "above": false},
+          {"type": "MARK", "id": "d4", "at": {"index": 34, "price": 126}, "label": "34", "above": true},
+          {"type": "MARK", "id": "d5", "at": {"index": 55, "price": 109}, "label": "55", "above": false}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Bisher ging es immer um die Frage, wie weit der Kurs läuft. Zeitziele fragen, wann er drehen könnte. Dafür werden Fibonacci-Zahlen auf die Zeitachse übertragen."
+              },
+              {
+                "type": "TEXT",
+                "text": "Um es gleich zu sagen: Das ist die unsicherste Anwendung. In diesem Kapitel lernst du, wie sie funktioniert und warum du dich nicht darauf verlassen solltest."
+              }
+            ]
+          },
+          {
+            "title": "Kerzen zählen",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Beginne bei einem wichtigen Hoch oder Tief und zähle die Kerzen. Bei 8, 13, 21, 34, 55 und 89 Kerzen erwartest du eine mögliche Wende, plus oder minus zwei bis drei Kerzen."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 13, "price": 117}, {"index": 21, "price": 108}, {"index": 34, "price": 126}, {"index": 55, "price": 109}, {"index": 66, "price": 117}], "seed": 971, "noise": 1.2},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "Start", "above": false},
+                    {"type": "MARK", "id": "d2", "at": {"index": 13, "price": 117}, "label": "13", "above": true},
+                    {"type": "MARK", "id": "d3", "at": {"index": 21, "price": 108}, "label": "21", "above": false},
+                    {"type": "MARK", "id": "d4", "at": {"index": 34, "price": 126}, "label": "34", "above": true},
+                    {"type": "MARK", "id": "d5", "at": {"index": 55, "price": 109}, "label": "55", "above": false}
+                  ]
+                },
+                "caption": "Vom Tief aus gezählt liegen die Wendepunkte nahe bei 13, 21, 34 und 55 Kerzen."
+              },
+              {"type": "TEXT", "text": "An der Börse zählst du nur Handelstage, bei Bitcoin jeden Tag."}
+            ]
+          },
+          {
+            "title": "Zeit projizieren",
+            "blocks": [
+              {"type": "TEXT", "text": "Die zweite Art nimmt den Abstand zwischen zwei Wendepunkten als 100\u00a0% und überträgt ihn nach vorne:"},
+              {
+                "type": "TABLE",
+                "header": ["Verhältnis", "Abstand 20 Kerzen", "Mögliche Wende bei Kerze"],
+                "rows": [["61.8\u00a0%", "12", "32"], ["100\u00a0%", "20", "40"], ["161.8\u00a0%", "32", "52"]]
+              },
+              {"type": "TEXT", "text": "Beginnt die Messung bei Kerze 0 und endet bei 20, rechnest du die Werte zur 20 dazu."}
+            ]
+          },
+          {
+            "title": "Was du damit weisst",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Zeitziel sagt nicht, ob ein Hoch oder ein Tief kommt. Es sagt nur, dass du um diesen Tag herum genauer hinschauen könntest. In einer Auswertung an einem Aktienindex lag von sieben projizierten Terminen keiner genau, zwei lagen mitten in einer Bewegung."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {"type": "TEXT", "text": "Zeitziele sind nur ein Zusatz. Sinnvoll wird es, wenn alles zusammenkommt:"},
+              {
+                "type": "LIST",
+                "items": [
+                  "Der Kurs erreicht eine Zone oder ein Fibonacci-Niveau.",
+                  "Ein Zeitziel liegt höchstens zwei Kerzen entfernt.",
+                  "Eine Umkehrkerze erscheint."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Die ersten beiden Punkte schärfen die Aufmerksamkeit. Gehandelt wird erst beim dritten, mit Stop-Loss wie immer."}
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 21, "price": 115}, {"index": 34, "price": 125}, {"index": 48, "price": 134}, {"index": 62, "price": 140}], "seed": 972, "noise": 1.2},
+                  "drawings": [
+                    {"type": "MARK", "id": "d1", "at": {"index": 0, "price": 100}, "label": "Start", "above": false},
+                    {"type": "MARK", "id": "d2", "at": {"index": 21, "price": 115}, "label": "21", "above": false},
+                    {"type": "MARK", "id": "d3", "at": {"index": 34, "price": 125}, "label": "34", "above": false}
+                  ]
+                },
+                "caption": "Bei Kerze 21 und 34 passiert nichts. Der Trend läuft einfach weiter."
+              },
+              {"type": "TEXT", "text": "Wer hier wegen eines Datums verkauft, verpasst den grössten Teil des Trends."}
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zwischen 1 und 21 liegen so viele Fibonacci-Zahlen, dass mit etwas Toleranz fast jede Kerze passt.",
+                  "Schon ein anderer Startpunkt verschiebt alle Termine.",
+                  "Nachrichten und Zinsentscheide halten sich an keinen Kalender aus Fibonacci-Zahlen."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Zähle in einer Übung vom ersten klaren Tief aus. Notiere vor dem Aufdecken, bei welchen Kerzen du eine Wende erwartest, und zähle danach die Treffer ehrlich aus."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "169-172"}, {"book": "MURPHY", "pages": "330-332"}]
+      }
+    },
+    {
+      "id": "fib-accuracy",
+      "topic": "FIBONACCI",
+      "title": "Wie genau ist Fibonacci?",
+      "summary": "Treffer, Unschärfe und ehrliches Prüfen",
+      "bias": null,
+      "explanation": "Eine Auswertung über sieben Märkte fand Häufungen an bekannten Niveaus, andere Arbeiten sehen kaum einen Unterschied zum Zufall. Behandle ein Niveau als Bereich, verlange eine Bestätigung und zähle selbst nach.",
+      "checklist": [
+        {"id": "c1", "text": "Rund um das Niveau liegt ein Bereich von etwa 1\u00a0%"},
+        {"id": "c2", "text": "Der Schlusskurs entscheidet, nicht der Docht"},
+        {"id": "c3", "text": "Der Markt wird viel gehandelt"},
+        {"id": "c4", "text": "Eigene Treffer werden mit zufälligen Marken verglichen"}
+      ],
+      "invalidation": "Der Kurs schliesst klar jenseits des Bereichs.",
+      "commonMistake": "Nur die Treffer zählen und die Fehlversuche vergessen.",
+      "reference": "Zone statt Strich, etwa 1\u00a0%",
+      "chart": {
+        "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 150}, {"index": 33, "price": 120.5}, {"index": 54, "price": 152}], "seed": 973, "noise": 1.35, "shapes": [{"index": 33, "open": 121.5, "high": 122.5, "low": 116.6, "close": 120.5}]},
+        "drawings": [
+          {"type": "FIB_RETRACEMENT", "id": "d1", "start": {"index": 0, "price": 100}, "end": {"index": 20, "price": 150}},
+          {"type": "ZONE", "id": "d2", "low": 117.9, "high": 120.3, "label": "Bereich"}
+        ]
+      },
+      "lesson": {
+        "sections": [
+          {
+            "title": "Idee",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Funktionieren Fibonacci-Niveaus wirklich, oder sehen wir nur, was wir sehen wollen? Die Frage ist berechtigt. Unser Gehirn merkt sich die drei schönen Treffer und vergisst die sieben anderen Fälle."
+              },
+              {"type": "TEXT", "text": "Dieses Kapitel hilft dir, die Methode realistisch einzuordnen."}
+            ]
+          },
+          {
+            "title": "Was untersucht wurde",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Karin Roller beschreibt eine Auswertung von Bernd Jaworek. Ein Programm suchte in sieben Märkten über viele Jahre alle abgeschlossenen Bewegungen und mass, wo die Korrekturen endeten."
+              },
+              {
+                "type": "TABLE",
+                "header": ["Messung", "Häufungen bei"],
+                "rows": [["Retracements", "23.6, 38.2, 61.8 und 78.6\u00a0%"], ["Überschiessende Korrekturen", "127.2 und 261.8\u00a0%"]]
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Wendepunkte verteilten sich dort nicht gleichmässig. Andere Arbeiten kommen allerdings zum Schluss, dass sich die Niveaus kaum von zufälligen Marken unterscheiden. Die Frage ist offen, und eine Häufung bedeutet noch keinen Gewinn nach Gebühren."
+              }
+            ]
+          },
+          {
+            "title": "Zone statt Strich",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Ein Niveau ist nie auf den Punkt genau. Plane rund um jede Linie einen kleinen Bereich ein, zum Beispiel 1\u00a0% des Kurses. Bei 120.00 reicht er also von 118.80 bis 121.20."
+              },
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 150}, {"index": 33, "price": 120.5}, {"index": 54, "price": 152}], "seed": 973, "noise": 1.35, "shapes": [{"index": 33, "open": 121.5, "high": 122.5, "low": 116.6, "close": 120.5}]},
+                  "drawings": [
+                    {"type": "FIB_RETRACEMENT", "id": "d1", "start": {"index": 0, "price": 100}, "end": {"index": 20, "price": 150}},
+                    {"type": "ZONE", "id": "d2", "low": 117.9, "high": 120.3, "label": "Bereich"}
+                  ]
+                },
+                "caption": "Der Kurs sticht kurz unter 61.8\u00a0% und schliesst wieder darüber. Das Niveau hat gehalten."
+              },
+              {
+                "type": "LIST",
+                "items": ["Ein Docht durch die Linie ist ein Test.", "Ein Schluss klar darunter ist ein Bruch. Dann wird meist das nächste Niveau angesteuert."]
+              }
+            ]
+          },
+          {
+            "title": "Wo es besser klappt",
+            "blocks": [
+              {
+                "type": "TABLE",
+                "header": ["Gute Voraussetzung", "Schlechte Voraussetzung"],
+                "rows": [
+                  ["viele Teilnehmer, grosser Umsatz", "kaum gehandelte Aktien und Kleinstwährungen"],
+                  ["klare, abgeschlossene Bewegung", "wildes Hin und Her"],
+                  ["Tages- und Stundenchart", "einzelne Minuten mit zufälligen Ausschlägen"]
+                ]
+              },
+              {
+                "type": "TEXT",
+                "text": "Die Niveaus leben davon, dass viele Leute sie beachten. Fehlt die Menge, fehlt auch der Effekt. Bitcoin gehört zu den gut gehandelten Märkten, viele kleinere Kryptowährungen nicht."
+              }
+            ]
+          },
+          {
+            "title": "Handeln",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Mach dir die Unschärfe zunutze. Lege den Stop-Loss nicht direkt unter die Linie, sondern unter den ganzen Bereich. Liegt 61.8\u00a0% bei 119.10 und der Bereich endet bei 117.90, setzt du ihn auf 117.50. Den grösseren Abstand gleichst du mit einer kleineren Position aus."
+              }
+            ]
+          },
+          {
+            "title": "Selbst prüfen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Nimm 20 Bewegungen aus einem Markt, ohne auszuwählen.",
+                  "Miss bei jeder, wo die Korrektur endete.",
+                  "Zähle, wie oft das Ende höchstens 1\u00a0% neben einem deiner Niveaus lag.",
+                  "Vergleiche mit zufälligen Marken wie 30, 45 und 70\u00a0%."
+                ],
+                "ordered": true
+              },
+              {"type": "TEXT", "text": "Dieser letzte Schritt ist der wichtigste. Ohne Vergleich weisst du nicht, ob die Treffer mehr sind als Zufall."}
+            ]
+          },
+          {
+            "title": "Gegenbeispiel",
+            "blocks": [
+              {
+                "type": "CHART",
+                "chart": {
+                  "path": {"points": [{"index": 0, "price": 100}, {"index": 20, "price": 150}, {"index": 40, "price": 104}, {"index": 48, "price": 112}, {"index": 60, "price": 97}], "seed": 974, "noise": 1.5},
+                  "drawings": [
+                    {"type": "FIB_RETRACEMENT", "id": "d1", "start": {"index": 0, "price": 100}, "end": {"index": 20, "price": 150}}
+                  ]
+                },
+                "caption": "Der Kurs beachtet weder 38.2 noch 50 noch 61.8\u00a0%. Auch das kommt regelmässig vor."
+              }
+            ]
+          },
+          {
+            "title": "Grenzen",
+            "blocks": [
+              {
+                "type": "LIST",
+                "items": [
+                  "Zu viel Unschärfe macht jede Methode unschlagbar und damit wertlos.",
+                  "Ein Niveau allein ist kein Grund für einen Trade. Zusammen mit Zone, Trend und Kerze wird es nützlich."
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Üben",
+            "blocks": [
+              {
+                "type": "TEXT",
+                "text": "Führe die Zählung aus dem Abschnitt oben an zehn Bewegungen durch. Du lernst dabei mehr als aus jedem Beispielchart."
+              }
+            ]
+          }
+        ],
+        "sources": [{"book": "ROLLER", "pages": "116-135"}]
       }
     },
     {
