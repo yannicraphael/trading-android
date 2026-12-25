@@ -45,6 +45,7 @@ import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.IndicatorValues
 import ch.privat.chartcraft.domain.KeyLevels
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.StudyValues
 import ch.privat.chartcraft.domain.VolumeStrength
 import ch.privat.chartcraft.domain.value
 import ch.privat.chartcraft.domain.valuesFor
@@ -80,6 +81,8 @@ data class ChartData(
     val indicators: List<Indicator> = emptyList(),
     /** Eigene Einstellungen. Was fehlt, gilt wie vorgegeben. */
     val indicatorSettings: Map<Indicator, IndicatorSettings> = emptyMap(),
+    /** Nur in Grafiken der Kapitel, zum Beispiel VWAP. */
+    val study: StudyValues? = null,
     val keyLevels: KeyLevels = KeyLevels(),
     val lines: List<PriceLine> = emptyList(),
     /** Termine auf der Zeitachse. Sie brauchen [axis]. */
@@ -174,6 +177,7 @@ fun CandleChart(
         if (showsLegend) {
             CandleValues(data.candles.getOrNull(index), data.candles.getOrNull(index - 1).takeIf { data.isWorkspace })
             if (data.indicators.isNotEmpty()) IndicatorNames(data)
+            data.study?.let { StudyNames(it) }
         }
         if (data.isWorkspace) {
             WorkspaceChart(
@@ -257,6 +261,21 @@ private fun IndicatorNames(data: ChartData) {
                 if (index > 0) append("  ")
                 val settings = data.settingsOf(indicator)
                 withStyle(SpanStyle(color = indicator.color(settings, trading))) { append(indicator.label(settings)) }
+            }
+        },
+        style = ChartCraftTheme.numbers.small,
+    )
+}
+
+/** Jeder Name in der Farbe seiner Linie. */
+@Composable
+private fun StudyNames(study: StudyValues) {
+    val trading = ChartCraftTheme.trading
+    Text(
+        text = buildAnnotatedString {
+            study.lines.forEachIndexed { index, line ->
+                if (index > 0) append("  ")
+                withStyle(SpanStyle(color = trading.lines[index])) { append(line.name) }
             }
         },
         style = ChartCraftTheme.numbers.small,

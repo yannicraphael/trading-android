@@ -5,6 +5,7 @@ import ch.privat.chartcraft.domain.ChartPath
 import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.Study
 import ch.privat.chartcraft.domain.Topic
 import kotlinx.serialization.Serializable
 
@@ -33,6 +34,8 @@ data class CardChart(
     val path: ChartPath,
     val drawings: List<Drawing> = emptyList(),
     val indicators: List<Indicator> = emptyList(),
+    /** Werkzeug, das es nur in Kapiteln gibt. [drawings] zählen dann ab der ersten Kerze mit vollständigen Linien. */
+    val study: Study? = null,
     val form: ChartForm = ChartForm.CANDLES,
     /** Gleiche Prozente ergeben gleiche Abstände, statt gleiche Beträge. */
     val logarithmic: Boolean = false,

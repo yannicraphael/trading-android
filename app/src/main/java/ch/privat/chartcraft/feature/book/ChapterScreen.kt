@@ -44,7 +44,10 @@ import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.Reading
 import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.candles
+import ch.privat.chartcraft.domain.lead
 import ch.privat.chartcraft.domain.pointAndFigure
+import ch.privat.chartcraft.domain.valuesFor
+import ch.privat.chartcraft.domain.warmUp
 import ch.privat.chartcraft.ui.chart.CandleChart
 import ch.privat.chartcraft.ui.chart.ChartData
 import ch.privat.chartcraft.ui.chart.FigureChart
@@ -260,7 +263,7 @@ internal fun SchemaChart(chart: CardChart) {
         return
     }
     val data = remember(chart) { chart.toData() }
-    var viewport by rememberChartViewport(data.candles.size, key = chart)
+    var viewport by rememberChartViewport(data.total, key = chart)
     CandleChart(
         data = data,
         viewport = { viewport },
@@ -272,13 +275,19 @@ internal fun SchemaChart(chart: CardChart) {
     )
 }
 
-private fun CardChart.toData() = ChartData(
-    candles = path.candles(),
-    drawings = drawings,
-    indicators = indicators,
-    form = form,
-    logarithmic = logarithmic,
-)
+private fun CardChart.toData(): ChartData {
+    val candles = path.candles()
+    val warmUp = study?.warmUp ?: 0
+    return ChartData(
+        candles = candles.drop(warmUp),
+        drawings = drawings,
+        indicators = indicators,
+        study = study?.valuesFor(candles)?.drop(warmUp),
+        room = study?.lead ?: 0,
+        form = form,
+        logarithmic = logarithmic,
+    )
+}
 
 @Composable
 private fun ChapterSkeleton() {

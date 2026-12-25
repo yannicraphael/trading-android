@@ -56,10 +56,14 @@ fun chartDescription(data: ChartData): String {
         val latest = values.lines.firstNotNullOfOrNull { it.lastOrNull() } ?: return@mapNotNull null
         stringResource(R.string.chart_indicator, indicator.label(data.settingsOf(indicator)), NumberFormat.price(latest))
     }
+    val studies = data.study?.lines.orEmpty().mapNotNull { line ->
+        val latest = line.values.lastOrNull() ?: return@mapNotNull null
+        stringResource(R.string.chart_indicator, line.name, NumberFormat.price(latest))
+    }
     val levels = if (Indicator.KEY_LEVELS in data.indicators) data.keyLevels.named() else emptyList()
     val marks = levels.map { (name, price) ->
         stringResource(R.string.chart_indicator, name, NumberFormat.price(price))
     }
     return stringResource(R.string.chart_description, described.size, NumberFormat.price(points.first())) +
-        moves.joinToString(", ") + "." + (indicators + marks).joinToString("")
+        moves.joinToString(", ") + "." + (indicators + studies + marks).joinToString("")
 }

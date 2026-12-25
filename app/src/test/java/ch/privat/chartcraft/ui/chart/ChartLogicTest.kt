@@ -55,6 +55,8 @@ class ChartLogicTest {
     fun achseHatRundeWerte() {
         assertEquals(listOf(100.0, 110.0, 120.0, 130.0), axisSteps(PriceRange(98.0, 133.0), 5))
         assertEquals(listOf(0.5, 1.0), axisSteps(PriceRange(0.3, 1.2), 2))
+        val decades = axisSteps(PriceRange(4.0, 150_000.0, logarithmic = true), 5)
+        assertEquals(listOf(10.0, 100.0, 1_000.0, 10_000.0, 100_000.0), decades)
     }
 
     @Test
