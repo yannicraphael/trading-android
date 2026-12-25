@@ -328,15 +328,15 @@ class TradeViewModel(
                 }
             }
         }
-        viewModelScope.launch { loadPreviousClose() }
+        viewModelScope.launch { loadPastDays() }
     }
 
-    private suspend fun loadPreviousClose() = try {
-        val close = market.previousClose()
-        updateLive { it.copy(previousClose = close) }
+    private suspend fun loadPastDays() = try {
+        val past = market.pastDays()
+        updateLive { it.copy(previousClose = past.close, keyLevels = past.levels) }
     } catch (e: MarketException) {
-        // Ohne ihn fehlt nur die Veränderung zum Vortag.
-        Log.w("ChartCraft", "Kein Schluss des Vortags", e)
+        // Ohne sie fehlen nur die Veränderung zum Vortag und die Marken.
+        Log.w("ChartCraft", "Kein Vortag", e)
     }
 
     /** Holt für Aufträge und Positionen den Verlauf seit der letzten Prüfung nach. false, wenn er fehlt. */
@@ -412,6 +412,7 @@ class TradeViewModel(
                     id = current.id,
                     series = candles.seriesUntil(cursor, it.zoom),
                     previousClose = candles.previousClose(cursor),
+                    keyLevels = candles.keyLevels(cursor),
                     time = candles.closeTime(cursor),
                     isHidden = current.hidden,
                     isAtEnd = cursor == candles.candles.lastIndex,

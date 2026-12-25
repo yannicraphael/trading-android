@@ -39,13 +39,19 @@ import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorField
 import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.IndicatorValues
+import ch.privat.chartcraft.domain.KeyLevels
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.VolumeStrength
+import ch.privat.chartcraft.domain.value
 import ch.privat.chartcraft.domain.valuesFor
+import ch.privat.chartcraft.domain.volumeStrengths
 import ch.privat.chartcraft.ui.components.signColor
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
+import kotlin.math.roundToInt
 
 private val AxisPadding = 8.dp
 
@@ -69,6 +75,7 @@ data class ChartData(
     val indicators: List<Indicator> = emptyList(),
     /** Eigene Einstellungen. Was fehlt, gilt wie vorgegeben. */
     val indicatorSettings: Map<Indicator, IndicatorSettings> = emptyMap(),
+    val keyLevels: KeyLevels = KeyLevels(),
     val lines: List<PriceLine> = emptyList(),
     /** null ohne Zeitachse, zum Beispiel in Übungen, wo die Zeit nichts verraten darf. */
     val axis: TimeAxis? = null,
@@ -84,6 +91,18 @@ data class ChartData(
     /** Einmal berechnet, damit Verschieben und Zoomen flüssig bleiben. */
     val indicatorValues: Map<Indicator, IndicatorValues> by lazy {
         indicators.associateWith { it.valuesFor(candles, settingsOf(it)) }
+    }
+
+    /** Stärke des Volumens pro Kerze oder null ohne Vektorkerzen. */
+    val strengths: List<VolumeStrength>? by lazy {
+        val vector = Indicator.VECTOR_CANDLES.takeIf { it in indicators && hasVolume } ?: return@lazy null
+        fun number(field: IndicatorField) = vector.value(field, settingsOf(vector))
+        volumeStrengths(
+            candles = candles,
+            period = number(IndicatorField.LENGTH).roundToInt(),
+            climax = number(IndicatorField.CLIMAX) / 100,
+            raised = number(IndicatorField.RAISED) / 100,
+        )
     }
 
     fun settingsOf(indicator: Indicator): IndicatorSettings = indicatorSettings[indicator] ?: IndicatorSettings()
@@ -117,6 +136,7 @@ fun CandleChart(
     onTapPosition: ((positionId: String) -> Unit)? = null,
     onResetTime: (() -> Unit)? = null,
     scaleKey: Any? = null,
+    showsLegend: Boolean = true,
 ) {
     val workspace = remember(scaleKey) { WorkspaceState() }
     var crosshair by remember(data.candles.size) { mutableStateOf<Offset?>(null) }
@@ -143,8 +163,10 @@ fun CandleChart(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         val chosen = workspace.crosshair?.let { it.index - data.origin } ?: crosshair?.let { viewport().indexAt(it.x) }
         val index = chosen?.takeIf { it in data.candles.indices } ?: data.candles.lastIndex
-        CandleValues(data.candles.getOrNull(index), data.candles.getOrNull(index - 1).takeIf { data.isWorkspace })
-        if (data.indicators.isNotEmpty()) IndicatorNames(data)
+        if (showsLegend) {
+            CandleValues(data.candles.getOrNull(index), data.candles.getOrNull(index - 1).takeIf { data.isWorkspace })
+            if (data.indicators.isNotEmpty()) IndicatorNames(data)
+        }
         if (data.isWorkspace) {
             WorkspaceChart(
                 data, viewport, onViewportChange, workspace, description, axisWidth, style, textMeasurer, editor, onDragLine,

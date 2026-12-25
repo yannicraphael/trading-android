@@ -16,6 +16,16 @@ enum class IndicatorField(val min: Double, val max: Double, val step: Double) {
     MAX_STEP(0.1, 0.5, 0.05),
     UPPER_LEVEL(-300.0, 300.0, 5.0),
     LOWER_LEVEL(-300.0, 300.0, 5.0),
+    MULTIPLIER(0.5, 10.0, 0.5),
+    RANGE_LENGTH(2.0, 100.0, 1.0),
+    ROWS(10.0, 100.0, 5.0),
+
+    /** In Prozent. */
+    VALUE_AREA(50.0, 95.0, 5.0),
+
+    /** In Prozent des üblichen Volumens. */
+    CLIMAX(110.0, 1000.0, 10.0),
+    RAISED(110.0, 1000.0, 10.0),
 }
 
 /** Grenzlinien ändern nur die Hilfslinien, nicht die Rechnung, und stehen darum nicht im Namen. */
@@ -95,14 +105,31 @@ val Indicator.fields: Map<IndicatorField, Double>
             IndicatorField.LOWER_LEVEL to -100.0,
         )
         Indicator.MOMENTUM -> mapOf(IndicatorField.LENGTH to 10.0)
-        Indicator.ON_BALANCE_VOLUME -> emptyMap()
+        Indicator.ATR -> mapOf(IndicatorField.LENGTH to 14.0)
+        // Länge 20, zweimal die ATR über 10 Kerzen: Murphy, Seite 453.
+        Indicator.KELTNER -> mapOf(
+            IndicatorField.LENGTH to 20.0,
+            IndicatorField.MULTIPLIER to 2.0,
+            IndicatorField.RANGE_LENGTH to 10.0,
+        )
+        Indicator.SUPERTREND -> mapOf(IndicatorField.LENGTH to 10.0, IndicatorField.MULTIPLIER to 3.0)
+        Indicator.VOLUME_PROFILE -> mapOf(IndicatorField.ROWS to 30.0, IndicatorField.VALUE_AREA to 70.0)
+        Indicator.VECTOR_CANDLES -> mapOf(
+            IndicatorField.LENGTH to 10.0,
+            IndicatorField.CLIMAX to 200.0,
+            IndicatorField.RAISED to 150.0,
+        )
+        Indicator.ON_BALANCE_VOLUME, Indicator.KEY_LEVELS -> emptyMap()
     }
+
+/** Diese Farben haben eine feste Bedeutung und sind darum nicht wählbar. */
+val Indicator.hasLook: Boolean get() = this != Indicator.VECTOR_CANDLES
 
 /** Alle anderen rechnen mit der ganzen Kerze. */
 val Indicator.hasSource: Boolean
     get() = this in listOf(
         Indicator.SMA_10, Indicator.SMA_20, Indicator.SMA_50, Indicator.SMA_200, Indicator.EMA_50, Indicator.EMA_200,
-        Indicator.BOLLINGER, Indicator.RSI, Indicator.MACD, Indicator.MOMENTUM,
+        Indicator.BOLLINGER, Indicator.KELTNER, Indicator.RSI, Indicator.MACD, Indicator.MOMENTUM,
     )
 
 /** Eingestellter Wert von [field], immer innerhalb seiner Grenzen. */

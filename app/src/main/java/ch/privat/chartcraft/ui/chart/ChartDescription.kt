@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.averageTrueRange
 import kotlin.math.abs
@@ -51,9 +52,14 @@ fun chartDescription(data: ChartData): String {
         stringResource(if (to >= from) R.string.chart_rises else R.string.chart_falls, NumberFormat.price(to))
     }
     val indicators = data.indicatorValues.mapNotNull { (indicator, values) ->
-        val latest = values.lines.first().lastOrNull() ?: return@mapNotNull null
+        // Der SuperTrend hat nur auf einer Seite einen Wert, andere Werkzeuge zeichnen gar keine Linie.
+        val latest = values.lines.firstNotNullOfOrNull { it.lastOrNull() } ?: return@mapNotNull null
         stringResource(R.string.chart_indicator, indicator.label(data.settingsOf(indicator)), NumberFormat.price(latest))
     }
+    val levels = if (Indicator.KEY_LEVELS in data.indicators) data.keyLevels.named() else emptyList()
+    val marks = levels.map { (name, price) ->
+        stringResource(R.string.chart_indicator, name, NumberFormat.price(price))
+    }
     return stringResource(R.string.chart_description, described.size, NumberFormat.price(points.first())) +
-        moves.joinToString(", ") + "." + indicators.joinToString("")
+        moves.joinToString(", ") + "." + (indicators + marks).joinToString("")
 }

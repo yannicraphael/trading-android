@@ -51,6 +51,7 @@ import ch.privat.chartcraft.domain.LineDash
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceSource
 import ch.privat.chartcraft.domain.fields
+import ch.privat.chartcraft.domain.hasLook
 import ch.privat.chartcraft.domain.hasSource
 import ch.privat.chartcraft.domain.rounded
 import ch.privat.chartcraft.domain.stepped
@@ -62,6 +63,7 @@ import ch.privat.chartcraft.feature.trade.labelRes
 import ch.privat.chartcraft.ui.chart.DEFAULT_WIDTH
 import ch.privat.chartcraft.ui.chart.isDashed
 import ch.privat.chartcraft.ui.chart.label
+import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -82,6 +84,12 @@ private fun labelOf(indicator: Indicator, field: IndicatorField): Int = when (fi
     IndicatorField.MAX_STEP -> R.string.field_max_step
     IndicatorField.UPPER_LEVEL -> if (indicator == Indicator.ADX) R.string.field_threshold else R.string.field_upper
     IndicatorField.LOWER_LEVEL -> R.string.field_lower
+    IndicatorField.MULTIPLIER -> R.string.field_multiplier
+    IndicatorField.RANGE_LENGTH -> R.string.field_range_length
+    IndicatorField.ROWS -> R.string.field_rows
+    IndicatorField.VALUE_AREA -> R.string.field_value_area
+    IndicatorField.CLIMAX -> R.string.field_climax
+    IndicatorField.RAISED -> R.string.field_raised
 }
 
 @get:StringRes
@@ -127,10 +135,14 @@ internal fun IndicatorOptions(
             }
         }
         if (indicator.hasSource) SourceChoice(settings.source) { onChange(settings.copy(source = it)) }
-        ColorChoice(settings.color) { onChange(settings.copy(color = it)) }
-        val width = settings.width ?: DEFAULT_WIDTH
-        Choice(R.string.style_width, LINE_WIDTHS, width, { onChange(settings.copy(width = it)) }) { "$it" }
-        if (indicator != Indicator.PARABOLIC_SAR) {
+        if (indicator.hasLook) {
+            ColorChoice(settings.color) { onChange(settings.copy(color = it)) }
+            val width = settings.width ?: DEFAULT_WIDTH
+            Choice(R.string.style_width, LINE_WIDTHS, width, { onChange(settings.copy(width = it)) }) { "$it" }
+        } else {
+            Note(stringResource(R.string.vector_colors))
+        }
+        if (indicator.hasLook && indicator != Indicator.PARABOLIC_SAR) {
             val dash = settings.dash ?: if (indicator.isDashed) LineDash.DASHED else LineDash.SOLID
             Choice(R.string.style_dash, LineDash.entries, dash, { onChange(settings.copy(dash = it)) }) {
                 stringResource(it.labelRes)

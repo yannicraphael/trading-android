@@ -25,9 +25,11 @@ import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.FibLevel
+import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.LineDash
 import ch.privat.chartcraft.domain.LineExtension
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.VolumeStrength
 import ch.privat.chartcraft.domain.hasLevels
 import ch.privat.chartcraft.ui.theme.TradingColors
 import kotlin.math.abs
@@ -140,15 +142,23 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
 
     val times = data.axis?.labels(plot.viewport, plot.candleWidth, TimeLabelDistance.toPx()).orEmpty()
     drawGrid(plot, times, bottom, style)
+    val profile = if (Indicator.VOLUME_PROFILE in data.indicators) {
+        profileOf(visible, data.settingsOf(Indicator.VOLUME_PROFILE))
+    } else {
+        null
+    }
     clipRect(right = area.right, bottom = if (panes.isEmpty()) bottom else area.bottom) {
         if (data.hasVolume && data.isWorkspace) {
             drawVolume(visible, first, plot, area.bottom, area.height * VOLUME_SHARE, style)
         } else if (data.hasVolume && panes.isEmpty()) {
             drawVolume(visible, first, plot, bottom, lowerHeight, style)
         }
+        profile?.let { drawVolumeProfile(it, data.settingsOf(Indicator.VOLUME_PROFILE), plot, style) }
         data.drawings.filterIsInstance<Drawing.Zone>().forEach { drawZone(it, plot, style) }
         when (data.form) {
-            ChartForm.CANDLES -> visible.forEachIndexed { offset, it -> drawCandle(it, first + offset, plot, style) }
+            ChartForm.CANDLES -> visible.forEachIndexed { offset, it ->
+                drawCandle(it, first + offset, plot, style, it.color(data.strengths?.get(first + offset), style))
+            }
             ChartForm.BARS -> visible.forEachIndexed { offset, it -> drawBar(it, first + offset, plot, style) }
             ChartForm.LINE -> drawCloses(visible, first, plot, style)
             // Eigener Chart ohne Zeit, siehe FigureChart.
@@ -159,6 +169,10 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
         data.indicators.filterNot { it.ownPane }.forEach { indicator ->
             drawOverlay(indicator, data.indicatorValues.getValue(indicator), data.settingsOf(indicator), shown, plot::x, plot::y, style)
         }
+        if (Indicator.KEY_LEVELS in data.indicators) {
+            drawKeyLevels(data.keyLevels, data.settingsOf(Indicator.KEY_LEVELS), plot, style, measurer)
+        }
+        profile?.let { drawProfilePeak(it, data.settingsOf(Indicator.VOLUME_PROFILE), plot, style, measurer) }
     }
     drawAxisLabels(plot, style, measurer, keepFree = priceTags(data, plot, style, measurer).map { it.y })
     panes.forEachIndexed { index, pane ->
@@ -294,9 +308,15 @@ internal fun spread(heights: List<Float>, gap: Float, top: Float, bottom: Float)
     return result.toList()
 }
 
+/** Mit Vektorkerzen zeigen nur jene mit viel Volumen Farbe. [strength] ist ohne sie null. */
+private fun Candle.color(strength: VolumeStrength?, style: ChartStyle): Color = when (strength) {
+    null, VolumeStrength.CLIMAX -> if (isRising) style.trading.bullish else style.trading.bearish
+    VolumeStrength.RAISED -> if (isRising) style.trading.drawing else style.trading.liquidation
+    VolumeStrength.NORMAL -> style.colors.outline
+}
+
 /** Steigend ist hohl, fallend gefüllt. So bleibt die Richtung auch ohne Farbe erkennbar. */
-private fun DrawScope.drawCandle(candle: Candle, index: Int, plot: Plot, style: ChartStyle) {
-    val color = if (candle.isRising) style.trading.bullish else style.trading.bearish
+private fun DrawScope.drawCandle(candle: Candle, index: Int, plot: Plot, style: ChartStyle, color: Color) {
     val x = plot.x(index)
     val stroke = 1.5.dp.toPx().coerceAtMost(plot.candleWidth / 3)
     val top = plot.y(maxOf(candle.open, candle.close))

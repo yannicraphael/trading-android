@@ -52,6 +52,9 @@ object NumberFormat {
         return if (text == MISSING) MISSING else "1:$text"
     }
 
+    /** Vielfaches: `1.4`. */
+    fun multiple(value: Double?): String = format(value, decimals = 1)
+
     /** Ergebnis in R: 1.8 wird zu `+1.8 R`. */
     fun resultInR(value: Double?): String = format(value, decimals = 1, signed = true, unit = "R")
 

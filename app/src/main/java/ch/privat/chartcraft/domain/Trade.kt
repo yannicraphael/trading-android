@@ -6,6 +6,9 @@ import kotlin.math.roundToLong
 private const val SUGGESTION_CANDLES = 10
 private const val SUGGESTED_RISK_REWARD = 2.0
 
+/** Etwas mehr als eine übliche Kerze, damit eine kleine Kursbewegung nicht gleich die Warnung im Auftragsblatt auslöst. */
+private const val SUGGESTED_RANGES = 1.1
+
 /** Kleinste sinnvolle Chance im Verhältnis zum Risiko, in Zehnteln wie in der Anzeige. */
 private const val MIN_RISK_REWARD_TENTHS = 15
 
@@ -69,14 +72,15 @@ fun TradePlan.advance(entry: Double?, candle: Candle, close: Boolean, isLast: Bo
 }
 
 /**
- * Vorschlag: SL am letzten Tief oder Hoch, TP doppelt so weit entfernt. Der SL liegt mindestens eine mittlere
+ * Vorschlag: SL am letzten Tief oder Hoch, TP doppelt so weit entfernt. Der SL liegt etwas mehr als eine übliche
  * Kerze entfernt, sonst würde ihn schon die normale Schwankung auslösen.
  */
 fun suggestPlan(direction: Direction, visible: List<Candle>): TradePlan {
     val close = visible.last().close
     val recent = visible.takeLast(SUGGESTION_CANDLES)
     val swing = if (direction == Direction.LONG) recent.minOf { it.low } else recent.maxOf { it.high }
-    val distance = maxOf(abs(close - swing), averageTrueRange(visible))
+    val range = usualRange(visible) ?: averageTrueRange(visible)
+    val distance = maxOf(abs(close - swing), range * SUGGESTED_RANGES)
     return TradePlan(
         direction = direction,
         stopLoss = (close - direction.sign * distance).toCents(),

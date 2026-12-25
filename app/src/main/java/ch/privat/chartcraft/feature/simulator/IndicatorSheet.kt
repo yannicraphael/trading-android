@@ -36,6 +36,9 @@ import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
+/** Eine Übung verrät ihre Zeit nicht, darum gibt es dort weder Vortag noch Vorwoche. */
+internal val UNKNOWN_IN_EXERCISES = Indicator.KEY_LEVELS
+
 /** Gruppen im Blatt, in der Reihenfolge, in der sie erscheinen. */
 private enum class IndicatorGroup(@StringRes val titleRes: Int, val indicators: List<Indicator>) {
     AVERAGES(
@@ -49,7 +52,17 @@ private enum class IndicatorGroup(@StringRes val titleRes: Int, val indicators: 
             Indicator.EMA_200,
         ),
     ),
-    CHANNELS(R.string.indicators_channels, listOf(Indicator.BOLLINGER, Indicator.DONCHIAN, Indicator.PARABOLIC_SAR)),
+    CHANNELS(
+        R.string.indicators_channels,
+        listOf(
+            Indicator.BOLLINGER,
+            Indicator.KELTNER,
+            Indicator.DONCHIAN,
+            Indicator.PARABOLIC_SAR,
+            Indicator.SUPERTREND,
+        ),
+    ),
+    LEVELS(R.string.indicators_levels, listOf(Indicator.KEY_LEVELS, Indicator.VOLUME_PROFILE, Indicator.VECTOR_CANDLES)),
     PANES(R.string.indicators_panes, Indicator.entries.filter { it.ownPane }),
 }
 
@@ -68,9 +81,15 @@ private val Indicator.textRes: Int
         Indicator.CCI -> R.string.indicator_cci
         Indicator.MOMENTUM -> R.string.indicator_momentum
         Indicator.ON_BALANCE_VOLUME -> R.string.indicator_obv
+        Indicator.ATR -> R.string.indicator_atr
+        Indicator.KELTNER -> R.string.indicator_keltner
+        Indicator.SUPERTREND -> R.string.indicator_supertrend
+        Indicator.KEY_LEVELS -> R.string.indicator_key_levels
+        Indicator.VOLUME_PROFILE -> R.string.indicator_volume_profile
+        Indicator.VECTOR_CANDLES -> R.string.indicator_vector_candles
     }
 
-/** [onRead] öffnet das Kapitel zu einem Indikator. */
+/** [onRead] öffnet das Kapitel zu einem Indikator. [hidden] steht nicht zur Wahl. */
 @Composable
 internal fun IndicatorSheet(
     selected: List<Indicator>,
@@ -79,6 +98,7 @@ internal fun IndicatorSheet(
     onChange: (Indicator, IndicatorSettings) -> Unit,
     onDismiss: () -> Unit,
     onRead: ((Indicator) -> Unit)? = null,
+    hidden: Indicator? = null,
 ) {
     var open by rememberSaveable { mutableStateOf<Indicator?>(null) }
     // Beim Einstellen bleibt der Chart hell, damit jede Änderung gleich zu sehen ist.
@@ -89,7 +109,7 @@ internal fun IndicatorSheet(
                 // Wer einstellt, will das Ergebnis sehen.
                 if (it !in selected) onToggle(it)
                 open = it
-            })
+            }, hidden = hidden)
         } else {
             IndicatorOptions(
                 indicator = indicator,
@@ -109,6 +129,7 @@ internal fun ColumnScope.IndicatorList(
     onDone: () -> Unit,
     onRead: ((Indicator) -> Unit)?,
     onOpen: (Indicator) -> Unit,
+    hidden: Indicator? = null,
 ) {
     Column(
         Modifier
@@ -123,7 +144,7 @@ internal fun ColumnScope.IndicatorList(
             if (group == IndicatorGroup.PANES) {
                 Note(stringResource(R.string.indicators_note), Modifier.padding(horizontal = Spacing.l))
             }
-            group.indicators.forEach {
+            group.indicators.filter { it != hidden }.forEach {
                 val label = it.label(settings[it] ?: IndicatorSettings())
                 IndicatorRow(it, label, it in selected, { onToggle(it) }, onRead, onOpen)
             }

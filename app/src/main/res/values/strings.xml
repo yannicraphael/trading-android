@@ -138,6 +138,8 @@
     <string name="order_gone">Dieser Auftrag wartet nicht mehr.</string>
     <string name="order_cancel">Löschen</string>
     <string name="order_capped">Für dieses Risiko reicht das freie Geld nicht. Die Position fällt kleiner aus. Mit mehr Hebel braucht sie weniger Margin.</string>
+    <string name="stop_too_close">Der Stop-Loss liegt näher als die übliche Spanne einer %1$s-Kerze (ATR %2$s). Schon das normale Auf und Ab kann ihn auslösen.</string>
+    <string name="stop_distance">Abstand: %1$s-mal die übliche Spanne einer %2$s-Kerze (ATR %3$s).</string>
     <string name="order_no_stop">Ohne Stop-Loss kann der ganze Einsatz verloren gehen.</string>
     <string name="leverage_high">Bei diesem Hebel liegt die Liquidation höchstens 3.5&#160;% vom Einstieg entfernt. So weit fällt Bitcoin im Schnitt an jedem fünften Tag.</string>
     <string name="leverage_needs_key">Live gibt es Hebel nur mit den Kursen von Bitpanda, weil die von CoinGecko dafür zu grob sind. Den Schlüssel gibst du in den Einstellungen ein. Im Replay geht es immer.</string>
@@ -405,6 +407,7 @@
     <string name="indicators_note">Unter dem Kurs haben zwei eigene Felder Platz. Kommt ein drittes dazu, weicht das oberste.</string>
     <string name="indicators_averages">Durchschnitte</string>
     <string name="indicators_channels">Bänder und Trendfolger</string>
+    <string name="indicators_levels">Preise und Volumen</string>
     <string name="indicators_panes">Eigene Felder unter dem Kurs</string>
     <string name="indicator_adjust">%1$s einstellen</string>
     <string name="indicator_back">Zurück zur Liste</string>
@@ -419,6 +422,12 @@
     <string name="field_upper">Obere Grenze</string>
     <string name="field_lower">Untere Grenze</string>
     <string name="field_threshold">Grenze für einen kräftigen Trend</string>
+    <string name="field_multiplier">Abstand in ATR</string>
+    <string name="field_range_length">Länge der ATR</string>
+    <string name="field_rows">Anzahl Preisstufen</string>
+    <string name="field_value_area">Wertzone in Prozent</string>
+    <string name="field_climax">Höhepunkt ab Prozent des Üblichen</string>
+    <string name="field_raised">Erhöht ab Prozent des Üblichen</string>
     <string name="field_range">Erlaubt sind %1$s bis %2$s.</string>
     <string name="field_less">%1$s verkleinern</string>
     <string name="field_more">%1$s vergrössern</string>
@@ -440,6 +449,13 @@
     <string name="indicator_cci">Abstand vom üblichen Kurs</string>
     <string name="indicator_momentum">Veränderung in Prozent über einige Kerzen</string>
     <string name="indicator_obv">Volumen steigender minus fallender Kerzen</string>
+    <string name="indicator_atr">Übliche Spanne einer Kerze in Dollar</string>
+    <string name="indicator_keltner">Kanal aus der üblichen Spanne um einen Durchschnitt</string>
+    <string name="indicator_supertrend">Linie unter dem Kurs im Aufwärtstrend, darüber im Abwärtstrend</string>
+    <string name="indicator_key_levels">Hoch und Tief von gestern und letzter Woche</string>
+    <string name="indicator_volume_profile">Wo im sichtbaren Chart am meisten gehandelt wurde. Näherung aus den Kerzen</string>
+    <string name="indicator_vector_candles">Farbe nur für Kerzen mit auffällig viel Volumen</string>
+    <string name="vector_colors">Grün und Rot: Höhepunkt im Volumen, oder Spanne mal Volumen ist grösser als bei allen Kerzen davor. Blau und Violett: erhöhtes Volumen. Grau: alle übrigen. Hohle Kerzen steigen, gefüllte fallen.</string>
     <string name="indicator_macd">Abstand zweier Durchschnitte</string>
 
     <string name="draw">Zeichnen</string>

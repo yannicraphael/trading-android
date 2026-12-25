@@ -2,6 +2,8 @@ package ch.privat.chartcraft.feature.trade
 
 import ch.privat.chartcraft.data.content.CandleArchive
 import ch.privat.chartcraft.domain.Candle
+import ch.privat.chartcraft.domain.HighLow
+import ch.privat.chartcraft.domain.KeyLevels
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneOffset
@@ -47,6 +49,17 @@ class ReplayTest {
         assertEquals(42 * step, series.stepMs)
         assertEquals(107, archive.stepEnd(70, Timeframe.W1))
         assertEquals(149, archive.stepEnd(107, Timeframe.W1))
+    }
+
+    /** Jede Kerze [i] des Tests reicht von `i - 2` bis `i + 2`. */
+    @Test
+    fun markenKommenNurAusGanzenZeitraeumen() {
+        assertEquals(KeyLevels(), archive.keyLevels(3))
+        assertEquals(KeyLevels(day = HighLow(7.0, -2.0)), archive.keyLevels(6))
+        assertEquals("Vortag bleibt den ganzen Tag gleich", archive.keyLevels(66), archive.keyLevels(71))
+        // Die erste Woche ist unvollständig, die zweite reicht von Kerze 24 bis 65.
+        assertEquals(null, archive.keyLevels(65).week)
+        assertEquals(HighLow(67.0, 22.0), archive.keyLevels(66).week)
     }
 
     @Test

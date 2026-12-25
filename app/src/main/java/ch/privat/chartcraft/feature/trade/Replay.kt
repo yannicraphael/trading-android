@@ -2,7 +2,10 @@ package ch.privat.chartcraft.feature.trade
 
 import ch.privat.chartcraft.data.content.CandleArchive
 import ch.privat.chartcraft.data.user.ReplaySession
+import ch.privat.chartcraft.domain.HighLow
+import ch.privat.chartcraft.domain.KeyLevels
 import ch.privat.chartcraft.domain.PriceSeries
+import ch.privat.chartcraft.domain.highLow
 import ch.privat.chartcraft.domain.merged
 import kotlin.random.Random
 
@@ -57,6 +60,16 @@ private fun CandleArchive.groupEnd(index: Int, zoom: Timeframe): Int =
 /** Schluss des Tages vor der Kerze [cursor]. */
 internal fun CandleArchive.previousClose(cursor: Int): Double? =
     candles.getOrNull(dayEnd(cursor) - Timeframe.D1.candles)?.close
+
+/** Vortag und Vorwoche der Kerze [cursor], nie eine spätere Kerze. */
+internal fun CandleArchive.keyLevels(cursor: Int): KeyLevels {
+    fun before(zoom: Timeframe): HighLow? {
+        val end = groupEnd(cursor, zoom) - zoom.candles
+        val start = end - zoom.candles + 1
+        return if (start < 0) null else candles.subList(start, end + 1).highLow()
+    }
+    return KeyLevels(day = before(Timeframe.D1), week = before(Timeframe.W1))
+}
 
 /** Letzte 4-Stunden-Kerze, die ein Schritt in dieser Zeiteinheit aufdeckt. */
 internal fun CandleArchive.stepEnd(cursor: Int, zoom: Timeframe): Int =
