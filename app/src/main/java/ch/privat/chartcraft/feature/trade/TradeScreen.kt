@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -54,6 +55,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -107,6 +109,7 @@ import ch.privat.chartcraft.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 /** So lange steht eine Erfolgsmeldung da. */
+private val ChangeIconSize = 12.dp
 private const val NOTICE_MS = 8_000L
 
 /** So viele Kerzen zeigt der Chart zu Beginn. */
@@ -123,12 +126,14 @@ private const val FLASH_ALPHA = 0.25f
 private val SideBySideWidth = 560.dp
 private val SidePanelWidth = 320.dp
 
+/** Platz für das breiteste Schild einer Linie am linken Rand, «Einstieg». */
+private val LineTagWidth = 56.dp
+
 /** Ist die Tastatur offen, bleibt darunter kein Platz für Chart und Auftragsblatt zugleich. */
 private val MinHeightForBoth = 440.dp
-private const val SHEET_SHARE = 0.52f
+private const val SHEET_SHARE = 0.6f
 
 /** Unter den Kurswerten und dem Knopf für den Massstab. */
-private val TopBarDistance = 72.dp
 
 /** Alles, was der Chart auslösen kann. */
 class TradeActions(
@@ -172,6 +177,7 @@ class TradeActions(
     val onOpenAccount: () -> Unit,
     val onOpenJournal: (positionId: String) -> Unit,
     val onOpenSettings: () -> Unit,
+    val onFullscreen: (Boolean) -> Unit,
 )
 
 @Composable
@@ -230,6 +236,7 @@ fun TradeRoot(
             onOpenAccount = onOpenAccount,
             onOpenJournal = onOpenJournal,
             onOpenSettings = onOpenSettings,
+            onFullscreen = viewModel::setFullscreen,
         )
     }
     BackHandler(enabled = state.isSheetOpen) { viewModel.closeSheet() }
@@ -245,22 +252,36 @@ fun TradeScreen(state: TradeUiState, actions: TradeActions) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight && maxWidth >= SideBySideWidth) {
             Row {
-                ChartArea(
-                    state,
-                    actions,
+                Box(
                     Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                )
-                Column(Modifier.width(SidePanelWidth)) {
-                    if (state.isSheetOpen) {
-                        SheetArea(state, actions, Modifier.fillMaxHeight())
-                    } else {
-                        Column(Modifier.verticalScroll(rememberScrollState())) {
-                            Header(state, actions)
-                            Toolbar(state, actions)
-                            Messages(state, actions)
-                            Controls(state, actions)
+                ) {
+                    ChartArea(state, actions, Modifier.fillMaxSize())
+                    if (state.series != null && !state.isSheetOpen) {
+                        // Liegt die Zeichenleiste unten, rückt der Knopf darüber.
+                        val bar = if (state.bar.isShown && !state.bar.isOnTop) Sizes.touchTarget + Spacing.l else 0.dp
+                        FullscreenButton(
+                            isFullscreen = state.isFullscreen,
+                            onChange = actions.onFullscreen,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(bottom = bar),
+                        )
+                    }
+                }
+                // Ein Auftragsblatt braucht immer seinen Platz.
+                if (!state.isFullscreen || state.isSheetOpen) {
+                    Column(Modifier.width(SidePanelWidth)) {
+                        if (state.isSheetOpen) {
+                            SheetArea(state, actions, Modifier.fillMaxHeight())
+                        } else {
+                            Column(Modifier.verticalScroll(rememberScrollState())) {
+                                Header(state, actions)
+                                Toolbar(state, actions)
+                                Messages(state, actions)
+                                Controls(state, actions)
+                            }
                         }
                     }
                 }
@@ -292,6 +313,20 @@ fun TradeScreen(state: TradeUiState, actions: TradeActions) {
     }
 }
 
+/** Liegt in der Ecke zwischen Zeitachse und Preisspalte, wo nichts gezeichnet wird. */
+@Composable
+private fun FullscreenButton(isFullscreen: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier) {
+    // Die Zurück-Taste beendet zuerst das Vollbild.
+    BackHandler(enabled = isFullscreen) { onChange(false) }
+    IconButton(onClick = { onChange(!isFullscreen) }, modifier) {
+        Icon(
+            painter = painterResource(if (isFullscreen) R.drawable.ic_shrink else R.drawable.ic_expand),
+            contentDescription = stringResource(if (isFullscreen) R.string.fullscreen_off else R.string.fullscreen),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 internal val TradeUiState.isSheetOpen: Boolean get() = ticket != null || edit != null
 
 @get:StringRes
@@ -299,7 +334,7 @@ internal val AccountKind.labelRes: Int
     get() = if (this == AccountKind.LIVE) R.string.mode_live else R.string.mode_replay
 
 @get:StringRes
-private val ChartRange.labelRes: Int
+internal val ChartRange.labelRes: Int
     get() = when (this) {
         ChartRange.DAY -> R.string.range_day
         ChartRange.WEEK -> R.string.range_week
@@ -318,7 +353,7 @@ private fun Header(state: TradeUiState, actions: TradeActions) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             NumberText(NumberFormat.price(state.price), priceFlash(state), ChartCraftTheme.numbers.large)
-            state.change?.let { Change(it, state) }
+            state.change?.let { Change(it, state.live.range.takeIf { state.mode == AccountKind.LIVE }) }
         }
         ModeTabs(state.mode, actions.onSelectMode)
         SettingsButton(actions.onOpenSettings)
@@ -348,22 +383,46 @@ private fun priceFlash(state: TradeUiState): Modifier {
     }
 }
 
-/** Die Bezugsgrösse steht nur im vorgelesenen Text. Zu sehen ist sie an der gewählten Zeiteinheit. */
+/**
+ * Richtung, Prozent und Zeitraum. Der Betrag in der Währung steht nur im vorgelesenen Text.
+ * [range] ist im Replay null, dort zählt der Vortag.
+ */
 @Composable
-private fun Change(change: PriceChange, state: TradeUiState) {
-    val text = "${NumberFormat.signedPrice(change.amount)}  ${NumberFormat.signedPercent(change.share)}"
-    val since = if (state.mode == AccountKind.LIVE) R.string.change_live else R.string.change_replay
-    NumberText(
-        text = text,
-        style = ChartCraftTheme.numbers.compact,
-        color = signColor(text),
-        contentDescription = stringResource(since, spokenNumber(text)),
-    )
+internal fun Change(change: PriceChange, range: ChartRange?) {
+    val text = NumberFormat.signedPercent(change.share)
+    val spoken = "${NumberFormat.signedPrice(change.amount)}  $text"
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        val color = signColor(text)
+        if (change.amount != 0.0) {
+            Icon(
+                painter = painterResource(if (change.amount > 0) R.drawable.ic_rising else R.drawable.ic_falling),
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(ChangeIconSize),
+            )
+        }
+        NumberText(
+            text = text,
+            style = ChartCraftTheme.numbers.compact,
+            color = color,
+            contentDescription = stringResource(
+                if (range != null) R.string.change_live else R.string.change_replay,
+                spokenNumber(spoken),
+            ),
+        )
+        Text(
+            text = stringResource(range?.labelRes ?: R.string.change_day),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
 }
 
 @Composable
 internal fun ModeTabs(selected: AccountKind, onSelect: (AccountKind) -> Unit) =
-    TextTabs(AccountKind.entries, selected, onSelect, label = { stringResource(it.labelRes) })
+    TextTabs(AccountKind.entries, selected, onSelect, label = { stringResource(it.labelRes) }, hasTrack = true)
 
 @Composable
 private fun Toolbar(state: TradeUiState, actions: TradeActions) {
@@ -460,18 +519,20 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
     ).takeUnless { state.isSheetOpen }
     val total by rememberUpdatedState(data.total)
     val isBehind by remember(camera, series) { derivedStateOf { camera.destination.lastIndex < series.candles.size } }
-    val bars = @Composable {
-        if (editor != null) {
-            DrawingBars(state, actions) { id ->
-                // Eine waagrechte Linie ist überall, dafür muss sich der Chart nicht bewegen.
-                data.drawings.find { it.id == id && it !is Drawing.HorizontalLine }?.let { drawing ->
-                    val middle = drawing.points.map { it.index }.average().toFloat()
-                    camera.moveTo(camera.viewport.centeredOn(middle, data.total), TO_LATEST_MS)
-                }
+    // Mit der Auswahl schliesst auch das Blatt, sonst öffnete es sich bei der nächsten Zeichnung von selbst.
+    var sheet by rememberSaveable(state.selectedDrawing) { mutableStateOf<DrawingSheet?>(null) }
+    val showsBar = state.bar.isShown && editor != null
+    if (editor != null) {
+        DrawingSheets(sheet, state, actions, onDismiss = { sheet = null }) { id ->
+            // Eine waagrechte Linie ist überall, dafür muss sich der Chart nicht bewegen.
+            data.drawings.find { it.id == id && it !is Drawing.HorizontalLine }?.let { drawing ->
+                val middle = drawing.points.map { it.index }.average().toFloat()
+                camera.moveTo(camera.viewport.centeredOn(middle, data.total), TO_LATEST_MS)
             }
         }
     }
     Column {
+        if (showsBar && state.bar.isOnTop) FavoritesBar(state, actions, onOpen = { sheet = it })
         Box(Modifier.weight(1f)) {
             CandleChart(
                 data = data,
@@ -487,7 +548,6 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 onResetTime = { camera.moveTo(ChartViewport.latest(total, START_CANDLES), RESET_MS) },
                 scaleKey = key,
             )
-            // Schwebt über dem Chart. Daneben würde jede Auswahl den Chart stauchen und die Linie verschieben.
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -496,7 +556,8 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
                 if (state.floatsNotice) Notice(state, actions, MaterialTheme.shapes.medium)
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                // Rechts neben den Schildern von Einstieg, Stop-Loss und Take-Profit.
+                Row(Modifier.padding(start = LineTagWidth), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     if (isBehind) {
                         ChartButton(R.drawable.ic_fit, R.string.chart_latest) {
                             camera.moveTo(camera.viewport.toLatest(data.total), TO_LATEST_MS)
@@ -504,17 +565,18 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                     }
                     if (editor != null) HistoryButtons(state.history, actions)
                 }
-                if (!state.bar.isOnTop) bars()
             }
-            if (state.bar.isOnTop) {
+            val selected = state.selected
+            if (selected != null && editor != null) {
+                // Schwebt über dem Chart. Daneben würde jede Auswahl ihn stauchen und die Linie verschieben.
                 Box(
                     Modifier
                         .align(Alignment.TopStart)
-                        .padding(horizontal = Spacing.s)
-                        .padding(top = TopBarDistance),
-                ) { bars() }
+                        .padding(horizontal = Spacing.m),
+                ) { SelectionBar(selected, actions, onMore = { sheet = DrawingSheet.STYLE }) }
             }
         }
+        if (showsBar && !state.bar.isOnTop) FavoritesBar(state, actions, onOpen = { sheet = it })
     }
 }
 
@@ -544,7 +606,7 @@ private val TradeUiState.floatsNotice: Boolean get() = series != null && !isShee
 
 @Composable
 private fun Notice(state: TradeUiState, actions: TradeActions, shape: Shape = RectangleShape) {
-    state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, shape) }
+    state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, shape = shape) }
 }
 
 /** Quelle und Alter des Kurses, Fehler und das, was gerade passiert ist. */
@@ -579,12 +641,13 @@ internal fun NoticeRow(
     notice: TradeNotice,
     onDismiss: () -> Unit,
     onOpenJournal: ((positionId: String) -> Unit)? = null,
+    onUndo: (() -> Unit)? = null,
     shape: Shape = RectangleShape,
 ) {
     val accessibility = LocalAccessibilityManager.current
     val dismiss by rememberUpdatedState(onDismiss)
     LaunchedEffect(notice) {
-        if (notice !is TradeNotice.Done) return@LaunchedEffect
+        if (notice !is TradeNotice.Done && notice !is TradeNotice.Cancelled) return@LaunchedEffect
         // Wer mit Hilfen bedient, kann in den Einstellungen des Handys mehr Zeit verlangen.
         delay(accessibility?.calculateRecommendedTimeoutMillis(NOTICE_MS, containsControls = true) ?: NOTICE_MS)
         dismiss()
@@ -602,6 +665,9 @@ internal fun NoticeRow(
             val positionId = notice.positionId
             if (positionId != null && onOpenJournal != null) {
                 TextButton(onClick = { onOpenJournal(positionId) }) { Text(stringResource(R.string.journal_open)) }
+            }
+            if (notice is TradeNotice.Cancelled && onUndo != null) {
+                TextButton(onClick = onUndo) { Text(stringResource(R.string.undo)) }
             }
             IconButton(onClick = onDismiss) {
                 Icon(painterResource(R.drawable.ic_close), stringResource(R.string.dismiss))

@@ -97,6 +97,8 @@ private fun DrawingRow(drawing: SavedDrawing, isVisible: Boolean, actions: Trade
             iconRes = if (drawing.locked) R.drawable.ic_lock else R.drawable.ic_lock_open,
             labelRes = if (drawing.locked) R.string.unlock else R.string.lock,
         ) { actions.onChangeDrawing(drawing.copy(locked = !drawing.locked)) }
-        BarButton(R.drawable.ic_delete, R.string.draw_delete, !drawing.locked) { actions.onDeleteDrawing(drawing.id) }
+        BarButton(R.drawable.ic_delete, R.string.draw_delete, enabled = !drawing.locked) {
+            actions.onDeleteDrawing(drawing.id)
+        }
     }
 }

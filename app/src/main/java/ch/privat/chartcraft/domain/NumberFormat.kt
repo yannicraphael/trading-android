@@ -2,6 +2,7 @@ package ch.privat.chartcraft.domain
 
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlin.math.abs
 
 /**
  * Einheitliche Schreibweise aller Werte, unabhängig von der Sprache des Geräts.
@@ -12,12 +13,17 @@ object NumberFormat {
     const val PLUS = '+'
     const val MINUS = '−'
 
+    private const val WHOLE_PRICES_FROM = 10_000
     private const val THOUSANDS = '\''
     private const val FIXED_SPACE = '\u00A0'
     private val PRICE_INPUT = Regex("""\d+([.,]\d*)?|[.,]\d+""")
 
     /** `1'234.50` */
     fun price(value: Double?): String = format(value, decimals = 2)
+
+    /** Kurs in der Preisspalte. Ab 10'000 sagen Rappen nichts mehr und kosten nur Breite: `84'457`. */
+    fun axisPrice(value: Double): String =
+        format(value, decimals = if (abs(value) >= WHOLE_PRICES_FROM) 0 else 2)
 
     /** `+1'234.50` */
     fun signedPrice(value: Double?): String = format(value, decimals = 2, signed = true)
@@ -73,7 +79,8 @@ object NumberFormat {
             // signum() ist nach dem Runden 0, darum entsteht nie «−0.0».
             if (rounded.signum() < 0) append(MINUS)
             if (rounded.signum() > 0 && signed) append(PLUS)
-            append(whole).append('.').append(digits.substringAfter('.'))
+            append(whole)
+            if (decimals > 0) append('.').append(digits.substringAfter('.'))
             if (unit != null) append(FIXED_SPACE).append(unit)
         }
     }

@@ -175,10 +175,12 @@ internal fun WorkspaceChart(
                 ?.let { drawCrosshair(it, data, plot, style, measurer) }
             if (finger != null) {
                 state.target?.let { drawFingerPrice(it.price, plot, style, measurer) }
-                drawLoupe(finger, plot, style) {
-                    drawBase(data, plot, style, measurer)
-                    drawMarks(data, drawings, plot, style, measurer)
-                    drawTouchLayer(drawings, data.looks, state.newPoint, editor, plot, style, measurer)
+                if (style.options.showsLoupe) {
+                    drawLoupe(finger, plot, style) {
+                        drawBase(data, plot, style, measurer)
+                        drawMarks(data, drawings, plot, style, measurer)
+                        drawTouchLayer(drawings, data.looks, state.newPoint, editor, plot, style, measurer)
+                    }
                 }
             }
         }

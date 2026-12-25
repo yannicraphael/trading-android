@@ -3,20 +3,31 @@ package ch.privat.chartcraft.feature.trade
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,68 +37,79 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.SavedDrawing
+import ch.privat.chartcraft.data.user.look
+import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.domain.LINE_WIDTHS
+import ch.privat.chartcraft.domain.LineDash
 import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.hasStyle
+import ch.privat.chartcraft.domain.toJson
 import ch.privat.chartcraft.feature.simulator.Sketch
 import ch.privat.chartcraft.feature.simulator.ToolSheet
 import ch.privat.chartcraft.feature.simulator.hints
 import ch.privat.chartcraft.feature.simulator.iconRes
 import ch.privat.chartcraft.feature.simulator.labelRes
+import ch.privat.chartcraft.ui.chart.dashEffect
 import ch.privat.chartcraft.ui.components.LimitedFontScale
+import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 import kotlin.math.abs
 
 /** Platz für das längste Wort unter dem Magnet. */
 private val MagnetWidth = 64.dp
-private val GripWidth = 32.dp
+private val GripWidth = 24.dp
+private val SwatchSize = 24.dp
+private val SampleWidth = 28.dp
+private val ColorMenuWidth = 344.dp
 
 /** So weit muss man die Leiste ziehen, damit sie an den anderen Rand springt. */
 private val SwitchDistance = 48.dp
 
-private enum class DrawingSheet { TOOLS, LIST, STYLE }
+internal enum class DrawingSheet { TOOLS, LIST, STYLE }
 
-/**
- * Leiste über dem Chart: zur gewählten Zeichnung, sonst mit den liebsten Werkzeugen.
- * [onShow] rückt eine Zeichnung aus der Liste ins Bild.
- */
+/** Blätter zu den Leisten. [onShow] rückt eine Zeichnung aus der Liste ins Bild. */
 @Composable
-internal fun DrawingBars(state: TradeUiState, actions: TradeActions, onShow: (id: String) -> Unit) {
-    // Mit der Auswahl schliesst auch das Blatt, sonst öffnete es sich bei der nächsten Zeichnung von selbst.
-    var sheet by rememberSaveable(state.selectedDrawing) { mutableStateOf<DrawingSheet?>(null) }
-    val selected = state.selected
-    if (selected != null) {
-        SelectionBar(selected, actions, onStyle = { sheet = DrawingSheet.STYLE })
-    } else if (state.bar.isShown) {
-        FavoritesBar(state, actions, onOpen = { sheet = it })
-    }
+internal fun DrawingSheets(
+    sheet: DrawingSheet?,
+    state: TradeUiState,
+    actions: TradeActions,
+    onDismiss: () -> Unit,
+    onShow: (id: String) -> Unit,
+) {
     when (sheet) {
         DrawingSheet.TOOLS -> ToolSheet(
             onSelect = {
-                sheet = null
+                onDismiss()
                 actions.onSelectTool(it)
             },
-            onDismiss = { sheet = null },
+            onDismiss = onDismiss,
             onRead = {
-                sheet = null
+                onDismiss()
                 actions.onOpenChapter(it.chapterId)
             },
             bar = state.bar,
@@ -97,13 +119,13 @@ internal fun DrawingBars(state: TradeUiState, actions: TradeActions, onShow: (id
             state = state,
             actions = actions,
             onSelect = {
-                sheet = null
+                onDismiss()
                 actions.onSelectDrawing(it)
                 onShow(it)
             },
-            onDismiss = { sheet = null },
+            onDismiss = onDismiss,
         )
-        DrawingSheet.STYLE -> selected?.let { DrawingStyleSheet(it, actions, onDismiss = { sheet = null }) }
+        DrawingSheet.STYLE -> state.selected?.let { DrawingStyleSheet(it, actions, onDismiss = onDismiss) }
         null -> Unit
     }
 }
@@ -111,17 +133,22 @@ internal fun DrawingBars(state: TradeUiState, actions: TradeActions, onShow: (id
 @Composable
 private fun FloatingBar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) = Surface(
     modifier = modifier,
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    shape = MaterialTheme.shapes.large,
+    color = MaterialTheme.colorScheme.surfaceContainer,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
 ) { Row(verticalAlignment = Alignment.CenterVertically, content = content) }
 
+/** Die liebsten Werkzeuge in einer eigenen Zeile, damit sie Kerzen und Volumen nicht verdecken. */
 @Composable
-private fun FavoritesBar(state: TradeUiState, actions: TradeActions, onOpen: (DrawingSheet) -> Unit) {
+internal fun FavoritesBar(state: TradeUiState, actions: TradeActions, onOpen: (DrawingSheet) -> Unit) {
     var dragged by remember { mutableFloatStateOf(0f) }
     val bar = state.bar
     val move = { actions.onChangeBar(bar.copy(isOnTop = !bar.isOnTop)) }
-    FloatingBar(Modifier.graphicsLayer { translationY = dragged }) {
+    FloatingBar(
+        Modifier
+            .padding(horizontal = Spacing.m, vertical = Spacing.xs)
+            .graphicsLayer { translationY = dragged },
+    ) {
         Box(
             modifier = Modifier
                 .width(GripWidth)
@@ -149,15 +176,23 @@ private fun FavoritesBar(state: TradeUiState, actions: TradeActions, onOpen: (Dr
             )
         }
         bar.favorites.forEach { tool ->
-            IconToggleButton(
+            FilledIconToggleButton(
                 checked = state.sketch?.tool == tool,
                 onCheckedChange = { actions.onSelectTool(tool.takeIf { _ -> it }) },
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.medium,
+                colors = IconButtonDefaults.filledIconToggleButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    checkedContainerColor = MaterialTheme.colorScheme.primary,
+                    checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
             ) { Icon(painterResource(tool.iconRes), stringResource(tool.labelRes)) }
         }
-        IconButton(onClick = { onOpen(DrawingSheet.TOOLS) }) {
+        IconButton(onClick = { onOpen(DrawingSheet.TOOLS) }, Modifier.weight(1f)) {
             Icon(painterResource(R.drawable.ic_grid), stringResource(R.string.all_tools))
         }
-        IconButton(onClick = { onOpen(DrawingSheet.LIST) }) {
+        IconButton(onClick = { onOpen(DrawingSheet.LIST) }, Modifier.weight(1f)) {
             Icon(painterResource(R.drawable.ic_list), stringResource(R.string.drawing_list))
         }
     }
@@ -170,53 +205,172 @@ internal fun drawingName(label: String?, tool: String): String = label?.takeIf {
 
 internal val SavedDrawing.name: String @Composable get() = drawingName(label, tool)
 
-/** Was sich mit der gewählten Zeichnung tun lässt. */
+/** Was sich mit der gewählten Zeichnung tun lässt. Das Aussehen ist direkt zu sehen und zu ändern. */
 @Composable
-private fun SelectionBar(drawing: SavedDrawing, actions: TradeActions, onStyle: () -> Unit) =
-    FloatingBar(Modifier.fillMaxWidth()) {
-        Text(
-            text = drawing.name,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = Spacing.m)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        val hasStyle = DrawingTool.entries.find { it.name == drawing.tool }?.hasStyle == true
-        if (hasStyle) BarButton(R.drawable.ic_style, R.string.style, onClick = onStyle)
-        if (drawing.canHalt) {
-            BarButton(
-                iconRes = if (drawing.haltsReplay) R.drawable.ic_bell_filled else R.drawable.ic_bell,
-                labelRes = if (drawing.haltsReplay) R.string.halt_off else R.string.halt_on,
-            ) { actions.onChangeDrawing(drawing.withHalt(!drawing.haltsReplay)) }
+internal fun SelectionBar(drawing: SavedDrawing, actions: TradeActions, onMore: () -> Unit) {
+    val name = drawing.name
+    val tool = DrawingTool.entries.find { it.name == drawing.tool }
+    FloatingBar(
+        Modifier
+            .fillMaxWidth()
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                paneTitle = name
+            },
+    ) {
+        val each = Modifier.weight(1f)
+        if (tool?.hasStyle == true) {
+            QuickStyle(tool, drawing.look().style, each) { actions.onChangeDrawing(drawing.copy(styleJson = it.toJson())) }
         }
-        if (drawing.tool == DrawingTool.PLAN.name) {
+        if (tool == DrawingTool.PLAN) {
             TextButton(onClick = { actions.onOpenPlan(drawing.id) }) {
                 LimitedFontScale { Text(stringResource(R.string.plan_order), maxLines = 1) }
             }
         }
-        // Sonst steht «Duplizieren» beim Aussehen, neben der Glocke fehlte hier der Platz für den Namen.
-        if (!hasStyle) BarButton(R.drawable.ic_copy, R.string.duplicate) { actions.onDuplicateDrawing(drawing.id) }
+        if (drawing.canHalt) {
+            BarButton(
+                iconRes = if (drawing.haltsReplay) R.drawable.ic_bell_filled else R.drawable.ic_bell,
+                labelRes = if (drawing.haltsReplay) R.string.halt_off else R.string.halt_on,
+                modifier = each,
+            ) { actions.onChangeDrawing(drawing.withHalt(!drawing.haltsReplay)) }
+        }
         BarButton(
             iconRes = if (drawing.locked) R.drawable.ic_lock else R.drawable.ic_lock_open,
             labelRes = if (drawing.locked) R.string.unlock else R.string.lock,
+            modifier = each,
         ) { actions.onChangeDrawing(drawing.copy(locked = !drawing.locked)) }
-        BarButton(R.drawable.ic_delete, R.string.draw_delete, !drawing.locked) { actions.onDeleteDrawing(drawing.id) }
-        BarButton(R.drawable.ic_close, R.string.draw_deselect) { actions.onSelectDrawing(null) }
+        BarButton(
+            iconRes = R.drawable.ic_delete,
+            labelRes = R.string.draw_delete,
+            modifier = each,
+            enabled = !drawing.locked,
+            tint = MaterialTheme.colorScheme.error,
+        ) { actions.onDeleteDrawing(drawing.id) }
+        // «Duplizieren» steht beim Aussehen. Neben Glocke und Linienart fehlt hier der Platz.
+        if (tool?.hasStyle == true) {
+            BarButton(R.drawable.ic_more, R.string.style, each, onClick = onMore)
+        } else {
+            BarButton(R.drawable.ic_copy, R.string.duplicate, each) { actions.onDuplicateDrawing(drawing.id) }
+        }
     }
+}
+
+/** Farbe, Stärke und Strichart, wie sie gerade sind. Ein Tipp öffnet die Auswahl daneben. */
+@Composable
+private fun QuickStyle(tool: DrawingTool, style: DrawingStyle, modifier: Modifier, onChange: (DrawingStyle) -> Unit) {
+    val color = style.colorFor(tool)
+    val shown = ChartCraftTheme.trading.drawingColors[color.ordinal]
+    val ink = MaterialTheme.colorScheme.onSurface
+    MenuButton(R.string.style_color, stringResource(color.labelRes), modifier, face = {
+        Box(
+            Modifier
+                .size(SwatchSize)
+                .background(shown, CircleShape)
+                .border(2.dp, ink, CircleShape),
+        )
+    }) { close ->
+        Box(
+            Modifier
+                .width(ColorMenuWidth)
+                .padding(horizontal = Spacing.m),
+        ) {
+            ColorChoice(color) {
+                close()
+                onChange(style.copy(color = it))
+            }
+        }
+    }
+    MenuButton(R.string.style_width, "${style.width} dp", modifier, face = {
+        LimitedFontScale { Text("${style.width} dp", style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+    }) { close ->
+        LINE_WIDTHS.forEach { width ->
+            DropdownMenuItem(
+                text = { Text("$width dp") },
+                trailingIcon = { LineSample(style.copy(width = width), shown) },
+                onClick = {
+                    close()
+                    onChange(style.copy(width = width))
+                },
+            )
+        }
+    }
+    MenuButton(R.string.style_dash, stringResource(style.dash.labelRes), modifier, face = {
+        LineSample(style.copy(width = 2), ink)
+    }) { close ->
+        LineDash.entries.forEach { dash ->
+            DropdownMenuItem(
+                text = { Text(stringResource(dash.labelRes)) },
+                trailingIcon = { LineSample(style.copy(dash = dash), shown) },
+                onClick = {
+                    close()
+                    onChange(style.copy(dash = dash))
+                },
+            )
+        }
+    }
+}
+
+/** Knopf, der seinen Wert als [face] zeigt und darunter eine kleine Auswahl öffnet. */
+@Composable
+private fun MenuButton(
+    @StringRes labelRes: Int,
+    value: String,
+    modifier: Modifier,
+    face: @Composable () -> Unit,
+    menu: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+) {
+    var isOpen by remember { mutableStateOf(false) }
+    val description = "${stringResource(labelRes)}: $value"
+    Box(modifier) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(Sizes.touchTarget)
+                .clip(MaterialTheme.shapes.medium)
+                .clickable(role = Role.Button) { isOpen = true }
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    role = Role.Button
+                    onClick {
+                        isOpen = true
+                        true
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) { face() }
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) { menu { isOpen = false } }
+    }
+}
+
+@Composable
+private fun LineSample(style: DrawingStyle, color: Color) = Canvas(Modifier.size(SampleWidth, SwatchSize)) {
+    drawLine(
+        color = color,
+        start = Offset(0f, center.y),
+        end = Offset(size.width, center.y),
+        strokeWidth = style.width.dp.toPx(),
+        pathEffect = dashEffect(style),
+    )
+}
 
 @Composable
 internal fun BarButton(
     @DrawableRes iconRes: Int,
     @StringRes labelRes: Int,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    tint: Color = Color.Unspecified,
     onClick: () -> Unit,
-) = IconButton(onClick = onClick, enabled = enabled) { Icon(painterResource(iconRes), stringResource(labelRes)) }
+) = IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+    Icon(
+        painter = painterResource(iconRes),
+        contentDescription = stringResource(labelRes),
+        tint = if (enabled && tint.isSpecified) tint else LocalContentColor.current,
+    )
+}
 
 @get:StringRes
-private val Magnet.labelRes: Int
+internal val Magnet.labelRes: Int
     get() = when (this) {
         Magnet.OFF -> R.string.magnet_off
         Magnet.WEAK -> R.string.magnet_weak

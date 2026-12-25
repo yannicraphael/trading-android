@@ -13,6 +13,9 @@ import ch.privat.chartcraft.domain.sizeForRisk
 import ch.privat.chartcraft.domain.toJson
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -196,25 +199,43 @@ class AccountRepository(
 }
 
 private const val RISK = "demoRisk"
+private const val EXERCISE_RISK = "exerciseRisk"
 private const val MARGIN = "marginShare"
 private const val LEVERAGE = "leverage"
 
-/** Merkt sich die zuletzt gewählte Grösse und den Hebel auf diesem Gerät. */
+/** Womit ein neuer Auftrag beginnt. */
+data class TradeDefaults(val riskShare: Double = 0.01, val leverage: Int = 1)
+
+/** Vorgaben für neue Aufträge und zuletzt gewählte Grössen. Bleibt auf diesem Gerät. */
 class AccountSettings(private val preferences: SharedPreferences) {
-    var riskShare: Double
-        get() = preferences.getString(RISK, null)?.toDoubleOrNull()?.takeIf { it in RISK_SHARES } ?: DEFAULT_RISK
-        set(value) = preferences.edit().putString(RISK, value.toString()).apply()
+    private val _defaults = MutableStateFlow(
+        TradeDefaults().let { start ->
+            TradeDefaults(
+                riskShare = share(RISK, RISK_SHARES) ?: start.riskShare,
+                leverage = preferences.getInt(LEVERAGE, start.leverage).takeIf { it in LEVERAGES } ?: start.leverage,
+            )
+        },
+    )
+    val defaults: StateFlow<TradeDefaults> = _defaults.asStateFlow()
+
+    fun setDefaults(value: TradeDefaults) {
+        preferences.edit().putString(RISK, value.riskShare.toString()).putInt(LEVERAGE, value.leverage).apply()
+        _defaults.value = value
+    }
+
+    /** Gilt nur in den Übungen, bis dort ein anderes Risiko gewählt wird. */
+    var exerciseRisk: Double
+        get() = share(EXERCISE_RISK, RISK_SHARES) ?: defaults.value.riskShare
+        set(value) = preferences.edit().putString(EXERCISE_RISK, value.toString()).apply()
 
     var marginShare: Double
-        get() = preferences.getString(MARGIN, null)?.toDoubleOrNull()?.takeIf { it in MARGIN_SHARES } ?: DEFAULT_MARGIN
+        get() = share(MARGIN, MARGIN_SHARES) ?: DEFAULT_MARGIN
         set(value) = preferences.edit().putString(MARGIN, value.toString()).apply()
 
-    var leverage: Int
-        get() = preferences.getInt(LEVERAGE, 1).takeIf { it in LEVERAGES } ?: 1
-        set(value) = preferences.edit().putInt(LEVERAGE, value).apply()
+    private fun share(key: String, options: List<Double>): Double? =
+        preferences.getString(key, null)?.toDoubleOrNull()?.takeIf { it in options }
 
     private companion object {
-        const val DEFAULT_RISK = 0.01
         const val DEFAULT_MARGIN = 0.1
     }
 }

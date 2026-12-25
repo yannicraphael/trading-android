@@ -7,16 +7,62 @@
     <string name="account">Konto</string>
     <string name="overview_live">Live-Konto</string>
     <string name="overview_replay_account">Replay-Konto</string>
-    <string name="overview_replay">Laufendes Replay</string>
     <string name="overview_date_hidden">Datum verdeckt</string>
-    <string name="overview_price">Letzter Kurs %1$s</string>
+    <string name="overview_at">Stand %1$s</string>
+    <string name="overview_no_position">Keine offene Position</string>
+    <string name="overview_result">Seit Beginn</string>
+    <string name="overview_continue">Replay fortsetzen</string>
+    <string name="overview_begin">Replay starten</string>
+    <string name="overview_open_live">Live-Chart öffnen</string>
+    <string name="overview_read_on">Weiterlesen</string>
+    <string name="overview_more_positions">und %1$d weitere</string>
     <string name="overview_chapter">Zuletzt gelesen</string>
-    <string name="appearance">Darstellung</string>
-    <string name="appearance_device">Wie Handy</string>
+    <string name="appearance_device">Gerät</string>
     <string name="appearance_light">Hell</string>
     <string name="appearance_dark">Dunkel</string>
-    <string name="vibrates">Vibration im Chart</string>
-    <string name="start_with">Start mit</string>
+    <string name="vibrates">Vibration</string>
+    <string name="start_with">App öffnet mit</string>
+    <string name="settings_look">Aussehen</string>
+    <string name="settings_chart">Chart und Zeichnen</string>
+    <string name="settings_trading">Handeln</string>
+    <string name="settings_data">Daten</string>
+    <string name="settings_books">Eigene Bücher</string>
+    <string name="candle_colors">Kerzenfarben</string>
+    <string name="candles_green_red">Grün und Rot</string>
+    <string name="candles_blue_orange">Blau und Orange</string>
+    <string name="candles_note">Steigend ist grün oder blau, fallend rot oder orange. Das gilt überall in der App. Die Texte in den Kapiteln schreiben immer von grünen und roten Kerzen.</string>
+    <string name="keeps_awake">Bildschirm im Replay wach</string>
+    <string name="start_range">Live-Chart zu Beginn</string>
+    <string name="start_range_note">Gilt ab dem nächsten Öffnen der App. Danach wechselst du den Zeitraum oben im Chart.</string>
+    <string name="range_day_long">24 Stunden</string>
+    <string name="range_week_long">7 Tage</string>
+    <string name="range_month_long">30 Tage</string>
+    <string name="range_year_long">1 Jahr</string>
+    <string name="fullscreen">Vollbild</string>
+    <string name="fullscreen_off">Vollbild beenden</string>
+    <string name="grid">Gitter</string>
+    <string name="loupe">Lupe beim Finger</string>
+    <string name="magnet_note">Der Magnet zieht einen Punkt auf Hoch, Tief, Eröffnung oder Schluss einer Kerze. Schwach wirkt er nur in der Nähe, stark immer.</string>
+    <string name="toolbar">Zeichenleiste</string>
+    <string name="toolbar_note">Tippe an, was in der Zeichenleiste am Chart stehen soll, höchstens fünf Werkzeuge.</string>
+    <string name="toolbar_full">Die Zeichenleiste ist voll. Tippe zuerst ein Werkzeug mit Stern an, um es herauszunehmen.</string>
+    <string name="toolbar_on_top">Leiste über dem Chart</string>
+    <plurals name="tool_count">
+        <item quantity="one">%1$d Werkzeug</item>
+        <item quantity="other">%1$d Werkzeuge</item>
+    </plurals>
+    <string name="risk_per_trade">Risiko pro Trade</string>
+    <string name="risk_per_trade_note">Damit beginnt jeder neue Auftrag. Im Auftragsblatt änderst du es für den einzelnen Trade.</string>
+    <string name="start_leverage">Hebel zu Beginn</string>
+    <string name="start_leverage_note">Damit beginnt jeder neue Auftrag. Ist der Stop-Loss dafür zu weit weg, wählt die App einen kleineren Hebel.</string>
+    <string name="asks_to_close">Schliessen bestätigen</string>
+    <string name="source_name_bitpanda">Bitpanda</string>
+    <string name="source_name_coingecko">CoinGecko</string>
+    <string name="books_connected">%1$d von %2$d</string>
+    <string name="backup_due">Deine Trades liegen nur auf diesem Handy und sind seit mehr als 30 Tagen nicht gesichert.</string>
+    <string name="backup_none">Noch keine</string>
+    <string name="key_remove_title">Schlüssel entfernen?</string>
+    <string name="key_remove_text">Die Kurse kommen dann wieder von CoinGecko, und live gibt es keinen Hebel mehr. Für Bitpanda musst du den Schlüssel neu eingeben.</string>
     <string name="start_last">Letzter Ort</string>
     <string name="tab_knowledge">Wissen</string>
     <string name="mode_live">Live</string>
@@ -56,7 +102,9 @@
     <string name="order_limit">Limit</string>
     <string name="order_stop">Stop</string>
     <string name="order_trigger">Auslösen bei</string>
-    <string name="order_risk">Risiko</string>
+    <string name="order_risk">Risiko vom Konto</string>
+    <string name="order_fee">Gebühr</string>
+    <string name="leverage_limit">bis %1$dx bei diesem Stop-Loss</string>
     <string name="order_stake">Einsatz</string>
     <string name="order_leverage">Hebel</string>
     <string name="leverage_lower">Hebel auf %1$dx senken</string>
@@ -69,6 +117,8 @@
     <string name="order_submit_waiting">%1$s mit %2$s aufgeben</string>
     <string name="order_waiting">Der Auftrag wartet auf seinen Kurs. Du findest ihn im Konto.</string>
     <string name="order_cancelled">Der Auftrag ist gelöscht.</string>
+    <string name="order_restored">Der Auftrag wartet wieder.</string>
+    <string name="order_not_restored">Der Auftrag lässt sich nicht zurückholen, sein Geld ist nicht mehr frei.</string>
     <string name="order_gone">Dieser Auftrag wartet nicht mehr.</string>
     <string name="order_cancel">Löschen</string>
     <string name="order_capped">Für dieses Risiko reicht das freie Geld nicht. Die Position fällt kleiner aus. Mit mehr Hebel braucht sie weniger Margin.</string>
@@ -102,6 +152,8 @@
     <string name="deposit_text">Spielgeld in %1$s. Es zählt nicht als Gewinn.</string>
     <string name="deposit_done">Das Spielgeld ist auf dem Konto.</string>
     <string name="restart">Zurücksetzen</string>
+    <string name="account_more">Weitere Optionen</string>
+    <string name="restart_open">Konto zurücksetzen</string>
     <string name="restart_title">Dieses Konto zurücksetzen?</string>
     <string name="restart_text">Du beginnst wieder mit %1$s. Offene Positionen, Aufträge und der Verlauf dieses Kontos werden nicht mehr angezeigt, bleiben aber gespeichert und in der Sicherung. Das andere Konto ändert sich nicht.</string>
     <string name="restart_done">Das Konto beginnt neu.</string>
@@ -115,6 +167,8 @@
     <string name="search_hint">Im Buch suchen</string>
     <string name="search_clear">Suche löschen</string>
     <string name="search_empty">Zu dieser Suche gibt es kein Kapitel.</string>
+    <string name="part_open">aufgeklappt</string>
+    <string name="part_closed">zugeklappt</string>
     <string name="part_title">%1$d. %2$s</string>
     <string name="chapter_title">%1$s %2$s</string>
     <string name="chapter_missing">Dieses Kapitel gibt es nicht mehr.</string>
@@ -145,8 +199,8 @@
     <string name="order_no_money">Dafür ist nicht genug Geld frei. Schliesse eine Position oder lade das Konto auf.</string>
     <string name="stake_title">Risiko pro Trade</string>
     <string name="stake_amount">Einsatz</string>
-    <string name="stake_loss">Verlust am Stop-Loss</string>
-    <string name="stake_gain">Gewinn am Take-Profit</string>
+    <string name="stake_loss">Verlust am SL</string>
+    <string name="stake_gain">Gewinn am TP</string>
     <string name="stake_note">Anteil am Kontostand. Daraus ergibt sich der Einsatz, höchstens so viel, wie verfügbar ist.</string>
     <string name="trade_result_in_r">Im Verhältnis zum Risiko</string>
     <string name="stats_title">Auswertung</string>
@@ -165,7 +219,7 @@
     <string name="key_lost">Dein gespeicherter Bitpanda-Schlüssel ist auf diesem Gerät nicht mehr lesbar. Die Kurse kommen darum von CoinGecko. Gib den Schlüssel in den Einstellungen neu ein.</string>
     <string name="key_invalid">Das sieht nicht nach einem Schlüssel aus. Kopiere ihn nochmals vollständig.</string>
     <string name="key_not_stored">Dieses Gerät konnte den Schlüssel nicht sicher speichern. Er wurde nicht übernommen.</string>
-    <string name="about">Über die App</string>
+    <string name="about">Über ChartCraft</string>
     <string name="live_price_source">Live-Kurse: CoinGecko (coingecko.com) oder, mit eigenem Schlüssel, Bitpanda Fusion. Sie werden nicht gespeichert.</string>
 
     <string name="topic_basics">Grundlagen</string>
@@ -189,7 +243,6 @@
     <string name="book_salomon_short">Salomon</string>
     <string name="book_murphy_short">Murphy</string>
     <string name="book_roller_short">Roller</string>
-    <string name="own_books">Eigene Bücher als PDF</string>
     <string name="own_books_note">Wähle deine PDF-Dateien aus, dann öffnen die Seitenangaben am Ende eines Kapitels die richtige Stelle. Die Dateien bleiben, wo sie sind: Die App kopiert sie nicht und nimmt sie nicht in die Sicherung.</string>
     <string name="pdf_choose">PDF wählen</string>
     <string name="pdf_remove">Trennen</string>
@@ -199,7 +252,7 @@
     <string name="pdf_error">Das PDF lässt sich nicht mehr öffnen. Vielleicht wurde die Datei verschoben. Wähle sie in den Einstellungen neu aus.</string>
     <string name="pdf_open">S. %1$s öffnen</string>
     <string name="pdf_page">Seite %1$d</string>
-    <string name="pdf_page_check">Seite %1$d. Stimmt nicht?</string>
+    <string name="pdf_connect">Eigenes PDF verbinden</string>
     <string name="pdf_previous">Vorherige Seite</string>
     <string name="pdf_next">Nächste Seite</string>
     <string name="pdf_correct_title">Seitenzahl korrigieren</string>
@@ -232,6 +285,7 @@
         <item quantity="one">1 R ist der Verlust, den du beim Eröffnen mit dem Stop-Loss geplant hast. Gezählt ist %1$d Trade mit Stop-Loss.</item>
         <item quantity="other">1 R ist der Verlust, den du beim Eröffnen mit dem Stop-Loss geplant hast. Gezählt sind %1$d Trades mit Stop-Loss.</item>
     </plurals>
+    <string name="change_day">1 Tag</string>
     <string name="change_live">%1$s seit dem Beginn des Charts</string>
     <string name="change_replay">%1$s seit dem Schluss des Vortags</string>
     <string name="trade_best">Bester Stand</string>
@@ -472,7 +526,8 @@
     <string name="quiz_position_spoken">Frage %1$d von %2$d</string>
     <string name="quiz_right">Richtig</string>
     <string name="quiz_wrong">Nicht richtig</string>
-    <string name="quiz_correct_answer">Richtig: %1$s</string>
+    <string name="quiz_mark_right">richtige Antwort</string>
+    <string name="quiz_mark_wrong">deine Antwort, nicht richtig</string>
     <string name="quiz_why_not">Warum nicht «%1$s»?</string>
 
     <string name="figure_description">Point-&amp;-Figure-Chart mit %1$d Säulen, %2$d steigend und %3$d fallend.</string>
@@ -511,6 +566,10 @@
     <string name="backup_preview_new_updated">%1$s, davon %2$d neu und %3$d aktualisiert</string>
     <string name="backup_preview_note">Vorhandene Daten bleiben. Bei gleichen Einträgen gilt der neuere Stand.</string>
     <string name="backup_preview_confirm">Einspielen</string>
+    <plurals name="part_chapters">
+        <item quantity="one">%1$d Kapitel</item>
+        <item quantity="other">%1$d Kapitel</item>
+    </plurals>
     <plurals name="quiz_session_count">
         <item quantity="one">%1$d Quiz</item>
         <item quantity="other">%1$d Quiz</item>

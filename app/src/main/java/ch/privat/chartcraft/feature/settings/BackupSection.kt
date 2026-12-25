@@ -29,7 +29,6 @@ import ch.privat.chartcraft.data.user.backup.Changes
 import ch.privat.chartcraft.domain.DateFormat
 import ch.privat.chartcraft.ui.components.Note
 import ch.privat.chartcraft.ui.components.SecondaryButton
-import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
@@ -67,7 +66,6 @@ private fun <I> ManagedActivityResultLauncher<I, *>.launchOrElse(input: I, onMis
 @Composable
 fun BackupSection(state: BackupUiState, actions: BackupActions) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        SectionTitle(stringResource(R.string.backup_title))
         Text(
             text = state.lastBackupAt?.let { stringResource(R.string.backup_last, DateFormat.day(it)) }
                 ?: stringResource(R.string.backup_never),

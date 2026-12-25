@@ -117,12 +117,15 @@ fun CandleChart(
     val colors = MaterialTheme.colorScheme
     val trading = ChartCraftTheme.trading
     val label = ChartCraftTheme.numbers.small
-    val style = remember(colors, trading, label) { ChartStyle(colors, trading, label) }
+    val options = LocalChartOptions.current
+    val style = remember(colors, trading, label, options) { ChartStyle(colors, trading, label, options) }
     // Eigene Spalte für die Preise, damit sie die neuesten Kerzen nicht verdecken.
     val density = LocalDensity.current
     val axisWidth = remember(data, style.label, density) {
-        val widest = NumberFormat.price(data.candles.maxOfOrNull { it.high })
-        textMeasurer.measure(widest, style.label).size.width + with(density) { AxisPadding.toPx() }
+        // Auch der tiefste zählt: 9'999.50 ist breiter als 10'500.
+        val widest = listOfNotNull(data.candles.maxOfOrNull { it.high }, data.candles.minOfOrNull { it.low })
+            .maxOfOrNull { textMeasurer.measure(NumberFormat.axisPrice(it), style.label).size.width } ?: 0
+        widest + with(density) { AxisPadding.toPx() }
     }
     val currentViewport by rememberUpdatedState(viewport)
     val changeViewport by rememberUpdatedState(onViewportChange)

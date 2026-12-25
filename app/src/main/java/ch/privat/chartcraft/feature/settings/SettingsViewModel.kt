@@ -14,9 +14,10 @@ import ch.privat.chartcraft.data.content.Book
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.market.MarketSource
+import ch.privat.chartcraft.data.user.AccountSettings
+import ch.privat.chartcraft.data.user.AppOptions
 import ch.privat.chartcraft.data.user.AppSettings
-import ch.privat.chartcraft.data.user.Appearance
-import ch.privat.chartcraft.data.user.StartWith
+import ch.privat.chartcraft.data.user.TradeDefaults
 import ch.privat.chartcraft.feature.trade.textRes
 import java.security.GeneralSecurityException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,17 +39,15 @@ class SettingsViewModel(
     private val market: MarketRepository,
     private val books: BookFiles,
     private val settings: AppSettings,
+    private val accountSettings: AccountSettings,
 ) : ViewModel() {
 
-    val appearance: StateFlow<Appearance> = settings.appearance
-    val startWith: StateFlow<StartWith> = settings.startWith
-    val vibrates: StateFlow<Boolean> = settings.vibrates
+    val options: StateFlow<AppOptions> = settings.options
+    val defaults: StateFlow<TradeDefaults> = accountSettings.defaults
 
-    fun setAppearance(value: Appearance) = settings.setAppearance(value)
+    fun setOptions(value: AppOptions) = settings.change(value)
 
-    fun setStartWith(value: StartWith) = settings.setStartWith(value)
-
-    fun setVibrates(value: Boolean) = settings.setVibrates(value)
+    fun setDefaults(value: TradeDefaults) = accountSettings.setDefaults(value)
 
     val source: StateFlow<MarketSource> = market.source
     val keyLost: StateFlow<Boolean> = market.keyLost
@@ -106,7 +105,7 @@ class SettingsViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
-                SettingsViewModel(container.market, container.books, container.appSettings)
+                SettingsViewModel(container.market, container.books, container.appSettings, container.accountSettings)
             }
         }
     }

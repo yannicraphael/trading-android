@@ -62,7 +62,7 @@ private fun DrawScope.drawHandle(at: Offset, style: ChartStyle, isLocked: Boolea
 
 /** Preis unter dem Finger auf der Achse, wie beim Fadenkreuz. */
 internal fun DrawScope.drawFingerPrice(price: Double, plot: Plot, style: ChartStyle, measurer: TextMeasurer) = drawLabel(
-    NumberFormat.price(price), size.width, plot.y(price), style.colors.onPrimary, style, measurer, 1f,
+    NumberFormat.axisPrice(price), size.width, plot.y(price), style.colors.onPrimary, style, measurer, 1f,
     style.colors.primary,
 )
 

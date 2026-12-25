@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -55,6 +56,17 @@ fun SecondaryButton(
     )
 }
 
+/** Führt weiter, ohne sich vor Long und Short zu drängen. */
+@Composable
+fun TonalButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) = FilledTonalButton(
+    onClick = onClick,
+    shape = MaterialTheme.shapes.medium,
+    contentPadding = TightPadding,
+    modifier = modifier
+        .fillMaxWidth()
+        .heightIn(min = Sizes.touchTarget),
+) { Text(label, style = MaterialTheme.typography.titleSmall) }
+
 /** Long und Short sind die einzigen farbigen Knöpfe der App. */
 @Composable
 fun DirectionButton(
@@ -65,8 +77,8 @@ fun DirectionButton(
     label: String = stringResource(if (direction == Direction.LONG) R.string.direction_long else R.string.direction_short),
 ) {
     val trading = ChartCraftTheme.trading
-    val color = if (direction == Direction.LONG) trading.bullishContainer else trading.bearishContainer
-    val textColor = if (direction == Direction.LONG) trading.onBullishContainer else trading.onBearishContainer
+    val color = if (direction == Direction.LONG) trading.bullish else trading.bearish
+    val textColor = if (direction == Direction.LONG) trading.onBullish else trading.onBearish
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -74,5 +86,7 @@ fun DirectionButton(
         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = textColor),
         contentPadding = TightPadding,
         modifier = modifier.heightIn(min = Sizes.primaryButton),
-    ) { Text(label, color = if (enabled) textColor else Color.Unspecified) }
+    ) {
+        Text(label, color = if (enabled) textColor else Color.Unspecified, style = MaterialTheme.typography.titleMedium)
+    }
 }

@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.ui.theme
 
+import ch.privat.chartcraft.data.user.CandleColors
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
@@ -28,7 +29,8 @@ internal val DarkScheme = darkColorScheme(
     onBackground = Color(0xFFEEF2FA),
     surface = Color(0xFF0A1020),
     onSurface = Color(0xFFEEF2FA),
-    surfaceVariant = Color(0xFF131B2E),
+    // Nicht gleich wie surfaceContainer: Material leitet die Textfarbe aus dem Wert der Fläche ab.
+    surfaceVariant = Color(0xFF151E32),
     onSurfaceVariant = Color(0xFF9DAAC3),
     surfaceDim = Color(0xFF070C18),
     surfaceBright = Color(0xFF28334D),
@@ -67,7 +69,7 @@ internal val LightScheme = lightColorScheme(
     onBackground = Color(0xFF0F1A30),
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0F1A30),
-    surfaceVariant = Color(0xFFF1F5FA),
+    surfaceVariant = Color(0xFFEFF3F9),
     onSurfaceVariant = Color(0xFF51607B),
     surfaceDim = Color(0xFFE2E9F3),
     surfaceBright = Color(0xFFFFFFFF),
@@ -89,11 +91,10 @@ internal val LightScheme = lightColorScheme(
 @Immutable
 data class TradingColors(
     val bullish: Color,
-    val bullishContainer: Color,
-    val onBullishContainer: Color,
+    /** Schrift auf [bullish], für Knöpfe und Preisschilder. */
+    val onBullish: Color,
     val bearish: Color,
-    val bearishContainer: Color,
-    val onBearishContainer: Color,
+    val onBearish: Color,
     val fibonacci: Color,
     val fibonacciContainer: Color,
     val onFibonacciContainer: Color,
@@ -110,11 +111,9 @@ data class TradingColors(
 
 internal val DarkTradingColors = TradingColors(
     bullish = Color(0xFF2CC295),
-    bullishContainer = Color(0xFF0E4A3E),
-    onBullishContainer = Color(0xFFB6F2DE),
+    onBullish = Color(0xFF06130E),
     bearish = Color(0xFFFF6B7A),
-    bearishContainer = Color(0xFF6B1E33),
-    onBearishContainer = Color(0xFFFFD5DA),
+    onBearish = Color(0xFF22060A),
     fibonacci = Color(0xFFF2B84B),
     fibonacciContainer = Color(0xFF5C3A0A),
     onFibonacciContainer = Color(0xFFFCE3AE),
@@ -130,11 +129,9 @@ internal val DarkTradingColors = TradingColors(
 
 internal val LightTradingColors = TradingColors(
     bullish = Color(0xFF08704F),
-    bullishContainer = Color(0xFFD3F3E6),
-    onBullishContainer = Color(0xFF06402E),
+    onBullish = Color(0xFFFFFFFF),
     bearish = Color(0xFFBE2A38),
-    bearishContainer = Color(0xFFFCE1E4),
-    onBearishContainer = Color(0xFF7A1422),
+    onBearish = Color(0xFFFFFFFF),
     fibonacci = Color(0xFF8A5300),
     fibonacciContainer = Color(0xFFFCEFD2),
     onFibonacciContainer = Color(0xFF5C3700),
@@ -146,4 +143,21 @@ internal val LightTradingColors = TradingColors(
         Color(0xFFA32079), Color(0xFF6B4A32), Color(0xFF66758F), Color(0xFF0F1A30),
     ),
     lines = listOf(Color(0xFF1F57C3), Color(0xFF9A4B00), Color(0xFF006B70), Color(0xFFA32079)),
+)
+
+internal fun tradingColors(isDark: Boolean, candleColors: CandleColors): TradingColors = when (candleColors) {
+    CandleColors.GREEN_RED -> if (isDark) DarkTradingColors else LightTradingColors
+    CandleColors.BLUE_ORANGE -> if (isDark) DarkBlueOrange else LightBlueOrange
+}
+
+private val DarkBlueOrange = DarkTradingColors.copy(
+    bullish = Color(0xFF5FA2FF),
+    onBullish = Color(0xFF04101F),
+    bearish = Color(0xFFFF9A3D),
+    onBearish = Color(0xFF241000),
+)
+
+private val LightBlueOrange = LightTradingColors.copy(
+    bullish = Color(0xFF1556B8),
+    bearish = Color(0xFFA04400),
 )

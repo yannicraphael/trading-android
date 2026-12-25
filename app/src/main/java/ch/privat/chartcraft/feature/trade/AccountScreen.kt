@@ -1,9 +1,10 @@
 package ch.privat.chartcraft.feature.trade
 
+import ch.privat.chartcraft.ui.components.MoreMenu
+import ch.privat.chartcraft.data.user.AppSettings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -82,6 +83,7 @@ class AccountActions(
     val onEdit: (positionId: String) -> Unit,
     val onClose: (positionId: String) -> Unit,
     val onCancelOrder: (orderId: String) -> Unit,
+    val onRestoreOrder: () -> Unit,
     val onOpenJournal: (positionId: String) -> Unit,
     val onDeposit: (Double) -> Unit,
     val onRestart: () -> Unit,
@@ -89,16 +91,20 @@ class AccountActions(
     val onRetryPrice: () -> Unit,
     val onRetryLedgers: () -> Unit,
     val onBack: () -> Unit,
+    /** Ohne Rückfrage schliesst schon der erste Tipp. */
+    val asksToClose: Boolean = true,
 )
 
 @Composable
 fun AccountRoot(
+    settings: AppSettings,
     onBack: () -> Unit,
     onOpenChart: () -> Unit,
     onOpenJournal: (positionId: String) -> Unit,
     viewModel: TradeViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val options by settings.options.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.watch()
         onStopOrDispose { viewModel.unwatch() }
@@ -115,6 +121,7 @@ fun AccountRoot(
             },
             onClose = { viewModel.closePosition(state.mode, it) },
             onCancelOrder = { viewModel.cancelOrder(state.mode, it) },
+            onRestoreOrder = viewModel::restoreOrder,
             onOpenJournal = onOpenJournal,
             onDeposit = { viewModel.deposit(state.mode, it) },
             onRestart = { viewModel.restart(state.mode) },
@@ -122,6 +129,7 @@ fun AccountRoot(
             onRetryPrice = viewModel::retry,
             onRetryLedgers = viewModel::loadLedgers,
             onBack = onBack,
+            asksToClose = options.asksToClose,
         ),
     )
 }
@@ -133,7 +141,7 @@ fun AccountScreen(state: TradeUiState, actions: AccountActions) {
         ScreenHeader(stringResource(R.string.account), onBack = actions.onBack) {
             ModeTabs(state.mode, actions.onSelectKind)
         }
-        state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal) }
+        state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal, actions.onRestoreOrder) }
         if (state.mode == AccountKind.LIVE) {
             state.live.problem?.let { ProblemRow(stringResource(it.textRes), actions.onRetryPrice) }
         }
@@ -196,20 +204,22 @@ private fun Balance(ledger: Ledger, price: Double?, actions: AccountActions) {
     var showRestart by rememberSaveable { mutableStateOf(false) }
     val currency = ledger.currency
     val equity = ledger.equity(price)
+    val bound = ledger.usedMargin + ledger.reserved
     Column(SidePadding.padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        Column {
-            NumberText(NumberFormat.money(equity, currency), style = ChartCraftTheme.numbers.large)
-            MoneyChange(equity - ledger.capital, currency)
+        Row {
+            Column(Modifier.weight(1f)) {
+                NumberText(NumberFormat.money(equity, currency), style = ChartCraftTheme.numbers.large)
+                MoneyChange(equity - ledger.capital, currency)
+            }
+            // Zurücksetzen braucht man selten, darum steht es nicht neben dem Aufladen.
+            MoreMenu(stringResource(R.string.restart_open)) { showRestart = true }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
-            Value(R.string.account_capital) { Compact(NumberFormat.money(ledger.capital, currency)) }
-            Value(R.string.account_margin) { Compact(NumberFormat.money(ledger.usedMargin + ledger.reserved, currency)) }
-            Value(R.string.account_available) { Compact(NumberFormat.money(ledger.available, currency)) }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            RowButton(R.string.deposit, Modifier.weight(1f)) { showDeposit = true }
-            RowButton(R.string.restart, Modifier.weight(1f)) { showRestart = true }
-        }
+        ValueGrid(
+            { Value(R.string.account_capital) { Compact(NumberFormat.money(ledger.capital, currency)) } },
+            { Value(R.string.account_margin) { Compact(NumberFormat.money(bound, currency)) } },
+            { Value(R.string.account_available) { Compact(NumberFormat.money(ledger.available, currency)) } },
+        )
+        RowButton(R.string.deposit, Modifier.fillMaxWidth()) { showDeposit = true }
     }
     if (showDeposit) {
         DepositDialog(
@@ -297,16 +307,15 @@ private fun PositionRow(
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         TradeTitle(position, price?.let(position::resultAt), currency)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
-            Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(position.quantity)) }
-            Value(R.string.trade_entry) { Compact(NumberFormat.price(position.entry)) }
-            Value(R.string.order_margin) { Compact(NumberFormat.money(position.margin, currency)) }
-            Value(R.string.stop_loss) { Compact(NumberFormat.price(position.stopLoss)) }
-            Value(R.string.take_profit) { Compact(NumberFormat.price(position.takeProfit)) }
-            if (position.leverage > 1) {
-                Value(R.string.order_liquidation) { Compact(NumberFormat.price(position.liquidationPrice)) }
-            }
-        }
+        val liquidation = position.liquidationPrice.takeIf { position.leverage > 1 }
+        ValueGrid(
+            { Value(R.string.trade_entry) { Compact(NumberFormat.price(position.entry)) } },
+            { Value(R.string.stop_loss) { Compact(NumberFormat.price(position.stopLoss)) } },
+            { Value(R.string.take_profit) { Compact(NumberFormat.price(position.takeProfit)) } },
+            { Value(R.string.order_quantity) { Compact(NumberFormat.bitcoin(position.quantity)) } },
+            { Value(R.string.order_margin) { Compact(NumberFormat.money(position.margin, currency)) } },
+            { Value(R.string.order_liquidation) { Compact(NumberFormat.price(liquidation)) } },
+        )
         JournalRow(ledger.journal[position.id], onOpen = { actions.onOpenJournal(position.id) })
         // Der erste Tipp fragt nach, der zweite schliesst. Nach kurzer Zeit gilt wieder der Anfang.
         var isAsking by remember { mutableStateOf(false) }
@@ -318,8 +327,8 @@ private fun PositionRow(
             RowButton(R.string.position_edit_action, Modifier.weight(1f), canTrade) { actions.onEdit(position.id) }
             val closeLabel = if (isAsking) R.string.position_close_ask else R.string.position_close
             RowButton(closeLabel, Modifier.weight(1f), canTrade) {
-                if (isAsking) actions.onClose(position.id)
-                isAsking = !isAsking
+                if (isAsking || !actions.asksToClose) actions.onClose(position.id)
+                isAsking = actions.asksToClose && !isAsking
             }
         }
     }

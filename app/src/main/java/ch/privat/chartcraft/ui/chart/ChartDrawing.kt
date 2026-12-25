@@ -1,6 +1,7 @@
 package ch.privat.chartcraft.ui.chart
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -42,7 +43,11 @@ private const val BODY_SHARE = 0.68f
 private const val GRID_LINES = 5
 /** Abstand eines Textes über seiner Linie. */
 private val LabelGap = 12.dp
-private val LabelPadding = 3.dp
+private val LabelPadding = 4.dp
+private val TagPadding = 2.dp
+private val TagCorner = 5.dp
+/** Abstand der Namen vom linken Rand. */
+private val TagInset = 4.dp
 private const val ZONE_ALPHA = 0.18f
 private const val VOLUME_PERCENTILE = 0.95f
 private const val VOLUME_HEADROOM = 1.5f
@@ -50,7 +55,12 @@ private const val VOLUME_ALPHA = 0.55f
 /** Reihenfolge, in der die Niveaus ihre Beschriftung bekommen. */
 private val IMPORTANT_RATIOS = listOf(0.618, 0.382, 0.5, 1.0, 1.618)
 
-internal class ChartStyle(val colors: ColorScheme, val trading: TradingColors, val label: TextStyle)
+internal class ChartStyle(
+    val colors: ColorScheme,
+    val trading: TradingColors,
+    val label: TextStyle,
+    val options: ChartOptions = ChartOptions(),
+)
 
 /** Rechnet Kerzennummer und Preis in Bildpunkte um. */
 internal class Plot(val area: Rect, val viewport: ChartViewport, val range: PriceRange, val shown: IntRange) {
@@ -175,13 +185,18 @@ internal fun DrawScope.drawMarks(
         plot.visible(data.lines).forEach { drawPriceLine(it, plot, style) }
     }
     priceTags(data, plot, style, measurer).forEach { tag ->
-        drawLabel(tag.text, size.width, tag.y, tag.color, style, measurer, 1f, tag.background)
-        // Der Name steht neben der Preisspalte. So sind SL und TP auch ohne Farbe unterscheidbar.
-        tag.name?.let { drawLabel(it, plot.area.right, tag.y, tag.background, style, measurer, 1f, right = plot.area.right) }
+        if (tag.name == null) {
+            drawTag(tag.text, size.width, tag.y, tag.color, tag.background, style, measurer, 1f)
+        } else {
+            // Nur der aktuelle Kurs ist gefüllt. Der Name steht links, wo keine neue Kerze hinkommt.
+            drawTag(tag.text, size.width, tag.y, tag.background, style.colors.surface, style, measurer, 1f, tag.background)
+            drawTag(tag.name, TagInset.toPx(), tag.y, tag.color, tag.background, style, measurer, 0f)
+        }
     }
 }
 
 internal fun DrawScope.drawGrid(plot: Plot, times: List<Pair<Int, String>>, bottom: Float, style: ChartStyle) {
+    if (!style.options.showsGrid) return
     times.forEach { (index, _) ->
         val x = plot.x(index)
         drawLine(style.trading.chartGrid, Offset(x, 0f), Offset(x, bottom), 1.dp.toPx())
@@ -203,7 +218,7 @@ internal fun DrawScope.drawAxisLabels(
     axisSteps(plot.range, GRID_LINES).forEach { price ->
         if (keepFree.any { abs(plot.y(price) - it) < height }) return@forEach
         val color = style.colors.onSurfaceVariant
-        drawLabel(NumberFormat.price(price), size.width, plot.y(price), color, style, measurer, 1f)
+        drawLabel(NumberFormat.axisPrice(price), size.width, plot.y(price), color, style, measurer, 1f)
     }
 }
 
@@ -243,15 +258,15 @@ private fun DrawScope.priceTags(
     val tags = plot.visible(data.lines).map { line ->
         val handle = if (line.canDrag) "↕\u00A0" else ""
         val (color, name) = line.kind.look(style)
-        PriceTag(plot.y(line.price), NumberFormat.price(line.price), handle + name, style.colors.surface, color)
+        PriceTag(plot.y(line.price), NumberFormat.axisPrice(line.price), handle + name, style.colors.surface, color)
     } + listOfNotNull(
         data.candles.last().takeIf { data.isWorkspace }?.let {
-            val color = if (it.isRising) trading.onBullishContainer else trading.onBearishContainer
-            val background = if (it.isRising) trading.bullishContainer else trading.bearishContainer
-            PriceTag(plot.y(it.close), NumberFormat.price(it.close), null, color, background)
+            val color = if (it.isRising) trading.onBullish else trading.onBearish
+            val background = if (it.isRising) trading.bullish else trading.bearish
+            PriceTag(plot.y(it.close), NumberFormat.axisPrice(it.close), null, color, background)
         },
     )
-    val height = measurer.measure("0", style.label).size.height + 1.dp.toPx()
+    val height = measurer.measure("0", style.label).size.height + 2 * TagPadding.toPx() + 1.dp.toPx()
     return tags.zip(spread(tags.map { it.y }, height, plot.area.top + height / 2, plot.area.bottom - height / 2))
         .map { (tag, y) -> PriceTag(y, tag.text, tag.name, tag.color, tag.background) }
 }
@@ -362,18 +377,22 @@ private fun DrawScope.drawZone(zone: Drawing.Zone, plot: Plot, style: ChartStyle
 /** Farbe, Stärke und Strichart einer Zeichnung, fertig zum Zeichnen. */
 private class Pen(val color: Color, val width: Float, val effect: PathEffect?, val fill: Float)
 
+/** Strichart im Verhältnis zur Stärke, null bei einer durchgezogenen Linie. */
+internal fun Density.dashEffect(style: DrawingStyle): PathEffect? {
+    val width = style.width.dp.toPx()
+    return when (style.dash) {
+        LineDash.SOLID -> null
+        LineDash.DASHED -> PathEffect.dashPathEffect(floatArrayOf(4 * width, 3 * width))
+        LineDash.DOTTED -> PathEffect.dashPathEffect(floatArrayOf(width, 2 * width))
+    }
+}
+
 private fun DrawScope.pen(look: DrawingLook?, standard: Color, style: ChartStyle): Pen {
     val chosen = look?.style ?: DrawingStyle()
-    val width = chosen.width.dp.toPx()
-    val dash = when (chosen.dash) {
-        LineDash.SOLID -> null
-        LineDash.DASHED -> floatArrayOf(4 * width, 3 * width)
-        LineDash.DOTTED -> floatArrayOf(width, 2 * width)
-    }
     return Pen(
         color = chosen.color?.let { style.trading.drawingColors[it.ordinal] } ?: standard,
-        width = width,
-        effect = dash?.let { PathEffect.dashPathEffect(it) },
+        width = chosen.width.dp.toPx(),
+        effect = dashEffect(chosen),
         fill = chosen.fill / 100f,
     )
 }
@@ -572,12 +591,38 @@ internal fun DrawScope.drawCrosshair(
     if (at.y >= 0) {
         val y = (at.y * size.height).coerceIn(plot.area.top, plot.area.bottom)
         drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-        drawLabel(NumberFormat.price(plot.price(y)), size.width, y, color, style, measurer, 1f)
+        drawLabel(NumberFormat.axisPrice(plot.price(y)), size.width, y, color, style, measurer, 1f)
     }
     data.axis?.let {
         val middle = (bottom + size.height) / 2
         drawLabel(it.fullLabel(index), x, middle, color, style, measurer, 0.5f, style.colors.surfaceContainerHighest)
     }
+}
+
+/** Abgerundetes Schild, senkrecht um [y] zentriert. [border] zeichnet einen Rand. */
+private fun DrawScope.drawTag(
+    text: String,
+    x: Float,
+    y: Float,
+    color: Color,
+    background: Color,
+    style: ChartStyle,
+    measurer: TextMeasurer,
+    align: Float,
+    border: Color? = null,
+) {
+    val layout = measurer.measure(text, style.label)
+    val padding = LabelPadding.toPx()
+    val box = Size(layout.size.width + 2 * padding, layout.size.height + 2 * TagPadding.toPx())
+    val corner = CornerRadius(TagCorner.toPx())
+    val at = Offset(x - box.width * align, y - box.height / 2)
+    drawRoundRect(background, at, box, corner)
+    if (border != null) {
+        val stroke = 1.dp.toPx()
+        val inset = Offset(stroke / 2, stroke / 2)
+        drawRoundRect(border, at + inset, Size(box.width - stroke, box.height - stroke), corner, Stroke(stroke))
+    }
+    drawText(layout, color, at + Offset(padding, TagPadding.toPx()))
 }
 
 /**

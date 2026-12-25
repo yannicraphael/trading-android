@@ -14,6 +14,7 @@ import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
 import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.SavedDrawing
+import ch.privat.chartcraft.data.user.TradeOrder
 import ch.privat.chartcraft.data.user.look
 import ch.privat.chartcraft.data.user.result
 import ch.privat.chartcraft.data.user.toDrawing
@@ -60,7 +61,15 @@ data class TradeUiState(
     val ticket: Ticket? = null,
     val edit: PositionEdit? = null,
     val notice: TradeNotice? = null,
+    /** Nur der Chart, ohne Bedienung daneben. Gilt nur im Querformat. */
+    val isFullscreen: Boolean = false,
+    /** Die letzte Sicherung liegt lange zurück. */
+    val isBackupDue: Boolean = false,
 ) {
+    /** Ohne Trades gibt es nichts, was eine Sicherung bräuchte. */
+    val needsBackup: Boolean
+        get() = isBackupDue && (ledgers as? LoadState.Ready)?.data.orEmpty().values.any { it.positions.isNotEmpty() }
+
     /** Zeichnungen gehören zu einem Chart. Ihr Verlauf darf nicht in den nächsten übergehen. */
     internal fun withoutDrawings() =
         copy(drawings = emptyList(), sketch = null, selectedDrawing = null, history = DrawingHistory())
@@ -91,7 +100,7 @@ data class TradeUiState(
     /** Veränderung seit dem Beginn des gewählten Zeitraums, im Replay seit dem Schluss des Vortags. */
     val change: PriceChange?
         get() = when (mode) {
-            AccountKind.LIVE -> priceChange((live.series as? LoadState.Ready)?.data?.candles?.firstOrNull()?.open, price)
+            AccountKind.LIVE -> live.change
             AccountKind.REPLAY -> priceChange(replay.previousClose, price)
         }
 
@@ -111,7 +120,10 @@ data class LiveState(
     val problem: MarketProblem? = null,
     val range: ChartRange = ChartRange.MONTH,
     val series: LoadState<PriceSeries> = LoadState.Loading,
-)
+) {
+    val change: PriceChange?
+        get() = priceChange((series as? LoadState.Ready)?.data?.candles?.firstOrNull()?.open, price?.price)
+}
 
 /** [time] und [series] sind null, solange kein Replay läuft. */
 data class ReplayState(
@@ -140,6 +152,9 @@ sealed interface TradeNotice {
 
     /** Es hat geklappt. Diese Meldung verschwindet von selbst. */
     data class Done(@StringRes val textRes: Int, override val positionId: String? = null) : TradeNotice
+
+    /** Ein wartender Auftrag ist gelöscht. Solange die Meldung steht, lässt er sich zurückholen. */
+    data class Cancelled(val order: TradeOrder) : TradeNotice
 
     /** Das Replay steht, weil der Kurs diese Linie berührt. */
     data class Halted(val label: String?, val tool: String, val price: Double) : TradeNotice
@@ -181,13 +196,14 @@ internal val TradeNotice.haptic: HapticFeedbackType?
             else -> HapticFeedbackType.Confirm.takeIf { filled > 0 }
         }
         is TradeNotice.Done -> HapticFeedbackType.Confirm.takeIf { positionId != null }
-        is TradeNotice.Text, is TradeNotice.Halted -> null
+        is TradeNotice.Text, is TradeNotice.Cancelled, is TradeNotice.Halted -> null
     }
 
 @Composable
 internal fun TradeNotice.text(): String = when (this) {
     is TradeNotice.Text -> stringResource(textRes)
     is TradeNotice.Done -> stringResource(textRes)
+    is TradeNotice.Cancelled -> stringResource(R.string.order_cancelled)
     is TradeNotice.Halted -> stringResource(R.string.notice_halted, drawingName(label, tool), NumberFormat.price(price))
     is TradeNotice.Events -> listOfNotNull(
         if (filled > 0) stringResource(R.string.notice_filled) else null,

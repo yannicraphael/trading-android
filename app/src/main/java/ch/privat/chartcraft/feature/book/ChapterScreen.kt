@@ -2,6 +2,7 @@ package ch.privat.chartcraft.feature.book
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +73,7 @@ fun ChapterRoot(
     onBack: () -> Unit,
     onOpenChapter: (String) -> Unit,
     onOpenPage: (SourceBook, page: Int) -> Unit,
+    onConnectBooks: () -> Unit,
     viewModel: BookViewModel = viewModel(factory = BookViewModel.Factory),
 ) {
     val book by viewModel.book.collectAsStateWithLifecycle()
@@ -81,6 +84,7 @@ fun ChapterRoot(
         onLeave = { settings.setReading(Reading(chapterId, it)) },
         connected = connected,
         onOpenPage = onOpenPage,
+        onConnectBooks = onConnectBooks,
         state = book.map { all -> all.chapter(chapterId)?.let { OpenChapter(it, all.before(it), all.after(it)) } },
         onBack = onBack,
         onOpenChapter = onOpenChapter,
@@ -94,6 +98,7 @@ fun ChapterScreen(
     state: LoadState<OpenChapter?>,
     connected: Set<SourceBook>,
     onOpenPage: (SourceBook, page: Int) -> Unit,
+    onConnectBooks: () -> Unit,
     onBack: () -> Unit,
     onOpenChapter: (String) -> Unit,
     onRetry: () -> Unit,
@@ -120,7 +125,11 @@ fun ChapterScreen(
                     val leave by rememberUpdatedState(onLeave)
                     // Auch beim Verlassen der App, denn Android beendet sie danach ohne weitere Meldung.
                     LifecycleStartEffect(scroll) { onStopOrDispose { leave(scroll.value) } }
-                    ChapterContent(open, connected, scroll, onOpenPage, onOpenChapter)
+                    val marks = remember { SectionMarks() }
+                    Column {
+                        if (open.chapter.card.lesson != null) SectionBar(marks, scroll)
+                        ChapterContent(open, connected, scroll, marks, onOpenPage, onConnectBooks, onOpenChapter)
+                    }
                 }
             }
         }
@@ -132,7 +141,9 @@ private fun ChapterContent(
     open: OpenChapter,
     connected: Set<SourceBook>,
     scroll: ScrollState,
+    marks: SectionMarks,
     onOpenPage: (SourceBook, page: Int) -> Unit,
+    onConnectBooks: () -> Unit,
     onOpenChapter: (String) -> Unit,
 ) {
     val card = open.chapter.card
@@ -140,27 +151,30 @@ private fun ChapterContent(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(scroll)
+            .onPlaced { marks.content = it }
             .padding(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
         BiasLabel(card.bias)
-        card.chart?.let { SchemaChart(it) }
+        card.chart?.takeUnless { card.lesson?.shows(it) == true }?.let { SchemaChart(it) }
         if (card.lesson != null) {
-            LessonContent(card.lesson)
+            LessonContent(card.lesson, marks)
         } else {
             Text(card.explanation, style = MaterialTheme.typography.bodyLarge)
         }
-        KeyPoints(card)
-        if (open.chapter.questions.isNotEmpty()) ChapterQuiz(open.chapter.questions)
-        card.lesson?.let { Sources(it.sources, connected, onOpenPage) }
+        KeyPoints(card, marks.mark(stringResource(R.string.key_points)))
+        if (open.chapter.questions.isNotEmpty()) {
+            Box(marks.mark(stringResource(R.string.quiz_title))) { ChapterQuiz(open.chapter.questions) }
+        }
+        card.lesson?.let { Sources(it.sources, connected, onOpenPage, onConnectBooks) }
         PageTurner(open, onOpenChapter)
     }
 }
 
 /** Das Wichtigste zum Nachschlagen, abgesetzt vom Lauftext. */
 @Composable
-private fun KeyPoints(card: TheoryCard) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+private fun KeyPoints(card: TheoryCard, modifier: Modifier = Modifier) {
+    Surface(modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

@@ -69,7 +69,7 @@ private val SheetHeight = 360.dp
 private val ColorSize = 32.dp
 
 @get:StringRes
-private val DrawingColor.labelRes: Int
+internal val DrawingColor.labelRes: Int
     get() = when (this) {
         DrawingColor.BLUE -> R.string.color_blue
         DrawingColor.CYAN -> R.string.color_cyan
@@ -82,7 +82,7 @@ private val DrawingColor.labelRes: Int
     }
 
 @get:StringRes
-private val LineDash.labelRes: Int
+internal val LineDash.labelRes: Int
     get() = when (this) {
         LineDash.SOLID -> R.string.dash_solid
         LineDash.DASHED -> R.string.dash_dashed
@@ -96,6 +96,10 @@ private val LineExtension.labelRes: Int
         LineExtension.RIGHT -> R.string.extend_right
         LineExtension.BOTH -> R.string.extend_both
     }
+
+/** Gewählte Farbe oder jene des Werkzeugs. */
+internal fun DrawingStyle.colorFor(tool: DrawingTool): DrawingColor =
+    color ?: if (tool.ratios.isEmpty()) DrawingColor.BLUE else DrawingColor.AMBER
 
 /** Aussehen der gewählten Zeichnung. Jede Änderung gilt sofort und lässt sich rückgängig machen. */
 @Composable
@@ -115,8 +119,7 @@ internal fun DrawingStyleOptions(drawing: SavedDrawing, actions: TradeActions) {
             .padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        val standard = if (tool.ratios.isEmpty()) DrawingColor.BLUE else DrawingColor.AMBER
-        ColorChoice(style.color ?: standard) { change(style.copy(color = it)) }
+        ColorChoice(style.colorFor(tool)) { change(style.copy(color = it)) }
         Choice(R.string.style_width, LINE_WIDTHS, style.width, { change(style.copy(width = it)) }) { "$it" }
         Choice(R.string.style_dash, LineDash.entries, style.dash, { change(style.copy(dash = it)) }) {
             stringResource(it.labelRes)
@@ -167,7 +170,7 @@ private fun <T> Choice(
 }
 
 @Composable
-private fun ColorChoice(selected: DrawingColor, onSelect: (DrawingColor) -> Unit) = Column {
+internal fun ColorChoice(selected: DrawingColor, onSelect: (DrawingColor) -> Unit) = Column {
     Caption(R.string.style_color)
     Row(Modifier.selectableGroup()) {
         DrawingColor.entries.forEach { color ->

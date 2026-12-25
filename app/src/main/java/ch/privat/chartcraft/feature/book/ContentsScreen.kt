@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.book
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,11 +23,18 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,6 +53,7 @@ import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 
 private const val SKELETON_ROWS = 8
+private const val OPEN_ANGLE = 90f
 private val NumberWidth = 40.dp
 
 @Composable
@@ -81,13 +90,27 @@ fun ContentsScreen(
     onOpenSettings: () -> Unit,
     onRetry: () -> Unit,
 ) {
+    var openParts by rememberSaveable { mutableStateOf(emptyList<String>()) }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.l)) {
         item(key = "title") {
             ScreenHeader(stringResource(R.string.book_title)) { SettingsButton(onOpenSettings) }
         }
         item(key = "search") { SearchField(query, onSearch) }
         if (book is LoadState.Ready) {
-            chapters(book.data.search(query), query.isBlank(), onSearch, onOpenChapter, onOpenReference, onOpenExercises)
+            val isSearching = query.isNotBlank()
+            chapters(
+                parts = book.data.search(query),
+                isOpen = { isSearching || it.topic.name in openParts },
+                onToggle = { part ->
+                    val name = part.topic.name
+                    openParts = if (name in openParts) openParts - name else openParts + name
+                },
+                isSearching = isSearching,
+                onSearch = onSearch,
+                onOpenChapter = onOpenChapter,
+                onOpenReference = onOpenReference,
+                onOpenExercises = onOpenExercises,
+            )
         } else {
             item(key = "state") {
                 StateContainer(state = book, onRetry = onRetry, skeleton = { ContentsSkeleton() }) {}
@@ -98,7 +121,9 @@ fun ContentsScreen(
 
 private fun LazyListScope.chapters(
     parts: List<BookPart>,
-    isComplete: Boolean,
+    isOpen: (BookPart) -> Boolean,
+    onToggle: (BookPart) -> Unit,
+    isSearching: Boolean,
     onSearch: (String) -> Unit,
     onOpenChapter: (String) -> Unit,
     onOpenReference: () -> Unit,
@@ -115,13 +140,17 @@ private fun LazyListScope.chapters(
     }
     parts.forEach { part ->
         item(key = part.topic.name) {
-            PartTitle(stringResource(R.string.part_title, part.number, stringResource(part.topic.labelRes)))
+            PartRow(part, isOpen(part), onToggle = { onToggle(part) }.takeUnless { isSearching }, Modifier.animateItem())
         }
-        items(part.chapters, key = { it.id }) { chapter ->
-            EntryRow(chapter.number, chapter.card.title, chapter.card.summary) { onOpenChapter(chapter.id) }
+        if (isOpen(part)) {
+            items(part.chapters, key = { it.id }) { chapter ->
+                EntryRow(chapter.number, chapter.card.title, chapter.card.summary, Modifier.animateItem()) {
+                    onOpenChapter(chapter.id)
+                }
+            }
         }
     }
-    if (isComplete) {
+    if (!isSearching) {
         item(key = "practice") { PartTitle(stringResource(R.string.practice)) }
         item(key = "exercises") {
             EntryRow(
@@ -166,15 +195,63 @@ private fun SearchField(query: String, onSearch: (String) -> Unit) {
     )
 }
 
+/** Ein Teil des Buchs. Bei der Suche ist [onToggle] null, dann stehen alle Treffer offen da. */
+@Composable
+private fun PartRow(part: BookPart, isOpen: Boolean, onToggle: (() -> Unit)?, modifier: Modifier = Modifier) {
+    val state = stringResource(if (isOpen) R.string.part_open else R.string.part_closed)
+    val angle by animateFloatAsState(if (isOpen) OPEN_ANGLE else 0f)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (onToggle == null) {
+                    Modifier
+                } else {
+                    Modifier
+                        .clickable(role = Role.Button, onClick = onToggle)
+                        .semantics { stateDescription = state }
+                },
+            )
+            .heightIn(min = Sizes.primaryButton)
+            .padding(horizontal = Spacing.l, vertical = Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SectionTitle(
+            stringResource(R.string.part_title, part.number, stringResource(part.topic.labelRes)),
+            Modifier.weight(1f),
+        )
+        NumberText(
+            text = part.chapters.size.toString(),
+            contentDescription = pluralStringResource(R.plurals.part_chapters, part.chapters.size, part.chapters.size),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (onToggle != null) {
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.graphicsLayer { rotationZ = angle },
+            )
+        }
+    }
+}
+
 @Composable
 private fun PartTitle(text: String) {
     SectionTitle(text, Modifier.padding(start = Spacing.l, top = Spacing.xl, end = Spacing.l, bottom = Spacing.xs))
 }
 
 @Composable
-private fun EntryRow(number: String, title: String, text: String, onClick: () -> Unit) {
+private fun EntryRow(
+    number: String,
+    title: String,
+    text: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = Sizes.touchTarget)

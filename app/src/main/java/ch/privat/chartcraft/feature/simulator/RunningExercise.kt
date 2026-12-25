@@ -1,17 +1,16 @@
 package ch.privat.chartcraft.feature.simulator
 
+import ch.privat.chartcraft.ui.components.DirectionButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
@@ -94,23 +93,23 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, stake: Stake?, 
         )
     }
     val tools: @Composable () -> Unit = {
+        ToolRow(
+            canUndo = exercise.sketch == null && exercise.drawings.isNotEmpty(),
+            hasIndicators = exercise.indicators.isNotEmpty(),
+            onDraw = { showTools = true },
+            onIndicators = { showIndicators = true },
+            onUndo = actions.onUndo,
+            onResetView = { viewport = ChartViewport.latest(total, START_CANDLES) },
+        )
+    }
+
+    // Beim Zeichnen steht hier, welcher Punkt fehlt. So bleibt der Chart darüber an seinem Platz.
+    val tradeButtons: @Composable () -> Unit = {
         if (exercise.sketch != null) {
             SketchBar(exercise.sketch, snap, onToggleSnap = { snap = !snap }, actions)
         } else {
-            ToolRow(
-                canUndo = exercise.drawings.isNotEmpty(),
-                hasIndicators = exercise.indicators.isNotEmpty(),
-                onDraw = { showTools = true },
-                onIndicators = { showIndicators = true },
-                onUndo = actions.onUndo,
-                onResetView = { viewport = ChartViewport.latest(total, START_CANDLES) },
-            )
+            TradeButtons(exercise.trade, onPlan = { planning = it }, actions)
         }
-    }
-
-    // Beim Zeichnen bleibt der Platz dem Chart.
-    val tradeButtons: @Composable () -> Unit = {
-        if (exercise.sketch == null) TradeButtons(exercise.trade, onPlan = { planning = it }, actions)
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -143,13 +142,14 @@ internal fun RunningExercise(exercise: SimulatorUiState.Running, stake: Stake?, 
                     modifier = Modifier.padding(horizontal = Spacing.l),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
+                    // Wie im Chart stehen die Werkzeuge darüber.
+                    tools()
                     chartContent(
                         Modifier
                             .fillMaxWidth()
                             .weight(1f),
                     )
                     TradeStatus(exercise)
-                    tools()
                     tradeButtons()
                     NextButton(exercise.trade, actions)
                 }
@@ -286,17 +286,7 @@ private fun ToolRow(
     onUndo: () -> Unit,
     onResetView: () -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-        SecondaryButton(
-            onClick = onDraw,
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = Sizes.touchTarget),
-        ) {
-            Icon(painterResource(R.drawable.ic_draw), contentDescription = null)
-            Spacer(Modifier.width(Spacing.s))
-            Text(stringResource(R.string.draw))
-        }
+    Row(Modifier.fillMaxWidth(), Arrangement.End, Alignment.CenterVertically) {
         IconButton(onClick = onIndicators) {
             Icon(
                 painter = painterResource(R.drawable.ic_indicator),
@@ -310,6 +300,9 @@ private fun ToolRow(
         }
         IconButton(onClick = onResetView) {
             Icon(painterResource(R.drawable.ic_fit), contentDescription = stringResource(R.string.chart_reset))
+        }
+        IconButton(onClick = onDraw) {
+            Icon(painterResource(R.drawable.ic_draw), contentDescription = stringResource(R.string.draw))
         }
     }
 }
@@ -354,14 +347,10 @@ private fun SketchBar(sketch: Sketch, snap: Boolean, onToggleSnap: () -> Unit, a
 @Composable
 private fun TradeButtons(trade: TradeState, onPlan: (Direction) -> Unit, actions: SimulatorActions) {
     when (trade) {
+        // Gleiche Reihenfolge und Farben wie im Chart.
         TradeState.None -> Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Direction.entries.forEach { direction ->
-                SecondaryButton(
-                    onClick = { onPlan(direction) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = Sizes.touchTarget),
-                ) { DirectionLabel(direction) }
+            listOf(Direction.SHORT, Direction.LONG).forEach { direction ->
+                DirectionButton(direction, onClick = { onPlan(direction) }, modifier = Modifier.weight(1f))
             }
         }
         is TradeState.Open -> SecondaryButton(

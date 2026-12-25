@@ -33,10 +33,10 @@ private const val TABULAR_NUMBERS = "tnum"
 private val MarkerWidth = 20.dp
 
 @Composable
-fun LessonContent(lesson: Lesson, modifier: Modifier = Modifier) {
+internal fun LessonContent(lesson: Lesson, marks: SectionMarks, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xl)) {
         lesson.sections.forEach { section ->
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Column(marks.mark(section.title), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 SectionTitle(section.title)
                 section.blocks.forEach { Block(it) }
             }
@@ -115,6 +115,7 @@ internal fun Sources(
     sources: List<BookSource>,
     connected: Set<SourceBook>,
     onOpenPage: (SourceBook, page: Int) -> Unit,
+    onConnect: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         SectionTitle(stringResource(R.string.lesson_sources))
@@ -133,6 +134,11 @@ internal fun Sources(
                         ) { Text(stringResource(R.string.pdf_open, range)) }
                     }
                 }
+            }
+        }
+        if (sources.none { it.book in connected }) {
+            TextButton(onClick = onConnect, modifier = Modifier.heightIn(min = Sizes.touchTarget)) {
+                Text(stringResource(R.string.pdf_connect))
             }
         }
     }
