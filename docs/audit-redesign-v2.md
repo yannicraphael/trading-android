@@ -145,15 +145,8 @@ Aus erzieherischen Gründen würde ich 100x nicht sperren, aber mit 1x starten u
 - **Volume Profile (Volumen pro Preisstufe):** machbar. Aus 4-Stunden-Kerzen nur grob, aus den Minutendaten der Quelle deutlich genauer.
 - **Delta (Käufe minus Verkäufe): mit unseren Daten nicht ehrlich machbar.** Die Quelle trennt Käufe und Verkäufe nicht. Eine Schätzung aus der Kerzenfarbe müsste so heissen. Empfehlung: weglassen.
 
-### 3.8 USE-Analyse: offene Frage
-Im Repo und in den drei Büchern gibt es keine Definition von «USE» `[VERIFY IN CODE]`. Ohne deine Definition baue ich nichts dazu. Zwei bekannte Konzepte könnten gemeint sein:
-
-| Mögliche Bedeutung | Regel | Mit unseren Daten? |
-|---|---|---|
-| Unberührtes Swing-Extrem | Ein markantes Hoch oder Tief, das der Kurs seither nicht mehr erreicht hat | ja, eindeutig berechenbar |
-| Unfertiges Extrem («Poor High», «Poor Low») | Ein flaches Extrem ohne klare Ablehnung, das der Markt häufig nochmals anläuft ([LuxAlgo](https://www.luxalgo.com/library/concept/poor-high-poor-low/)) | nur mit einem Marktprofil aus Minutendaten |
-
-**Benötigt von dir:** Woher kennst du den Begriff, und wann gilt ein Extrem als bereinigt: beim Berühren mit dem Docht oder erst mit dem Schlusskurs?
+### 3.8 USE-Analyse: gestrichen
+Der Begriff war versehentlich in den Auftrag kopiert und hat laut Yannic nichts mit ChartCraft zu tun (25.12.2026).
 
 ### 3.9 Gestaltung (Kriterien 3, 4), High
 
@@ -323,5 +316,3 @@ Je Schritt ein Pull Request, nach Freigabe des Briefs.
 **3. Konten**
 - **A (empfohlen): Replay und Live getrennt.** Beide aufladbar und zurücksetzbar, Statistik bleibt eindeutig.
 - **B: Ein gemeinsames Konto** wie heute. Einfacher, aber die Zeiten mischen sich.
-
-Dazu die offene Frage aus 3.8: Was bedeutet «USE» für dich genau?
