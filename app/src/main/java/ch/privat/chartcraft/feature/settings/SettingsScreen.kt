@@ -50,6 +50,7 @@ fun SettingsRoot(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val source by viewModel.source.collectAsStateWithLifecycle()
     val keyLost by viewModel.keyLost.collectAsStateWithLifecycle()
+    val connectedBooks by viewModel.connectedBooks.collectAsStateWithLifecycle()
     val backup by backupViewModel.state.collectAsStateWithLifecycle()
     val backupActions = rememberBackupActions(backupViewModel)
     Column(Modifier.fillMaxSize()) {
@@ -62,6 +63,7 @@ fun SettingsRoot(
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
             PriceSource(source, keyLost, state, onSave = viewModel::saveKey, onRemove = viewModel::removeKey)
+            OwnBooks(connectedBooks, state.bookMessage, viewModel)
             BackupSection(backup, backupActions)
             AboutApp()
         }

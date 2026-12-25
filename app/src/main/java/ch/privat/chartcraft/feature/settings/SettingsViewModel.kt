@@ -1,5 +1,6 @@
 package ch.privat.chartcraft.feature.settings
 
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -8,6 +9,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ch.privat.chartcraft.ChartCraftApplication
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.books.BookFiles
+import ch.privat.chartcraft.data.content.Book
 import ch.privat.chartcraft.data.market.MarketException
 import ch.privat.chartcraft.data.market.MarketRepository
 import ch.privat.chartcraft.data.market.MarketSource
@@ -23,14 +26,16 @@ data class SettingsUiState(
     /** Der Schlüssel wird gerade bei Bitpanda geprüft. */
     val checkingKey: Boolean = false,
     val keyMessage: SettingsMessage? = null,
+    val bookMessage: SettingsMessage? = null,
 )
 
 data class SettingsMessage(@StringRes val textRes: Int, val isError: Boolean)
 
-class SettingsViewModel(private val market: MarketRepository) : ViewModel() {
+class SettingsViewModel(private val market: MarketRepository, private val books: BookFiles) : ViewModel() {
 
     val source: StateFlow<MarketSource> = market.source
     val keyLost: StateFlow<Boolean> = market.keyLost
+    val connectedBooks: StateFlow<Set<Book>> = books.connected
 
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
@@ -63,11 +68,28 @@ class SettingsViewModel(private val market: MarketRepository) : ViewModel() {
         _state.update { it.copy(keyMessage = SettingsMessage(R.string.key_removed, isError = false)) }
     }
 
+    fun connectBook(book: Book, uri: Uri) {
+        viewModelScope.launch {
+            val isConnected = books.connect(book, uri)
+            showBookMessage(if (isConnected) R.string.pdf_connected else R.string.pdf_unreadable, isError = !isConnected)
+        }
+    }
+
+    fun disconnectBook(book: Book) {
+        books.disconnect(book)
+        showBookMessage(R.string.pdf_removed, isError = false)
+    }
+
+    fun showNoFilePicker() = showBookMessage(R.string.backup_no_picker, isError = true)
+
+    private fun showBookMessage(@StringRes textRes: Int, isError: Boolean) =
+        _state.update { it.copy(bookMessage = SettingsMessage(textRes, isError)) }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val container = (checkNotNull(this[APPLICATION_KEY]) as ChartCraftApplication).container
-                SettingsViewModel(container.market)
+                SettingsViewModel(container.market, container.books)
             }
         }
     }

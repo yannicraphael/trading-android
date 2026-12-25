@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.room3.Room
+import ch.privat.chartcraft.data.books.BookFiles
 import ch.privat.chartcraft.data.content.ContentRepository
 import ch.privat.chartcraft.data.market.ApiKeyStore
 import ch.privat.chartcraft.data.market.MarketRepository
@@ -47,6 +48,7 @@ class AppContainer(application: Application) {
     val simulatorSettings = SimulatorSettings(devicePreferences)
     val accounts = AccountRepository(database.accounts())
     val accountSettings = AccountSettings(devicePreferences)
+    val books = BookFiles(application.contentResolver, devicePreferences)
     val market = MarketRepository(ApiKeyStore(devicePreferences))
     val backup = BackupRepository(database.backup())
     val lastBackup = LastBackup(devicePreferences)

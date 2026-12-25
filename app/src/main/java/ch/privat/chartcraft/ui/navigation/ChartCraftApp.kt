@@ -27,6 +27,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import ch.privat.chartcraft.feature.book.ChapterRoot
 import ch.privat.chartcraft.feature.book.ContentsRoot
+import ch.privat.chartcraft.feature.book.PdfRoot
 import ch.privat.chartcraft.feature.book.ReferenceRoot
 import ch.privat.chartcraft.feature.settings.SettingsRoot
 import ch.privat.chartcraft.feature.simulator.SimulatorRoot
@@ -70,8 +71,10 @@ fun ChartCraftApp(
                 chapterId = route.cardId,
                 onBack = navigator::goBack,
                 onOpenChapter = { navigator.replace(ChapterRoute(it, route.tab)) },
+                onOpenPage = { book, page -> navigator.open(PdfRoute(book, page, route.tab)) },
             )
         }
+        entry<PdfRoute> { route -> PdfRoot(route.book, route.page, onBack = navigator::goBack) }
         entry<ReferenceRoute> {
             ReferenceRoot(onBack = navigator::goBack, onOpenChapter = { navigator.open(ChapterRoute(it)) })
         }

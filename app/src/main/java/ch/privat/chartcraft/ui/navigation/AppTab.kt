@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import ch.privat.chartcraft.R
+import ch.privat.chartcraft.data.content.Book
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -12,6 +13,10 @@ data object ContentsRoute : NavKey
 /** [tab] unterscheidet dasselbe Kapitel, wenn es in zwei Tabs gleichzeitig offen ist. */
 @Serializable
 data class ChapterRoute(val cardId: String, val tab: AppTab = AppTab.KNOWLEDGE) : NavKey
+
+/** Seite [page] eines eigenen PDFs, wie sie im Buch gedruckt ist. */
+@Serializable
+data class PdfRoute(val book: Book, val page: Int, val tab: AppTab) : NavKey
 
 @Serializable
 data object ReferenceRoute : NavKey
