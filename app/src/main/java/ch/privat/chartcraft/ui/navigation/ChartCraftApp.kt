@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -132,6 +133,8 @@ fun ChartCraftApp(
             onBack = navigator::goBack,
             modifier = Modifier
                 .padding(innerPadding)
+                // Die Kanten der Seite liegen ausserhalb und sollen im Querformat nicht neben dem Chart stehen.
+                .clipToBounds()
                 .consumeWindowInsets(innerPadding),
             transitionSpec = { if (navigator.hasSwitchedTab) switchTab() else openPage() },
             popTransitionSpec = { if (navigator.hasSwitchedTab) switchTab() else closePage() },
