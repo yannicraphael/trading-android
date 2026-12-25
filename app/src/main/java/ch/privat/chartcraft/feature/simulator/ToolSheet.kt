@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.DrawingTool
+import ch.privat.chartcraft.ui.components.BottomSheet
 import ch.privat.chartcraft.ui.components.SectionTitle
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
@@ -72,22 +70,16 @@ internal val DrawingTool.hints: List<Int>
             listOf(R.string.point_swing_start, R.string.point_swing_end)
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
 /**
- * [onUndo] entfernt die letzte Zeichnung und fehlt, wenn es keine gibt oder der Knopf anderswo steht.
  * [onRead] öffnet das Kapitel zum Werkzeug.
  */
 @Composable
 internal fun ToolSheet(
     onSelect: (DrawingTool) -> Unit,
     onDismiss: () -> Unit,
-    onUndo: (() -> Unit)? = null,
     onRead: ((DrawingTool) -> Unit)? = null,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
+    BottomSheet(onDismiss) {
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
@@ -110,14 +102,6 @@ internal fun ToolSheet(
                         }
                     }
                 }
-            }
-            if (onUndo != null) {
-                TextButton(
-                    onClick = onUndo,
-                    modifier = Modifier
-                        .padding(horizontal = Spacing.s)
-                        .heightIn(min = Sizes.touchTarget),
-                ) { Text(stringResource(R.string.draw_undo)) }
             }
             TextButton(
                 onClick = onDismiss,

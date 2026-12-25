@@ -170,6 +170,36 @@ class MigrationTest {
         }
     }
 
+    /** Zeichnungen aus Version 3 behalten Ort und Aussehen und sind weder gesperrt noch ausgeblendet. */
+    @Test
+    fun updateVonVersionDreiBehaeltAlleZeichnungen() = runBlocking {
+        val file = File(folder.root, "user.db")
+        val anchors = """[{"time":1,"price":95.0},{"time":2,"price":99.5}]"""
+        createVersion(
+            version = 3,
+            file = file,
+            rows = listOf(
+                "INSERT INTO account VALUES ('REPLAY-1', 'REPLAY', 1, 'USD', 10000.0, 0, 0)",
+                "INSERT INTO replay_session VALUES ('r1', 'REPLAY-1', 'btc', 'FOUR_HOURS', 1, 2, 0, 1, NULL, 2)",
+                "INSERT INTO chart_drawing VALUES ('z1', 'r1', 'TREND_LINE', '$anchors', 5)",
+                "INSERT INTO chart_drawing VALUES ('z2', NULL, 'RAY', '$anchors', 6)",
+            ),
+        )
+        val database = Room.databaseBuilder<UserDatabase>(name = file.path).buildUserDatabase()
+        try {
+            val data = database.backup().readAll()
+            val expected = setOf(
+                SavedDrawing("z1", "r1", "TREND_LINE", anchors, updatedAt = 5),
+                SavedDrawing("z2", null, "RAY", anchors, updatedAt = 6),
+            )
+            assertEquals(expected, data.drawings.toSet())
+            assertEquals(1, data.replays.size)
+            assertEquals(1, data.accounts.size)
+        } finally {
+            database.close()
+        }
+    }
+
     /** M4: Ein Trade ohne Konto lässt sich nicht übernehmen. Die alte Datenbank bleibt, wie sie war. */
     @Test
     fun gescheitertesUpdateLaesstDieAlteDatenbankStehen() {

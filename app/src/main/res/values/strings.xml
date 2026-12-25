@@ -45,6 +45,7 @@
     <string name="order_risk">Risiko</string>
     <string name="order_stake">Einsatz</string>
     <string name="order_leverage">Hebel</string>
+    <string name="leverage_lower">Hebel auf %1$dx senken</string>
     <string name="leverage_value">%1$dx</string>
     <string name="order_quantity">Grösse</string>
     <string name="order_margin">Margin</string>
@@ -64,6 +65,7 @@
     <string name="position_edit">Marken anpassen</string>
     <string name="position_edit_action">Anpassen</string>
     <string name="position_close">Schliessen</string>
+    <string name="position_close_ask">Wirklich schliessen?</string>
     <string name="marks_save">Marken speichern</string>
     <string name="marks_saved">Die neuen Marken gelten ab jetzt.</string>
     <string name="marks_hint">Ziehe die Marken im Chart oder tippe einen Kurs ein. Ein leeres Feld löscht die Marke.</string>
@@ -288,6 +290,16 @@
     <string name="draw_choose">Was möchtest du zeichnen?</string>
     <string name="draw_undo">Letzte Zeichnung entfernen</string>
     <string name="draw_undo_point">Letzten Punkt entfernen</string>
+    <string name="undo">Rückgängig</string>
+    <string name="redo">Wiederholen</string>
+    <string name="draw_delete">Zeichnung löschen</string>
+    <string name="draw_deselect">Auswahl aufheben</string>
+    <string name="draw_cancel">Zeichnen abbrechen</string>
+    <string name="magnet">Magnet</string>
+    <string name="magnet_off">Aus</string>
+    <string name="magnet_weak">Schwach</string>
+    <string name="magnet_strong">Stark</string>
+    <string name="chart_auto_scale">Auto</string>
     <string name="draw_snap">Einrasten</string>
     <string name="draw_next_point">%1$s: Tippe %2$s an.</string>
     <string name="point_first">den ersten Punkt</string>
@@ -411,6 +423,7 @@
     </plurals>
 
     <string name="version_label">Version %1$s</string>
+    <string name="font_source">Schrift: Inter, Copyright 2020 The Inter Project Authors, SIL Open Font License 1.1, openfontlicense.org.</string>
     <string name="price_source">Bitcoin-Kurse der Börse Bitstamp, zu 4-Stunden- und Tageskerzen zusammengefasst und in den Übungen umgerechnet. Quelle bis 7. Januar 2025: Zielak (mczielinski), Bitcoin Historical Data, Kaggle. Danach: Bitstamp BTC/USD minute data, github.com/ff137/bitstamp-btcusd-minute-data. Lizenz: CC BY-SA 4.0, creativecommons.org/licenses/by-sa/4.0.</string>
     <string name="disclaimer">Lern-App, keine Anlageberatung.</string>
 

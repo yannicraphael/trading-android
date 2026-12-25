@@ -57,6 +57,24 @@ fun snapToExtreme(at: Anchor, candles: List<Candle>): Anchor {
     return if (abs(top.price - at.price) <= abs(bottom.price - at.price)) top else bottom
 }
 
+/** Wie stark Punkte an Eröffnung, Hoch, Tief und Schluss haften. */
+enum class Magnet {
+    OFF,
+    WEAK,
+    STRONG,
+    ;
+
+    fun next(): Magnet = entries[(ordinal + 1) % entries.size]
+}
+
+/** Haftet am nächsten Kurs derselben Kerze. Schwach nur, wenn er höchstens [reach] entfernt ist. */
+fun Anchor.snapped(candles: List<Candle>, magnet: Magnet, reach: Double): Anchor {
+    val candle = candles.getOrNull(index)
+    if (candle == null || magnet == Magnet.OFF) return this
+    val nearest = listOf(candle.high, candle.low, candle.close, candle.open).minBy { abs(it - price) }
+    return if (magnet == Magnet.STRONG || abs(nearest - price) <= reach) copy(price = nearest) else this
+}
+
 /** Zonen in der Nähe des Kurses, in denen Niveaus aus mehreren Zeichnungen zusammenfallen. */
 fun clusterZones(drawings: List<Drawing>, visible: List<Candle>, label: String): List<Drawing.Zone> {
     if (visible.isEmpty()) return emptyList()

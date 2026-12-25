@@ -9,13 +9,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +34,7 @@ import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.profit
 import ch.privat.chartcraft.domain.sizeForRisk
 import ch.privat.chartcraft.domain.suggestPlan
+import ch.privat.chartcraft.ui.components.BottomSheet
 import ch.privat.chartcraft.ui.components.ChecklistItem
 import ch.privat.chartcraft.ui.components.DirectionLabel
 import ch.privat.chartcraft.ui.components.LabeledValue
@@ -70,7 +68,6 @@ class TradeStake(
 )
 
 /** Vorgeschlagen sind SL und TP, darum genügt im einfachsten Fall ein Tipp. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TradeSheet(
     direction: Direction,
@@ -85,10 +82,7 @@ internal fun TradeSheet(
     var checked by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val draft = TradeDraft(direction, visible.last().close, stopText, targetText)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
+    BottomSheet(onDismiss) {
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)

@@ -25,6 +25,7 @@ import ch.privat.chartcraft.data.user.TimePoint
 import ch.privat.chartcraft.data.user.closed
 import ch.privat.chartcraft.data.user.follow
 import ch.privat.chartcraft.data.user.marks
+import ch.privat.chartcraft.data.user.movedTo
 import ch.privat.chartcraft.domain.AccountKind
 import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Direction
@@ -34,7 +35,6 @@ import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderStatus
 import ch.privat.chartcraft.domain.PriceSpan
-import ch.privat.chartcraft.domain.snapToExtreme
 import ch.privat.chartcraft.domain.suggestPlan
 import ch.privat.chartcraft.domain.toggled
 import ch.privat.chartcraft.feature.simulator.Sketch
@@ -52,6 +52,8 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** CoinGecko erlaubt ohne Schlüssel nur rund fünf Abrufe pro Minute. */
 private const val COINGECKO_PAUSE_MS = 60_000L
@@ -79,6 +81,7 @@ class TradeViewModel(
         TradeUiState(
             live = LiveState(source = market.source.value, keyLost = market.keyLost.value),
             indicators = chartSettings.indicators,
+            magnet = chartSettings.magnet,
         ),
     )
     val state: StateFlow<TradeUiState> = _state.asStateFlow()
@@ -99,6 +102,8 @@ class TradeViewModel(
 
     /** Sperrt weitere Aktionen, solange gespeichert wird. So zählt ein Doppeltipp nur einmal. */
     private var busy = false
+
+    private val drawingLock = Mutex()
 
     init {
         loadLedgers()
@@ -140,7 +145,7 @@ class TradeViewModel(
     }
 
     private fun TradeUiState.withClearChart() =
-        copy(ticket = null, edit = null, sketch = null, notice = null, drawings = emptyList())
+        copy(ticket = null, edit = null, notice = null).withoutDrawings()
 
     // Live
 
@@ -247,10 +252,8 @@ class TradeViewModel(
 
     private fun loadReplay() {
         _state.update {
-            it.copy(
-                replay = ReplayState(zoom = it.replay.zoom, speed = it.replay.speed),
-                drawings = if (it.mode == AccountKind.REPLAY) emptyList() else it.drawings,
-            )
+            val next = it.copy(replay = ReplayState(zoom = it.replay.zoom, speed = it.replay.speed))
+            if (it.mode == AccountKind.REPLAY) next.withoutDrawings() else next
         }
         viewModelScope.launch {
             try {
@@ -452,7 +455,7 @@ class TradeViewModel(
             riskShare = settings.riskShare,
             marginShare = settings.marginShare,
         )
-        _state.update { it.copy(ticket = ticket, edit = null, sketch = null, notice = null) }
+        _state.update { it.copy(ticket = ticket, edit = null, sketch = null, selectedDrawing = null, notice = null) }
     }
 
     fun changeTicket(ticket: Ticket) {
@@ -512,7 +515,7 @@ class TradeViewModel(
             stopLoss = position.stopLoss?.let(NumberFormat::price).orEmpty(),
             takeProfit = position.takeProfit?.let(NumberFormat::price).orEmpty(),
         )
-        _state.update { it.copy(edit = edit, ticket = null, sketch = null, notice = null) }
+        _state.update { it.copy(edit = edit, ticket = null, sketch = null, selectedDrawing = null, notice = null) }
     }
 
     fun changeEdit(edit: PositionEdit) = _state.update { it.copy(edit = edit) }
@@ -579,16 +582,21 @@ class TradeViewModel(
         _state.update { it.copy(indicators = chartSettings.indicators) }
     }
 
-    fun selectTool(tool: DrawingTool?) =
-        _state.update { it.copy(sketch = tool?.let { chosen -> Sketch(chosen) }, ticket = null, edit = null) }
+    fun selectTool(tool: DrawingTool?) = _state.update {
+        it.copy(sketch = tool?.let { chosen -> Sketch(chosen) }, selectedDrawing = null, ticket = null, edit = null)
+    }
 
-    fun tapChart(at: Anchor, snap: Boolean) {
+    fun nextMagnet() {
+        chartSettings.magnet = chartSettings.magnet.next()
+        _state.update { it.copy(magnet = chartSettings.magnet) }
+    }
+
+    /** Setzt den nächsten Punkt. Der letzte schliesst die Zeichnung ab und wählt sie aus. */
+    fun placePoint(at: Anchor) {
         val current = _state.value
         val sketch = current.sketch ?: return
         val series = current.series ?: return
-        // Rechts von der letzten Kerze gibt es nichts zum Einrasten.
-        val point = if (snap && at.index in series.candles.indices) snapToExtreme(at, series.candles) else at
-        val points = sketch.points + point
+        val points = sketch.points + at
         if (points.size < sketch.tool.points) {
             _state.update { it.copy(sketch = sketch.copy(points = points)) }
             return
@@ -596,25 +604,66 @@ class TradeViewModel(
         // Ergeben die Punkte keine Zeichnung, bleiben die ersten stehen und der letzte lässt sich neu wählen.
         if (sketch.tool.create("", points) == null) return
         val axis = current.axis(series)
-        act {
-            val saved = accounts.draw(drawingKey(), sketch.tool, points.map { TimePoint(axis.timeAt(it.index), it.price) })
-            _state.update { it.copy(drawings = it.drawings + saved, sketch = null) }
-            null
-        }
+        val times = points.map { TimePoint(axis.timeAt(it.index), it.price) }
+        val drawing = accounts.newDrawing(drawingKey(), sketch.tool, times)
+        change(DrawingStep(before = null, after = drawing))
+        _state.update { it.copy(sketch = null, selectedDrawing = drawing.id) }
     }
 
-    /** Nimmt den letzten Punkt der angefangenen Zeichnung zurück, sonst die letzte fertige Zeichnung. */
-    fun undo() {
+    fun removeLastPoint() = _state.update { state ->
+        state.copy(sketch = state.sketch?.let { it.copy(points = it.points.dropLast(1)) })
+    }
+
+    fun selectDrawing(id: String?) = _state.update { it.copy(selectedDrawing = id) }
+
+    fun moveDrawing(id: String, points: List<Anchor>) {
         val current = _state.value
-        if (current.sketch != null) {
-            _state.update { it.copy(sketch = current.sketch.copy(points = current.sketch.points.dropLast(1))) }
-            return
+        val before = current.drawings.find { it.id == id } ?: return
+        val axis = current.axis(current.series ?: return)
+        change(DrawingStep(before, before.movedTo(points, axis::indexAt, axis::timeAt)))
+    }
+
+    fun deleteDrawing(id: String) {
+        val before = _state.value.drawings.find { it.id == id } ?: return
+        change(DrawingStep(before, after = null))
+        _state.update { it.copy(selectedDrawing = null) }
+    }
+
+    fun undoDrawing() {
+        val step = _state.value.history.done.lastOrNull() ?: return
+        apply(step.reversed) { it.undo() }
+    }
+
+    fun redoDrawing() {
+        val step = _state.value.history.undone.lastOrNull() ?: return
+        apply(step) { it.redo() }
+    }
+
+    private fun change(step: DrawingStep) = apply(step) { it.add(step) }
+
+    /** Zuerst auf dem Bildschirm, dann auf dem Gerät. Die Reihenfolge bleibt auch bei schnellen Änderungen gleich. */
+    private fun apply(step: DrawingStep, history: (DrawingHistory) -> DrawingHistory) {
+        val key = drawingKey()
+        _state.update {
+            val drawings = it.drawings.with(step)
+            val selected = it.selectedDrawing?.takeIf { id -> drawings.any { drawing -> drawing.id == id } }
+            it.copy(drawings = drawings, history = history(it.history), selectedDrawing = selected)
         }
-        val last = current.drawings.lastOrNull() ?: return
-        act {
-            accounts.removeDrawing(last.id)
-            _state.update { it.copy(drawings = it.drawings - last) }
-            null
+        viewModelScope.launch {
+            try {
+                drawingLock.withLock {
+                    if (step.after != null) {
+                        accounts.saveDrawing(step.after)
+                    } else if (step.before != null) {
+                        accounts.removeDrawing(step.before.id)
+                    }
+                }
+            } catch (e: SQLException) {
+                Log.e("ChartCraft", "Zeichnung nicht gespeichert", e)
+                _state.update { it.copy(notice = TradeNotice.Text(R.string.save_error), history = DrawingHistory()) }
+                // Der Bildschirm zeigt wieder, was wirklich gespeichert ist.
+                if (key == drawingKey()) loadDrawings()
+            }
         }
     }
 

@@ -80,6 +80,8 @@ data class TicketCheck(
     @StringRes val entryError: Int?,
     @StringRes val stopError: Int?,
     @StringRes val targetError: Int?,
+    /** Höchster Hebel, mit dem der Stop-Loss vor der Liquidation liegt. Nur gesetzt, wenn der gewählte zu hoch ist. */
+    val fittingLeverage: Int?,
     val request: OrderRequest?,
 )
 
@@ -138,6 +140,11 @@ fun Ticket.check(ledger: Ledger, price: Double): TicketCheck {
         entryError = entryError,
         stopError = stopError,
         targetError = targetError,
+        fittingLeverage = if (stopError == R.string.stop_error_liquidation && entry != null && stop != null) {
+            leverageFor(direction, entry, stop, leverage)
+        } else {
+            null
+        },
         request = request.takeIf { isComplete },
     )
 }

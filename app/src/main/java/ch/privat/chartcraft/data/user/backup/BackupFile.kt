@@ -24,7 +24,7 @@ import kotlinx.serialization.json.jsonPrimitive
 private const val APP_MARKER = "chartcraft"
 
 /** Erhöhen, sobald sich ein Feld in [UserData] ändert. Ältere Versionen müssen lesbar bleiben. */
-private const val FORMAT_VERSION = 3
+private const val FORMAT_VERSION = 4
 
 @Serializable
 private data class BackupFile(val app: String, val formatVersion: Int, val createdAt: Long, val data: UserData)

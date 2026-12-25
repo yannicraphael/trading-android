@@ -93,4 +93,12 @@ class ChartLogicTest {
         assertEquals(listOf(1, 0), labelColumns(listOf(105f, 100f), minDistance = 12f))
         assertEquals(emptyList<Int>(), labelColumns(emptyList(), minDistance = 12f))
     }
+
+    @Test
+    fun einAusreisserDruecktDieAnderenVolumenNichtFlach() {
+        val usual = List(40) { 100L + it }
+        assertEquals(139f, volumeScale(usual))
+        assertTrue(volumeScale(usual + 9_000L) < 250f)
+        assertEquals(1f, volumeScale(listOf(0L, 0L)))
+    }
 }

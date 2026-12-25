@@ -1,12 +1,10 @@
 package ch.privat.chartcraft.ui.chart
 
-import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -45,14 +43,9 @@ import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.valuesFor
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Spacing
-import kotlin.math.abs
-import kotlin.math.exp
 
 private val AxisPadding = 8.dp
 
-/** So nah muss der Finger an einer Marke aufsetzen. */
-private val LineReach = 24.dp
-private const val AXIS_SPEED = 2f
 private const val LAST_CANDLE = 0.999f
 
 enum class PriceLineKind { ENTRY, STOP_LOSS, TAKE_PROFIT, LIQUIDATION, ORDER }
@@ -88,8 +81,8 @@ data class ChartData(
  * Senkrechtes Ziehen bleibt frei, damit sich der Screen darunter scrollen lässt.
  * [onTap] meldet die angetippte Kerze und den Preis, zum Beispiel beim Zeichnen.
  *
- * Im Arbeits-Chart streckt senkrechtes Ziehen auf der Preisachse den Massstab, ein Doppeltipp dort setzt ihn zurück.
- * [onDragLine] meldet den neuen Preis einer gezogenen Marke.
+ * Der Arbeits-Chart hat eigene Gesten, siehe [WorkspaceChart]. [editor] und [onDragLine] gelten nur dort.
+ * Ändert [scaleKey], zum Beispiel mit der Zeiteinheit, passt sich der Massstab wieder selbst an.
  */
 @Composable
 fun CandleChart(
@@ -99,16 +92,17 @@ fun CandleChart(
     description: String,
     modifier: Modifier = Modifier,
     onTap: ((Anchor) -> Unit)? = null,
+    editor: DrawingEditor? = null,
     onDragLine: ((PriceLineKind, Double) -> Unit)? = null,
+    scaleKey: Any? = null,
 ) {
-    var manualRange by remember(data.isWorkspace) { mutableStateOf<PriceRange?>(null) }
+    val workspace = remember(scaleKey) { WorkspaceState() }
     var crosshair by remember(data.candles.size) { mutableStateOf<Offset?>(null) }
     val textMeasurer = rememberTextMeasurer()
-    val style = ChartStyle(
-        colors = MaterialTheme.colorScheme,
-        trading = ChartCraftTheme.trading,
-        label = ChartCraftTheme.numbers.small,
-    )
+    val colors = MaterialTheme.colorScheme
+    val trading = ChartCraftTheme.trading
+    val label = ChartCraftTheme.numbers.small
+    val style = remember(colors, trading, label) { ChartStyle(colors, trading, label) }
     // Eigene Spalte für die Preise, damit sie die neuesten Kerzen nicht verdecken.
     val density = LocalDensity.current
     val axisWidth = remember(data, style.label, density) {
@@ -119,49 +113,37 @@ fun CandleChart(
     val changeViewport by rememberUpdatedState(onViewportChange)
     val currentData by rememberUpdatedState(data)
     val tap by rememberUpdatedState(onTap)
-    val dragLine by rememberUpdatedState(onDragLine)
     val total = data.total
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        val selected = crosshair?.let { data.candles.getOrNull(viewport.indexAt(it.x)) }
+        val selected = (crosshair ?: workspace.crosshair)?.let { data.candles.getOrNull(viewport.indexAt(it.x)) }
         CandleValues(selected ?: data.candles.lastOrNull())
         if (data.indicators.isNotEmpty()) IndicatorNames(data)
+        if (data.isWorkspace) {
+            WorkspaceChart(
+                data, viewport, onViewportChange, workspace, description, axisWidth, style, textMeasurer, editor, onDragLine,
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            )
+            return@Column
+        }
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .semantics { contentDescription = description }
-                .pointerInput(axisWidth, data.isWorkspace, onTap != null) {
-                    if (!data.isWorkspace && onTap == null) return@pointerInput
-                    // Ein einziger Empfänger für alle Tipper: Zwei hintereinander nehmen sich die Berührung weg.
-                    var lastAxisTap = 0L
+                .pointerInput(axisWidth, onTap != null) {
+                    if (onTap == null) return@pointerInput
                     detectTapGestures { at ->
                         val fraction = at.x / (size.width - axisWidth)
-                        if (fraction > 1f) {
-                            val now = SystemClock.uptimeMillis()
-                            if (now - lastAxisTap < viewConfiguration.doubleTapTimeoutMillis) manualRange = null
-                            lastAxisTap = now
-                            return@detectTapGestures
-                        }
-                        val anchor = chartPlot(currentData, currentViewport, size.toSize(), axisWidth, manualRange)
+                        if (fraction > 1f) return@detectTapGestures
+                        val anchor = chartPlot(currentData, currentViewport, size.toSize(), axisWidth)
                             .anchorAt(fraction, at.y)
                         if (anchor.index in 0 until currentData.total) tap?.invoke(anchor)
                     }
                 }
-                .pointerInput(data.isWorkspace, axisWidth) {
-                    if (!data.isWorkspace) return@pointerInput
-                    detectWorkspaceDrag(
-                        axisWidth = axisWidth,
-                        plot = { chartPlot(currentData, currentViewport, size.toSize(), axisWidth, manualRange) },
-                        lines = { if (dragLine == null) emptyList() else currentData.lines.filter { it.canDrag } },
-                        onPan = { changeViewport(currentViewport.panBy(it, currentData.total)) },
-                        // Ein Massstab von Hand gilt erst, wenn jemand die Achse angefasst hat.
-                        onRange = { range, isAxis -> if (isAxis || manualRange != null) manualRange = range },
-                        onLine = { kind, price -> dragLine?.invoke(kind, price) },
-                    )
-                }
-                .pointerInput(total, axisWidth, data.isWorkspace) {
-                    if (data.isWorkspace) return@pointerInput
+                .pointerInput(total, axisWidth) {
                     detectHorizontalDragGestures { change, dragged ->
                         change.consume()
                         val candles = -dragged / (size.width - axisWidth) * currentViewport.visibleCount
@@ -186,7 +168,7 @@ fun CandleChart(
                     }
                 },
         ) {
-            drawChart(data, viewport, manualRange, crosshair, axisWidth, style, textMeasurer)
+            drawChart(data, viewport, crosshair, axisWidth, style, textMeasurer)
         }
     }
 }
@@ -206,39 +188,6 @@ private suspend fun PointerInputScope.detectPinch(onPinch: (zoom: Float, x: Floa
             event.changes.forEach { it.consume() }
         }
     } while (event.changes.any { it.pressed })
-}
-
-/** Zieht den Ausschnitt, den Massstab oder eine Marke, je nachdem, wo der Finger aufsetzt. */
-private suspend fun PointerInputScope.detectWorkspaceDrag(
-    axisWidth: Float,
-    plot: () -> Plot,
-    lines: () -> List<PriceLine>,
-    onPan: (candles: Float) -> Unit,
-    onRange: (PriceRange, isAxis: Boolean) -> Unit,
-    onLine: (PriceLineKind, Double) -> Unit,
-) {
-    var isAxis = false
-    var line: PriceLineKind? = null
-    detectDragGestures(
-        onDragStart = { at ->
-            val start = plot()
-            isAxis = at.x > size.width - axisWidth
-            line = lines().minByOrNull { abs(start.y(it.price) - at.y) }
-                ?.takeIf { !isAxis && abs(start.y(it.price) - at.y) < LineReach.toPx() }?.kind
-        },
-    ) { change, dragged ->
-        change.consume()
-        val now = plot()
-        val kind = line
-        when {
-            kind != null -> onLine(kind, now.price(change.position.y))
-            isAxis -> onRange(now.range.scaledBy(exp(dragged.y / size.height * AXIS_SPEED).toDouble()), true)
-            else -> {
-                onPan(-dragged.x / now.candleWidth)
-                onRange(now.range.movedBy(now.price(0f) - now.price(dragged.y)), false)
-            }
-        }
-    }
 }
 
 /** Jeder Name in der Farbe seiner Linie. */

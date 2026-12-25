@@ -3,26 +3,33 @@ package ch.privat.chartcraft.ui.navigation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,6 +57,7 @@ import ch.privat.chartcraft.ui.components.LimitedFontScale
 import ch.privat.chartcraft.ui.components.LoadState
 import ch.privat.chartcraft.ui.components.RowDivider
 import ch.privat.chartcraft.ui.theme.Elevations
+import ch.privat.chartcraft.ui.theme.Sizes
 
 private val PageEdge = 1.dp
 
@@ -125,6 +133,8 @@ fun ChartCraftApp(
             onBack = navigator::goBack,
             modifier = Modifier
                 .padding(innerPadding)
+                // Die Kanten der Seite liegen ausserhalb und sollen im Querformat nicht neben dem Chart stehen.
+                .clipToBounds()
                 .consumeWindowInsets(innerPadding),
             transitionSpec = { if (navigator.hasSwitchedTab) switchTab() else openPage() },
             popTransitionSpec = { if (navigator.hasSwitchedTab) switchTab() else closePage() },
@@ -164,15 +174,31 @@ private fun pageBackground() = NavEntryDecorator<NavKey> { entry ->
     ) { entry.Content() }
 }
 
+/** Die Leiste reicht bis zum Bildschirmrand, darum kommt der Platz für die Systemgesten dazu. */
+@Composable
+private fun navigationBarHeight(): Dp =
+    Sizes.navigationBar + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
 @Composable
 private fun AppNavigationBar(currentTab: AppTab, onSelect: (AppTab) -> Unit) {
     Column {
         RowDivider()
-        NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = Elevations.flat) {
+        // Zustand über Farbe und Beschriftung statt über eine Fläche. Das spart Höhe für den Chart.
+        val colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = Color.Transparent,
+        )
+        NavigationBar(
+            modifier = Modifier.heightIn(max = navigationBarHeight()),
+            containerColor = MaterialTheme.colorScheme.surface,
+            tonalElevation = Elevations.flat,
+        ) {
             AppTab.entries.forEach { tab ->
                 NavigationBarItem(
                     selected = tab == currentTab,
                     onClick = { onSelect(tab) },
+                    colors = colors,
                     icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
                     label = {
                         LimitedFontScale {

@@ -25,4 +25,12 @@ class ChartDrawingsTest {
         assertNull(saved(DrawingTool.TREND_LINE.name, "kaputt").toDrawing { 0 })
         assertNull(saved(DrawingTool.TREND_LINE.name, "[]").toDrawing { 0 })
     }
+
+    /** Im Tageschart liegt ein Punkt von 8 Uhr auf der Kerze des ganzen Tages. */
+    @Test
+    fun unveraenderterPunktBehaeltSeineGenaueZeit() {
+        val before = saved("TREND_LINE", listOf(TimePoint(4_500, 100.0), TimePoint(8_500, 120.0)).toJson())
+        val after = before.movedTo(listOf(Anchor(4, 101.0), Anchor(6, 120.0)), { (it / 1_000).toInt() }, { it * 1_000L })
+        assertEquals(listOf(TimePoint(4_500, 101.0), TimePoint(6_000, 120.0)).toJson(), after.anchorsJson)
+    }
 }

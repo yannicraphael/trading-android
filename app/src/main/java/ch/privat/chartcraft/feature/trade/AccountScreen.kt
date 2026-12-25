@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,9 +61,13 @@ import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.coroutines.delay
 
 private val DEPOSITS = listOf(1_000.0, 5_000.0, 10_000.0)
 private val SkeletonHeight = 160.dp
+/** So lange wartet «Wirklich schliessen?» auf den zweiten Tipp. */
+private const val ASK_MILLIS = 3_000L
+
 private val SidePadding = Modifier.padding(horizontal = Spacing.l)
 
 /** Alles, was das Konto auslösen kann. */
@@ -283,9 +288,19 @@ private fun PositionRow(
                 Value(R.string.order_liquidation) { Compact(NumberFormat.price(position.liquidationPrice)) }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        // Der erste Tipp fragt nach, der zweite schliesst. Nach kurzer Zeit gilt wieder der Anfang.
+        var isAsking by remember { mutableStateOf(false) }
+        LaunchedEffect(isAsking) {
+            delay(ASK_MILLIS)
+            isAsking = false
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
             RowButton(R.string.position_edit_action, Modifier.weight(1f), canTrade, onEdit)
-            RowButton(R.string.position_close, Modifier.weight(1f), canTrade, onClose)
+            val closeLabel = if (isAsking) R.string.position_close_ask else R.string.position_close
+            RowButton(closeLabel, Modifier.weight(1f), canTrade) {
+                if (isAsking) onClose()
+                isAsking = !isAsking
+            }
         }
     }
 }

@@ -142,3 +142,11 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Farbwelt Nachtblau:** Yannic hat unter drei Entwürfen den nachtblauen Grund mit türkisem Akzent gewählt. Er passt zum App-Icon. Grün und Rot bleiben für Long und Short reserviert.
 - **Start am letzten Ort:** Die App öffnet dort, wo Yannic aufgehört hat, auch mitten im Replay oder in einem Kapitel. «Konto» wird zur «Übersicht» mit beiden Konten, laufendem Replay und letztem Kapitel. Es bleiben drei Bereiche.
 - **Zurück-Geste:** Die Seite folgt dem Finger und gleitet zur Seite weg, die vorherige liegt darunter. Die Standard-Animation von Android verkleinerte sie zur Mitte hin, das hat Yannic gestört. Zwischen den Tabs wird nur überblendet.
+
+## 2026-12-25: Zeichnen, Aussehen und Auftragsblatt
+
+- **Datenbank Version 4, Sicherung Version 4:** Jede Zeichnung bekommt Platz für Stil, Beschriftung, Sperre, Sichtbarkeit und Reihenfolge. Die Felder kommen auf einmal, damit das nächste Update die Datenbank nicht nochmals ändern muss. Bestehende Zeichnungen bleiben, ältere Sicherungen bleiben lesbar.
+- **Rückgängig gilt bis zum Beenden der App:** Die letzten 50 Schritte lassen sich zurücknehmen. Sie werden nicht gespeichert, die Zeichnungen selbst schon.
+- **Schrift Inter:** Sie ist mitgeliefert, damit Zahlen auf jedem Gerät gleich breit sind. Die Lizenz (OFL) liegt in `docs/lizenzen/` und steht in den Einstellungen.
+- **Volumen:** Einzelne Ausreisser werden oben gekappt. Sonst drückt ein einziger Balken alle anderen flach.
+- **Schliessen mit zweitem Tipp:** Eine Position schliesst erst, wenn der Knopf innert drei Sekunden nochmals angetippt wird. Ein eigenes Fenster dafür wäre im Replay zu langsam.

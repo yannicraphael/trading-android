@@ -16,10 +16,30 @@ internal fun List<TimePoint>.toJson(): String = Json.encodeToString(this)
 /** null bei einer Zeichnung aus einer neueren App-Version. Sie bleibt gespeichert, wird aber nicht angezeigt. */
 fun SavedDrawing.toDrawing(indexAt: (time: Long) -> Int): Drawing? {
     val tool = DrawingTool.entries.find { it.name == tool } ?: return null
-    val points = try {
-        Json.decodeFromString<List<TimePoint>>(anchorsJson)
-    } catch (_: SerializationException) {
-        return null
-    }
+    val points = timePoints() ?: return null
     return tool.create(id, points.map { Anchor(indexAt(it.time), it.price) })
+}
+
+private fun SavedDrawing.timePoints(): List<TimePoint>? = try {
+    Json.decodeFromString<List<TimePoint>>(anchorsJson)
+} catch (_: SerializationException) {
+    null
+}
+
+/**
+ * Dieselbe Zeichnung an neuen Punkten. Ein Punkt, der auf seiner Kerze bleibt, behält seine genaue Zeit.
+ * Sonst verschöbe ihn eine Änderung im Tageschart auf den Anfang des Tages.
+ */
+fun SavedDrawing.movedTo(
+    points: List<Anchor>,
+    indexAt: (time: Long) -> Int,
+    timeAt: (index: Int) -> Long,
+): SavedDrawing {
+    val old = timePoints().orEmpty()
+    val keepsTime = tool == DrawingTool.HORIZONTAL_LINE.name
+    val moved = points.mapIndexed { index, point ->
+        val time = old.getOrNull(index)?.time?.takeIf { keepsTime || indexAt(it) == point.index }
+        TimePoint(time ?: timeAt(point.index), point.price)
+    }
+    return copy(anchorsJson = moved.toJson())
 }
