@@ -50,6 +50,14 @@ class ReplayTest {
     }
 
     @Test
+    fun vortagEndetUmMitternacht() {
+        assertEquals("erste Kerze des zweiten Tages", 6.0, checkNotNull(archive.previousClose(6)), 0.0)
+        assertEquals("letzte Kerze des zweiten Tages", 6.0, checkNotNull(archive.previousClose(11)), 0.0)
+        assertEquals(12.0, checkNotNull(archive.previousClose(12)), 0.0)
+        assertEquals(null, archive.previousClose(3))
+    }
+
+    @Test
     fun schrittEndetMitDemTagUndAmEndeDerDaten() {
         assertEquals(8, archive.stepEnd(7, Timeframe.H4))
         assertEquals(11, archive.stepEnd(7, Timeframe.D1))

@@ -231,6 +231,8 @@
         <item quantity="one">1 R ist der Verlust, den du beim Eröffnen mit dem Stop-Loss geplant hast. Gezählt ist %1$d Trade mit Stop-Loss.</item>
         <item quantity="other">1 R ist der Verlust, den du beim Eröffnen mit dem Stop-Loss geplant hast. Gezählt sind %1$d Trades mit Stop-Loss.</item>
     </plurals>
+    <string name="change_live">%1$s seit dem Beginn des Charts</string>
+    <string name="change_replay">%1$s seit dem Schluss des Vortags</string>
     <string name="trade_best">Bester Stand</string>
     <string name="trade_worst">Schlechtester Stand</string>
     <string name="trade_now">Jetzt</string>

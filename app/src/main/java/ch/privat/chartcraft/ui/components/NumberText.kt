@@ -67,12 +67,15 @@ fun SignedValue(
     style: TextStyle = ChartCraftTheme.numbers.medium,
 ) {
     val text = format(value)
-    val color = when (text.first()) {
-        NumberFormat.PLUS -> ChartCraftTheme.trading.bullish
-        NumberFormat.MINUS -> ChartCraftTheme.trading.bearish
-        else -> LocalContentColor.current
-    }
-    NumberText(text = text, modifier = modifier, style = style, color = color)
+    NumberText(text = text, modifier = modifier, style = style, color = signColor(text))
+}
+
+/** Farbe zum Vorzeichen, mit dem [text] beginnt. Ohne Vorzeichen gilt [neutral]. */
+@Composable
+internal fun signColor(text: String, neutral: Color = LocalContentColor.current): Color = when (text.first()) {
+    NumberFormat.PLUS -> ChartCraftTheme.trading.bullish
+    NumberFormat.MINUS -> ChartCraftTheme.trading.bearish
+    else -> neutral
 }
 
 /** Gewinn oder Verlust in der Währung des Kontos. */
@@ -108,7 +111,7 @@ fun LabeledValue(label: String, modifier: Modifier = Modifier, value: @Composabl
 
 /** Die Vorlesefunktion übergeht «−» und «–» oft, darum stehen sie hier als Wort. */
 @Composable
-private fun spokenNumber(text: String): String = when {
+internal fun spokenNumber(text: String): String = when {
     text == NumberFormat.MISSING -> stringResource(R.string.number_missing)
     text.startsWith(NumberFormat.MINUS) -> stringResource(R.string.number_minus, text.drop(1))
     text.startsWith(NumberFormat.PLUS) -> stringResource(R.string.number_plus, text.drop(1))

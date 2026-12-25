@@ -67,9 +67,11 @@ import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
 import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.PriceChange
 import ch.privat.chartcraft.domain.PriceSeries
 import ch.privat.chartcraft.domain.currency
 import ch.privat.chartcraft.domain.points
+import ch.privat.chartcraft.domain.withPrice
 import ch.privat.chartcraft.feature.simulator.IndicatorSheet
 import ch.privat.chartcraft.feature.simulator.labelRes
 import ch.privat.chartcraft.ui.chart.CandleChart
@@ -87,6 +89,8 @@ import ch.privat.chartcraft.ui.components.SettingsButton
 import ch.privat.chartcraft.ui.components.SkeletonBlock
 import ch.privat.chartcraft.ui.components.StateContainer
 import ch.privat.chartcraft.ui.components.TextTabs
+import ch.privat.chartcraft.ui.components.signColor
+import ch.privat.chartcraft.ui.components.spokenNumber
 import ch.privat.chartcraft.ui.theme.ChartCraftTheme
 import ch.privat.chartcraft.ui.theme.Sizes
 import ch.privat.chartcraft.ui.theme.Spacing
@@ -132,6 +136,7 @@ class TradeActions(
     val onUndoDrawing: () -> Unit,
     val onRedoDrawing: () -> Unit,
     val onDragLine: (PriceLineKind, Double) -> Unit,
+    val onEditPosition: (positionId: String) -> Unit,
     val onStartReplay: (time: Long?) -> Unit,
     val onToggleHidden: () -> Unit,
     val onNextSpeed: () -> Unit,
@@ -189,6 +194,7 @@ fun TradeRoot(
             onUndoDrawing = viewModel::undoDrawing,
             onRedoDrawing = viewModel::redoDrawing,
             onDragLine = viewModel::dragLine,
+            onEditPosition = { viewModel.editPosition(viewModel.state.value.mode, it) },
             onStartReplay = viewModel::startReplay,
             onToggleHidden = viewModel::toggleHidden,
             onNextSpeed = viewModel::nextSpeed,
@@ -292,11 +298,25 @@ private fun Header(state: TradeUiState, actions: TradeActions) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            NumberText(NumberFormat.price(state.price), style = ChartCraftTheme.numbers.medium)
+            NumberText(NumberFormat.price(state.price), style = ChartCraftTheme.numbers.large)
+            state.change?.let { Change(it, state) }
         }
         ModeTabs(state.mode, actions.onSelectMode)
         SettingsButton(actions.onOpenSettings)
     }
+}
+
+/** Die Bezugsgrösse steht nur im vorgelesenen Text. Zu sehen ist sie an der gewählten Zeiteinheit. */
+@Composable
+private fun Change(change: PriceChange, state: TradeUiState) {
+    val text = "${NumberFormat.signedPrice(change.amount)}  ${NumberFormat.signedPercent(change.share)}"
+    val since = if (state.mode == AccountKind.LIVE) R.string.change_live else R.string.change_replay
+    NumberText(
+        text = text,
+        style = ChartCraftTheme.numbers.compact,
+        color = signColor(text),
+        contentDescription = stringResource(since, spokenNumber(text)),
+    )
 }
 
 @Composable
@@ -341,7 +361,9 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
 private fun ChartArea(state: TradeUiState, actions: TradeActions, modifier: Modifier) {
     when (state.mode) {
         AccountKind.LIVE -> StateContainer(state.live.series, actions.onRetry, { ChartSkeleton() }, modifier) {
-            Chart(it, state, actions, key = "live-${state.live.source}-${state.live.range}")
+            val price = state.live.price
+            val series = remember(it, price) { if (price == null) it else it.withPrice(price.price, price.time) }
+            Chart(series, state, actions, key = "live-${state.live.source}-${state.live.range}")
         }
         AccountKind.REPLAY -> StateContainer(state.replay.status, actions.onRetry, { ChartSkeleton() }, modifier) {
             val series = state.replay.series
@@ -363,7 +385,7 @@ private fun ChartSkeleton() = SkeletonBlock(
 
 @Composable
 private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeActions, key: String) {
-    // Der Live-Kurs ändert sich öfter als der Chart, darum zählen nur die Teile, die man sieht.
+    // Der Zustand ändert sich öfter als der Chart, darum zählen nur die Teile, die man sieht.
     val lines = state.priceLines()
     val data = remember(series, state.drawings, state.hidesDrawings, state.indicators, state.replay.isHidden, lines) {
         state.chart(series)
@@ -410,6 +432,7 @@ private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeAction
                     .padding(start = Spacing.s),
                 editor = editor,
                 onDragLine = actions.onDragLine.takeIf { state.isSheetOpen },
+                onTapPosition = actions.onEditPosition,
                 scaleKey = key,
             )
             // Schwebt über dem Chart. Daneben würde jede Auswahl den Chart stauchen und die Linie verschieben.
