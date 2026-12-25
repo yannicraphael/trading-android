@@ -83,7 +83,11 @@ private fun DrawingRow(drawing: SavedDrawing, isVisible: Boolean, actions: Trade
                 color = color,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
+            if (drawing.haltsReplay) {
+                Icon(painterResource(R.drawable.ic_bell_filled), stringResource(R.string.halts_here), tint = color)
+            }
         }
         BarButton(
             iconRes = if (drawing.hidden) R.drawable.ic_eye_off else R.drawable.ic_eye,

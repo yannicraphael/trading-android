@@ -258,6 +258,8 @@ data class SavedDrawing(
     @ColumnInfo(defaultValue = "0") val hidden: Boolean = false,
     /** Reihenfolge von unten nach oben. Bei gleichem Wert liegt die neuere Zeichnung oben. */
     @ColumnInfo(defaultValue = "0") val position: Int = 0,
+    /** Das Replay hält an, sobald der Kurs diese Linie berührt. */
+    @ColumnInfo(defaultValue = "0") val haltsReplay: Boolean = false,
 )
 
 /** Eintrag im Journal zu einer [Position]. Ein geleerter Eintrag bleibt stehen, sonst brächte ihn ein Import zurück. */

@@ -229,6 +229,34 @@ class MigrationTest {
         }
     }
 
+    /** An bestehenden Linien läuft das Replay weiter wie bisher. */
+    @Test
+    fun updateVonVersionFuenfBehaeltZeichnungenUndJournal() = runBlocking {
+        val file = File(folder.root, "user.db")
+        createVersion(
+            version = 5,
+            file = file,
+            rows = listOf(
+                "INSERT INTO account VALUES ('LIVE-1', 'LIVE', 1, 'CHF', 10000.0, 0, 0)",
+                "INSERT INTO position VALUES ('l1', 'LIVE-1', NULL, 'BTC', 'LONG', 0.5, 100.0, 1, 50.0, 0.001, NULL, " +
+                    "95.0, 110.0, 3, 3, NULL, NULL, 0, NULL, 4)",
+                "INSERT INTO chart_drawing VALUES ('z1', NULL, 'TREND_LINE', '[]', 5, '{}', 'Hoch', 1, 0, 2)",
+                "INSERT INTO trade_note VALUES ('l1', 'BREAKOUT', '[]', 'Notiz', 9)",
+            ),
+        )
+        val database = Room.databaseBuilder<UserDatabase>(name = file.path).buildUserDatabase()
+        try {
+            val saved = SavedDrawing("z1", null, "TREND_LINE", "[]", 5, "{}", "Hoch", locked = true, position = 2)
+            database.accounts().saveDrawing(saved.copy(id = "z2", haltsReplay = true))
+            val data = database.backup().readAll()
+            assertEquals(setOf(saved, saved.copy(id = "z2", haltsReplay = true)), data.drawings.toSet())
+            assertEquals(listOf(TradeNote("l1", "BREAKOUT", "[]", "Notiz", 9)), data.notes)
+            assertEquals(1, data.positions.size)
+        } finally {
+            database.close()
+        }
+    }
+
     /** M4: Ein Trade ohne Konto lässt sich nicht übernehmen. Die alte Datenbank bleibt, wie sie war. */
     @Test
     fun gescheitertesUpdateLaesstDieAlteDatenbankStehen() {

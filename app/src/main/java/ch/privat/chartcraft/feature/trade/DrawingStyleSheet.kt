@@ -135,6 +135,7 @@ internal fun DrawingStyleOptions(drawing: SavedDrawing, actions: TradeActions) {
             LabelField(drawing, actions)
         }
         FlowRow {
+            TextButton(onClick = { actions.onDuplicateDrawing(drawing.id) }) { Text(stringResource(R.string.duplicate)) }
             TextButton(onClick = { actions.onSetStandard(tool, style) }) { Text(stringResource(R.string.style_standard)) }
             TextButton(
                 onClick = {

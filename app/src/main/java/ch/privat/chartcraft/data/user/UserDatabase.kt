@@ -29,7 +29,7 @@ import kotlinx.coroutines.Dispatchers
         SavedDrawing::class,
         TradeNote::class,
     ],
-    version = 5,
+    version = 6,
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun simulator(): SimDao
@@ -187,6 +187,13 @@ private val JOURNAL = object : Migration(4, 5) {
     }
 }
 
+/** Version 6 merkt sich, an welchen Linien das Replay anhält. */
+private val REPLAY_HALT = object : Migration(5, 6) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `chart_drawing` ADD COLUMN `haltsReplay` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
     it.step()
     it.getLong(0)
@@ -198,6 +205,6 @@ private fun SQLiteConnection.number(query: String): Long = prepare(query).use {
  */
 internal fun RoomDatabase.Builder<UserDatabase>.buildUserDatabase(): UserDatabase =
     setDriver(BundledSQLiteDriver())
-        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES, JOURNAL)
+        .addMigrations(DEMO_ACCOUNT, SEPARATE_ACCOUNTS, DRAWING_STYLES, JOURNAL, REPLAY_HALT)
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

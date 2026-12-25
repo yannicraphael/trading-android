@@ -174,3 +174,18 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Ein Werkzeug für Long und Short:** Die Richtung ergibt sich aus Einstieg und Stop-Loss. Das Ziel schlägt die App beim Doppelten des Risikos vor, danach lässt es sich ziehen.
 - **Der Plan löst nie selbst einen Auftrag aus:** «Auftrag» füllt nur das Auftragsblatt aus. Markt, Limit oder Stop ergibt sich aus dem Abstand zum Kurs.
 - **Trade-Plan statt «Messen» in der Vorgabe der Zeichenleiste:** Wer die Leiste schon angepasst hat, behält seine Auswahl.
+
+## 2026-12-25: Replay hält an der Linie
+
+- **Glocke an waagrechter Linie, Trendlinie und Strahl:** Berührt der Kurs die Linie, hält das Replay an und nennt sie. Danach zählt erst die nächste neue Berührung, sonst stünde es bei jeder Kerze entlang der Linie still.
+- **Nur im Replay:** Live prüft die App den Kurs nur, solange sie offen ist. Ein Alarm, auf den kein Verlass ist, wäre schlechter als keiner.
+- **Trendlinien laufen mit Glocke nach rechts weiter:** Sonst endeten sie vor den nächsten Kerzen und das Replay hielte nie an.
+- **Datenbank Version 6, Sicherung Format 6:** Eine neue Spalte bei den Zeichnungen, bestehende Linien bleiben ohne Glocke. Ältere Sicherungen bleiben lesbar.
+- **Meldungen schweben über dem Chart:** In einer eigenen Zeile stauchten sie den Chart. Verschwand eine Meldung, rutschten die Knöpfe genau dann, wenn man sie antippte.
+- **«Duplizieren» steht neu beim Aussehen:** Neben der Glocke fehlte in der Leiste der Platz für den Namen der Zeichnung.
+
+## 2026-12-25: Wochenchart im Replay
+
+- **Wochenkerzen von Montag bis Sonntag (UTC):** So zählen auch TradingView und die Börsen für Bitcoin. Die laufende Woche ist unvollständig, sonst sähe man die Zukunft.
+- **Ein Schritt deckt eine Woche auf:** Gerechnet wird weiterhin in 4-Stunden-Kerzen. Ein Auftrag, ein Stop-Loss oder eine Linie mit Glocke hält das Replay darum auch mitten in der Woche an.
+- **Früh im Replay gibt es wenige Wochenkerzen:** Die Kursgeschichte beginnt 2013. Lange Durchschnitte erscheinen im Wochenchart erst nach genügend Wochen.
