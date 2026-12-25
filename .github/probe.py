@@ -112,25 +112,48 @@ def tot(): time.sleep(1); sh('input', 'keyevent', 'HOME'); time.sleep(2); sh('am
 def ins_konto(): tap('Übersicht', 2); (tap('Replay-Konto', 3) if da('Replay-Konto') else None)
 def bestellen(hebel):
     tap('Long', 2); tap(hebel, 1.5); shot('auftrag-' + hebel); print('NEU Auftrag', texts()[-45:], flush=True); node('Long eröffnen'); time.sleep(1)
+def einst(x): return x.group(1) if x else None
 def alt():
-    start(); tap('Replay', 3); tap('Zufällige Stelle, Datum verdeckt', 3)
-    bestellen('5'); tap('Übersicht', 2); tap('Replay-Konto', 3, last=False); tap('Schliessen', 2); (node('Schliessen') if da('Abbrechen') else None); time.sleep(1); shot('alt-konto'); tap('Chart', 2)
-    bestellen('10'); shot('alt')
+    start(); tap('Live', 8); shot('alt-live'); print('NEU Live alt', texts(), flush=True)
+    tap('Zeichnen'); tap('Waagrechte Linie'); auf(W * 0.5, H * 0.35); tap('Auswahl aufheben')
+    tap('Long', 3); shot('alt-auftrag'); print('NEU Auftrag', texts()[-40:], flush=True); node('Long eröffnen'); time.sleep(2); shot('alt-live-offen')
+    tap('Übersicht', 2); tap('Live-Konto', 3, last=False); shot('alt-konto'); print('NEU Konto alt', texts(), flush=True)
+    tap('Chart', 2); tap('Replay', 3); tap('Zufällige Stelle, Datum verdeckt', 3); bestellen('10')
 step('alt', alt)
 check('Update', 'Success' in adb('install -r ' + APK))
 def update():
-    start(); check('Position nach Update', has('Eine Kerze weiter') and has('Position')); shot('kopf'); [tap('Eine Kerze weiter', 0.6) for _ in range(6)]; shot('weiter')
-    tap('Übersicht', 2); tap('Replay-Konto', 3, last=False); shot('konto'); print('NEU Konto', texts(), flush=True)
+    start(); tap('Live', 10); shot('live'); print('NEU Live', texts(), flush=True); check('Dollar', has('BTC/USD')); zeile()
+    tap('Übersicht', 2); shot('uebersicht'); tap('Live-Konto', 4, last=False); shot('konto-live'); print('NEU Konto', texts(), flush=True)
+    tap('Schliessen', 2); shot('schliessen'); node('Wirklich.*|Jetzt.*|.*schliessen\\?.*'); time.sleep(2); shot('konto-live-zu'); print('NEU Konto', texts(), flush=True)
+    tap('Chart', 2); tap('Long', 3); shot('auftrag-live'); print('NEU Auftrag', texts()[-40:], flush=True); node('Long eröffnen'); time.sleep(2); shot('live-neu'); tot(); tap('Live', 8); shot('live-wieder'); print('NEU Live', texts(), flush=True)
 step('update', update)
 def journal():
-    tap('Schliessen', 2); (node('Schliessen') if da('Abbrechen') else None); time.sleep(1); shot('zu'); tap('Notieren', 2); shot('journal-1'); print('NEU Journal', texts()[:45], flush=True)
-    check('Funding', has('Funding'))
+    tap('Replay', 3); [tap('Eine Kerze weiter', 0.6) for _ in range(4)]; tap('Übersicht', 2); tap('Replay-Konto', 3, last=False); shot('konto')
+    tap('Schliessen', 2); node('Wirklich.*|.*schliessen\\?.*'); time.sleep(1); shot('zu'); print('NEU', texts(), flush=True)
+    if not da('Notieren'): [swipe(W / 2, H * 0.8, W / 2, H * 0.4) for _ in range(2)]; shot('zu-liste'); print('NEU', texts(), flush=True)
+    tap('Notieren', 2); shot('journal-1'); print('NEU Journal', texts()[:45], flush=True); check('Funding', has('Funding'))
     for i in range(8):
         if da('Derselbe Trade mit anderem Hebel'): break
         swipe(W / 2, H * 0.75, W / 2, H * 0.45, 400)
     check('Vergleich', da('Derselbe Trade mit anderem Hebel')); swipe(W / 2, H * 0.7, W / 2, H * 0.4, 400); shot('journal-vergleich'); print('NEU Vergleich', texts()[-45:], flush=True)
-    sh('input', 'keyevent', 'BACK'); time.sleep(1.5); swipe(W / 2, H * 0.8, W / 2, H * 0.2, 300); shot('konto-liste')
+    sh('input', 'keyevent', 'BACK'); time.sleep(1)
 step('journal', journal)
+def indikatoren():
+    tap('Chart', 2); tap('Replay', 2) if da('Replay') else None; tap('Indikatoren', 2); shot('ind'); tap('SMA 10 einstellen', 2); shot('ind-sma'); check('Einstellung offen', da('Länge in Kerzen'))
+    [tap('Länge in Kerzen vergrössern', 0.4) for _ in range(5)]; check('SMA 15', da('SMA 15')); tap('Rosa', 1); tap('4', 1); shot('ind-sma-15'); sh('input', 'keyevent', 'BACK'); time.sleep(1); check('zurück in Liste', da('SMA 15') and da('SMA 20')); shot('ind-liste')
+    swipe(W / 2, H * 0.7, W / 2, H * 0.4); swipe(W / 2, H * 0.7, W / 2, H * 0.4); tap('RSI 14 einstellen', 2)
+    f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1); [sh('input', 'keyevent', 'KEYCODE_DEL') for _ in range(3)]; time.sleep(1); shot('ind-leer'); check('Hinweis Grenze', has('2')); sh('input', 'text', '9'); time.sleep(1); shot('ind-tastatur'); check('RSI 9', da('RSI 9')); sh('input', 'keyevent', 'BACK'); time.sleep(1)
+    shot('ind-rsi'); geste('ind-zurueck'); [sh('input', 'keyevent', 'BACK') or time.sleep(1) for _ in range(2) if da('Fertig')]; shot('chart-ind'); tot(); check('gemerkt', has('SMA 15', 2)); shot('chart-ind-neu')
+step('indikatoren', indikatoren)
+def fib():
+    tap('Replay', 2) if da('Live') else None; tap('Zeichnen', 1) if not da('Alle Werkzeuge') else None
+    tap('Fibonacci-Retracement', 1) if da('Fibonacci-Retracement') else (tap('Alle Werkzeuge', 2), tap('Fibonacci-Retracement', 1))
+    auf(W * 0.25, H * 0.5); auf(W * 0.6, H * 0.3); shot('fib'); tap('Aussehen', 2); swipe(W / 2, H * 0.9, W / 2, H * 0.6, 300); shot('fib-stil')
+    f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1.5); sh('input', 'text', '88.6'); time.sleep(1); shot('fib-tippen'); tap('Niveau ergänzen', 1.5); check('88.6 da', has('88.6')); shot('fib-neu')
+    sh('input', 'text', '61.8'); time.sleep(1); check('doppelt abgelehnt', has('die es noch nicht gibt')); shot('fib-doppelt'); sh('input', 'keyevent', 'BACK'); time.sleep(1); shot('fib-ohne-tastatur')
+    if da('88.6 %'): sh('input', 'keyevent', 'BACK'); time.sleep(1)
+    shot('fib-chart'); zeile()
+step('fib', fib)
 def zeile_zeigen(label):
     [swipe(W / 2, H * 0.3, W / 2, H * 0.8, 200) for _ in range(3)]
     for _ in range(6):
@@ -155,7 +178,7 @@ def buecher():
     m = [l for n in nodes() for l in labels(n) if 'PDF' in l]; print('NEU', m, flush=True); tap(m[-1], 2); shot('buecher-seite')
     tap('PDF wählen', 3); node('Show roots'); node('Downloads?'); node('probe.pdf'); check('verbunden', has('Das Buch ist verknüpft.')); sh('input', 'keyevent', 'BACK'); time.sleep(2); shot('wissen-verbunden')
     roller = [l for n in nodes() for l in labels(n) if 'Roller' in l]; tap(roller[0], 4); shot('buch-1'); print('NEU', texts(), flush=True)
-    seite = [t for t in texts() if re.search('Seite', t)][-1]; tap(seite, 2); shot('springen'); f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1); [sh('input', 'keyevent', 'KEYCODE_DEL') for _ in range(5)]; sh('input', 'text', '120'); shot('springen-120'); print('NEU', texts(), flush=True)
+    seite = [t for t in texts() if re.search('Vor Seite 1', t)][-1]; print('NEU', seite); tap(seite, 2); shot('springen'); f = [n for n in nodes() if 'EditText' in n]; auf(*center(f[0]), 1); [sh('input', 'keyevent', 'KEYCODE_DEL') for _ in range(5)]; sh('input', 'text', '120'); shot('springen-120'); print('NEU', texts(), flush=True)
     tap([t for t in texts() if t in ('Springen', 'Öffnen', 'OK', 'Fertig', 'Speichern')][-1], 3); shot('buch-120'); check('Seite 120', has('Seite 120')); sh('input', 'keyevent', 'BACK'); time.sleep(1); tot()
     tap('Wissen', 2); [swipe(W / 2, H * 0.75, W / 2, H * 0.4) for _ in range(2)]; shot('wissen-letzte'); tap([l for n in nodes() for l in labels(n) if 'Roller' in l][0], 4); check('letzte Seite', has('Seite 120'))
 step('buecher', buecher)
@@ -164,8 +187,8 @@ def kapitel():
     tap('Funding', 2) if da('Funding') else None; shot('kapitel-funding'); print('NEU', texts()[:20], flush=True)
 step('kapitel', kapitel)
 def aussehen():
-    sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); tap('Chart', 2); tap('Long', 2); tap('10', 1.5); shot('auftrag-dunkel')
-    sh('settings', 'put', 'system', 'font_scale', '2.0'); time.sleep(4); shot('auftrag-gross'); sh('settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)
+    sh('cmd', 'uimode', 'night', 'yes'); time.sleep(3); tap('Chart', 2); shot('dunkel'); tap('Indikatoren', 2); tap('SMA 15 einstellen', 2) if da('SMA 15 einstellen') else tap('SMA 10 einstellen', 2); shot('dunkel-ind')
+    sh('settings', 'put', 'system', 'font_scale', '2.0'); time.sleep(4); shot('gross-ind'); sh('settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)
 step('aussehen', aussehen)
 crash = adb('logcat -d -b crash'); check('kein Absturz', P not in crash)
 if P in crash: print(crash[-5000:])

@@ -271,3 +271,9 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Wechselkurs:** Er kommt von CoinGecko und gilt für einen Trade ab dem Eröffnen. Schwankungen zwischen Dollar und Franken während des Trades zählen nicht, damit das Ergebnis nur vom Bitcoin-Kurs abhängt.
 - **Bitpanda:** Führt Bitpanda Bitcoin nicht in Dollar, rechnet die App den Kurs aus Franken um. Die Kerzen kommen dann von CoinGecko, weil alte Kerzen zum heutigen Wechselkurs falsch wären. Welcher Fall gilt, steht unter dem Chart.
 - **Bestehende Daten:** Offene Live-Trades, wartende Aufträge und Zeichnungen rechnet die App beim ersten Kurs um. Das Ergebnis in Franken bleibt gleich. Abgeschlossene Live-Trades behalten ihre Kurse in Franken, das Journal weist darauf hin.
+
+## 2026-12-25: Indikatoren und Fibonacci einstellen
+
+- **Yannic:** «Auch möchte ich wie bei Tradingview Indikatoren wo sinnvoll einstellen können», dazu eigene Levels bei Fibonacci. Das Zahnrad neben jedem Indikator öffnet Länge, Grenzen, Kursart, Farbe, Stärke und Linienart. Jede Änderung ist sofort im Chart zu sehen.
+- **Gültigkeit:** Die Werte gelten pro Indikator für Live, Replay und Übungen. Sie liegen bei den App-Einstellungen und nicht in der Sicherung, weil sie kein Lernstand sind.
+- **Fibonacci:** Eigene Levels von 0 bis 1000 % gehören zum Stil einer Zeichnung. «Als Vorgabe merken» übernimmt sie für alle neuen Zeichnungen desselben Werkzeugs. Mitgelieferte Levels lassen sich abwählen, eigene entfernen.

@@ -7,6 +7,8 @@ import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Exit
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
+import ch.privat.chartcraft.domain.indicatorSettings
 import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.drawingStyle
@@ -119,6 +121,7 @@ fun SimTrade.with(entry: Double, exit: Exit?): SimTrade =
     copy(entry = entry, exit = exit?.price, exitReason = exit?.reason, ambiguous = exit?.ambiguous == true)
 
 private const val INDICATORS = "simulatorIndicators"
+private const val INDICATOR_SETTINGS = "chartIndicatorSettings"
 private const val MAGNET = "chartMagnet"
 private const val FAVORITES = "chartFavorites"
 private const val SHOWS_BAR = "chartShowsBar"
@@ -160,6 +163,17 @@ class SimulatorSettings(private val preferences: SharedPreferences) {
             return Indicator.entries.filter { it.name in names }
         }
         set(value) = preferences.edit().putStringSet(INDICATORS, value.map { it.name }.toSet()).apply()
+
+    /** Eigene Einstellungen der Indikatoren. Sie gelten im Chart und in den Übungen, nicht in den Kapiteln. */
+    val indicatorSettings: Map<Indicator, IndicatorSettings>
+        get() = indicatorSettings(preferences.getString(INDICATOR_SETTINGS, null))
+
+    /** Die reine Vorgabe wird nicht gespeichert. */
+    fun setIndicator(indicator: Indicator, settings: IndicatorSettings) {
+        val all = indicatorSettings
+        val next = if (settings == IndicatorSettings()) all - indicator else all + (indicator to settings)
+        preferences.edit().putString(INDICATOR_SETTINGS, next.toJson()).apply()
+    }
 
     var magnet: Magnet
         get() = Magnet.entries.find { it.name == preferences.getString(MAGNET, null) } ?: Magnet.WEAK

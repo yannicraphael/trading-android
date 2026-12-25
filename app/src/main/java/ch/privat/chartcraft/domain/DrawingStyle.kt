@@ -32,6 +32,8 @@ data class DrawingStyle(
     val showsPrice: Boolean = false,
     /** Ausgeblendete Fibonacci-Niveaus. */
     val hiddenRatios: Set<Double> = emptySet(),
+    /** Selbst ergänzte Fibonacci-Niveaus. */
+    val extraRatios: Set<Double> = emptySet(),
 )
 
 /** Alles, was an einer Zeichnung neben ihren Punkten zu sehen ist. */
@@ -50,6 +52,21 @@ val DrawingTool.ratios: List<Double>
         DrawingTool.FIB_EXPANSION -> EXPANSION_RATIOS
         else -> emptyList()
     }
+
+/** Niveaus des Werkzeugs und die eigenen, der Grösse nach. */
+fun DrawingStyle.ratiosOf(tool: DrawingTool): List<Double> =
+    if (tool.ratios.isEmpty()) emptyList() else (tool.ratios + extraRatios).distinct().sorted()
+
+/** Höchstes eigenes Niveau in Prozent. */
+private const val MAX_RATIO_PERCENT = 1000.0
+
+/** Verhältnis zu einer Eingabe in Prozent oder null, wenn sie nicht gilt oder es das Niveau schon gibt. */
+fun DrawingStyle.newRatio(percent: String, tool: DrawingTool): Double? =
+    NumberFormat.parsePrice(percent)
+        ?.takeIf { it in 0.0..MAX_RATIO_PERCENT }
+        // Angezeigt wird eine Stelle, darum gibt es auch nur eine.
+        ?.let { Math.round(it * 10) / 1000.0 }
+        ?.takeIf { it !in ratiosOf(tool) }
 
 /** Bei «Messen» und beim Trade-Plan zeigt die Farbe Gewinn oder Verlust, darum lässt sie sich nicht wählen. */
 val DrawingTool.hasStyle: Boolean get() = this != DrawingTool.MEASURE && this != DrawingTool.PLAN

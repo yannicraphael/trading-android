@@ -10,37 +10,47 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.IndicatorValues
+import ch.privat.chartcraft.domain.LineDash
+import ch.privat.chartcraft.domain.NumberFormat
+import ch.privat.chartcraft.domain.PriceSource
+import ch.privat.chartcraft.domain.fields
+import ch.privat.chartcraft.domain.hasSource
+import ch.privat.chartcraft.domain.isLevel
+import ch.privat.chartcraft.domain.value
+import ch.privat.chartcraft.ui.theme.TradingColors
 import kotlin.math.abs
 
 private const val HISTOGRAM_ALPHA = 0.55f
 private const val PANE_PADDING = 0.1
 
-/** Darüber gilt ein Trend als kräftig. */
-private const val ADX_TREND = 25.0
-
-/** Name des Indikators, wie er im Chart steht. */
-internal val Indicator.label: String
+/** Name ohne Zahlen. */
+private val Indicator.shortName: String
     get() = when (this) {
-        Indicator.SMA_10 -> "SMA 10"
-        Indicator.SMA_20 -> "SMA 20"
-        Indicator.EMA_50 -> "EMA 50"
-        Indicator.EMA_200 -> "EMA 200"
-        Indicator.SMA_50 -> "SMA 50"
-        Indicator.SMA_200 -> "SMA 200"
-        Indicator.BOLLINGER -> "Bollinger 20, 2"
-        Indicator.RSI -> "RSI 14"
-        Indicator.STOCHASTIC -> "Stochastik 14, 3, 3"
-        Indicator.MACD -> "MACD 12, 26, 9"
-        Indicator.DONCHIAN -> "Donchian 20"
-        Indicator.PARABOLIC_SAR -> "SAR 0.02, 0.2"
-        Indicator.ADX -> "ADX 14"
-        Indicator.CCI -> "CCI 20"
-        Indicator.MOMENTUM -> "ROC 10"
+        Indicator.SMA_10, Indicator.SMA_20, Indicator.SMA_50, Indicator.SMA_200 -> "SMA"
+        Indicator.EMA_50, Indicator.EMA_200 -> "EMA"
+        Indicator.BOLLINGER -> "Bollinger"
+        Indicator.RSI -> "RSI"
+        Indicator.STOCHASTIC -> "Stochastik"
+        Indicator.MACD -> "MACD"
+        Indicator.DONCHIAN -> "Donchian"
+        Indicator.PARABOLIC_SAR -> "SAR"
+        Indicator.ADX -> "ADX"
+        Indicator.CCI -> "CCI"
+        Indicator.MOMENTUM -> "ROC"
         Indicator.ON_BALANCE_VOLUME -> "OBV"
     }
+
+/** Name mit den eingestellten Zahlen, wie er im Chart steht: `MACD 12, 26, 9`. */
+internal fun Indicator.label(settings: IndicatorSettings = IndicatorSettings()): String {
+    val numbers = fields.keys.filterNot { it.isLevel }.joinToString(", ") { NumberFormat.plain(value(it, settings)) }
+    val source = settings.source.takeIf { hasSource && it != PriceSource.CLOSE }?.shortName
+    return listOfNotNull(shortName, numbers.ifEmpty { null }, source).joinToString(" ")
+}
 
 /** Nummer der Farbe in `TradingColors.lines`. Kurze Durchschnitte sind durchgezogen, lange gestrichelt. */
 internal val Indicator.lineColor: Int
@@ -51,20 +61,29 @@ internal val Indicator.lineColor: Int
         Indicator.MACD, Indicator.PARABOLIC_SAR -> 3
     }
 
-private val Indicator.isDashed: Boolean
+/** Selbst gewählte Farbe oder jene der App. */
+internal fun Indicator.color(settings: IndicatorSettings, trading: TradingColors): Color =
+    settings.color?.let { trading.drawingColors[it.ordinal] } ?: trading.lines[lineColor]
+
+/** Strichdicke ohne eigene Wahl, in dp. */
+internal const val DEFAULT_WIDTH = 2
+
+private val IndicatorSettings.lineWidth: Dp get() = (width ?: DEFAULT_WIDTH).dp
+
+internal val Indicator.isDashed: Boolean
     get() = this == Indicator.SMA_20 || this == Indicator.EMA_200 || this == Indicator.SMA_200
 
 /** Waagrechte Hilfslinien, meistens die Grenzen zwischen normal und übertrieben. */
-private val Indicator.levels: List<Double>
-    get() = when (this) {
-        Indicator.RSI -> listOf(30.0, 70.0)
-        Indicator.STOCHASTIC -> listOf(20.0, 80.0)
-        Indicator.ADX -> listOf(ADX_TREND)
-        Indicator.CCI -> listOf(-100.0, 0.0, 100.0)
+private fun Indicator.levels(settings: IndicatorSettings): List<Double> {
+    val own = fields.keys.filter { it.isLevel }.map { value(it, settings) }
+    return when (this) {
+        Indicator.RSI, Indicator.STOCHASTIC, Indicator.ADX -> own
+        Indicator.CCI -> own + 0.0
         // Beim OBV zählt nur der Verlauf, seine Höhe hängt vom Start ab.
         Indicator.ON_BALANCE_VOLUME -> emptyList()
         else -> listOf(0.0)
     }
+}
 
 private val Indicator.hasFixedScale: Boolean get() = this == Indicator.RSI || this == Indicator.STOCHASTIC
 
@@ -72,20 +91,24 @@ private val Indicator.hasFixedScale: Boolean get() = this == Indicator.RSI || th
 internal fun DrawScope.drawOverlay(
     indicator: Indicator,
     values: IndicatorValues,
+    settings: IndicatorSettings,
     visible: IntRange,
     x: (Int) -> Float,
     y: (Double) -> Float,
     style: ChartStyle,
 ) {
-    val color = style.trading.lines[indicator.lineColor]
+    val color = indicator.color(settings, style.trading)
     if (indicator == Indicator.PARABOLIC_SAR) {
+        val radius = settings.lineWidth.toPx()
         visible.forEach { index ->
-            values.lines.first().getOrNull(index)?.let { drawCircle(color, 1.75.dp.toPx(), Offset(x(index), y(it))) }
+            values.lines.first().getOrNull(index)?.let { drawCircle(color, radius, Offset(x(index), y(it))) }
         }
         return
     }
     values.lines.forEachIndexed { index, line ->
-        drawSeries(line, visible, x, y, color, dashed = indicator.isDashed || index > 0 && indicator != Indicator.DONCHIAN)
+        val isBand = index > 0 && indicator != Indicator.DONCHIAN
+        val dash = settings.dash ?: if (indicator.isDashed) LineDash.DASHED else LineDash.SOLID
+        drawSeries(line, visible, x, y, color, settings, if (isBand && dash == LineDash.SOLID) LineDash.DASHED else dash)
     }
 }
 
@@ -93,6 +116,7 @@ internal fun DrawScope.drawOverlay(
 internal fun DrawScope.drawPane(
     indicator: Indicator,
     values: IndicatorValues,
+    settings: IndicatorSettings,
     visible: IntRange,
     area: Rect,
     candleWidth: Float,
@@ -100,11 +124,12 @@ internal fun DrawScope.drawPane(
     style: ChartStyle,
     measurer: TextMeasurer,
 ) {
-    val (low, high) = paneRange(indicator, values, visible)
+    val levels = indicator.levels(settings)
+    val (low, high) = paneRange(indicator, values, visible, settings)
     val y = { value: Double -> area.bottom - ((value - low) / (high - low)).toFloat() * area.height }
     drawLine(style.colors.outline, area.topLeft, Offset(size.width, area.top), 1.dp.toPx())
     val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
-    indicator.levels.forEach { level ->
+    levels.forEach { level ->
         val height = y(level)
         drawLine(style.colors.outline, Offset(0f, height), Offset(area.right, height), 1.dp.toPx(), pathEffect = dash)
     }
@@ -119,24 +144,30 @@ internal fun DrawScope.drawPane(
                 size = Size(width, abs(y(value) - y(0.0))),
             )
         }
-        drawSeries(values.lines.first(), visible, x, y, style.trading.lines[indicator.lineColor], dashed = false)
+        val color = indicator.color(settings, style.trading)
+        drawSeries(values.lines.first(), visible, x, y, color, settings, settings.dash ?: LineDash.SOLID)
         // Beim ADX zeigen die beiden Nebenlinien Käufer und Verkäufer.
         val sides = listOf(style.trading.bullish, style.trading.bearish).takeIf { indicator == Indicator.ADX }
         values.lines.drop(1).forEachIndexed { index, line ->
-            drawSeries(line, visible, x, y, sides?.get(index) ?: style.colors.onSurfaceVariant, dashed = true)
+            drawSeries(line, visible, x, y, sides?.get(index) ?: style.colors.onSurfaceVariant, settings, LineDash.DASHED)
         }
     }
-    indicator.levels.forEach { level ->
+    levels.forEach { level ->
         val color = style.colors.onSurfaceVariant
         drawLabel(level.toInt().toString(), size.width, y(level), color, style, measurer, 1f)
     }
 }
 
 /** RSI und Stochastik laufen immer von 0 bis 100. Alle anderen nutzen die Höhe aus und zeigen ihre Hilfslinien. */
-internal fun paneRange(indicator: Indicator, values: IndicatorValues, visible: IntRange): Pair<Double, Double> {
+internal fun paneRange(
+    indicator: Indicator,
+    values: IndicatorValues,
+    visible: IntRange,
+    settings: IndicatorSettings = IndicatorSettings(),
+): Pair<Double, Double> {
     if (indicator.hasFixedScale) return 0.0 to 100.0
     val shown = (values.lines + listOf(values.histogram)).flatMap { series -> visible.mapNotNull { series.getOrNull(it) } }
-    val all = shown + indicator.levels
+    val all = shown + indicator.levels(settings)
     val low = all.minOrNull() ?: 0.0
     val high = all.maxOrNull() ?: 0.0
     val padding = if (high > low) (high - low) * PANE_PADDING else 1.0
@@ -149,7 +180,8 @@ private fun DrawScope.drawSeries(
     x: (Int) -> Float,
     y: (Double) -> Float,
     color: Color,
-    dashed: Boolean,
+    settings: IndicatorSettings,
+    dash: LineDash,
 ) {
     val path = Path()
     var drawing = false
@@ -164,6 +196,11 @@ private fun DrawScope.drawSeries(
             }
         }
     }
-    val effect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 3.dp.toPx())) else null
-    drawPath(path, color, style = Stroke(1.75.dp.toPx(), pathEffect = effect))
+    val width = settings.lineWidth.toPx()
+    val effect = when (dash) {
+        LineDash.SOLID -> null
+        LineDash.DASHED -> PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 3.dp.toPx()))
+        LineDash.DOTTED -> PathEffect.dashPathEffect(floatArrayOf(width, width * 2))
+    }
+    drawPath(path, color, style = Stroke(width, pathEffect = effect))
 }

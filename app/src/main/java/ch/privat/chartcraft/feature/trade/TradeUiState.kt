@@ -23,6 +23,7 @@ import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.Magnet
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceChange
@@ -47,6 +48,7 @@ data class TradeUiState(
     val live: LiveState,
     val replay: ReplayState = ReplayState(),
     val indicators: List<Indicator> = emptyList(),
+    val indicatorSettings: Map<Indicator, IndicatorSettings> = emptyMap(),
     /** Zeichnungen des gewählten Charts. */
     val drawings: List<SavedDrawing> = emptyList(),
     val sketch: Sketch? = null,
@@ -229,6 +231,7 @@ internal fun TradeUiState.chart(series: PriceSeries): ChartData {
         drawings = drawings.filter(::isVisible).mapNotNull { it.toDrawing(axis::indexAt) },
         looks = drawings.associate { it.id to it.look() },
         indicators = indicators,
+        indicatorSettings = indicatorSettings,
         lines = priceLines(),
         axis = axis.takeUnless { mode == AccountKind.REPLAY && replay.isHidden },
         origin = series.times.firstOrNull()?.let { (it / series.stepMs).toInt() } ?: 0,

@@ -20,6 +20,7 @@ import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.domain.advance
 import ch.privat.chartcraft.domain.checkExit
@@ -45,6 +46,7 @@ sealed interface SimulatorUiState {
         val total: Int,
         val drawings: List<Drawing>,
         val indicators: List<Indicator>,
+        val indicatorSettings: Map<Indicator, IndicatorSettings>,
         val sketch: Sketch?,
         val trade: TradeState,
         val notice: Notice?,
@@ -183,6 +185,7 @@ internal fun SimRun.replacing(trade: SimTrade): SimRun =
 /** [booked] sind die Buchungen im Replay-Konto, nach der ID des Trades. */
 internal fun ActiveExercise.toUiState(
     indicators: List<Indicator> = emptyList(),
+    indicatorSettings: Map<Indicator, IndicatorSettings> = emptyMap(),
     booked: Map<String, Position> = emptyMap(),
 ): SimulatorUiState.Running {
     val shown = visible
@@ -194,6 +197,7 @@ internal fun ActiveExercise.toUiState(
         total = candles.size,
         drawings = drawings,
         indicators = indicators,
+        indicatorSettings = indicatorSettings,
         sketch = sketch,
         trade = when (val trade = current) {
             null -> if (isFinished) TradeState.Finished else TradeState.None

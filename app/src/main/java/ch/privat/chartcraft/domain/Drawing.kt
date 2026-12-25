@@ -88,16 +88,15 @@ sealed interface Drawing {
 }
 
 /** Niveaus einer Fibonacci-Zeichnung, bei allen anderen Zeichnungen leer. */
-fun Drawing.fibLevels(): List<FibLevel> = when (this) {
-    is Drawing.FibRetracement ->
-        RETRACEMENT_RATIOS.map { FibLevel(id, it, retracement(start.price, end.price, it)) }
-    is Drawing.FibExtension ->
-        EXTENSION_RATIOS.map { FibLevel(id, it, retracement(start.price, end.price, it)) }
-    is Drawing.FibProjection ->
-        PROJECTION_RATIOS.map { FibLevel(id, it, projection(a.price, b.price, c.price, it)) }
-    is Drawing.FibExpansion ->
-        EXPANSION_RATIOS.map { FibLevel(id, it, expansion(start.price, end.price, it)) }
-    else -> emptyList()
+fun Drawing.fibLevels(ratios: List<Double> = tool?.ratios.orEmpty()): List<FibLevel> {
+    val price: (Double) -> Double = when (this) {
+        is Drawing.FibRetracement -> { ratio -> retracement(start.price, end.price, ratio) }
+        is Drawing.FibExtension -> { ratio -> retracement(start.price, end.price, ratio) }
+        is Drawing.FibProjection -> { ratio -> projection(a.price, b.price, c.price, ratio) }
+        is Drawing.FibExpansion -> { ratio -> expansion(start.price, end.price, ratio) }
+        else -> return emptyList()
+    }
+    return ratios.map { FibLevel(id, it, price(it)) }
 }
 
 /** Hat Fibonacci-Niveaus. */

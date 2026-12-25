@@ -64,6 +64,19 @@ object NumberFormat {
         return cleaned.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
     }
 
+    /** Zahl ohne unnötige Stellen: `14`, `0.02`, `−100`. */
+    fun plain(value: Double): String {
+        val digits = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).abs().stripTrailingZeros().toPlainString()
+        return if (value < 0) "$MINUS$digits" else digits
+    }
+
+    /** Liest eine Zahl, auch mit Minuszeichen. null, wenn es keine ist. */
+    fun parseNumber(text: String): Double? {
+        val trimmed = text.trim()
+        val isNegative = trimmed.startsWith('-') || trimmed.startsWith(MINUS)
+        return parsePrice(if (isNegative) trimmed.drop(1) else trimmed)?.let { if (isNegative) -it else it }
+    }
+
     private fun format(
         value: Double?,
         decimals: Int,

@@ -77,6 +77,7 @@ import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.PriceChange
 import ch.privat.chartcraft.domain.PriceSeries
@@ -140,6 +141,7 @@ class TradeActions(
     val onSelectRange: (ChartRange) -> Unit,
     val onSelectZoom: (Timeframe) -> Unit,
     val onToggleIndicator: (Indicator) -> Unit,
+    val onChangeIndicator: (Indicator, IndicatorSettings) -> Unit,
     val onSelectTool: (DrawingTool?) -> Unit,
     val onNextMagnet: () -> Unit,
     val onPlacePoint: (Anchor) -> Unit,
@@ -200,6 +202,7 @@ fun TradeRoot(
             onSelectRange = viewModel::selectRange,
             onSelectZoom = viewModel::selectZoom,
             onToggleIndicator = viewModel::toggleIndicator,
+            onChangeIndicator = viewModel::changeIndicator,
             onSelectTool = viewModel::selectTool,
             onNextMagnet = viewModel::nextMagnet,
             onPlacePoint = viewModel::placePoint,
@@ -447,6 +450,8 @@ private fun Toolbar(state: TradeUiState, actions: TradeActions) {
     if (showIndicators) {
         IndicatorSheet(
             selected = state.indicators,
+            settings = state.indicatorSettings,
+            onChange = actions.onChangeIndicator,
             onToggle = actions.onToggleIndicator,
             onDismiss = { showIndicators = false },
             onRead = {
@@ -487,7 +492,15 @@ private fun ChartSkeleton() = SkeletonBlock(
 private fun Chart(series: PriceSeries, state: TradeUiState, actions: TradeActions, key: String) {
     // Der Zustand ändert sich öfter als der Chart, darum zählen nur die Teile, die man sieht.
     val lines = state.priceLines()
-    val data = remember(series, state.drawings, state.hidesDrawings, state.indicators, state.replay.isHidden, lines) {
+    val data = remember(
+        series,
+        state.drawings,
+        state.hidesDrawings,
+        state.indicators,
+        state.indicatorSettings,
+        state.replay.isHidden,
+        lines,
+    ) {
         state.chart(series)
     }
     val saved = rememberSaveable(key, saver = ViewportSaver) {

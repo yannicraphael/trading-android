@@ -45,6 +45,7 @@ import ch.privat.chartcraft.domain.DrawingStyle
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.OrderStatus
 import ch.privat.chartcraft.domain.PriceSeries
@@ -112,6 +113,7 @@ class TradeViewModel(
                 range = appSettings.options.value.startRange,
             ),
             indicators = chartSettings.indicators,
+            indicatorSettings = chartSettings.indicatorSettings,
             magnet = chartSettings.magnet,
             bar = chartSettings.bar,
         ),
@@ -195,7 +197,9 @@ class TradeViewModel(
     fun watch() {
         watchers++
         // Indikatoren lassen sich auch in den Übungen ändern.
-        _state.update { it.copy(indicators = chartSettings.indicators) }
+        _state.update {
+            it.copy(indicators = chartSettings.indicators, indicatorSettings = chartSettings.indicatorSettings)
+        }
         if (watchers == 1) startWatching()
     }
 
@@ -713,6 +717,11 @@ class TradeViewModel(
     fun toggleIndicator(indicator: Indicator) {
         chartSettings.indicators = chartSettings.indicators.toggled(indicator)
         _state.update { it.copy(indicators = chartSettings.indicators) }
+    }
+
+    fun changeIndicator(indicator: Indicator, settings: IndicatorSettings) {
+        chartSettings.setIndicator(indicator, settings)
+        _state.update { it.copy(indicatorSettings = chartSettings.indicatorSettings) }
     }
 
     fun selectTool(tool: DrawingTool?) = _state.update {

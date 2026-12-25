@@ -39,6 +39,7 @@ import ch.privat.chartcraft.domain.ChartForm
 import ch.privat.chartcraft.domain.Drawing
 import ch.privat.chartcraft.domain.DrawingLook
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.IndicatorValues
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.valuesFor
@@ -66,6 +67,8 @@ data class ChartData(
     /** Aussehen nach der ID der Zeichnung. Was fehlt, sieht aus wie vorgegeben. */
     val looks: Map<String, DrawingLook> = emptyMap(),
     val indicators: List<Indicator> = emptyList(),
+    /** Eigene Einstellungen. Was fehlt, gilt wie vorgegeben. */
+    val indicatorSettings: Map<Indicator, IndicatorSettings> = emptyMap(),
     val lines: List<PriceLine> = emptyList(),
     /** null ohne Zeitachse, zum Beispiel in Übungen, wo die Zeit nichts verraten darf. */
     val axis: TimeAxis? = null,
@@ -79,7 +82,11 @@ data class ChartData(
     val logarithmic: Boolean = false,
 ) {
     /** Einmal berechnet, damit Verschieben und Zoomen flüssig bleiben. */
-    val indicatorValues: Map<Indicator, IndicatorValues> by lazy { indicators.associateWith { it.valuesFor(candles) } }
+    val indicatorValues: Map<Indicator, IndicatorValues> by lazy {
+        indicators.associateWith { it.valuesFor(candles, settingsOf(it)) }
+    }
+
+    fun settingsOf(indicator: Indicator): IndicatorSettings = indicatorSettings[indicator] ?: IndicatorSettings()
 
     /** Breite des ganzen Charts in Kerzen. */
     val total: Int get() = candles.size + room
@@ -213,12 +220,13 @@ private suspend fun PointerInputScope.detectPinch(onPinch: (zoom: Float, x: Floa
 /** Jeder Name in der Farbe seiner Linie. */
 @Composable
 private fun IndicatorNames(data: ChartData) {
-    val lines = ChartCraftTheme.trading.lines
+    val trading = ChartCraftTheme.trading
     Text(
         text = buildAnnotatedString {
             data.indicators.forEachIndexed { index, indicator ->
                 if (index > 0) append("  ")
-                withStyle(SpanStyle(color = lines[indicator.lineColor])) { append(indicator.label) }
+                val settings = data.settingsOf(indicator)
+                withStyle(SpanStyle(color = indicator.color(settings, trading))) { append(indicator.label(settings)) }
             }
         },
         style = ChartCraftTheme.numbers.small,

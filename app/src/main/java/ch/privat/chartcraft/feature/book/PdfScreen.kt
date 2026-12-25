@@ -97,7 +97,7 @@ fun PdfRoot(
             val width = constraints.maxWidth * SHARPNESS
             LaunchedEffect(book, startPage, width) { viewModel.open(book, startPage, width) }
             StateContainer(state, viewModel::load, skeleton = { SkeletonBlock(Modifier.fillMaxSize()) }) {
-                Page(it, stringResource(R.string.pdf_page, viewModel.printed(it)), onTurn = viewModel::turn)
+                Page(it, pageLabel(viewModel.printed(it)), onTurn = viewModel::turn)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -110,7 +110,7 @@ fun PdfRoot(
                 enabled = page != null,
             ) {
                 Text(
-                    text = page?.let { stringResource(R.string.pdf_page, viewModel.printed(it)) }.orEmpty(),
+                    text = page?.let { pageLabel(viewModel.printed(it)) }.orEmpty(),
                     style = ChartCraftTheme.numbers.compact,
                 )
             }
@@ -135,6 +135,11 @@ fun PdfRoot(
         )
     }
 }
+
+/** Der Umschlag und die ersten Blätter liegen vor der gedruckten Seite 1. */
+@Composable
+private fun pageLabel(printed: Int): String =
+    if (printed > 0) stringResource(R.string.pdf_page, printed) else stringResource(R.string.pdf_cover)
 
 /**
  * Zwei Finger oder ein Doppeltipp vergrössern, in voller Breite blättert Wischen mit [onTurn].
@@ -222,7 +227,7 @@ private enum class PageQuestion(@StringRes val titleRes: Int, @StringRes val tex
 
 @Composable
 private fun PageDialog(question: PageQuestion, shown: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf(shown.toString()) }
+    var text by rememberSaveable { mutableStateOf(if (shown > 0) shown.toString() else "") }
     val number = text.toIntOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,

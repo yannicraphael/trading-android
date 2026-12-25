@@ -33,6 +33,7 @@ import ch.privat.chartcraft.domain.Anchor
 import ch.privat.chartcraft.domain.Currency
 import ch.privat.chartcraft.domain.DrawingTool
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.TradePlan
 import ch.privat.chartcraft.ui.components.LoadState
@@ -63,6 +64,7 @@ class SimulatorActions(
     val onReveal: () -> Unit,
     val onRevealMany: () -> Unit,
     val onToggleIndicator: (Indicator) -> Unit,
+    val onChangeIndicator: (Indicator, IndicatorSettings) -> Unit,
     val onCloseTrade: () -> Unit,
     val onOrder: (TradePlan, Set<String>) -> Unit,
     val onSelectRisk: (Double) -> Unit,
@@ -90,6 +92,7 @@ fun SimulatorRoot(onOpenCard: (String) -> Unit, onBack: () -> Unit, viewModel: S
             onReveal = { viewModel.reveal() },
             onRevealMany = { viewModel.revealMany(CANDLES_AT_ONCE) },
             onToggleIndicator = viewModel::toggleIndicator,
+            onChangeIndicator = viewModel::changeIndicator,
             onCloseTrade = { viewModel.reveal(close = true) },
             onOrder = viewModel::order,
             onSelectRisk = viewModel::selectRisk,

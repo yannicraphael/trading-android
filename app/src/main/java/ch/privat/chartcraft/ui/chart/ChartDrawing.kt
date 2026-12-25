@@ -157,7 +157,7 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
     }
     clipRect(right = area.right, bottom = area.bottom) {
         data.indicators.filterNot { it.ownPane }.forEach { indicator ->
-            drawOverlay(indicator, data.indicatorValues.getValue(indicator), shown, plot::x, plot::y, style)
+            drawOverlay(indicator, data.indicatorValues.getValue(indicator), data.settingsOf(indicator), shown, plot::x, plot::y, style)
         }
     }
     drawAxisLabels(plot, style, measurer, keepFree = priceTags(data, plot, style, measurer).map { it.y })
@@ -165,7 +165,8 @@ internal fun DrawScope.drawBase(data: ChartData, plot: Plot, style: ChartStyle, 
         val height = lowerHeight / panes.size
         val top = bottom - lowerHeight + index * height
         val values = data.indicatorValues.getValue(pane)
-        drawPane(pane, values, shown, Rect(0f, top, area.right, top + height), plot.candleWidth, plot::x, style, measurer)
+        val space = Rect(0f, top, area.right, top + height)
+        drawPane(pane, values, data.settingsOf(pane), shown, space, plot.candleWidth, plot::x, style, measurer)
     }
     times.forEach { (index, text) -> drawTime(text, plot.x(index), bottom, style.colors.onSurfaceVariant, style, measurer) }
     if (data.isWorkspace) drawLastPrice(data.candles.last(), plot, style)

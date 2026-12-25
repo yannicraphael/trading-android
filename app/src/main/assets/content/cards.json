@@ -10979,7 +10979,7 @@
               {
                 "type": "LIST",
                 "items": [
-                  "Bestimme den Betrag, den du pro Trade riskierst. Im Beispiel ist das 1\u00a0% von 10000.00, also 100.00.",
+                  "Bestimme den Betrag, den du pro Trade riskierst. Im Beispiel ist das 1\u00a0% von 10'000.00, also 100.00.",
                   "Lies im Chart den Einstieg und den Stop-Loss ab: 50.00 und 48.00.",
                   "Rechne den Abstand aus: 2.00 pro Stück.",
                   "Teile den Betrag durch den Abstand: 100.00 geteilt durch 2.00 ergibt 50 Stück."
@@ -11022,7 +11022,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Die beiden Beträge werden oft verwechselt. Im Beispiel kaufst du 50 Stück zu 50.00 und setzt 2500.00 ein. Riskiert sind aber nur die 100.00 bis zum Stop-Loss."
+                "text": "Die beiden Beträge werden oft verwechselt. Im Beispiel kaufst du 50 Stück zu 50.00 und setzt 2'500.00 ein. Riskiert sind aber nur die 100.00 bis zum Stop-Loss."
               },
               {
                 "type": "TEXT",
@@ -11048,7 +11048,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Rechne für drei Charts die Stückzahl aus, mit 10000.00 Spielgeld und 1\u00a0% Risiko. Wie verändert sie sich, wenn du nur 0.5\u00a0% riskierst?"
+                "text": "Rechne für drei Charts die Stückzahl aus, mit 10'000.00 Spielgeld und 1\u00a0% Risiko. Wie verändert sie sich, wenn du nur 0.5\u00a0% riskierst?"
               }
             ]
           }
@@ -11305,7 +11305,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Zehn Trades mit je 100.00 Risiko und einem R:R von 1:3. Vier gewinnen und bringen 1200.00, sechs verlieren und kosten 600.00. Am Ende bleiben 600.00 Gewinn, obwohl mehr als die Hälfte der Trades schiefging."
+                "text": "Zehn Trades mit je 100.00 Risiko und einem R:R von 1:3. Vier gewinnen und bringen 1'200.00, sechs verlieren und kosten 600.00. Am Ende bleiben 600.00 Gewinn, obwohl mehr als die Hälfte der Trades schiefging."
               }
             ]
           },
@@ -11672,7 +11672,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Mit Hebel bewegst du mehr Geld, als du einsetzt. Bei 10x genügen 1000.00 als Sicherheit für eine Position von 10000.00. Diese Sicherheit heisst Margin."
+                "text": "Mit Hebel bewegst du mehr Geld, als du einsetzt. Bei 10x genügen 1'000.00 als Sicherheit für eine Position von 10'000.00. Diese Sicherheit heisst Margin."
               },
               {
                 "type": "TEXT",
@@ -11689,7 +11689,7 @@
               },
               {
                 "type": "TABLE",
-                "header": ["Hebel", "Abstand bis zur Liquidation", "Liquidation bei Long ab 50000.00"],
+                "header": ["Hebel", "Abstand bis zur Liquidation", "Liquidation bei Long ab 50'000.00"],
                 "rows": [
                   ["2x", "49.5\u00a0%", "25250.00"],
                   ["5x", "19.5\u00a0%", "40250.00"],
@@ -11766,7 +11766,7 @@
             "blocks": [
               {
                 "type": "TEXT",
-                "text": "Du kaufst bei 50000.00 und setzt den Stop-Loss bei 48000.00. Dein Konto hat 10000.00, du riskierst 1\u00a0%, also 100.00. Das ergibt 0.05 Bitcoin im Wert von 2500.00."
+                "text": "Du kaufst bei 50'000.00 und setzt den Stop-Loss bei 48'000.00. Dein Konto hat 10'000.00, du riskierst 1\u00a0%, also 100.00. Das ergibt 0.05 Bitcoin im Wert von 2'500.00."
               },
               {
                 "type": "TABLE",
@@ -11805,7 +11805,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "ChartCraft rechnet mit einem festen Satz von 0.01 % alle acht Stunden. Echte Sätze ändern sich laufend und können in heissen Phasen ein Vielfaches davon betragen. Eine Position von 10000.00 kostet so 3.00 pro Tag:"
+                "text": "ChartCraft rechnet mit einem festen Satz von 0.01 % alle acht Stunden. Echte Sätze ändern sich laufend und können in heissen Phasen ein Vielfaches davon betragen. Eine Position von 10'000.00 kostet so 3.00 pro Tag:"
               },
               {
                 "type": "TABLE",
@@ -11933,7 +11933,7 @@
               },
               {
                 "type": "TEXT",
-                "text": "Aus 10000.00 werden nach 50\u00a0% Verlust 5000.00. Um wieder bei 10000.00 zu sein, musst du dein Geld verdoppeln. Kleine Verluste holst du leicht auf, grosse kaum."
+                "text": "Aus 10'000.00 werden nach 50\u00a0% Verlust 5'000.00. Um wieder bei 10'000.00 zu sein, musst du dein Geld verdoppeln. Kleine Verluste holst du leicht auf, grosse kaum."
               }
             ]
           },

@@ -16,6 +16,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -23,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.domain.Indicator
+import ch.privat.chartcraft.domain.IndicatorSettings
 import ch.privat.chartcraft.ui.chart.label
 import ch.privat.chartcraft.ui.components.BottomSheet
 import ch.privat.chartcraft.ui.components.Note
@@ -69,19 +74,41 @@ private val Indicator.textRes: Int
 @Composable
 internal fun IndicatorSheet(
     selected: List<Indicator>,
+    settings: Map<Indicator, IndicatorSettings>,
     onToggle: (Indicator) -> Unit,
+    onChange: (Indicator, IndicatorSettings) -> Unit,
     onDismiss: () -> Unit,
     onRead: ((Indicator) -> Unit)? = null,
 ) {
-    BottomSheet(onDismiss) { IndicatorList(selected, onToggle, onDismiss, onRead) }
+    var open by rememberSaveable { mutableStateOf<Indicator?>(null) }
+    // Beim Einstellen bleibt der Chart hell, damit jede Änderung gleich zu sehen ist.
+    BottomSheet(onDismiss, showsBehind = open != null) {
+        val indicator = open
+        if (indicator == null) {
+            IndicatorList(selected, settings, onToggle, onDismiss, onRead, onOpen = {
+                // Wer einstellt, will das Ergebnis sehen.
+                if (it !in selected) onToggle(it)
+                open = it
+            })
+        } else {
+            IndicatorOptions(
+                indicator = indicator,
+                settings = settings[indicator] ?: IndicatorSettings(),
+                onChange = { onChange(indicator, it) },
+                onBack = { open = null },
+            )
+        }
+    }
 }
 
 @Composable
 internal fun ColumnScope.IndicatorList(
     selected: List<Indicator>,
+    settings: Map<Indicator, IndicatorSettings>,
     onToggle: (Indicator) -> Unit,
     onDone: () -> Unit,
     onRead: ((Indicator) -> Unit)?,
+    onOpen: (Indicator) -> Unit,
 ) {
     Column(
         Modifier
@@ -96,7 +123,10 @@ internal fun ColumnScope.IndicatorList(
             if (group == IndicatorGroup.PANES) {
                 Note(stringResource(R.string.indicators_note), Modifier.padding(horizontal = Spacing.l))
             }
-            group.indicators.forEach { IndicatorRow(it, it in selected, { onToggle(it) }, onRead) }
+            group.indicators.forEach {
+                val label = it.label(settings[it] ?: IndicatorSettings())
+                IndicatorRow(it, label, it in selected, { onToggle(it) }, onRead, onOpen)
+            }
         }
     }
     PrimaryButton(
@@ -109,9 +139,11 @@ internal fun ColumnScope.IndicatorList(
 @Composable
 private fun IndicatorRow(
     indicator: Indicator,
+    label: String,
     isSelected: Boolean,
     onToggle: () -> Unit,
     onRead: ((Indicator) -> Unit)?,
+    onOpen: (Indicator) -> Unit,
 ) {
     Row(Modifier.padding(end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Row(
@@ -126,15 +158,22 @@ private fun IndicatorRow(
             // Die ganze Zeile ist antippbar, das Kästchen zeigt nur den Stand.
             Checkbox(isSelected, onCheckedChange = null)
             Column {
-                Text(indicator.label, style = MaterialTheme.typography.labelLarge)
+                Text(label, style = MaterialTheme.typography.labelLarge)
                 Note(stringResource(indicator.textRes))
             }
+        }
+        IconButton(onClick = { onOpen(indicator) }) {
+            Icon(
+                painter = painterResource(R.drawable.ic_settings),
+                contentDescription = stringResource(R.string.indicator_adjust, label),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (onRead != null) {
             IconButton(onClick = { onRead(indicator) }) {
                 Icon(
                     painter = painterResource(R.drawable.ic_tab_book),
-                    contentDescription = stringResource(R.string.read_about, indicator.label),
+                    contentDescription = stringResource(R.string.read_about, label),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

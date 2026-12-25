@@ -20,6 +20,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -40,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ch.privat.chartcraft.R
 import ch.privat.chartcraft.data.user.SavedDrawing
@@ -56,7 +59,9 @@ import ch.privat.chartcraft.domain.NumberFormat
 import ch.privat.chartcraft.domain.hasExtension
 import ch.privat.chartcraft.domain.hasFill
 import ch.privat.chartcraft.domain.hasLabel
+import ch.privat.chartcraft.domain.newRatio
 import ch.privat.chartcraft.domain.ratios
+import ch.privat.chartcraft.domain.ratiosOf
 import ch.privat.chartcraft.domain.toJson
 import ch.privat.chartcraft.ui.components.BottomSheet
 import ch.privat.chartcraft.ui.components.SwitchRow
@@ -151,14 +156,14 @@ internal fun DrawingStyleOptions(drawing: SavedDrawing, actions: TradeActions) {
 }
 
 @Composable
-private fun Caption(@StringRes textRes: Int) = Text(
+internal fun Caption(@StringRes textRes: Int) = Text(
     text = stringResource(textRes),
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
 @Composable
-private fun <T> Choice(
+internal fun <T> Choice(
     @StringRes titleRes: Int,
     options: List<T>,
     selected: T,
@@ -170,7 +175,7 @@ private fun <T> Choice(
 }
 
 @Composable
-internal fun ColorChoice(selected: DrawingColor, onSelect: (DrawingColor) -> Unit) = Column {
+internal fun ColorChoice(selected: DrawingColor?, onSelect: (DrawingColor) -> Unit) = Column {
     Caption(R.string.style_color)
     Row(Modifier.selectableGroup()) {
         DrawingColor.entries.forEach { color ->
@@ -203,23 +208,69 @@ internal fun ColorChoice(selected: DrawingColor, onSelect: (DrawingColor) -> Uni
     }
 }
 
+/** Mitgelieferte Niveaus lassen sich abwählen, eigene wieder entfernen. */
 @Composable
 private fun Levels(tool: DrawingTool, style: DrawingStyle, onChange: (DrawingStyle) -> Unit) = Column {
     Caption(R.string.style_levels)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        tool.ratios.forEach { ratio ->
-            val isShown = ratio !in style.hiddenRatios
-            FilterChip(
-                selected = isShown,
-                onClick = {
-                    val hidden = if (isShown) style.hiddenRatios + ratio else style.hiddenRatios - ratio
-                    onChange(style.copy(hiddenRatios = hidden))
-                },
-                label = { Text(NumberFormat.fibLevel(ratio)) },
-                leadingIcon = {
-                    if (isShown) Icon(painterResource(R.drawable.ic_check), contentDescription = null)
-                },
-            )
+        style.ratiosOf(tool).forEach { ratio ->
+            val label = NumberFormat.fibLevel(ratio)
+            if (ratio in tool.ratios) {
+                val isShown = ratio !in style.hiddenRatios
+                FilterChip(
+                    selected = isShown,
+                    onClick = {
+                        val hidden = if (isShown) style.hiddenRatios + ratio else style.hiddenRatios - ratio
+                        onChange(style.copy(hiddenRatios = hidden))
+                    },
+                    label = { Text(label) },
+                    leadingIcon = {
+                        if (isShown) Icon(painterResource(R.drawable.ic_check), contentDescription = null)
+                    },
+                )
+            } else {
+                InputChip(
+                    selected = true,
+                    onClick = { onChange(style.copy(extraRatios = style.extraRatios - ratio)) },
+                    label = { Text(label) },
+                    trailingIcon = {
+                        Icon(painterResource(R.drawable.ic_close), stringResource(R.string.level_remove, label))
+                    },
+                )
+            }
+        }
+    }
+    NewLevel(tool, style, onChange)
+}
+
+@Composable
+private fun NewLevel(tool: DrawingTool, style: DrawingStyle, onChange: (DrawingStyle) -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    val ratio = style.newRatio(text, tool)
+    val add = {
+        if (ratio != null) {
+            onChange(style.copy(extraRatios = style.extraRatios + ratio))
+            text = ""
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            modifier = Modifier.weight(1f),
+            label = { Text(stringResource(R.string.level_new)) },
+            supportingText = if (text.isNotEmpty() && ratio == null) {
+                { Text(stringResource(R.string.level_range)) }
+            } else {
+                null
+            },
+            isError = text.isNotEmpty() && ratio == null,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions { add() },
+        )
+        IconButton(onClick = add, enabled = ratio != null) {
+            Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.level_add))
         }
     }
 }
