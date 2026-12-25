@@ -52,6 +52,7 @@ import ch.privat.chartcraft.feature.simulator.SimulatorRoot
 import ch.privat.chartcraft.feature.simulator.SimulatorUiState
 import ch.privat.chartcraft.feature.simulator.SimulatorViewModel
 import ch.privat.chartcraft.feature.trade.AccountRoot
+import ch.privat.chartcraft.feature.trade.JournalRoot
 import ch.privat.chartcraft.feature.trade.OverviewRoot
 import ch.privat.chartcraft.feature.trade.TradeRoot
 import ch.privat.chartcraft.feature.trade.TradeViewModel
@@ -114,6 +115,7 @@ fun ChartCraftApp(
             TradeRoot(
                 onOpenChapter = { navigator.open(ChapterRoute(it, AppTab.CHART)) },
                 onOpenAccount = { navigator.openIn(AppTab.OVERVIEW, AccountRoute) },
+                onOpenJournal = { navigator.open(JournalRoute(it, AppTab.CHART)) },
                 onOpenSettings = { navigator.open(SettingsRoute(AppTab.CHART)) },
                 viewModel = tradeViewModel,
             )
@@ -132,9 +134,11 @@ fun ChartCraftApp(
             AccountRoot(
                 onBack = navigator::goBack,
                 onOpenChart = { navigator.openRoot(AppTab.CHART) },
+                onOpenJournal = { navigator.open(JournalRoute(it, AppTab.OVERVIEW)) },
                 viewModel = tradeViewModel,
             )
         }
+        entry<JournalRoute> { JournalRoot(it.positionId, onBack = navigator::goBack, viewModel = tradeViewModel) }
         entry<SettingsRoute> { SettingsRoot(onBack = navigator::goBack) }
     }
 

@@ -19,6 +19,7 @@ import ch.privat.chartcraft.data.user.AccountRepository
 import ch.privat.chartcraft.data.user.AccountSettings
 import ch.privat.chartcraft.data.user.AppSettings
 import ch.privat.chartcraft.data.user.DrawingBar
+import ch.privat.chartcraft.data.user.JournalEntry
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
 import ch.privat.chartcraft.data.user.ReplaySession
@@ -123,6 +124,7 @@ class TradeViewModel(
     private var busy = false
 
     private val drawingLock = Mutex()
+    private val noteLock = Mutex()
 
     init {
         loadLedgers()
@@ -507,9 +509,10 @@ class TradeViewModel(
         val request = ticket.check(ledger, price).request ?: return@act TradeNotice.Text(R.string.order_price_moved)
         val replay = session.takeIf { mode == AccountKind.REPLAY }
         val at = if (replay == null) now() else _state.value.replay.time ?: return@act null
-        if (!accounts.place(ledger, request, price, at, replay?.id)) return@act TradeNotice.Text(R.string.order_no_money)
+        val id = accounts.place(ledger, request, price, at, replay?.id)
+            ?: return@act TradeNotice.Text(R.string.order_no_money)
         closeSheet()
-        TradeNotice.Text(if (request.trigger == null) R.string.order_done else R.string.order_waiting)
+        if (request.trigger == null) TradeNotice.Text(R.string.order_done, id) else TradeNotice.Text(R.string.order_waiting)
     }
 
     fun cancelOrder(kind: AccountKind, orderId: String) = act {
@@ -603,6 +606,18 @@ class TradeViewModel(
         pausePlaying()
         accounts.restart(accounts.ledger(kind).first())
         TradeNotice.Text(R.string.restart_done)
+    }
+
+    /** Wartet nicht auf andere Aktionen, sonst ginge ein Eintrag verloren. Die Reihenfolge bleibt trotzdem gleich. */
+    fun saveNote(positionId: String, entry: JournalEntry) {
+        viewModelScope.launch {
+            try {
+                noteLock.withLock { accounts.saveNote(positionId, entry) }
+            } catch (e: SQLException) {
+                Log.e("ChartCraft", "Journal nicht gespeichert", e)
+                show(R.string.save_error)
+            }
+        }
     }
 
     // Zeichnen

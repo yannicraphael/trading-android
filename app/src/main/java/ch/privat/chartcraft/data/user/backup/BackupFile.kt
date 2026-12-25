@@ -11,6 +11,7 @@ import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimDrawing
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeNote
 import ch.privat.chartcraft.data.user.TradeOrder
 import ch.privat.chartcraft.data.user.accountId
 import kotlinx.serialization.Serializable
@@ -24,7 +25,7 @@ import kotlinx.serialization.json.jsonPrimitive
 private const val APP_MARKER = "chartcraft"
 
 /** Erhöhen, sobald sich ein Feld in [UserData] ändert. Ältere Versionen müssen lesbar bleiben. */
-private const val FORMAT_VERSION = 4
+private const val FORMAT_VERSION = 5
 
 @Serializable
 private data class BackupFile(val app: String, val formatVersion: Int, val createdAt: Long, val data: UserData)
@@ -45,6 +46,8 @@ data class UserData(
     val orders: List<TradeOrder> = emptyList(),
     val positions: List<Position> = emptyList(),
     val drawings: List<SavedDrawing> = emptyList(),
+    /** Seit Version 5. */
+    val notes: List<TradeNote> = emptyList(),
 )
 
 enum class BackupProblem { NOT_A_BACKUP, NEWER_APP_VERSION }
@@ -94,6 +97,7 @@ private fun UserData.isConsistent(): Boolean {
         orders.map { it.id },
         positions.map { it.id },
         drawings.map { it.id },
+        notes.map { it.positionId },
     )
     val quizIds = quizSessions.map { it.id }.toSet()
     val simIds = simSessions.map { it.id }.toSet()
@@ -109,5 +113,6 @@ private fun UserData.isConsistent(): Boolean {
         simDrawings.all { it.sessionId in simIds } &&
         accounts.all { it.id == accountId(it.kind, it.number) } &&
         accountIds.containsAll(usedAccounts) &&
-        replayIds.containsAll(usedReplays)
+        replayIds.containsAll(usedReplays) &&
+        positions.map { it.id }.containsAll(notes.map { it.positionId })
 }

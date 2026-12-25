@@ -159,3 +159,10 @@ Yannic hat alle Empfehlungen angenommen. Grundlage ist `docs/audit-state-of-the-
 - **Alle ausblenden gilt nur bis zum nächsten Start:** Sonst sucht man später Zeichnungen, die es noch gibt.
 - **Letzter Ort:** Gemerkt werden Bereich, Kapitel mit Leseposition, Übungen, Anhang und Konto sowie Live oder Replay. Einstellungen und PDF-Seiten zählen nicht. Alles bleibt auf dem Gerät und kommt nicht in die Sicherung.
 - **Hell und Dunkel in der App:** Vorgabe bleibt die Einstellung des Handys.
+
+## 2026-12-25: Trade-Journal
+
+- **Eigene Tabelle `trade_note` (Datenbank Version 5):** Replay und Live schreiben eine Position bei jedem Kurs neu. In derselben Zeile könnte eine Notiz dabei verloren gehen. Die Sicherung enthält das Journal ab Format 5, ältere Dateien bleiben lesbar.
+- **Feste Auswahl statt eigener Begriffe:** Acht Setups und acht Fehler. Nur mit gleichen Wörtern lässt sich auswerten, welcher Fehler am meisten kostet. Alles andere gehört in die Notiz.
+- **Fehler erst nach dem Schliessen:** Bei einer offenen Position fragt das Journal nur nach Setup und Notiz.
+- **Geleerte Einträge bleiben gespeichert:** Sonst brächte eine alte Sicherung sie zurück.

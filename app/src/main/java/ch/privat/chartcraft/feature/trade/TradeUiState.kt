@@ -11,6 +11,7 @@ import ch.privat.chartcraft.data.market.MarketSource
 import ch.privat.chartcraft.data.user.DrawingBar
 import ch.privat.chartcraft.data.user.Ledger
 import ch.privat.chartcraft.data.user.LedgerChange
+import ch.privat.chartcraft.data.user.Position
 import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.look
 import ch.privat.chartcraft.data.user.result
@@ -75,6 +76,9 @@ data class TradeUiState(
         AccountKind.REPLAY -> replay.series?.candles?.lastOrNull()?.close
     }
 
+    /** Das Datum würde sonst verraten, wo das laufende Replay spielt. */
+    internal fun hidesDate(position: Position) = replay.isHidden && position.replayId == replay.id
+
     val price: Double? get() = priceOf(mode)
 
     /** Gehandelt wird nur mit einem aktuellen Kurs. */
@@ -117,7 +121,10 @@ data class ReplayState(
 
 /** Was gerade passiert ist. */
 sealed interface TradeNotice {
-    data class Text(@StringRes val textRes: Int) : TradeNotice
+    /** Der Trade, um den es geht. Dazu lässt sich gleich etwas notieren. */
+    val positionId: String?
+
+    data class Text(@StringRes val textRes: Int, override val positionId: String? = null) : TradeNotice
 
     /** Ergebnis der letzten Bewegung. [closed] ist die Summe aller dabei geschlossenen Positionen. */
     data class Events(
@@ -127,6 +134,7 @@ sealed interface TradeNotice {
         val closed: Double?,
         val currency: Currency,
         val isAmbiguous: Boolean,
+        override val positionId: String?,
     ) : TradeNotice
 }
 
@@ -142,6 +150,7 @@ internal fun LedgerChange.notice(kind: AccountKind): TradeNotice? {
         closed = exits.mapNotNull { it.result }.takeIf { it.isNotEmpty() }?.sum(),
         currency = kind.currency,
         isAmbiguous = exits.any { it.ambiguous },
+        positionId = exits.singleOrNull()?.id,
     )
 }
 

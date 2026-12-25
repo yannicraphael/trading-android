@@ -11,6 +11,7 @@ import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimDrawing
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeNote
 import ch.privat.chartcraft.data.user.TradeOrder
 
 /** Was ein Import in einer Tabelle ändert. Gelöscht wird nie etwas. */
@@ -31,6 +32,7 @@ data class BackupChanges(
     val orders: Changes<TradeOrder>,
     val positions: Changes<Position>,
     val drawings: Changes<SavedDrawing>,
+    val notes: Changes<TradeNote>,
 ) {
     val isEmpty: Boolean
         get() = listOf(
@@ -46,6 +48,7 @@ data class BackupChanges(
             orders,
             positions,
             drawings,
+            notes,
         ).all { it.count == 0 }
 }
 
@@ -63,6 +66,7 @@ internal fun changesFor(existing: UserData, incoming: UserData) = BackupChanges(
     orders = changes(existing.orders, incoming.orders, { it.id }, { it.updatedAt }),
     positions = changes(existing.positions, incoming.positions, { it.id }, { it.updatedAt }),
     drawings = changes(existing.drawings, incoming.drawings, { it.id }, { it.updatedAt }),
+    notes = changes(existing.notes, incoming.notes, { it.positionId }, { it.updatedAt }),
 )
 
 private fun <T> changes(

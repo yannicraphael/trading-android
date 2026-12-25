@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -46,7 +46,7 @@ class AccountRepositoryTest {
 
     @Test
     fun positionUeberstehtDasEndeDerApp() = runBlocking {
-        assertTrue(accounts.place(live(), request, price = 100.0))
+        assertNotNull(accounts.place(live(), request, price = 100.0))
         database.close()
         open()
         val position = live().open.single()
@@ -60,8 +60,8 @@ class AccountRepositoryTest {
 
     @Test
     fun ohneVerfuegbaresGeldOeffnetSichNichts() = runBlocking {
-        assertTrue(accounts.place(live(), request.copy(quantity = 99.0), 100.0))
-        assertFalse(accounts.place(live(), request, 100.0))
+        assertNotNull(accounts.place(live(), request.copy(quantity = 99.0), 100.0))
+        assertNull(accounts.place(live(), request, 100.0))
         assertEquals(1, live().positions.size)
     }
 
@@ -70,7 +70,7 @@ class AccountRepositoryTest {
         val ledger = replay()
         val session = ReplaySession("r1", ledger.account.id, "btcusd-4h", "4h", 100, 100, true, 1, null, 1)
         accounts.save(ledger, LedgerChange(), session)
-        assertTrue(accounts.place(replay(), request.copy(type = OrderType.LIMIT, trigger = 98.0), 100.0, 104, "r1"))
+        assertNotNull(accounts.place(replay(), request.copy(type = OrderType.LIMIT, trigger = 98.0), 100.0, 104, "r1"))
         assertEquals("r1", replay().pending.single().replayId)
         assertEquals(100L, database.accounts().openReplay(ledger.account.id)?.currentTime)
         accounts.save(replay(), LedgerChange(), session.copy(currentTime = 104, finishedAt = 9))

@@ -259,3 +259,17 @@ data class SavedDrawing(
     /** Reihenfolge von unten nach oben. Bei gleichem Wert liegt die neuere Zeichnung oben. */
     @ColumnInfo(defaultValue = "0") val position: Int = 0,
 )
+
+/** Eintrag im Journal zu einer [Position]. Ein geleerter Eintrag bleibt stehen, sonst brächte ihn ein Import zurück. */
+@Serializable
+@Entity(
+    tableName = "trade_note",
+    foreignKeys = [ForeignKey(entity = Position::class, parentColumns = ["id"], childColumns = ["positionId"])],
+)
+data class TradeNote(
+    @PrimaryKey val positionId: String,
+    val setup: String?,
+    val mistakesJson: String,
+    val text: String,
+    val updatedAt: Long,
+)

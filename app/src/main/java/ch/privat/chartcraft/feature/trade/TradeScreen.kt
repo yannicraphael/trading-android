@@ -137,6 +137,7 @@ class TradeActions(
     val onRetryLedgers: () -> Unit,
     val onOpenChapter: (chapterId: String) -> Unit,
     val onOpenAccount: () -> Unit,
+    val onOpenJournal: (positionId: String) -> Unit,
     val onOpenSettings: () -> Unit,
 )
 
@@ -144,6 +145,7 @@ class TradeActions(
 fun TradeRoot(
     onOpenChapter: (chapterId: String) -> Unit,
     onOpenAccount: () -> Unit,
+    onOpenJournal: (positionId: String) -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: TradeViewModel,
 ) {
@@ -154,7 +156,7 @@ fun TradeRoot(
     }
     // Eine Meldung gehört zu ihrem Bereich und soll im nächsten keinen Platz mehr brauchen.
     DisposableEffect(viewModel) { onDispose(viewModel::dismissNotice) }
-    val actions = remember(viewModel, onOpenChapter, onOpenAccount, onOpenSettings) {
+    val actions = remember(viewModel, onOpenChapter, onOpenAccount, onOpenJournal, onOpenSettings) {
         TradeActions(
             onSelectMode = viewModel::selectMode,
             onSelectRange = viewModel::selectRange,
@@ -191,6 +193,7 @@ fun TradeRoot(
             onRetryLedgers = viewModel::loadLedgers,
             onOpenChapter = onOpenChapter,
             onOpenAccount = onOpenAccount,
+            onOpenJournal = onOpenJournal,
             onOpenSettings = onOpenSettings,
         )
     }
@@ -446,7 +449,7 @@ private fun ChartButton(
 /** Quelle und Alter des Kurses, Fehler und das, was gerade passiert ist. */
 @Composable
 private fun Messages(state: TradeUiState, actions: TradeActions) {
-    state.notice?.let { NoticeRow(it.text(), actions.onDismissNotice) }
+    state.notice?.let { NoticeRow(it, actions.onDismissNotice, actions.onOpenJournal) }
     if (state.ledgers is LoadState.Error) {
         ProblemRow(stringResource(R.string.account_error), actions.onRetryLedgers)
     }
@@ -471,7 +474,7 @@ private fun Messages(state: TradeUiState, actions: TradeActions) {
 }
 
 @Composable
-internal fun NoticeRow(text: String, onDismiss: () -> Unit) {
+internal fun NoticeRow(notice: TradeNotice, onDismiss: () -> Unit, onOpenJournal: ((positionId: String) -> Unit)? = null) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -479,7 +482,11 @@ internal fun NoticeRow(text: String, onDismiss: () -> Unit) {
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(Modifier.padding(start = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
-            Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Text(notice.text(), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            val positionId = notice.positionId
+            if (positionId != null && onOpenJournal != null) {
+                TextButton(onClick = { onOpenJournal(positionId) }) { Text(stringResource(R.string.journal_open)) }
+            }
             IconButton(onClick = onDismiss) {
                 Icon(painterResource(R.drawable.ic_close), stringResource(R.string.dismiss))
             }

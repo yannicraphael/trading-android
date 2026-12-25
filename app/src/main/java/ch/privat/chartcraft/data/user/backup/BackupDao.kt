@@ -16,6 +16,7 @@ import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimDrawing
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeNote
 import ch.privat.chartcraft.data.user.TradeOrder
 
 /** Liest und ergänzt alle Tabellen. Enthält absichtlich keinen Löschbefehl. */
@@ -57,6 +58,9 @@ interface BackupDao {
     @Query("SELECT * FROM chart_drawing")
     suspend fun drawings(): List<SavedDrawing>
 
+    @Query("SELECT * FROM trade_note")
+    suspend fun notes(): List<TradeNote>
+
     @Insert
     suspend fun addCards(rows: List<CardProgress>)
 
@@ -93,6 +97,9 @@ interface BackupDao {
     @Insert
     suspend fun addDrawings(rows: List<SavedDrawing>)
 
+    @Insert
+    suspend fun addNotes(rows: List<TradeNote>)
+
     @Update
     suspend fun updateCards(rows: List<CardProgress>)
 
@@ -126,6 +133,9 @@ interface BackupDao {
     @Update
     suspend fun updateDrawings(rows: List<SavedDrawing>)
 
+    @Update
+    suspend fun updateNotes(rows: List<TradeNote>)
+
     /** Alle Tabellen vom selben Zeitpunkt. */
     @Transaction
     suspend fun readAll() = UserData(
@@ -141,6 +151,7 @@ interface BackupDao {
         orders = orders(),
         positions = positions(),
         drawings = drawings(),
+        notes = notes(),
     )
 
     /** Ganz oder gar nicht: Scheitert ein Schritt, bleibt alles wie vorher. */
@@ -172,5 +183,7 @@ interface BackupDao {
         updatePositions(changes.positions.updated)
         addDrawings(changes.drawings.added)
         updateDrawings(changes.drawings.updated)
+        addNotes(changes.notes.added)
+        updateNotes(changes.notes.updated)
     }
 }

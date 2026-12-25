@@ -12,6 +12,7 @@ import ch.privat.chartcraft.data.user.SavedDrawing
 import ch.privat.chartcraft.data.user.SimDrawing
 import ch.privat.chartcraft.data.user.SimSession
 import ch.privat.chartcraft.data.user.SimTrade
+import ch.privat.chartcraft.data.user.TradeNote
 import ch.privat.chartcraft.data.user.TradeOrder
 import ch.privat.chartcraft.data.user.UserDatabase
 import ch.privat.chartcraft.data.user.buildUserDatabase
@@ -73,6 +74,10 @@ class BackupTest {
         drawings = listOf(
             SavedDrawing("z1", "r1", "TREND_LINE", "[]", 5, "{}", "Hoch", locked = true, hidden = true, position = 2),
             SavedDrawing("z2", null, "ZONE", "[]", 5),
+        ),
+        notes = listOf(
+            TradeNote("t1", "BREAKOUT", """["TOO_EARLY"]""", "Erste Kerze", 7),
+            TradeNote("p1", null, "[]", "", 8),
         ),
     )
 
@@ -159,10 +164,11 @@ class BackupTest {
             valid.replace("chartcraft", "andere-app"), valid.replace("\"understood\"", "\"x\""), orphan, duplicate,
             encodeBackup(UserData(positions = data.positions), 1),
             encodeBackup(data.copy(replays = emptyList()), 1),
+            encodeBackup(UserData(notes = data.notes), 1),
             encodeBackup(UserData(accounts = data.accounts.map { it.copy(number = 7) }), 1),
         )
         notBackups.forEach { assertEquals(it, BackupProblem.NOT_A_BACKUP, problemOf(it)) }
-        val newer = valid.replace("\"formatVersion\":4", "\"formatVersion\":5,\"neu\":true")
+        val newer = valid.replace("\"formatVersion\":5", "\"formatVersion\":6,\"neu\":true")
         assertEquals(BackupProblem.NEWER_APP_VERSION, problemOf(newer))
     }
 
@@ -172,7 +178,7 @@ class BackupTest {
         val old = UserData(
             data.cards, data.quizSessions, data.quizAnswers, data.simSessions, data.simTrades, data.simDrawings,
         )
-        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":4", "\"formatVersion\":1")
+        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":5", "\"formatVersion\":1")
         assertFalse("accounts" in text)
         assertEquals(old, decodeBackup(text))
     }
@@ -180,7 +186,7 @@ class BackupTest {
     @Test
     fun sicherungAusVersionDreiBleibtLesbar() {
         val old = UserData(drawings = listOf(SavedDrawing("z2", null, "ZONE", "[]", 5)))
-        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":4", "\"formatVersion\":3")
+        val text = encodeBackup(old, createdAt = 1).replace("\"formatVersion\":5", "\"formatVersion\":3")
         assertFalse("locked" in text)
         assertEquals(old, decodeBackup(text))
     }

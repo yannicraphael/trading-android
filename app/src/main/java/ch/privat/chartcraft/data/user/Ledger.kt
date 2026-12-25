@@ -6,9 +6,12 @@ import ch.privat.chartcraft.domain.Direction
 import ch.privat.chartcraft.domain.ExitReason
 import ch.privat.chartcraft.domain.FEE_RATE
 import ch.privat.chartcraft.domain.Marks
+import ch.privat.chartcraft.domain.Mistake
 import ch.privat.chartcraft.domain.OrderStatus
 import ch.privat.chartcraft.domain.OrderType
 import ch.privat.chartcraft.domain.PriceSpan
+import ch.privat.chartcraft.domain.ResultGroup
+import ch.privat.chartcraft.domain.Setup
 import ch.privat.chartcraft.domain.TradeStats
 import ch.privat.chartcraft.domain.costOf
 import ch.privat.chartcraft.domain.exitIn
@@ -17,6 +20,7 @@ import ch.privat.chartcraft.domain.isTriggerValid
 import ch.privat.chartcraft.domain.liquidationPrice
 import ch.privat.chartcraft.domain.margin
 import ch.privat.chartcraft.domain.profit
+import ch.privat.chartcraft.domain.resultsBy
 import ch.privat.chartcraft.domain.tradeStats
 
 const val BITCOIN = "BTC"
@@ -77,6 +81,8 @@ data class Ledger(
     val deposits: List<AccountDeposit> = emptyList(),
     val orders: List<TradeOrder> = emptyList(),
     val positions: List<Position> = emptyList(),
+    /** Einträge im Journal nach der ID ihrer Position, auch aus anderen Konten. Leere fehlen. */
+    val journal: Map<String, JournalEntry> = emptyMap(),
 ) {
     val currency: Currency get() = account.currency
 
@@ -102,6 +108,18 @@ data class Ledger(
 
     /** Einzahlungen zählen nicht mit, sonst sähen sie wie Gewinne aus. */
     val stats: TradeStats? = tradeStats(account.startBalance, closed.mapNotNull { it.result })
+
+    private val noted: List<Pair<JournalEntry, Double>> =
+        closed.mapNotNull { position -> journal[position.id]?.let { entry -> position.result?.let { entry to it } } }
+
+    val setups: List<ResultGroup<Setup>> =
+        resultsBy(noted.mapNotNull { (entry, result) -> entry.setup?.let { it to result } })
+
+    /** Ein Trade mit mehreren Fehlern zählt bei jedem davon. */
+    val mistakes: List<ResultGroup<Mistake>> =
+        resultsBy(noted.flatMap { (entry, result) -> entry.mistakes.map { it to result } })
+
+    fun position(id: String): Position? = positions.find { it.id == id }
 
     /** Kontostand samt dem jetzigen Wert der offenen Positionen. */
     fun equity(price: Double?): Double = balance + open.sumOf { it.resultAt(price ?: it.entry) }
