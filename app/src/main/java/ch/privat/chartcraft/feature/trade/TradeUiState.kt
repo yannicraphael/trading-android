@@ -130,7 +130,7 @@ sealed interface TradeNotice {
     data class Done(@StringRes val textRes: Int, override val positionId: String? = null) : TradeNotice
 
     /** Das Replay steht, weil der Kurs diese Linie berührt. */
-    data class Halted(val label: String?, val tool: String) : TradeNotice
+    data class Halted(val label: String?, val tool: String, val price: Double) : TradeNotice
 
     /** Ergebnis der letzten Bewegung. [closed] ist die Summe aller dabei geschlossenen Positionen. */
     data class Events(
@@ -164,7 +164,7 @@ internal fun LedgerChange.notice(kind: AccountKind): TradeNotice? {
 internal fun TradeNotice.text(): String = when (this) {
     is TradeNotice.Text -> stringResource(textRes)
     is TradeNotice.Done -> stringResource(textRes)
-    is TradeNotice.Halted -> stringResource(R.string.notice_halted, drawingName(label, tool))
+    is TradeNotice.Halted -> stringResource(R.string.notice_halted, drawingName(label, tool), NumberFormat.price(price))
     is TradeNotice.Events -> listOfNotNull(
         if (filled > 0) stringResource(R.string.notice_filled) else null,
         if (rejected > 0) stringResource(R.string.notice_rejected) else null,

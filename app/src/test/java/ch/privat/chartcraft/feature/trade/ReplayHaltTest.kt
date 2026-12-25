@@ -38,7 +38,9 @@ class ReplayHaltTest {
     fun trendlinieLaeuftNachRechtsWeiter() {
         val trend = line(DrawingTool.TREND_LINE, 0L to 90.0, 10L to 92.0)
         assertEquals(LineExtension.RIGHT, trend.look().style.extension)
-        assertEquals(listOf(4), archive(100.0, 100.0, 100.0, 100.0, 98.5).halts(trend))
+        val falling = archive(100.0, 100.0, 100.0, 100.0, 98.5)
+        assertEquals(listOf(4), falling.halts(trend))
+        assertEquals(98.0, falling.haltAt(4, listOf(trend))?.price)
     }
 
     @Test

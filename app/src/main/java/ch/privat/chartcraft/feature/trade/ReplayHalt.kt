@@ -24,23 +24,25 @@ internal fun SavedDrawing.withHalt(halts: Boolean): SavedDrawing {
 }
 
 /**
- * Linie, an der das Replay bei der Kerze [index] anhält. Bewegt sich der Kurs danach entlang der Linie,
+ * Meldung, falls das Replay bei der Kerze [index] an einer Linie anhält. Bewegt sich der Kurs danach entlang der Linie,
  * läuft es weiter. Erst wenn eine Kerze sie nicht mehr berührt, zählt die nächste Berührung wieder.
  */
-internal fun CandleArchive.haltAt(index: Int, drawings: List<SavedDrawing>): SavedDrawing? = drawings.firstOrNull {
-    if (!it.haltsReplay || !it.canHalt) return@firstOrNull false
-    val line = it.toDrawing(::indexAt) ?: return@firstOrNull false
-    val extension = it.look().style.extension
-    touches(line, extension, index) && !touches(line, extension, index - 1)
-}
+internal fun CandleArchive.haltAt(index: Int, drawings: List<SavedDrawing>): TradeNotice.Halted? =
+    drawings.firstNotNullOfOrNull {
+        if (!it.haltsReplay || !it.canHalt) return@firstNotNullOfOrNull null
+        val line = it.toDrawing(::indexAt) ?: return@firstNotNullOfOrNull null
+        val extension = it.look().style.extension
+        val price = touchedPrice(line, extension, index)
+        if (price == null || touchedPrice(line, extension, index - 1) != null) return@firstNotNullOfOrNull null
+        TradeNotice.Halted(it.label, it.tool, price)
+    }
 
-/** Auch eine Kurslücke über die Linie hinweg ist eine Berührung. */
-private fun CandleArchive.touches(line: Drawing, extension: LineExtension, index: Int): Boolean {
-    if (index < 1) return false
-    val price = line.priceAt(index, extension) ?: return false
+/** Preis der Linie, falls die Kerze sie berührt. Auch eine Kurslücke über die Linie hinweg ist eine Berührung. */
+private fun CandleArchive.touchedPrice(line: Drawing, extension: LineExtension, index: Int): Double? {
+    if (index < 1) return null
     val before = candles[index - 1].close
     val candle = candles[index]
-    return price in minOf(before, candle.low)..maxOf(before, candle.high)
+    return line.priceAt(index, extension)?.takeIf { it in minOf(before, candle.low)..maxOf(before, candle.high) }
 }
 
 /** Preis der Linie bei der Kerze [index] oder null, wo sie nicht gezeichnet ist. */

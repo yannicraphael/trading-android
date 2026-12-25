@@ -465,7 +465,7 @@ class TradeViewModel(
             ledger = ledger.with(change)
             // Ein ausgeführter Auftrag geht vor, dort ist mehr passiert.
             notice = change.notice(AccountKind.REPLAY)
-                ?: candles.haltAt(cursor, lines)?.let { TradeNotice.Halted(it.label, it.tool) }
+                ?: candles.haltAt(cursor, lines)
         }
         if (cursor == start) return TradeNotice.Text(R.string.replay_end)
         val next = replay.copy(currentTime = candles.openTime(cursor))
