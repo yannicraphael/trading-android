@@ -93,3 +93,7 @@
 - **Stop-Loss und Take-Profit live:** Die App läuft nicht im Hintergrund. Beim Öffnen des Demokontos prüft sie den Kursverlauf seit der letzten Prüfung und schliesst Positionen nachträglich.
 - **Datenbank Version 2, Sicherung Version 2:** Zwei neue Tabellen für das Demokonto, die bisherigen sind unverändert. Alte Sicherungen bleiben lesbar.
 - **Statistik mit Vorbehalt:** Unter 20 Trades steht dabei, dass der Zufall überwiegt.
+
+## 2026-12-25: Ziel Trading-Plattform (Redesign v2)
+
+- **Neues Ziel von Yannic:** ChartCraft soll aussehen und sich bedienen wie eine professionelle Trading-Plattform, mit freiem Replay, Demokonto zum Aufladen, Hebel bis 100x und Theorie-Bibliothek. Grundlage ist `docs/audit-redesign-v2.md`. Aufbau, Umgang mit den Buch-PDFs und Trennung der Konten sind noch offen und werden vor dem Brief entschieden.
